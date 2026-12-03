@@ -741,8 +741,10 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
       <div class="glabel">Stats backup</div>
       <p class="chint setnote" id="setBk">Stats are kept on this device only.</p>
       <div class="bkrow"><button id="stBackup" class="cta dark">Back up</button><button id="stRestore" class="cta dark">Restore</button></div>
-      <input type="file" id="stFile" accept=".json,application/json" class="hidden">
+      <input type="file" id="stFile" accept=".json,application/json,.csv,text/csv" class="hidden">
+      <div class="bkrow"><button id="stCsvOut" class="cta dark">Export CSV</button><button id="stCsvIn" class="cta dark">Import CSV</button></div>
       <p class="chint setnote">Save a backup to Files now and then, or to move your stats to another iPad or laptop. Restoring adds what's missing and never doubles anything up.</p>
+      <p class="chint setnote">The CSV opens in Excel, Numbers or Google Sheets: one row per X01 leg, game, practice session and match. Importing a CSV exported by this app, on this or another device, adds what's missing, the same as Restore.</p>
     </div>
     <div class="gcard">
       <div class="glabel">About</div>
@@ -2102,9 +2104,43 @@ function bkCheck(){try{if(S.home==='settings')renderSettings()}catch{}const el=$
 $('#bkNow').onclick=()=>doBackup();
 $('#bkLater').onclick=()=>{BK.snooze=Date.now()+BK_SNOOZE;store.set('oche.bk',BK);bkCheck()};
 bkCheck();
+
+/* ---- CSV export and import ----
+   One row per X01 leg, other game, practice session, match result, knockout and nickname. The readable columns are
+   for spreadsheets; the last column holds the full record, so an exported CSV imports back without losing anything. */
+const CSV_COLS=['kind','date','player','game','won','darts','score','average','first_9','180s','140+','100+','checkout','high_out','opponents','record'];
+// quote a cell; text starting with = + - @ is prefixed with ' so spreadsheets don't run it as a formula
+function csvCell(v){if(v==null)return'';let t=String(v);if(/^[=+\-@\t\r]/.test(t)&&!/^-?\d+(\.\d+)?$/.test(t))t="'"+t;return/[",\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
+function csvRows(){const iso=t=>t?new Date(t).toISOString():'',R=[];
+  for(const l of DATA.legs)R.push({kind:'x01_leg',date:iso(l.date),player:l.player,game:l.start,won:l.won?1:0,darts:l.nd,score:l.scored,average:l.nd?(l.scored/l.nd*3).toFixed(2):'',first_9:l.f9d?(l.f9s/l.f9d*3).toFixed(2):'',
+    '180s':(l.b||{})[180]||0,'140+':(l.b||{})[140]||0,'100+':(l.b||{})[100]||0,checkout:l.dAtt?`${l.dHit}/${l.dAtt}`:'',high_out:l.co||'',record:l});
+  for(const g of DATA.games)R.push({kind:'game',date:iso(g.date),player:g.player,game:g.type,won:g.won?1:0,darts:g.nd,score:g.score!=null?g.score:'',record:g});
+  for(const q of DATA.prac){const ds=q.darts||[],sc=ds.reduce((a,d)=>a+(d.v||0),0);R.push({kind:'practice',date:iso(q.date),player:q.player,game:q.target||'',darts:ds.length,score:sc,average:ds.length?(sc/ds.length*3).toFixed(2):'',record:q})}
+  for(const m of DATA.matches)R.push({kind:'x01_match',date:iso(m.date),player:m.winner,game:m.start,won:1,score:(m.sets||m.legs||[]).join('-'),opponents:(m.players||[]).join(' v '),record:m});
+  for(const k of DATA.kos||[])R.push({kind:'knockout',date:iso(k.date),player:k.champ,won:1,record:k});
+  for(const a in DATA.alias||{})R.push({kind:'nickname',player:DATA.alias[a],game:a,record:{from:a,to:DATA.alias[a]}});
+  return R}
+function csvExport(){const d=new Date(),pad=n=>String(n).padStart(2,'0'),name=`jimsbar-stats-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.csv`;
+  const lines=[CSV_COLS.join(',')].concat(csvRows().map(r=>CSV_COLS.map(c=>csvCell(c==='record'?JSON.stringify(r.record):r[c])).join(',')));
+  return saveFile(name,'﻿'+lines.join('\r\n')+'\r\n','text/csv')}
+// RFC 4180 parser: quoted cells, doubled quotes, commas and line breaks inside quotes
+function csvParse(text){const rows=[];let row=[],cell='',q=false;text=String(text).replace(/^﻿/,'');
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c;continue}
+    if(c==='"')q=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}
+  if(cell!==''||row.length){row.push(cell);rows.push(row)}return rows.filter(r=>r.some(x=>x!==''))}
+// turn an exported CSV back into the same shape as a JSON backup, for the Restore code to merge
+function csvToBackup(text){const rows=csvParse(text),head=(rows.shift()||[]).map(h=>h.trim().toLowerCase()),ki=head.indexOf('kind'),ri=head.indexOf('record');
+  if(ki<0||ri<0)throw new Error('not an exported stats CSV');
+  const j={legs:[],prac:[],matches:[],games:[],kos:[],alias:{}};
+  for(const r of rows){let o;try{o=JSON.parse(r[ri]||'')}catch(e){continue}if(!o||typeof o!=='object')continue;
+    const k=(r[ki]||'').trim();if(k==='x01_leg')j.legs.push(o);else if(k==='game')j.games.push(o);else if(k==='practice')j.prac.push(o);else if(k==='x01_match')j.matches.push(o);else if(k==='knockout')j.kos.push(o);else if(k==='nickname'&&o.from&&o.to)j.alias[o.from]=o.to}
+  return j}
+$('#stCsvOut').onclick=()=>csvExport();
+$('#stCsvIn').onclick=()=>$('#stFile').click();
 $('#stRestore').onclick=()=>$('#stFile').click();
 $('#stFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
-  try{const j=JSON.parse(await file.text());if(!j||!Array.isArray(j.legs)||!Array.isArray(j.prac))throw 0;
+  try{const txt=await file.text(),j=/^\s*[\[{]/.test(txt)?JSON.parse(txt):csvToBackup(txt);if(!j||!Array.isArray(j.legs)||!Array.isArray(j.prac))throw 0;
     // add what isn't here already, so restoring twice (or onto a device with its own games) never doubles anything up
     const key=r=>JSON.stringify(r),have=new Set([...DATA.legs,...DATA.prac].map(key));let nl=0,np=0;
     for(const l of j.legs)if(l&&l.player&&!have.has(key(l))){DATA.legs.push(l);have.add(key(l));nl++}

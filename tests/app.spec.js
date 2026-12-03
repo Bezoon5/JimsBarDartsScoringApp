@@ -280,3 +280,40 @@ test.describe('match history', () => {
     await expect(p.locator('#histList .plrow').first()).toContainText('Count-Up');
   });
 });
+
+test.describe('CSV export and import', () => {
+  test('exported CSV imports back into an empty device with nothing lost', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const r = await p.evaluate(() => {
+      DATA.legs.push({ id: 'm1-0-0', match: 'm1', player: 'Ann "The Arrow" O\'Neil, Jr', start: 501, dbl: true, date: 1700000000000, multi: true, won: true, darts: [], nd: 15, scored: 501, f9s: 300, f9d: 9, b: { 60: 1, 100: 1, 140: 1, 180: 1 }, dAtt: 2, dHit: 1, co: 81 });
+      DATA.games.push({ id: 'g1-0', game: 'g1', type: 'countup', player: '=SUM(A1)', date: 1700000001000, multi: false, won: false, nd: 24, visits: 8, score: 400, darts: [] });
+      DATA.matches.push({ id: 'm1', date: 1700000000000, players: ['Ann "The Arrow" O\'Neil, Jr', 'Bob'], winner: 'Ann "The Arrow" O\'Neil, Jr', legs: [1, 0], sets: null, start: 501 });
+      DATA.alias.daddy = 'Bob';
+      const lines = [CSV_COLS.join(',')].concat(csvRows().map((r) => CSV_COLS.map((c) => csvCell(c === 'record' ? JSON.stringify(r.record) : r[c])).join(',')));
+      const text = '﻿' + lines.join('\r\n') + '\r\n';
+      const j = csvToBackup(text);
+      return { text, legs: j.legs, games: j.games, matches: j.matches, alias: j.alias, before: { legs: DATA.legs, games: DATA.games, matches: DATA.matches } };
+    });
+    expect(r.legs).toEqual(r.before.legs);
+    expect(r.games).toEqual(r.before.games);
+    expect(r.matches).toEqual(r.before.matches);
+    expect(r.alias).toEqual({ daddy: 'Bob' });
+    expect(r.text).toContain("'=SUM(A1)"); // no formula injection in spreadsheets
+    expect(r.text.split('\r\n')[0]).toBe('﻿kind,date,player,game,won,darts,score,average,first_9,180s,140+,100+,checkout,high_out,opponents,record');
+
+    // import through the Import CSV button on a fresh device, twice: the second time adds nothing
+    const p2 = await p.context().newPage();
+    await p2.goto(page('index.html'));
+    for (let i = 0; i < 2; i++) {
+      await p2.locator('#stFile').setInputFiles({ name: 'stats.csv', mimeType: 'text/csv', buffer: Buffer.from(r.text) });
+      await expect(p2.locator('#toast')).toContainText(i === 0 ? 'Restored 1 leg' : 'Nothing new');
+    }
+    expect(await p2.evaluate(() => [DATA.legs.length, DATA.games.length, DATA.matches.length])).toEqual([1, 1, 1]);
+  });
+
+  test('a CSV that is not an export is refused politely', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    await p.locator('#stFile').setInputFiles({ name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') });
+    await expect(p.locator('#toast')).toContainText("isn't");
+  });
+});
