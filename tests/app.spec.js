@@ -342,3 +342,79 @@ test.describe('share the app', () => {
     expect(finder(0, 0) && finder(0, e) && finder(e, 0)).toBe(true);
   });
 });
+
+test.describe('pool', () => {
+  async function openPool(p) {
+    await p.goto(page('index.html'));
+    await p.locator('#poolBtn').click();
+    await expect(p.locator('#vPPlay')).toBeVisible();
+  }
+  const frame = async (p, w, how = 'pot') => {
+    await p.locator(`#pBtns button[data-w="${w}"]`).click();
+    await p.locator(`#mbox [data-h="${how}"]`).click();
+  };
+
+  test('race to 3 with take-turns breaks, a dish, a foul and undo', async ({ page: p }) => {
+    await openPool(p);
+    await p.locator('#pList input[data-pi="0"]').fill('Dave');
+    await p.locator('#pList input[data-pi="1"]').click();
+    await p.locator('#pList input[data-pi="1"]').fill('Sam');
+    await p.locator('#pStart').click();
+    await p.locator('#mbox [data-s="0"]').click();
+    await expect(p.locator('#pgame')).toBeVisible();
+    await frame(p, 0);
+    expect(await p.evaluate(() => poolDerive(S.pm).brk)).toBe(1);
+    await frame(p, 1, 'dish');
+    await p.locator('#pFoul').click();
+    await p.locator('#mbox [data-s="1"]').click();
+    await frame(p, 0, 'foul8');
+    let st = await p.evaluate(() => poolDerive(S.pm));
+    expect(st.fr).toEqual([2, 1]);
+    expect(st.dish).toEqual([0, 1]);
+    expect(st.fouls).toEqual([0, 1]);
+    expect(st.matchBall).toEqual([true, false]);
+    await p.locator('#pUndo').click();
+    expect(await p.evaluate(() => poolDerive(S.pm).fr)).toEqual([1, 1]);
+    await frame(p, 0);
+    await frame(p, 0);
+    st = await p.evaluate(() => poolDerive(S.pm));
+    expect(st.over).toBe(true);
+    expect(st.winner).toBe(0);
+    expect(await p.evaluate(() => DATA.pmatches.length)).toBe(1);
+    await expect(p.locator('#mbox')).toContainText('Dave');
+  });
+
+  test('sets, winner breaks and a handicap start', async ({ page: p }) => {
+    await openPool(p);
+    const st = await p.evaluate(() => {
+      PS.players = ['Ann', 'Bob']; PS.race = 2; PS.sets = 2; PS.brk = 'winner'; PS.hcap = true; PS.hc = { bob: 1 }; savePS();
+      newPool(); S.pm.first = 0; hideModal();
+      pFrame(1, 'pot'); // Bob starts 1 up, wins set 1
+      const a = poolDerive(S.pm);
+      pFrame(0, 'pot'); pFrame(0, 'pot'); // Ann levels on sets... needs 2 frames from 0 v 1
+      const b = poolDerive(S.pm);
+      return { a: { sets: a.sets, fr: a.fr, brk: a.brk, setNo: a.setNo }, b: { sets: b.sets, over: b.over, brk: b.brk } };
+    });
+    expect(st.a).toEqual({ sets: [0, 1], fr: [0, 1], brk: 1, setNo: 2 });
+    expect(st.b).toEqual({ sets: [1, 1], over: false, brk: 0 });
+  });
+
+  test('the TV page draws the pool scoreboard', async ({ page: p, context }) => {
+    await openPool(p);
+    await p.evaluate(() => { PS.players = ['Dave', 'Sam']; newPool(); S.pm.first = 0; hideModal(); pFrame(0, 'pot'); renderPool(); });
+    const snap = await p.evaluate(() => JSON.stringify(tvSnap()));
+    expect(JSON.parse(snap).pool.sides[0].fr).toBe(1);
+    const tv = await context.newPage();
+    await tv.goto(page('tv.html'));
+    await p.evaluate((s) => { const d = JSON.parse(s); d.t = Date.now(); d.id = 'x' + Math.random(); localStorage.setItem('oche.tv', JSON.stringify(d)); }, snap);
+    await expect(tv.locator('.poolboard .pl-score').first()).toHaveText('1');
+    const text = await tv.locator('#tvStage').innerText();
+    expect(text.match(/[^\x00-\xff]/)).toBeNull();
+  });
+
+  test('darts still opens from the splash', async ({ page: p }) => {
+    await openApp(p);
+    await expect(p.locator('#vPlay')).toBeVisible();
+    await expect(p.locator('#vPPlay')).toBeHidden();
+  });
+});
