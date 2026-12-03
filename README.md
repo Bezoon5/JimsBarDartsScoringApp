@@ -198,3 +198,20 @@ Open that link in **Safari** on iPhone or iPad and tap **Share → Add to Home S
 - **Theme music:** *The Mountain*, used under the [Pixabay Content License](https://pixabay.com/service/license-summary/) (free for commercial and non-commercial use, no attribution required). Trimmed and re-encoded for the app.
 - **Fonts** Alfa Slab One and Zilla Slab (SIL Open Font License).
 - Built for Jim's Bar. Game on! 🍺🎯
+
+---
+
+## Development
+
+The app has no build step: `index.html` is the whole scorer and `tv.html` the TV scoreboard. Edit them directly.
+
+**Tests.** Automated tests in `tests/` check the scoring rules (X01 busts and double out, every checkout route, Cricket, Killer and the party games) and tap through real games on phone and iPad screen sizes. They run on every pull request through GitHub Actions. To run them on your own computer you need Node.js 22:
+
+```
+npm ci
+npx playwright install chromium
+node scripts/check-syntax.js
+npx playwright test
+```
+
+**Releasing.** Raise the version in both `index.html` (`APP_VERSION`) and `version.json` together; a test checks they match, and the in-app update banner relies on it. Bump `CACHE` in `sw.js` whenever `sw.js` changes. Keep `tv.html` to old-style JavaScript (no `=>`, `let`/`const` or template strings) so older smart-TV browsers can run it; `scripts/check-syntax.js` checks this.

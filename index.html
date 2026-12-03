@@ -842,7 +842,7 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 const TVM=/[?&]tv(=|&|$)/.test(location.search);if(TVM)document.documentElement.classList.add('tvm');
 /* ---------- utilities ---------- */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastT;function toast(msg,cls='',ms=1500){const t=$('#toast');t.textContent=msg;t.className='toast show '+cls;clearTimeout(toastT);toastT=setTimeout(()=>t.className='toast',ms)}
 const FONT='"Zilla Slab",Rockwell,Georgia,serif',FONTD='"Alfa Slab One",Rockwell,Georgia,serif';
@@ -934,11 +934,11 @@ const S={setup:store.get('oche.setup',{start:501,custom:701,doubleOut:true,legs:
   home:'play',st:{player:null,view:'heat',recent:10,mode:'all'}};
 if(S.input!=='keypad'&&S.input!=='board')S.input='keypad';
 const saveSetup=()=>store.set('oche.setup',S.setup);
-function show(id){['home','play','ko'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);wake(id!=='home');try{if(id!=='play'&&MIC.on)micStop();if(id==='play'&&MIC.want&&!MIC.on)micStart()}catch(e){}try{updShow()}catch(e){}}
+function show(id){['home','play','ko'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);wake(id!=='home');try{if(id!=='play'&&MIC.on)micStop();if(id==='play'&&MIC.want&&!MIC.on)micStart()}catch{}try{updShow()}catch{}}
 // keep the screen on during a game, so the iPad doesn't lock between visits (iPadOS 16.4+, most browsers)
 const WAKE={want:false,lock:null};
 async function wake(on){WAKE.want=on;try{if(on&&!WAKE.lock&&navigator.wakeLock){WAKE.lock=await navigator.wakeLock.request('screen');WAKE.lock.addEventListener('release',()=>{WAKE.lock=null})}
-  else if(!on&&WAKE.lock){const l=WAKE.lock;WAKE.lock=null;await l.release()}}catch(e){WAKE.lock=null}}
+  else if(!on&&WAKE.lock){const l=WAKE.lock;WAKE.lock=null;await l.release()}}catch{WAKE.lock=null}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&WAKE.want)wake(true)});
 
 /* ================= HOME ================= */
@@ -949,7 +949,7 @@ function setHome(v){S.home=v;$$('#nav button').forEach(b=>b.classList.toggle('on
   ['Play','Practice','Stats','Chart','Settings'].forEach(k=>$('#v'+k).classList.toggle('hidden',k.toLowerCase()!==v));if(v==='settings')renderSettings();
   if(v==='stats')renderStats();if(v==='chart')renderChart();if(v==='play'||v==='practice')renderHome()}
 $('#nav').onclick=e=>{const b=e.target.closest('button'),v=b&&b.dataset.v;if(v)setHome(v)};
-function renderHome(){const st=S.setup;try{bkCheck()}catch(e){}
+function renderHome(){const st=S.setup;try{bkCheck()}catch{}
   $$('#startSeg button').forEach(b=>b.classList.toggle('on',String(st.start)===b.dataset.v));
   $('#customWrap').classList.toggle('hidden',st.start!=='x01');$('#customStart').value=st.custom;
   $('#dblToggle').classList.toggle('on',st.doubleOut);$('#legVal').textContent=st.legs;{const ns=st.sets||1;$('#setVal').textContent=ns;$('#setHint').textContent=ns>1?'first to '+ns:'off';$('#legLab').textContent=ns>1?'Legs per set':'Legs';$('#legHint').textContent='first to '+st.legs;$('#fmtNote').textContent=ns>1?`Match: first to ${ns} sets, each set first to ${st.legs} leg${st.legs>1?'s':''} (best of ${ns*2-1} sets).`:st.legs>1?`Match: first to ${st.legs} legs (best of ${st.legs*2-1}). Turn Sets on for a sets match.`:''}renderVoice();
@@ -966,7 +966,7 @@ function renderHome(){const st=S.setup;try{bkCheck()}catch(e){}
   $$('#sRounds button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.sh.rounds));$$('#crScore button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.cr.score));
   $('#kLives').textContent=st.k.lives;$('#kPts').textContent=st.k.pts;$$('#kAssign button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.k.assign));
   $('#kSuicide').classList.toggle('on',st.k.suicide);$('#kDemote').classList.toggle('on',st.k.demote);$('#kMult').classList.toggle('on',st.k.mult);
-  $('#plist').innerHTML=st.players.map((p,i)=>`<div class="prow" data-r="${i}">${st.players.length>1?`<span class="grip" aria-label="Hold and drag to change the order">${i+1}<i></i><i></i></span>`:''}<input data-i="${i}" value="${esc(p)}" maxlength="14" placeholder="Name">${hcapOn()?hcapSel(i,p):''}${st.players.length>1?`<button data-x="${i}" aria-label="Remove">×</button>`:''}</div>`).join('');
+  $('#plist').innerHTML=st.players.map((p,i)=>`<div class="prow" data-r="${i}">${st.players.length>1?`<span class="grip" aria-label="Hold and drag to change the order">${i+1}<i></i><i></i></span>`:''}<input data-i="${i}" value="${esc(p)}" maxlength="14" placeholder="Name" aria-label="Player ${i+1} name">${hcapOn()?hcapSel(i,p):''}${st.players.length>1?`<button data-x="${i}" aria-label="Remove">×</button>`:''}</div>`).join('');
   $('#optTitle').textContent={x01:'X01',killer:'Killer',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',ko:'Knockout'}[st.mode]+' options';$('#hcapToggle').classList.toggle('on',!!st.hcap);{const el=$('#h2hNote');const ps=st.players.map((p,i)=>canonName(p,'Player '+(i+1)));let t='';if(st.mode==='x01'&&ps.length===2){const h=h2h(ps[0],ps[1]);t=h.played||h.legs[0]+h.legs[1]?`Head to head: ${ps[0]} ${h.matches[0]}–${h.matches[1]} ${ps[1]} · legs ${h.legs[0]}–${h.legs[1]} · averages ${h.avg[0].toFixed(1)} v ${h.avg[1].toFixed(1)}`:`Head to head: first meeting of ${ps[0]} and ${ps[1]}`}el.textContent=t}$('#bullToggle').classList.toggle('on',!!st.bulloff);{const hs=st.hcap?st.players.map((p,i)=>(st.hstart||{})[canonName(p,'Player '+(i+1)).toLowerCase()]).filter(Boolean):[];$('#hcapHint').textContent=st.hcap?(hs.length?'start scores set beside each name':'choose a start score beside each name'):'everyone starts on the same score'}
   $('#addPlayer').classList.toggle('hidden',st.players.length>=maxPlayers());$('#porderHint').classList.toggle('hidden',st.players.length<2);
   {const inList=new Set(st.players.map(n=>String(SN(normName(n))).toLowerCase())),P=pastPlayers().slice(0,24);
@@ -999,7 +999,7 @@ $('#plist').onclick=e=>{const x=e.target.dataset.x;if(x!=null){S.setup.players.s
 (()=>{const L=$('#plist');let D=null,timer=null;
   const rows=()=>[...L.querySelectorAll('.prow')];
   const begin=(row,y)=>{if(S.setup.players.length<2)return;const R=rows();document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
-    D={row,from:+row.dataset.r,y0:y,h:row.offsetHeight+8,n:R.length,to:+row.dataset.r};row.classList.add('drag');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
+    D={row,from:+row.dataset.r,y0:y,h:row.offsetHeight+8,n:R.length,to:+row.dataset.r};row.classList.add('drag');try{navigator.vibrate&&navigator.vibrate(15)}catch{}};
   const move=y=>{if(!D)return;const dy=y-D.y0;D.row.style.transform=`translateY(${dy}px) scale(1.03)`;
     const to=Math.max(0,Math.min(D.n-1,D.from+Math.round(dy/D.h)));D.to=to;
     rows().forEach(r=>{if(r===D.row)return;const i=+r.dataset.r;let sh=0;if(D.from<to&&i>D.from&&i<=to)sh=-D.h;if(D.from>to&&i<D.from&&i>=to)sh=D.h;r.style.transform=sh?`translateY(${sh}px)`:''})};
@@ -1032,7 +1032,7 @@ $('#crScore').onclick=e=>{const v=e.target.dataset.v;if(v){S.setup.cr.score=v;sa
 // every game name the same size, as large as the longest one allows ("Around the Clock" sets it on a phone)
 function fitModes(){const sp=$$('#modeSeg button>span');if(!sp.length||!sp[0].offsetParent)return;let f=24;const set=()=>sp.forEach(x=>x.style.fontSize=f+'px');set();
   while(f>14&&sp.some(x=>x.scrollWidth>x.clientWidth+1)){f-=1;set()}}
-addEventListener('resize',fitModes);try{document.fonts&&document.fonts.ready.then(fitModes)}catch(e){}
+addEventListener('resize',fitModes);try{document.fonts&&document.fonts.ready.then(fitModes)}catch{}
 $('#koGame').onclick=e=>{const v=e.target.dataset.v;if(v){S.setup.ko.game=v;saveSetup();renderHome()}};
 $('#koDraw').onclick=e=>{const v=e.target.dataset.v;if(v){S.setup.ko.draw=v;saveSetup();renderHome()}};
 $('#koFinal').onclick=()=>{S.setup.ko.final=!S.setup.ko.final;saveSetup();renderHome()};
@@ -1057,7 +1057,7 @@ const VOICE={where:store.get('oche.voiceWhere','here'),on:store.get('oche.voice'
 const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
 function words(n){n=Math.round(n);if(n<20)return ONES[n];if(n<100)return TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:'');if(n<1000)return ONES[Math.floor(n/100)]+' hundred'+(n%100?' and '+words(n%100):'');return String(n)}
 function pickVoice(){if(!VOICE.ok)return;const vs=speechSynthesis.getVoices();fillVoices(vs);const mine=VOICE.name&&vs.find(v=>v.name===VOICE.name);if(mine){VOICE.v=mine;return}VOICE.v=vs.find(v=>/en[-_]GB/i.test(v.lang)&&/Daniel|Arthur|Oliver|George|Male/i.test(v.name))||vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
-if(VOICE.ok){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+if(VOICE.ok){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch{}}
 /* The caller has its own queue instead of handing everything to the browser at once. iPhone/iPad speech is known to
    stall (a call that never ends blocks the rest) or go silent after switching apps, and a backlog of dart calls makes
    the caller lag. So: one utterance at a time, a watchdog that clears a stuck one, stale dart calls dropped, and a
@@ -1067,16 +1067,16 @@ function say(text,o={}){const toTV=VOICE.on&&VOICE.where!=='here';if(!o.dart||to
   const now=Date.now();SAY.q=SAY.q.filter(x=>!(x.o.dart&&(o.dart||now-x.ts>2500)));// keep only the newest dart call
   if(SAY.q.length>6)SAY.q.splice(0,SAY.q.length-6);SAY.q.push({text:String(text),o,ts:now});sayNext()}
 function sayNext(){if(SAY.cur||!SAY.q.length)return;const it=SAY.q.shift();if(Date.now()-it.ts>(it.o.dart?3000:9000))return sayNext();
-  try{if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
+  try{if(speechSynthesis.paused)speechSynthesis.resume()}catch{}
   try{const u=new SpeechSynthesisUtterance(it.text);if(!VOICE.v)pickVoice();if(VOICE.v)u.voice=VOICE.v;u.lang=VOICE.v?VOICE.v.lang:'en-GB';u.rate=it.o.rate||1.02;u.pitch=it.o.pitch||1;u.volume=Math.max(0,Math.min(1,VOICE.vol/100));
     const done=()=>{if(SAY.cur!==u)return;SAY.cur=null;SAY.lastEnd=Date.now();clearTimeout(SAY.wd);setTimeout(sayNext,30)};u.onend=done;u.onerror=done;
-    SAY.cur=u;SAY.t0=Date.now();clearTimeout(SAY.wd);SAY.wd=setTimeout(()=>{if(SAY.cur===u){try{speechSynthesis.cancel()}catch(e){}SAY.cur=null;sayNext()}},2500+it.text.length*120);
-    speechSynthesis.speak(u)}catch(e){SAY.cur=null}}
-function sayReset(){SAY.q=[];SAY.cur=null;clearTimeout(SAY.wd);try{speechSynthesis.cancel()}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&VOICE.ok){try{speechSynthesis.cancel()}catch(e){}SAY.cur=null;clearTimeout(SAY.wd);voiceUnlocked=false}});
+    SAY.cur=u;SAY.t0=Date.now();clearTimeout(SAY.wd);SAY.wd=setTimeout(()=>{if(SAY.cur===u){try{speechSynthesis.cancel()}catch{}SAY.cur=null;sayNext()}},2500+it.text.length*120);
+    speechSynthesis.speak(u)}catch{SAY.cur=null}}
+function sayReset(){SAY.q=[];SAY.cur=null;clearTimeout(SAY.wd);try{speechSynthesis.cancel()}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&VOICE.ok){try{speechSynthesis.cancel()}catch{}SAY.cur=null;clearTimeout(SAY.wd);voiceUnlocked=false}});
 function fillVoices(vs){const sel=document.getElementById('voicePick');if(!sel||!vs.length)return;const en=vs.filter(v=>/^en/i.test(v.lang));const L=(en.length?en:vs).slice().sort((a,b)=>(/GB/i.test(b.lang)-/GB/i.test(a.lang))||a.name.localeCompare(b.name));
   sel.innerHTML='<option value="">Automatic (British)</option>'+L.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} · ${esc(v.lang)}</option>`).join('');sel.value=VOICE.name&&L.some(v=>v.name===VOICE.name)?VOICE.name:''}
-let voiceUnlocked=false;function unlockVoice(){if(voiceUnlocked||!VOICE.ok)return;voiceUnlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+let voiceUnlocked=false;function unlockVoice(){if(voiceUnlocked||!VOICE.ok)return;voiceUnlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch{}}
 document.addEventListener('pointerdown',unlockVoice,{capture:true});
 function dartWords(d){if(d.m===0)return'miss';if(d.n===25)return d.m===2?'bullseye':'twenty-five';if(d.m===2&&d.n===20)return'double top';return(d.m===3?'treble ':d.m===2?'double ':'')+words(d.n)}
 const hasSet=(darts,keys)=>{const k=darts.map(dkey).sort().join();return k===[...keys].sort().join()};
@@ -1116,7 +1116,7 @@ $('#voiceVol').onchange=()=>{const was=VOICE.on;VOICE.on=true;say('One hundred a
 $('#voicePick').onchange=e=>{VOICE.name=e.target.value;store.set('oche.voiceName',VOICE.name);VOICE.v=null;pickVoice();const was=VOICE.on;VOICE.on=true;say('Game on!');VOICE.on=was};
 $('#voiceTest').onclick=()=>{unlockVoice();const was=VOICE.on,wh=VOICE.where;VOICE.on=true;VOICE.where='here';say('Game shot, and the leg!');VOICE.on=was;VOICE.where=wh};
 $('#musicVol').oninput=e=>{MUSIC.vol=+e.target.value;store.set('oche.musicVol',MUSIC.vol);if(MUSIC.el)setLevel(MUSIC.level);renderSound();if(MUSIC.on&&!MUSIC.playing&&!S.mode)musicStart()};
-function renderVoice(){renderSound();try{renderWhere()}catch(e){}$('#voiceToggle')&&$('#voiceToggle').classList.toggle('on',VOICE.on);$('#eachToggle')&&$('#eachToggle').classList.toggle('on',VOICE.each);
+function renderVoice(){renderSound();try{renderWhere()}catch{}$('#voiceToggle')&&$('#voiceToggle').classList.toggle('on',VOICE.on);$('#eachToggle')&&$('#eachToggle').classList.toggle('on',VOICE.each);
   $('#eachRow')&&$('#eachRow').classList.toggle('dim',!VOICE.on);$('#spkBtn')&&$('#spkBtn').classList.toggle('off',!VOICE.on);$('#spkHead')&&$('#spkHead').classList.toggle('off',!VOICE.on)}
 
 /* ================= GAME LOGIC ================= */
@@ -1150,7 +1150,7 @@ function bullAdd(d){const m=S.match,b=m.bull,R=b.rounds[b.rounds.length-1],p=bul
   const win=R.throws.filter((t,i)=>exact?sc[i]-best<=0.5:sc[i]===best).map(t=>t.p);
   if(win.length===1){const w=win[0];m.first=w;m.leg.starter=w;m.bullDone={bull:b,winner:w};m.bull=null;
     say(`${m.players[w].name} wins the bull-off and throws first. Game on!`,{rate:.95});toast(`${m.players[w].name} throws first`,'ton');
-    try{tvEvent({type:'bull',name:m.players[w].name})}catch(e){}if(cam.on&&cam.auto)cam.awaitRemoval=true}
+    try{tvEvent({type:'bull',name:m.players[w].name})}catch{}if(cam.on&&cam.auto)cam.awaitRemoval=true}
   else{b.rounds.push({active:win,throws:[]});say(`Tie! ${win.map(i=>m.players[i].name).join(' and ')}, throw again. ${m.players[win[0]].name} first.`)}
   persistGame();renderPlay()}
 function bullUndo(){const m=S.match,b=m.bull;let R=b.rounds[b.rounds.length-1];if(!R.throws.length&&b.rounds.length>1){b.rounds.pop();R=b.rounds[b.rounds.length-1]}R.throws.pop();cam.awaitRemoval=false;persistGame();renderPlay()}
@@ -1279,7 +1279,7 @@ function killerAdd(d){const km=S.killer;if(km.over)return;let st=kDerive(km);
     else if(fx==='SELF OUT'){say(`Oh no! ${km.players[p]} has killed themselves!`);toast(km.players[p]+' is OUT','bust')}
     else if(fx.startsWith('SELF')){say(`Careful! ${km.players[p]} loses a life.`);toast('Own number! −1 life','bust')}
     else if(fx.startsWith('-')){const v=fx.replace(/^-\d+ /,'');say(`${v} loses a life.`)}}
-  if(st.winner!=null){km.over=true;km.winner=st.winner;try{killerRecord(km)}catch(e){}say(`Game shot! ${km.players[st.winner]} wins!`,{rate:.95});renderPlay();killerModal();return}
+  if(st.winner!=null){km.over=true;km.winner=st.winner;try{killerRecord(km)}catch{}say(`Game shot! ${km.players[st.winner]} wins!`,{rate:.95});renderPlay();killerModal();return}
   if(t.done&&cam.on&&cam.auto&&!cam.showLast)cam.awaitRemoval=true;
   if(t.done){const q=st.cur;say(`${km.players[q]}${st.killer[q]?', killer':''}.`)}
   renderPlay()}
@@ -1296,7 +1296,7 @@ function killerReplace(i,d){const km=S.killer,v=killerVisit();if(!v.turn||i>=v.d
   // drop any darts thrown after the game ended or the thrower knocked themselves out
   const full=t.darts.slice();let keep=full.length;for(let j=0;j<full.length-1;j++){t.darts=full.slice(0,j+1);const s=kDerive(km);if(s.winner!=null||s.out[t.p]){keep=j+1;break}}
   t.darts=full.slice(0,keep);if(km.over)gamesDrop(km.id);km.over=false;km.winner=null;const st=kDerive(km);
-  if(st.winner!=null){km.over=true;km.winner=st.winner;try{killerRecord(km)}catch(e){}renderPlay();killerModal();return}renderPlay()}
+  if(st.winner!=null){km.over=true;km.winner=st.winner;try{killerRecord(km)}catch{}renderPlay();killerModal();return}renderPlay()}
 function renderKiller(){const km=S.killer,st=kDerive(km),n=km.players.length,board=$('#board');
   $('#playTitle').innerHTML=`Killer<small>${km.lives} LIVES · ${km.pts} TO KILL</small>`;
   board.className='board kboard'+(n>4?' kmany':'');
@@ -1376,7 +1376,7 @@ function partyAdd(d){const pm=S.party;if(pm.over)return;let s=pDerive(pm);let t=
     else if(pm.type==='shanghai'){if(q===0&&pm.players.length>0&&!s.open)say(`Round ${words(s.round)}. ${qn}.`);else say(`${qn}.`)}
     else say(`${qn}.`)}
   renderPlay()}
-function partyEnd(s){const pm=S.party;pm.over=true;pm.winner=s.winners;const w=s.winners;try{partyRecord(pm)}catch(e){}if(pm.ko&&w.length===1)koResult(pm.ko,pm.players[w[0]],pm.players.map((_,i)=>pm.type==='cricket'&&pm.o.score==='none'?CRK.filter(x=>(s.marks[i][x]||0)>=3).length:s.score[i]));
+function partyEnd(s){const pm=S.party;pm.over=true;pm.winner=s.winners;const w=s.winners;try{partyRecord(pm)}catch{}if(pm.ko&&w.length===1)koResult(pm.ko,pm.players[w[0]],pm.players.map((_,i)=>pm.type==='cricket'&&pm.o.score==='none'?CRK.filter(x=>(s.marks[i][x]||0)>=3).length:s.score[i]));
   say(w.length>1?`It's a tie between ${w.map(i=>pm.players[i]).join(' and ')}!`:pm.players.length===1?`Well done ${pm.players[w[0]]}!`:`Game shot! ${pm.players[w[0]]} wins!`,{rate:.95});renderPlay();partyModal()}
 function partyUndo(){const pm=S.party;S.edit=null;if(pm.over)partyUnend(pm);pm.over=false;pm.winner=null;hideModal();const tr=pm.turns,last=tr[tr.length-1];
   if(last){last.darts.pop();if(!last.darts.length)tr.pop()}cam.awaitRemoval=false;renderPlay()}
@@ -1432,7 +1432,7 @@ function input(d,src){hideCC();
   if(S.edit!=null){const i=S.edit;S.edit=null;replaceDart(i,d);return}
   rlog('input',{src:src||'key',label:d.label,x:d.a?null:d.x,y:d.a?null:d.y});
   if(src!=='cam'&&cam.on){cam.awaitRemoval=false;if(cam.prev)cam.ref=cam.prev}
-  addDart(d);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+  addDart(d);try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
 function addDart(d){cam.showLast=false;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
 const nextFor=()=>S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext();
 const undo=()=>{hideCC();rlog('undo');S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
@@ -1497,14 +1497,14 @@ function micHandle(alts){for(const a of alts){const r=micParse(a);if(r.cmd==='un
     if(r.darts&&r.darts.length){const ds=r.darts.slice(0,3);heard(ds.map(d=>d.label).join('  '));for(const d of ds)addDart(d);if(r.cmd==='next')nextFor();return}
     if(r.cmd==='next'){heard('Next');nextFor();return}}
   heard(`Didn't catch that: "${alts[0]}"`,1)}
-function micStart(){if(!SRX||MIC.on)return;let rec;try{rec=new SRX()}catch(e){toast('Voice scoring is not available here','bust');return}
+function micStart(){if(!SRX||MIC.on)return;let rec;try{rec=new SRX()}catch{toast('Voice scoring is not available here','bust');return}
   MIC.rec=rec;MIC.on=true;rec.lang='en-GB';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=4;
   rec.onresult=e=>{if(SAY.cur||Date.now()-(SAY.lastEnd||0)<500)return;// don't score the caller's own voice
     for(let i=e.resultIndex;i<e.results.length;i++){const R=e.results[i];if(!R.isFinal)continue;const alts=[];for(let k=0;k<R.length;k++)alts.push(R[k].transcript);if(alts.join('').trim())micHandle(alts)}};
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){MIC.want=false;store.set('oche.mic',false);micStop();toast('Microphone blocked. In Safari tap aA → Website Settings → Microphone → Allow','bust',4500)}};
-  rec.onend=()=>{if(MIC.on&&MIC.rec===rec){setTimeout(()=>{if(MIC.on&&MIC.rec===rec)try{rec.start()}catch(e){}},250)}};
-  try{rec.start()}catch(e){}micUI()}
-function micStop(){MIC.on=false;const r=MIC.rec;MIC.rec=null;try{r&&r.stop()}catch(e){}micUI()}
+  rec.onend=()=>{if(MIC.on&&MIC.rec===rec){setTimeout(()=>{if(MIC.on&&MIC.rec===rec)try{rec.start()}catch{}},250)}};
+  try{rec.start()}catch{}micUI()}
+function micStop(){MIC.on=false;const r=MIC.rec;MIC.rec=null;try{r&&r.stop()}catch{}micUI()}
 function micUI(){const b=$('#micBtn');if(!b)return;b.classList.toggle('hidden',!SRX);b.classList.toggle('on',MIC.on)}
 $('#micBtn').onclick=()=>{if(MIC.on){micStop();MIC.want=false;toast('Voice scoring off')}else{MIC.want=true;micStart();toast('Listening: say "treble twenty", "double top", "sixty", "next" or "undo"','',3500)}store.set('oche.mic',MIC.want)};
 micUI();
@@ -1559,7 +1559,7 @@ $('#inMode').onclick=e=>{const b=e.target.closest('button');const t=b&&b.dataset
   let h=`<div class="kr top"><button class="k x" data-n="0" data-m="0">Miss</button><button class="k s" data-n="25" data-m="1">25</button><button class="k d" data-n="25" data-m="2">Bull</button></div>`;
   const bands=[[1,'s','b1','Singles','×1'],[2,'d','b2','Doubles','×2'],[3,'t','b3','Trebles','×3']];
   for(const[m,c,b,lab,x]of bands){h+=`<div class="kband ${b}">${lab} <i>${x}</i></div>`;
-    for(const row of [top,bot])h+=`<div class="kr">`+row.map(n=>`<button class="k ${c}" data-n="${n}" data-m="${m}">${n}</button>`).join('')+`</div>`}
+    for(const row of [top,bot])h+=`<div class="kr">`+row.map(n=>`<button class="k ${c}" data-n="${n}" data-m="${m}" aria-label="${['','Single','Double','Treble'][m]} ${n}">${n}</button>`).join('')+`</div>`}
   $('#kp').innerHTML=h})();
 $('#kp').addEventListener('click',e=>{const b=e.target.closest('.k');if(!b)return;b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),120);input(mkDart(+b.dataset.n,+b.dataset.m))});
 
@@ -1577,7 +1577,7 @@ $('#zoomToggle').onclick=()=>{S.zoom=!S.zoom;S.vb=null;store.set('oche.zoom',S.z
 /* ================= TV SCOREBOARD =================
    The scorer posts a copy of its scoreboard after every change; a second window opened with ?tv=1 shows it big.
    BroadcastChannel carries it live; a copy in storage lets a freshly opened TV window catch up straight away. */
-const TVCH=(()=>{try{return new BroadcastChannel('jimsbar-tv')}catch(e){return null}})();
+const TVCH=(()=>{try{return new BroadcastChannel('jimsbar-tv')}catch{return null}})();
 let tvTimer=0;
 function tvLive(){return !TVM&&(!$('#play').classList.contains('hidden')||!$('#ko').classList.contains('hidden'))}
 /* structured X01 state for the TV's broadcast view: scoreboard, checkout route, the visit's darts on a board */
@@ -1600,28 +1600,28 @@ function tvMatchStats(m){const legs=[...m.legs,m.leg];
     for(const leg of legs){const r=legRecord(m,leg,p,null);nd+=r.nd;sc+=r.scored;b180+=r.b[180];b140+=r.b[140];b100+=r.b[100];dA+=r.dAtt;dH+=r.dHit;if(r.co)hi=Math.max(hi,r.co)}
     const lr=legRecord(m,m.leg,p,null);
     return{name:pl.name,avg:nd?Math.round(sc/nd*30)/10:0,legAvg:lr.nd?Math.round(lr.scored/lr.nd*30)/10:0,b180,b140,b100,co:dA?Math.round(dH/dA*100):null,coTxt:dA?`${dH}/${dA}`:'',hi,legDarts:lr.nd,legs:(pl.legsTotal||0)+(m.pending&&m.pending.p===p?1:0),sets:pl.sets||0}})}
-function tvEvent(o){if(!tvLive())return;const d=Object.assign({k:'ev',id:Date.now()+Math.random(),t:Date.now()},o);tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch(e){}try{localStorage.setItem('oche.tvcall',JSON.stringify(d))}catch(e){}}
+function tvEvent(o){if(!tvLive())return;const d=Object.assign({k:'ev',id:Date.now()+Math.random(),t:Date.now()},o);tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tvcall',JSON.stringify(d))}catch{}}
 function tvVisitEvent(m,t){try{if(!t||!t.done)return;const s=turnSum(t),name=m.players[t.p].name;
   if(t.checkout){const o=legOutcome(m,t.p);tvEvent({type:'gameshot',level:o.matchWon?'match':o.setWon?'set':'leg',name,value:s,darts:t.darts.map(d=>d.label),
       stats:tvMatchStats(m),title:o.matchWon?'Match statistics':o.setWon?`After set ${m.setNo||1}`:`After leg ${m.legs.length+1}`,sets:SETS(m)})}
   else if(t.bust)tvEvent({type:'bust',name});
   else if(s===180)tvEvent({type:'180',name});
-  else if(s>=100)tvEvent({type:'ton',name,value:s})}catch(e){}}
+  else if(s>=100)tvEvent({type:'ton',name,value:s})}catch{}}
 function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:false};
   if(!$('#ko').classList.contains('hidden')&&KO)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:'Knockout',ko:{html:koHTML(KO,true),champ:KO.champ||''}};
   let title=$('#playTitle').innerHTML;if(S.mode==='party'&&S.party)title=PNAME[S.party.type];
   let win='',sub='';if(!$('#modal').classList.contains('hidden')){const sm=$('#mbox .mhead small'),h=$('#mbox .mhead h3');
     if(sm&&h&&/winner|tie|game shot|match over/i.test(sm.textContent)){win=h.textContent.replace('🏆','').trim();sub=sm.textContent}}
   return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title,bcls:$('#board').className,board:$('#board').innerHTML,strip:$('#strip').innerHTML,win,sub,x:S.mode==='game'&&S.match?tvX01(S.match):null}}
-function tvPost(){tvTimer=0;if(TVM)return;const d=tvSnap();tvNetSend(d);try{TVCH&&TVCH.postMessage(d)}catch(e){}try{localStorage.setItem('oche.tv',JSON.stringify(d))}catch(e){}}
+function tvPost(){tvTimer=0;if(TVM)return;const d=tvSnap();tvNetSend(d);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tv',JSON.stringify(d))}catch{}}
 function tvSoon(){if(!TVM&&!tvTimer)tvTimer=setTimeout(tvPost,60)}
-function tvCallPost(text,o={},speak=false){if(!tvLive()||!text)return;const d={k:'call',id:Date.now()+Math.random(),t:Date.now(),text:String(text),dart:!!o.dart,rate:o.rate||0,pitch:o.pitch||0,speak:!!speak,vol:VOICE.vol};tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch(e){}try{localStorage.setItem('oche.tvcall',JSON.stringify(d))}catch(e){}}
+function tvCallPost(text,o={},speak=false){if(!tvLive()||!text)return;const d={k:'call',id:Date.now()+Math.random(),t:Date.now(),text:String(text),dart:!!o.dart,rate:o.rate||0,pitch:o.pitch||0,speak:!!speak,vol:VOICE.vol};tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tvcall',JSON.stringify(d))}catch{}}
 if(!TVM){const mo=new MutationObserver(tvSoon);['#board','#strip','#playTitle','#mbox'].forEach(q=>mo.observe($(q),{childList:true,subtree:true,characterData:true,attributes:true}));
   ['#play','#modal'].forEach(q=>mo.observe($(q),{attributes:true,attributeFilter:['class']}));
   if(TVCH)TVCH.addEventListener('message',e=>{if(e.data&&e.data.k==='hello')tvPost()})}
 /* ---- across devices: a tiny MQTT-over-WebSocket client and two free public relays. The scorer publishes the latest
    scoreboard (kept by the relay, so a TV that joins late gets it at once) under a random 6-digit code; the TV subscribes. ---- */
-const RELAY_URLS=(()=>{try{const o=JSON.parse(localStorage.getItem('oche.relays'));if(Array.isArray(o)&&o.length)return o}catch(e){}return['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io/mqtt']})();
+const RELAY_URLS=(()=>{try{const o=JSON.parse(localStorage.getItem('oche.relays'));if(Array.isArray(o)&&o.length)return o}catch{}return['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io/mqtt']})();
 const TV_TOPIC='jimsbar-tv/';
 const mqEnc=s=>new TextEncoder().encode(s),mqDec=b=>new TextDecoder().decode(b);
 function mqStr(s){const b=mqEnc(s),u=new Uint8Array(b.length+2);u[0]=b.length>>8;u[1]=b.length&255;u.set(b,2);return u}
@@ -1629,13 +1629,13 @@ function mqCat(...a){let n=0;a.forEach(x=>n+=x.length);const u=new Uint8Array(n)
 function mqPacket(h,body){const len=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;len.push(d)}while(n>0);return mqCat(Uint8Array.of(h,...len),body)}
 class Relay{
   constructor(url,onMsg,onState){this.url=url;this.onMsg=onMsg;this.onState=onState;this.subs=new Set();this.pending=new Map();this.pid=1;this.ok=false;this.wait=0;this.rx=0;this.open()}
-  open(){if(this.dead||this.ws)return;let ws;try{ws=new WebSocket(this.url,'mqtt')}catch(e){this.retry();return}
+  open(){if(this.dead||this.ws)return;let ws;try{ws=new WebSocket(this.url,'mqtt')}catch{this.retry();return}
     this.ws=ws;ws.binaryType='arraybuffer';this.buf=new Uint8Array(0);this.ok=false;
     const to=setTimeout(()=>{if(this.ws===ws&&!this.ok)this.drop()},9000);
     ws.onopen=()=>{const id='jb'+Math.random().toString(36).slice(2,12);ws.send(mqPacket(0x10,mqCat(mqStr('MQTT'),Uint8Array.of(4,2,0,45),mqStr(id))))};
     ws.onmessage=e=>{if(this.ws===ws)this.data(new Uint8Array(e.data))};
     ws.onclose=ws.onerror=()=>{clearTimeout(to);if(this.ws===ws)this.drop()}}
-  drop(){const ws=this.ws;this.ws=null;this.ok=false;clearInterval(this.ping);try{ws&&ws.close()}catch(e){}this.onState&&this.onState();this.retry()}
+  drop(){const ws=this.ws;this.ws=null;this.ok=false;clearInterval(this.ping);try{ws&&ws.close()}catch{}this.onState&&this.onState();this.retry()}
   retry(){if(this.dead)return;clearTimeout(this.rt);this.wait=Math.min(this.wait?this.wait*2:1000,30000);this.rt=setTimeout(()=>this.open(),this.wait)}
   kick(){if(this.dead)return;if(!this.ws){clearTimeout(this.rt);this.wait=0;this.open();return}
     if(this.ok){const t0=Date.now();this.send(Uint8Array.of(0xC0,0));setTimeout(()=>{if(this.ok&&this.rx<t0)this.drop()},4000)}}
@@ -1647,18 +1647,18 @@ class Relay{
       this.ok=true;this.wait=0;this.subs.forEach(t=>this.sendSub(t));clearInterval(this.ping);
       this.ping=setInterval(()=>{if(Date.now()-this.rx>70000)this.drop();else this.send(Uint8Array.of(0xC0,0))},25000);
       this.pending.forEach(pk=>this.send(pk));this.pending.clear();this.onState&&this.onState()}
-    else if(type===3){const tl=(b[0]<<8)|b[1];let p=2+tl;if((flags>>1)&3)p+=2;try{this.onMsg(mqDec(b.subarray(2,2+tl)),mqDec(b.subarray(p)))}catch(e){}}}
+    else if(type===3){const tl=(b[0]<<8)|b[1];let p=2+tl;if((flags>>1)&3)p+=2;try{this.onMsg(mqDec(b.subarray(2,2+tl)),mqDec(b.subarray(p)))}catch{}}}
   sub(t){this.subs.add(t);if(this.ok)this.sendSub(t)}
   sendSub(t){const id=(this.pid=(this.pid%65535)+1);this.send(mqPacket(0x82,mqCat(Uint8Array.of(id>>8,id&255),mqStr(t),Uint8Array.of(0))))}
   pub(t,payload,retain,keep){const pk=mqPacket(0x30|(retain?1:0),mqCat(mqStr(t),mqEnc(payload)));if(this.ok)this.send(pk);else if(keep)this.pending.set(t,pk)}
-  send(u){try{this.ws.send(u)}catch(e){}}
-  close(){this.dead=true;clearTimeout(this.rt);clearInterval(this.ping);try{this.ws&&this.ws.close()}catch(e){}this.ws=null;this.ok=false}
+  send(u){try{this.ws.send(u)}catch{}}
+  close(){this.dead=true;clearTimeout(this.rt);clearInterval(this.ping);try{this.ws&&this.ws.close()}catch{}this.ws=null;this.ok=false}
 }
 const TVNET={code:TVM?'':store.get('oche.tvcode',''),relays:[]};
 function tvVoiceOK(){const st=TVNET.tvStat;return!!(TVNET.code&&tvNetUp()&&st&&st.speech&&st.ready&&Date.now()-st.t<180000)}
 function tvVoiceText(){const st=TVNET.tvStat;if(!TVNET.code)return'';if(!st||Date.now()-st.t>180000)return'TV voice: waiting to hear from the TV (is the TV page open?)';if(!st.speech)return"TV voice: this TV's browser didn't make a sound"+(st.why?' ('+st.why+')':'')+', so the caller stays on this device';if(!st.ready)return'TV voice: press OK on the TV remote once to turn its sound on';return'TV voice: ready'}
 function tvNetUp(){return TVNET.relays.some(r=>r.ok)}
-function tvNetStart(){tvNetStop();if(TVM||!TVNET.code||!('WebSocket' in window))return tvNetState();TVNET.tvStat=null;TVNET.relays=RELAY_URLS.map(u=>{const rl=new Relay(u,(t,p)=>{if(t===TV_TOPIC+TVNET.code+'/s'){try{TVNET.tvStat=JSON.parse(p);tvNetState()}catch(e){}}},tvNetState);rl.sub(TV_TOPIC+TVNET.code+'/s');return rl});tvNetState();tvPost()}
+function tvNetStart(){tvNetStop();if(TVM||!TVNET.code||!('WebSocket' in window))return tvNetState();TVNET.tvStat=null;TVNET.relays=RELAY_URLS.map(u=>{const rl=new Relay(u,(t,p)=>{if(t===TV_TOPIC+TVNET.code+'/s'){try{TVNET.tvStat=JSON.parse(p);tvNetState()}catch{}}},tvNetState);rl.sub(TV_TOPIC+TVNET.code+'/s');return rl});tvNetState();tvPost()}
 function tvNetStop(){TVNET.relays.forEach(r=>r.close());TVNET.relays=[]}
 function tvNetSend(d,call){if(!TVNET.code)return;const t=TV_TOPIC+TVNET.code+(call?'/c':''),j=JSON.stringify(d);TVNET.relays.forEach(r=>r.pub(t,j,!call,!call))}
 function tvNetState(){const dot=$('#tvDot');if(dot){dot.className='tvdot'+(TVNET.code?(tvNetUp()?' on':' wait'):'')}
@@ -1691,7 +1691,7 @@ $('#tvBtn').onclick=tvPair;
 addEventListener('online',()=>TVNET.relays.forEach(r=>r.kick()));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){TVNET.relays.forEach(r=>r.kick());setTimeout(tvPost,300)}});
 // opened from the TV's QR code (index.html?link=123456): link to that TV straight away
-{const LQ=/[?&]link=(\d{6})/.exec(location.search);if(LQ&&!TVM){TVNET.code=LQ[1];store.set('oche.tvcode',LQ[1]);try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>toast('Linked to TV '+LQ[1]+' · start a game and it appears on the TV','ton',4000),1200)}}
+{const LQ=/[?&]link=(\d{6})/.exec(location.search);if(LQ&&!TVM){TVNET.code=LQ[1];store.set('oche.tvcode',LQ[1]);try{history.replaceState(null,'',location.pathname)}catch{}setTimeout(()=>toast('Linked to TV '+LQ[1]+' · start a game and it appears on the TV','ton',4000),1200)}}
 if(!TVM)setTimeout(tvNetStart,800);
 // ---- the TV window itself ----
 const TVS={t:0,seen:new Set(),calls:[],callT:0,mouseT:0,relays:[],code:''};
@@ -1700,19 +1700,19 @@ function tvBoot(){$('#tv').classList.remove('hidden');$('#tv').classList.add('id
   let code=q.length===6?q:store.get('oche.tvmycode','');if(!/^\d{6}$/.test(code))code=String(Math.floor(100000+Math.random()*900000));
   if(q.length!==6)store.set('oche.tvmycode',code);TVS.code=code;$('#tvCodeBig').textContent=code.slice(0,3)+' '+code.slice(3);
   const st=()=>{const up=TVS.relays.some(r=>r.ok);const el=$('#tvNet');el.textContent=`TV ${code} · `+(up?'online':navigator.onLine===false?'no internet':'connecting…');el.classList.toggle('bad',!up&&TVS.relays.length>0&&Date.now()-TVS.boot>8000)};setInterval(st,5000);TVS.boot=Date.now();
-  if('WebSocket' in window){TVS.relays=RELAY_URLS.map(u=>{const r=new Relay(u,(t,p)=>{try{tvGot(JSON.parse(p))}catch(e){}},st);r.sub(TV_TOPIC+code);r.sub(TV_TOPIC+code+'/c');return r})}
+  if('WebSocket' in window){TVS.relays=RELAY_URLS.map(u=>{const r=new Relay(u,(t,p)=>{try{tvGot(JSON.parse(p))}catch{}},st);r.sub(TV_TOPIC+code);r.sub(TV_TOPIC+code+'/c');return r})}
   st();addEventListener('online',()=>TVS.relays.forEach(r=>r.kick()));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){TVS.relays.forEach(r=>r.kick());wake(true)}});
   addEventListener('resize',tvFit);
   if(TVCH)TVCH.addEventListener('message',e=>tvGot(e.data));
-  addEventListener('storage',e=>{if(e.key==='oche.tv'||e.key==='oche.tvcall'){try{tvGot(JSON.parse(e.newValue))}catch(x){}}
-    else if(e.key&&/\.theme$/.test(e.key)){try{document.documentElement.dataset.theme=JSON.parse(e.newValue)}catch(x){}}});
-  try{const d=JSON.parse(localStorage.getItem('oche.tv'));if(d&&Date.now()-d.t<6*36e5)tvGot(d)}catch(e){}
-  try{TVCH&&TVCH.postMessage({k:'hello'})}catch(e){}
-  $('#tvFull').onclick=()=>{const el=document.documentElement;try{document.fullscreenElement?document.exitFullscreen():(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
+  addEventListener('storage',e=>{if(e.key==='oche.tv'||e.key==='oche.tvcall'){try{tvGot(JSON.parse(e.newValue))}catch{}}
+    else if(e.key&&/\.theme$/.test(e.key)){try{document.documentElement.dataset.theme=JSON.parse(e.newValue)}catch{}}});
+  try{const d=JSON.parse(localStorage.getItem('oche.tv'));if(d&&Date.now()-d.t<6*36e5)tvGot(d)}catch{}
+  try{TVCH&&TVCH.postMessage({k:'hello'})}catch{}
+  $('#tvFull').onclick=()=>{const el=document.documentElement;try{document.fullscreenElement?document.exitFullscreen():(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch{}};
   addEventListener('mousemove',()=>{$('#tv').classList.add('mouse');clearTimeout(TVS.mouseT);TVS.mouseT=setTimeout(()=>$('#tv').classList.remove('mouse'),2500)});
   document.title="Jim's Bar · TV scoreboard";
-  try{document.fonts&&document.fonts.ready.then(tvFit)}catch(e){}}
+  try{document.fonts&&document.fonts.ready.then(tvFit)}catch{}}
 function tvGot(d){if(!d||!d.id||TVS.seen.has(d.id))return;TVS.seen.add(d.id);if(TVS.seen.size>200)TVS.seen=new Set([...TVS.seen].slice(-100));
   if(d.k==='call'){if(Date.now()-d.t<8000)tvCall(d.text);return}
   if(d.k!=='snap'||d.t<TVS.t)return;TVS.t=d.t;if(d.live&&Date.now()-d.t>6*36e5)d={k:'snap',live:false};
@@ -1742,7 +1742,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='2.9.1',APP_DATE='28 Nov 2026';
+const APP_VERSION='2.9.2',APP_DATE='3 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -1750,7 +1750,7 @@ function updShow(){const b=$('#updbar');if(!b||!updVer)return;const playing=!$('
   b.innerHTML=`<b>New version ${esc(updVer)} available</b><span>Tap to update${S.match&&!S.match.over||S.killer&&!S.killer.over||S.party&&!S.party.over?' · your game is saved':''}</span>`;b.hidden=playing}
 async function checkUpdate(){if(!/^https?:/.test(location.protocol)||updVer)return;if(Date.now()-updLast<60000)return;updLast=Date.now();
   try{const r=await fetch(location.pathname.replace(/[^\/]*$/,'')+'version.json?c='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
-    if(j&&j.version&&verNewer(j.version,APP_VERSION)){updVer=String(j.version);updShow()}}catch(e){}}
+    if(j&&j.version&&verNewer(j.version,APP_VERSION)){updVer=String(j.version);updShow()}}catch{}}
 $('#updbar').onclick=()=>{$('#updbar').innerHTML='<b>Updating…</b>';location.replace(location.pathname+'?v='+encodeURIComponent(updVer||Date.now()))};
 $('#appVer').textContent=`Version ${APP_VERSION} · ${APP_DATE}`;
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60000);
@@ -1990,7 +1990,7 @@ function aggLegs(L){const a={n:L.length,nd:0,sc:0,f9s:0,f9d:0,dAtt:0,dHit:0,won:
 // ---- back up / restore stats as a file ----
 async function saveFile(name,text,type){const f=new File([text],name,{type});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}
-  try{const a=document.createElement('a'),url=URL.createObjectURL(f);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Saved to Downloads');return true}catch(e){toast("Couldn't save here",'bust');return false}}
+  try{const a=document.createElement('a'),url=URL.createObjectURL(f);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Saved to Downloads');return true}catch{toast("Couldn't save here",'bust');return false}}
 function doBackup(){const d=new Date(),pad=n=>String(n).padStart(2,'0'),name=`jimsbar-stats-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
   return saveFile(name,JSON.stringify({app:'jimsbar',v:1,saved:d.toISOString(),legs:DATA.legs,prac:DATA.prac,matches:DATA.matches,games:DATA.games,kos:DATA.kos,alias:DATA.alias}),'application/json').then(ok=>{if(ok){BK.last=Date.now();BK.n=bkCount();BK.snooze=0;store.set('oche.bk',BK);bkCheck()}return ok})}
 $('#stBackup').onclick=()=>doBackup();
@@ -1999,7 +1999,7 @@ const BK_DAY=864e5,BK_EVERY=30*BK_DAY,BK_SNOOZE=7*BK_DAY,BK_MIN=5;
 function bkCount(){return DATA.legs.length+DATA.prac.length+(DATA.games||[]).length}
 const BK=store.get('oche.bk',null)||{last:0,since:Date.now(),n:bkCount(),snooze:0};if(!store.get('oche.bk',null))store.set('oche.bk',BK);
 function bkDue(now=Date.now()){const from=Math.max(BK.last||0,BK.since||0);return bkCount()-(BK.n||0)>=BK_MIN&&now-from>=BK_EVERY&&now>=(BK.snooze||0)}
-function bkCheck(){try{if(S.home==='settings')renderSettings()}catch(e){}const el=$('#bkNudge');if(!el)return;const due=bkDue();el.classList.toggle('hidden',!due);
+function bkCheck(){try{if(S.home==='settings')renderSettings()}catch{}const el=$('#bkNudge');if(!el)return;const due=bkDue();el.classList.toggle('hidden',!due);
   if(due){const days=Math.round((Date.now()-Math.max(BK.last||0,BK.since||0))/BK_DAY),nw=bkCount()-(BK.n||0);
     $('#bkNudgeWhy').textContent=(BK.last?`Last backup ${days} days ago`:`No backup yet`)+` · ${nw} new game${nw===1?'':'s'} since. A copy in Files keeps your stats safe if this device is lost or reset.`}}
 $('#bkNow').onclick=()=>doBackup();
@@ -2018,7 +2018,7 @@ $('#stFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';i
     if(Array.isArray(j.kos)){const ki=new Set(DATA.kos.map(x=>x.id));for(const r of j.kos)if(r&&r.id&&!ki.has(r.id)){DATA.kos.push(r);ki.add(r.id)}}
     DATA.legs.sort((a,b)=>(a.date||0)-(b.date||0));DATA.prac.sort((a,b)=>(a.date||0)-(b.date||0));saveData();S.st.player=null;renderStats();renderHome();
     toast(nl+np+ng?`Restored ${nl} leg${nl===1?'':'s'}, ${np} practice session${np===1?'':'s'}${ng?` and ${ng} other game result${ng===1?'':'s'}`:''}`:'Nothing new in that backup','',3500)}
-  catch(err){toast("That file isn't a Jim's Bar stats backup",'bust',3000)}};
+  catch{toast("That file isn't a Jim's Bar stats backup",'bust',3000)}};
 function renderStats(){const names=stPlayers(),st=S.st;
   if(!st.player||!names.includes(st.player))st.player=names[0]||null;
   $('#stPlayer').innerHTML=names.length?names.map(n=>`<option ${n===st.player?'selected':''}>${esc(n)}</option>`).join(''):'<option>No stats yet</option>';
@@ -2116,7 +2116,7 @@ function calGet(k){// this camera's saved value; the first camera used inherits 
 // browsers may give the same camera a new id (e.g. after site data is cleared): find its calibration by name
 function camMigrate(label){if(!label||!cam.devId)return;const map=store.get('oche.camlabels',{}),id=cam.devId;
   if(store.get('oche.calpts@'+id,null)==null){const old=Object.keys(map).find(k=>k!==id&&map[k]===label&&store.get('oche.calpts@'+k,null)!=null);
-    if(old){try{Object.keys(localStorage).filter(k=>k.endsWith('@'+old)).forEach(k=>{const nk=k.slice(0,-old.length)+id;if(localStorage.getItem(nk)==null)localStorage.setItem(nk,localStorage.getItem(k))})}catch(e){}}}
+    if(old){try{Object.keys(localStorage).filter(k=>k.endsWith('@'+old)).forEach(k=>{const nk=k.slice(0,-old.length)+id;if(localStorage.getItem(nk)==null)localStorage.setItem(nk,localStorage.getItem(k))})}catch{}}}
   map[id]=label;store.set('oche.camlabels',map)}
 function loadPts(){const p=calGet('oche.calpts');if(!p||!p.length)return null;return p.map((q,k)=>Array.isArray(q)?{u:q[0],v:q[1],i:k}:q)}
 const cam={devId:store.get('oche.camdev',null),on:false,stream:null,H:null,pts:null,Hinv:null,calib:[],stage:null,view:'none',drag:-1,
@@ -2178,7 +2178,7 @@ function snapToBoard(){try{if(!vid.videoWidth||cam.calib.length<4)return null;co
   // move the 9 dots to where the rings really are, so everything else (drag to adjust, saving) works as before
   const g=[1+p[0],p[1],p[2]*10,p[3],1+p[4],p[5]*10,p[6]/1000,p[7]/1000,1],M=mul3(g,H0),Mi=inv3(M),k=k0+p[8];
   cam.calib=cam.calib.map(q=>{const[x,y]=calDst(q.i),[uu,vv]=applyH(Mi,x,y),[u,v]=disK(uu,vv,k);return{...q,u,v}});fitMemo={};
-  return{ok:true,c0,c1:R1.f}}catch(e){return null}}
+  return{ok:true,c0,c1:R1.f}}catch{return null}}
 // nudge the whole grid: a touch bigger/smaller or turned, about the bull
 function nudgeGrid(ds,dt){const F=fitCal(cam.calib);if(!F.H)return;const s=1+ds,t=dt*Math.PI/180,c=Math.cos(t)/s,sn=Math.sin(t)/s;
   const G=[c,-sn,0,sn,c,0,0,0,1],M=mul3(G,F.H),Mi=inv3(M);cam.calib=cam.calib.map(q=>{const[x,y]=calDst(q.i),[uu,vv]=applyH(Mi,x,y),[u,v]=disK(uu,vv,F.k);return{...q,u,v}});fitMemo={};cam.snapMsg='';renderCF()}
@@ -2271,7 +2271,7 @@ function computePose(){try{const Hi=cam.Hinv;if(!Hi)return null;const ar=vid.vid
   r1=r1.map(x=>x*l);r2=r2.map(x=>x*l);t=t.map(x=>x*l);if(t[2]<0){r1=r1.map(x=>-x);r2=r2.map(x=>-x);t=t.map(x=>-x)}
   let r3=[r1[1]*r2[2]-r1[2]*r2[1],r1[2]*r2[0]-r1[0]*r2[2],r1[0]*r2[1]-r1[1]*r2[0]];
   const camZ=-(r3[0]*t[0]+r3[1]*t[1]+r3[2]*t[2]);if(camZ<0)r3=r3.map(x=>-x);// the darts stick out towards the camera's side
-  return{f,r1,r2,r3,t,ar}}catch(e){return null}}
+  return{f,r1,r2,r3,t,ar}}catch{return null}}
 function poseUV(x,y,z){const p=cam.pose,X=p.r1[0]*x+p.r2[0]*y+p.r3[0]*z+p.t[0],Y=p.r1[1]*x+p.r2[1]*y+p.r3[1]*z+p.t[1],Z=p.r1[2]*x+p.r2[2]*y+p.r3[2]*z+p.t[2];
   return disK((p.f*X/Z)/p.ar+.5,p.f*Y/Z+.5,cam.k)}
 // unit direction (work-image pixels) from a dart's flight towards its tip, at board spot (x,y)
@@ -2448,19 +2448,19 @@ function offerCloseCall(d,x,y){if(!cam.close)return;if(S.mode==='game'&&(S.match
 // Records the camera video plus a log of what the app detected and every correction, so detection can be tuned on real footage.
 const REC={on:false,mr:null,chunks:[],t0:0,log:[],timer:null,snap:null,mime:'',file:null,dur:0,MAX:120};
 function rlog(type,o={}){if(REC.on)REC.log.push({t:+((performance.now()-REC.t0)/1000).toFixed(2),type,...o})}
-function snapJPG(){return new Promise(res=>{try{const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);c.toBlob(b=>res(b),'image/jpeg',.9)}catch(e){res(null)}})}
+function snapJPG(){return new Promise(res=>{try{const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);c.toBlob(b=>res(b),'image/jpeg',.9)}catch{res(null)}})}
 function recStart(){if(!cam.on||!cam.stream){toast('Start the camera first','bust');return}
   if(!window.MediaRecorder){toast("This browser can't record video",'bust');return}
-  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];REC.mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||'';
+  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];REC.mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch{return false}})||'';
   const opt={videoBitsPerSecond:2500000};if(REC.mime)opt.mimeType=REC.mime;
-  try{REC.mr=new MediaRecorder(cam.stream,opt)}catch(e){try{REC.mr=new MediaRecorder(cam.stream)}catch(e2){toast("Couldn't start recording",'bust');return}}
+  try{REC.mr=new MediaRecorder(cam.stream,opt)}catch{try{REC.mr=new MediaRecorder(cam.stream)}catch{toast("Couldn't start recording",'bust');return}}
   REC.chunks=[];REC.log=[];REC.file=null;REC.mr.ondataavailable=e=>{if(e.data&&e.data.size)REC.chunks.push(e.data)};REC.mr.onstop=recDone;
   REC.snap=snapJPG();REC.t0=performance.now();REC.on=true;REC.lastM=0;
-  try{REC.mr.start(1000)}catch(e){REC.on=false;toast("Couldn't start recording",'bust');return}
+  try{REC.mr.start(1000)}catch{REC.on=false;toast("Couldn't start recording",'bust');return}
   rlog('start',{mode:S.mode,visit:stripVisit().darts.map(d=>d.label)});
   REC.timer=setInterval(()=>{const s=(performance.now()-REC.t0)/1000;recUI(s);if(s>=REC.MAX)recStop()},500);recUI(0);say('Recording.');
   toast('Recording — play normally and correct any mistakes')}
-function recStop(){if(!REC.on)return;rlog('stop');REC.dur=(performance.now()-REC.t0)/1000;REC.on=false;clearInterval(REC.timer);recUI();try{REC.mr.stop()}catch(e){recDone()}}
+function recStop(){if(!REC.on)return;rlog('stop');REC.dur=(performance.now()-REC.t0)/1000;REC.on=false;clearInterval(REC.timer);recUI();try{REC.mr.stop()}catch{recDone()}}
 const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function recUI(s){['#cbRec','#cfRec'].forEach(q=>{const b=$(q);if(!b)return;b.classList.toggle('on',REC.on);b.textContent=REC.on?'■ '+fmtT(s||0):(q==='#cbRec'?'● Rec':'● Record test clip')})}
 // minimal ZIP (stored, no compression — the video is already compressed) so everything travels as one file
@@ -2477,7 +2477,7 @@ async function makeZip(files){const parts=[],cen=[];let off=0;const enc=new Text
   return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
 async function recDone(){const type=(REC.mr&&REC.mr.mimeType)||REC.mime||'video/mp4',ext=/webm/.test(type)?'webm':'mp4';
   const video=new Blob(REC.chunks,{type}),snap=await REC.snap;
-  const tr=cam.stream&&cam.stream.getVideoTracks()[0];let camInfo={};try{camInfo={label:tr.label,settings:tr.getSettings()}}catch(e){}
+  const tr=cam.stream&&cam.stream.getVideoTracks()[0];let camInfo={};try{camInfo={label:tr.label,settings:tr.getSettings()}}catch{}
   const meta={app:"Jim's Bar Darts Scorer",recorded:new Date().toISOString(),seconds:+REC.dur.toFixed(1),ua:navigator.userAgent,screen:[innerWidth,innerHeight],
     video:{w:vid.videoWidth,h:vid.videoHeight,type},camera:camInfo,
     calibration:{pts:cam.pts,H:cam.H,k:cam.k,corr:cam.corr,roi:cam.roi,work:[cam.W,cam.Hh],near:cam.near},learn:{on:LEARN.on,stat:LEARN.stat,samples:LEARN.s},
@@ -2494,7 +2494,7 @@ async function recDone(){const type=(REC.mr&&REC.mr.mimeType)||REC.mime||'video/
   $('#rcDrop').onclick=()=>{REC.file=null;hideModal()};
   $('#rcSave').onclick=async()=>{const f=REC.file;if(!f)return;
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});hideModal();return}}catch(e){if(e&&e.name==='AbortError')return}
-    try{const a=document.createElement('a'),url=URL.createObjectURL(f);a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Saved to Downloads')}catch(e){toast("Couldn't save here — open the app from its own web address",'bust')}}}
+    try{const a=document.createElement('a'),url=URL.createObjectURL(f);a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Saved to Downloads')}catch{toast("Couldn't save here — open the app from its own web address",'bust')}}}
 function recHelp(){$('#mbox').innerHTML=`<div class="mhead"><small>Test clip</small><h3 class="ol">How it works</h3></div>
    <div class="mbody rechelp"><ol style="padding-left:20px;margin:0">
    <li>Play normally for up to 2 minutes (about 6–10 visits).</li>
@@ -2508,7 +2508,7 @@ const recToggle=()=>REC.on?recStop():recHelp();
 $('#cbRec').onclick=recToggle;$('#cfRec').onclick=recToggle;
 
 /* --- views: full screen (calibrate / teach / live) and a mini bar while playing --- */
-function placeVideo(where){const host=where==='full'?$('#cfStage'):$('#cthumb');if(vbox.parentElement!==host)host.insertBefore(vbox,host.firstChild);try{vid.play()}catch(e){}fitVideo()}
+function placeVideo(where){const host=where==='full'?$('#cfStage'):$('#cthumb');if(vbox.parentElement!==host)host.insertBefore(vbox,host.firstChild);try{vid.play()}catch{}fitVideo()}
 function fitVideo(){const host=vbox.parentElement;if(!host||!vid.videoWidth)return;const cw=host.clientWidth,ch=host.clientHeight,ar=vid.videoWidth/vid.videoHeight;
   let w=Math.min(cw,ch*ar),h=w/ar;w=Math.round(w)+'px';h=Math.round(h)+'px';if(vbox.style.width!==w||vbox.style.height!==h){vbox.style.width=w;vbox.style.height=h}}
 function openFull(stage){cam.view='full';cam.stage=stage;$('#camFull').classList.remove('hidden');placeVideo('full');renderCF()}
@@ -2606,7 +2606,7 @@ function updateCamUI(){const on=cam.on&&cam.view==='mini';$('#camBar').classList
   if(cam.view==='full')renderCFVisit();requestAnimationFrame(fitVideo)}
 function lockExposure(){try{const tr=cam.stream&&cam.stream.getVideoTracks()[0];if(!tr||!tr.getCapabilities)return;const c=tr.getCapabilities(),adv={};
   if(c.exposureMode&&c.exposureMode.includes('manual'))adv.exposureMode='manual';if(c.whiteBalanceMode&&c.whiteBalanceMode.includes('manual'))adv.whiteBalanceMode='manual';if(c.focusMode&&c.focusMode.includes('manual'))adv.focusMode='manual';
-  if(Object.keys(adv).length)tr.applyConstraints({advanced:[adv]}).catch(()=>{})}catch(e){}}
+  if(Object.keys(adv).length)tr.applyConstraints({advanced:[adv]}).catch(()=>{})}catch{}}
 async function camStart(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){cfMsg("The camera isn't available here. Open the app from its https web address in Safari (not inside another app) and allow camera access.");return false}
   const size={width:{ideal:1920},height:{ideal:1080}},want=cam.devId?{deviceId:{exact:cam.devId},...size}:{facingMode:{ideal:'environment'},...size};
@@ -2614,9 +2614,9 @@ async function camStart(){
   catch(e){if(cam.devId&&(e.name==='OverconstrainedError'||e.name==='NotFoundError'||e.name==='NotReadableError')){// chosen camera unplugged: fall back to the default one
       try{cam.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},...size}})}catch(e2){e=e2;cam.stream=null}}
     if(!cam.stream){cfMsg('Camera blocked or not found ('+(e.name||'error')+'). In Safari tap <b>aA → Website Settings → Camera → Allow</b>; on a laptop allow the camera in the address bar. Then try again.');return false}}
-  try{const tr=cam.stream.getVideoTracks()[0],id=tr.getSettings().deviceId;if(id){cam.devId=id;store.set('oche.camdev',id);camMigrate(tr.label)}}catch(e){}
+  try{const tr=cam.stream.getVideoTracks()[0],id=tr.getSettings().deviceId;if(id){cam.devId=id;store.set('oche.camdev',id);camMigrate(tr.label)}}catch{}
   cam.k=calGet('oche.K')||0;cam.H=calGet('oche.H');setTimeout(()=>{if(!cam.switching){cam.switching=true;camPreferUSB().catch(()=>{}).then(()=>{cam.switching=false})}},1200);cam.Hinv=cam.H?inv3(cam.H):null;cam.pts=loadPts();cam.corr=calGet('oche.corr');learnLoad();listCams();
-  vid.srcObject=cam.stream;try{await vid.play()}catch(e){}
+  vid.srcObject=cam.stream;try{await vid.play()}catch{}
   await new Promise(r=>{if(vid.videoWidth)r();else vid.onloadedmetadata=()=>r()});
   cam.on=true;setH(cam.H,false);cam.calRef=undefined;setTimeout(lockExposure,2500);
   clearInterval(cam.timer);cam.timer=setInterval(tick,250);cancelAnimationFrame(cam.raf);cam.raf=requestAnimationFrame(draw);return true}
@@ -2626,7 +2626,7 @@ $('#camBtn').onclick=async()=>{if(cam.on){openFull('live');return}cam.calib=[];o
 // built-in iPad/iPhone/laptop cameras; anything else (e.g. "WEB CAM") is treated as a USB camera
 const BUILTIN_CAM=/front|back|rear|desk view|facetime|integrated|built-?in|ultra wide|telephoto|true depth|truedepth/i;
 cam.seen=new Set(store.get('oche.camseen',[]));
-async function camList(){try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){return[]}}
+async function camList(){try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch{return[]}}
 async function listCams(){const sel=$('#camDev');const all=await camList();
   const usb=all.filter(d=>d.label&&!BUILTIN_CAM.test(d.label));
   sel.innerHTML=all.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cam.devId?'selected':''}>${esc(d.label||('Camera '+(i+1)))}${usb.includes(d)?' (USB)':''}</option>`).join('')
@@ -2645,7 +2645,7 @@ async function camSwitch(id){clearInterval(cam.timer);cancelAnimationFrame(cam.r
     else toast(cam.pts?'Camera switched — saved calibration loaded':'Camera switched — calibrate this one')}}
 $('#camDev').onchange=async e=>{const id=e.target.value;if(id==='rescan'){await listCams();const{usb}=await listCams();toast(usb.length?'USB camera found — choose it from the list':'Still no USB camera. Check FaceTime can see it: it needs a USB-C iPad on iPadOS 17 or later',usb.length?'':'bust');return}
   if(!id||id===cam.devId)return;store.set('oche.cammanual',id);await camSwitch(id)};
-try{navigator.mediaDevices&&navigator.mediaDevices.addEventListener('devicechange',()=>{if(cam.on)setTimeout(()=>camPreferUSB().catch(()=>{}),600)})}catch(e){}
+try{navigator.mediaDevices&&navigator.mediaDevices.addEventListener('devicechange',()=>{if(cam.on)setTimeout(()=>camPreferUSB().catch(()=>{}),600)})}catch{}
 $('#cbExpand').onclick=()=>openFull('live');
 $('#cbRecal').onclick=()=>{cam.calib=[];openFull('points')};
 $('#cfMin').onclick=()=>{if(cam.stage==='teach'){cam.teach=null;cam.stage='live';renderCF();return}if((cam.stage==='points'||cam.stage==='adjust')&&!cam.H){camStop();return}minimise()};
@@ -2763,11 +2763,11 @@ const MUSIC_SRC='data:audio/mp4;base64,AAAAHGZ0eXBNNEEgAAACAE00QSBpc29taXNvMgAAN
 function musicEl(){if(!MUSIC.el){const a=new Audio(MUSIC_SRC.startsWith('data:')?MUSIC_SRC:'music.mp3');a.loop=true;a.preload='auto';a.addEventListener('error',()=>{MUSIC.avail=false;MUSIC.playing=false;renderMusic()});MUSIC.el=a}return MUSIC.el}
 MUSIC.vol=store.get('oche.musicVol',55);MUSIC.level=0;
 // iPhone/iPad ignore audio.volume, so the tune goes through a Web Audio volume control when it can
-function musicGraph(){if(MUSIC.gain!==undefined)return MUSIC.gain;MUSIC.gain=null;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const ctx=new C(),src=ctx.createMediaElementSource(MUSIC.el),g=ctx.createGain();g.gain.value=0;src.connect(g);g.connect(ctx.destination);MUSIC.ctx=ctx;MUSIC.gain=g}catch(e){MUSIC.gain=null}return MUSIC.gain}
-function setLevel(x){MUSIC.level=x;const v=x*MUSIC.vol/100;if(MUSIC.gain){MUSIC.gain.gain.value=v;try{MUSIC.el.volume=1}catch(e){}}else try{MUSIC.el.volume=v}catch(e){}}
+function musicGraph(){if(MUSIC.gain!==undefined)return MUSIC.gain;MUSIC.gain=null;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const ctx=new C(),src=ctx.createMediaElementSource(MUSIC.el),g=ctx.createGain();g.gain.value=0;src.connect(g);g.connect(ctx.destination);MUSIC.ctx=ctx;MUSIC.gain=g}catch{MUSIC.gain=null}return MUSIC.gain}
+function setLevel(x){MUSIC.level=x;const v=x*MUSIC.vol/100;if(MUSIC.gain){MUSIC.gain.gain.value=v;try{MUSIC.el.volume=1}catch{}}else try{MUSIC.el.volume=v}catch{}}
 function fadeTo(v,ms,done){const a=MUSIC.el;if(!a){done&&done();return}clearInterval(MUSIC.fade);const st=MUSIC.level,t0=performance.now();
   MUSIC.fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);setLevel(st+(v-st)*k);if(k>=1){clearInterval(MUSIC.fade);done&&done()}},40)}
-function musicStart(){if(!MUSIC.on||!MUSIC.avail||MUSIC.playing)return;const a=musicEl();musicGraph();if(MUSIC.ctx&&MUSIC.ctx.state==='suspended')try{MUSIC.ctx.resume()}catch(e){}setLevel(0);
+function musicStart(){if(!MUSIC.on||!MUSIC.avail||MUSIC.playing)return;const a=musicEl();musicGraph();if(MUSIC.ctx&&MUSIC.ctx.state==='suspended')try{MUSIC.ctx.resume()}catch{}setLevel(0);
   const p=a.play();MUSIC.playing=true;renderMusic();if(p&&p.then)p.then(()=>fadeTo(1,1200)).catch(()=>{MUSIC.playing=false;renderMusic()});else fadeTo(1,1200)}
 function musicStop(){if(!MUSIC.el||!MUSIC.playing){renderMusic();return}MUSIC.playing=false;renderMusic();fadeTo(0,600,()=>{if(!MUSIC.playing)MUSIC.el.pause()})}
 function renderMusic(){['#musicBtn','#musicBtn2'].forEach(q=>{const b=$(q);if(!b)return;b.classList.toggle('hidden',!MUSIC.avail);b.classList.toggle('on',MUSIC.playing);b.classList.toggle('invite',MUSIC.on&&!MUSIC.playing)})}
@@ -2790,7 +2790,7 @@ $('.brand').onclick=showSplash;
 function fitText(el){if(!el||!el.offsetWidth)return;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),g=80;while(el.scrollWidth>el.clientWidth+1&&fs>11&&g--){fs*=.95;el.style.fontSize=fs+'px'}}
 function fitAll(){['.fp-title small','.fp-title b','#enterBtn','.brand span','#nextBtn'].forEach(q=>$$(q).forEach(fitText))}
 addEventListener('resize',()=>requestAnimationFrame(fitAll));
-try{document.fonts&&document.fonts.ready.then(fitAll)}catch(e){}
+try{document.fonts&&document.fonts.ready.then(fitAll)}catch{}
 /* boot */
 if(TVM)tvBoot();else{setHome('play');showSplash();requestAnimationFrame(fitAll)}
 // offline play: keep a copy of the app on the device (only when served from the web, e.g. GitHub Pages)
