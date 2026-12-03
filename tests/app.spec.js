@@ -1,0 +1,197 @@
+// End-to-end and rules tests for the darts scorer.
+// The app is a single self-contained index.html, so the tests open it straight from disk
+// and check both the game engines (called in the page) and real taps on the keypad.
+const { test, expect } = require('@playwright/test');
+const path = require('path');
+const { pathToFileURL } = require('url');
+
+const ROOT = path.resolve(__dirname, '..');
+const page = (f) => pathToFileURL(path.join(ROOT, f)).href;
+
+// Fail any test that throws an uncaught error in the page.
+test.beforeEach(async ({ page: p }, info) => {
+  info.pageErrors = [];
+  p.on('pageerror', (e) => info.pageErrors.push(e.message));
+});
+test.afterEach(async ({}, info) => {
+  expect(info.pageErrors, 'uncaught page errors').toEqual([]);
+});
+
+async function openApp(p) {
+  await p.goto(page('index.html'));
+  await p.locator('#enterBtn').click();
+  await expect(p.locator('#home')).toBeVisible();
+}
+
+async function startGame(p, game = 'x01') {
+  await openApp(p);
+  await p.locator(`#modeSeg button[data-v="${game}"]`).click();
+  await p.locator('#startGame').click();
+  await expect(p.locator('#play')).toBeVisible();
+}
+
+const tap = (p, n, m) => p.locator(`.k[data-n="${n}"][data-m="${m}"]`).locator('visible=true').first().click();
+const x01 = (p) => p.evaluate(() => { const s = deriveLeg(S.match); return { rem: s.rem, cur: s.cur, winner: s.winner, bust: s.last && s.last.bust }; });
+
+test.describe('pages load', () => {
+  test('scorer opens on the splash and reaches the home screen', async ({ page: p }) => {
+    await openApp(p);
+    await expect(p.locator('#startGame')).toBeVisible();
+  });
+
+  test('TV scoreboard shows a 6-digit link code', async ({ page: p }) => {
+    await p.goto(page('tv.html'));
+    await expect(p.locator('body')).toContainText(/\d{3} ?\d{3}/);
+  });
+});
+
+test.describe('checkout guide', () => {
+  test('every suggested double-out route is valid', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const problems = await p.evaluate(() => {
+      const out = [], bogey = [169, 168, 166, 165, 163, 162, 159];
+      for (let s = 2; s <= 180; s++) for (let d = 1; d <= 3; d++) {
+        const c = checkout(s, d, true);
+        const finishable = s <= 170 && !bogey.includes(s);
+        if (!c) { if (d === 3 && finishable) out.push(`no route for ${s}`); continue; }
+        if (!finishable) out.push(`route for impossible ${s}`);
+        const sum = c.route.reduce((a, x) => a + x.v, 0);
+        if (sum !== s) out.push(`${s}: route adds to ${sum}`);
+        if (c.route.length > d) out.push(`${s}: ${c.route.length} darts with ${d} left`);
+        if (c.route[c.route.length - 1].m !== 2) out.push(`${s}: does not finish on a double`);
+      }
+      return out;
+    });
+    expect(problems).toEqual([]);
+  });
+
+  test('170 is T20 T20 Bull and 2 is D1', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const r = await p.evaluate(() => [checkout(170, 3, true), checkout(2, 1, true)].map((c) => c.route.map((d) => d.n + 'x' + d.m)));
+    expect(r).toEqual([['20x3', '20x3', '25x2'], ['1x2']]);
+  });
+});
+
+test.describe('X01 rules (engine)', () => {
+  // Replays a leg from synthetic darts, exactly as the app does after every dart, undo or correction.
+  const leg = (p, start, doubleOut, visits) => p.evaluate(([start, doubleOut, visits]) => {
+    const m = { start, doubleOut, players: [{ name: 'A', start }, { name: 'B', start }], legs: [], leg: { starter: 0, turns: [] } };
+    visits.forEach((v, i) => m.leg.turns.push({ p: i % 2, darts: v.map(([n, mm]) => mkDart(n, mm)) }));
+    const s = deriveLeg(m);
+    return { rem: s.rem, winner: s.winner, busts: m.leg.turns.map((t) => t.bust) };
+  }, [start, doubleOut, visits]);
+
+  test('going below zero is a bust and the score stays', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const r = await leg(p, 40, true, [[[20, 3]]]);
+    expect(r).toEqual({ rem: [40, 40], winner: null, busts: [true] });
+  });
+
+  test('leaving 1 on double out is a bust', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    expect((await leg(p, 40, true, [[[13, 3]]])).busts).toEqual([true]);
+  });
+
+  test('finishing on a single is a bust with double out, a win without', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    expect(await leg(p, 20, true, [[[20, 1]]])).toEqual({ rem: [20, 20], winner: null, busts: [true] });
+    expect(await leg(p, 20, false, [[[20, 1]]])).toEqual({ rem: [0, 20], winner: 0, busts: [false] });
+  });
+
+  test('bull counts as a double finish', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    expect((await leg(p, 50, true, [[[25, 2]]])).winner).toBe(0);
+  });
+
+  test('a nine-darter wins the leg', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const T20 = [20, 3], M = [0, 0];
+    const r = await leg(p, 501, true, [[T20, T20, T20], [M, M, M], [T20, T20, T20], [M, M, M], [T20, [19, 3], [12, 2]]]);
+    expect(r.winner).toBe(0);
+    expect(r.rem).toEqual([0, 501]);
+  });
+});
+
+test.describe('X01 on the keypad', () => {
+  test('a 180 then the next player throws', async ({ page: p }) => {
+    await startGame(p);
+    for (let i = 0; i < 3; i++) await tap(p, 20, 3);
+    expect(await x01(p)).toMatchObject({ rem: [321, 501], cur: 1 });
+  });
+
+  test('undo takes back the last dart', async ({ page: p }) => {
+    await startGame(p);
+    await tap(p, 20, 3);
+    await tap(p, 19, 1);
+    await p.locator('#undoBtn').click();
+    expect(await p.evaluate(() => deriveLeg(S.match).open.darts.map((d) => d.label))).toEqual(['T20']);
+  });
+
+  test('next player records missing darts as misses', async ({ page: p }) => {
+    await startGame(p);
+    await tap(p, 20, 1);
+    await p.locator('#nextBtn').click();
+    const s = await p.evaluate(() => { const st = deriveLeg(S.match); return { cur: st.cur, darts: st.last.darts.map((d) => d.label) }; });
+    expect(s).toEqual({ cur: 1, darts: ['20', 'Miss', 'Miss'] });
+  });
+
+  test('the game in progress is saved for resume', async ({ page: p }) => {
+    await startGame(p);
+    await tap(p, 20, 3);
+    const saved = await p.evaluate(() => Object.keys(localStorage).find((k) => /\.match$/.test(k) && localStorage.getItem(k) !== 'null'));
+    expect(saved).toBeTruthy();
+  });
+});
+
+test.describe('Cricket', () => {
+  const crk = (p, score, visits, n = 2) => p.evaluate(([score, visits, n]) => {
+    const pm = { type: 'cricket', players: ['A', 'B', 'C'].slice(0, n), o: { score }, turns: [] };
+    visits.forEach((v, i) => pm.turns.push({ p: i % n, darts: v.map(([a, b]) => mkDart(a, b)) }));
+    const s = pDerive(pm);
+    return { marks: s.marks, score: s.score, winners: s.winners };
+  }, [score, visits, n]);
+
+  test('a treble closes a number, extra marks score while it is open', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const r = await crk(p, 'std', [[[20, 3], [20, 1], [19, 2]]]);
+    expect(r.marks[0]).toEqual({ 20: 4, 19: 2 });
+    expect(r.score).toEqual([20, 0]);
+  });
+
+  test('cut-throat gives the points to the opponents', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    expect((await crk(p, 'cut', [[[20, 3], [20, 3]]])).score).toEqual([0, 60]);
+  });
+
+  test('closing everything while ahead wins', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const M = [0, 0];
+    const v = [[[20, 3], [19, 3], [18, 3]], [M, M, M], [[17, 3], [16, 3], [15, 3]], [M, M, M], [[25, 2], [25, 1]]];
+    expect((await crk(p, 'std', v)).winners).toEqual([0]);
+  });
+
+  test('plays from the keypad', async ({ page: p }) => {
+    await startGame(p, 'cricket');
+    await tap(p, 20, 3);
+    expect(await p.evaluate(() => pDerive(S.party).marks[0][20])).toBe(3);
+  });
+});
+
+test.describe('other games start and score', () => {
+  for (const g of ['killer', 'atc', 'shanghai']) {
+    test(g, async ({ page: p }) => {
+      await startGame(p, g);
+      for (let i = 0; i < 6; i++) await tap(p, (i % 20) + 1, 1);
+      expect(await p.evaluate(() => S.mode)).toBe(g === 'killer' ? 'killer' : 'party');
+    });
+  }
+});
+
+test.describe('release housekeeping', () => {
+  test('the version in index.html matches version.json (or the update banner never clears)', async ({ page: p }) => {
+    const fs = require('fs');
+    const published = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).version;
+    await p.goto(page('index.html'));
+    expect(await p.evaluate(() => APP_VERSION)).toBe(published);
+  });
+});

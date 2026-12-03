@@ -1,0 +1,11 @@
+{
+  "name": "darts-scorer-tests",
+  "private": true,
+  "description": "Tests for the darts scorer. The app itself has no build step: index.html is the whole app.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
