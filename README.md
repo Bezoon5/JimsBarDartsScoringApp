@@ -50,6 +50,11 @@ Both devices remember the code, so next time just open the TV page and start a g
 - **Around the Clock**: hit 1 to 20 in order; single, double or treble all count. First to finish wins. Options: finish on the bull, and doubles/trebles skip ahead 2/3. Good solo practice too.
 - **Shanghai**: round 1 aim for 1s, round 2 for 2s, and so on (7, 9 or 20 rounds). Only that number scores, doubles ×2 and trebles ×3. A single, double and treble of the number in one visit is a **Shanghai** and wins outright (can be turned off). Most points at the end wins; ties are shared.
 - **Knockout**: 3–16 players in a draw, played as X01 or Cricket matches. Winners go through, byes fill round 1 when the numbers don't divide, and the final can be one leg longer. The draw shows on the phone and on the TV, and the caller announces who goes through and the champion.
+- **Bob's 27** (2.10): start on 27 and aim at double 1, double 2… up to double 20 (optional bull round). Each double hit adds its value; miss all three and its value comes off. Highest score wins.
+- **Halve-It** (2.10): targets 15, 16, any double, 17, 18, any treble, 19, 20 and the bull. Darts on the target score their value; miss the target with all three and your score is halved.
+- **Count-Up** (2.10): every dart counts, over 8, 10 or 20 rounds. Highest total wins.
+- **Match history** (2.10): the Stats tab lists every finished game for the chosen player. Tap one for a match report (legs, sets, average, first 9, 180s, 140+, 100+, checkout %, high out, best leg) and tap **Share** to send it by message, WhatsApp or email.
+- **CSV export and import** (2.10): in Settings › Stats backup, **Export CSV** saves your stats for Excel, Numbers or Google Sheets, and **Import CSV** adds them back on this or another device (never doubling anything up).
 - **Stats for Around the Clock and Killer** (2.7): Clock shows darts to finish, hit %, finished % and win %; Killer shows darts to become a killer, lives taken, players knocked out, own-number lives lost and finishing place.
 - **Stats for Cricket and Shanghai**: the Stats tab has Cricket (MPR, marks and points per game, 5+/7+/9-mark visits, bull marks, quickest win) and Shanghai (score, target hit %, round score, trebles/doubles on target, Shanghais), with heat map and trend.
 - All game modes work with the keypad, the board picture and the camera, with undo and tap-to-correct.
@@ -198,6 +203,22 @@ Open that link in **Safari** on iPhone or iPad and tap **Share → Add to Home S
 - **Theme music:** *The Mountain*, used under the [Pixabay Content License](https://pixabay.com/service/license-summary/) (free for commercial and non-commercial use, no attribution required). Trimmed and re-encoded for the app.
 - **Fonts** Alfa Slab One and Zilla Slab (SIL Open Font License).
 - Built for Jim's Bar. Game on! 🍺🎯
+
+---
+
+## Privacy
+
+Jim's Bar Darts Scorer has no accounts, adverts, analytics or cookies, and nothing is uploaded to a server we run.
+
+- **Stats and games** are saved only in this browser on this device (local storage). Back ups and CSV exports are files you save yourself.
+- **TV scoreboard:** while a TV is linked, player names and scores are sent through free public relays (HiveMQ, EMQX and Eclipse) under your 6-digit code, so the TV can follow the game. Nothing else is sent, and nothing is sent when no TV is linked.
+- **Camera scoring:** video is processed on the device and never leaves it, unless you choose to save or share a test clip.
+- **Voice scoring:** uses the browser's own speech recognition. Depending on the browser, Apple or Google may process the audio to turn it into text.
+- **Fonts** load from Google Fonts when online, which lets Google see that a device opened the page.
+
+## Licence
+
+Copyright © 2026 Bezoon5. All rights reserved. See [LICENSE](LICENSE).
 
 ---
 
