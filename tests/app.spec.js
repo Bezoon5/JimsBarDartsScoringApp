@@ -195,3 +195,56 @@ test.describe('release housekeeping', () => {
     expect(await p.evaluate(() => APP_VERSION)).toBe(published);
   });
 });
+
+test.describe("Bob's 27, Halve-It and Count-Up", () => {
+  const play = (p, type, o, visits, n = 1) => p.evaluate(([type, o, visits, n]) => {
+    const pm = { type, players: ['A', 'B', 'C'].slice(0, n), o, turns: [] };
+    visits.forEach((v, i) => pm.turns.push({ p: i % n, darts: v.map(([a, b]) => mkDart(a, b)) }));
+    const s = pDerive(pm);
+    return { score: s.score, winners: s.winners, round: s.round, tgt: s.tgt, rounds: s.rounds };
+  }, [type, o, visits, n]);
+  const M = [0, 0], MISS3 = [M, M, M];
+
+  test("Bob's 27: a double adds, a blank round takes its value off", async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    expect((await play(p, 'bobs', {}, [[[1, 2], [1, 2], M]])).score).toEqual([31]);
+    const r = await play(p, 'bobs', {}, [[[1, 2], M, M], MISS3]);
+    expect(r).toMatchObject({ score: [25], round: 3, tgt: 3 });
+  });
+
+  test("Bob's 27: ends after double 20, or the bull when chosen", async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const all = Array(20).fill(MISS3);
+    expect(await play(p, 'bobs', {}, all)).toMatchObject({ score: [27 - 420], winners: [0], rounds: 20 });
+    expect(await play(p, 'bobs', { bull: true }, all)).toMatchObject({ winners: null, tgt: 25, rounds: 21 });
+    expect((await play(p, 'bobs', { bull: true }, [...all, [[25, 2], M, M]])).score).toEqual([27 - 420 + 50]);
+  });
+
+  test('Halve-It: target darts score, a blank round halves', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    expect((await play(p, 'halveit', {}, [[[15, 3], [20, 3], M], MISS3])).score).toEqual([22]);
+    // round 3 is any double, round 6 any treble, round 9 the bull
+    const r = await play(p, 'halveit', {}, [[[15, 1], M, M], [[16, 1], M, M], [[7, 2], M, M], [[17, 1], M, M], [[18, 1], M, M], [[5, 3], M, M], [[19, 1], M, M], [[20, 1], M, M], [[25, 1], M, M]]);
+    expect(r).toMatchObject({ score: [15 + 16 + 14 + 17 + 18 + 15 + 19 + 20 + 25], winners: [0] });
+  });
+
+  test('Count-Up: highest total after the rounds wins', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const T20 = [20, 3], ONE = [1, 1];
+    const v = []; for (let i = 0; i < 8; i++) { v.push([T20, T20, T20]); v.push([ONE, ONE, ONE]); }
+    expect(await play(p, 'countup', { rounds: 8 }, v, 2)).toMatchObject({ score: [1440, 24], winners: [1 - 1] });
+  });
+
+  for (const g of ['bobs', 'halveit', 'countup']) {
+    test(`${g} plays from the keypad and records stats`, async ({ page: p }) => {
+      await startGame(p, g);
+      await tap(p, 1, 2);
+      if (g !== 'halveit') await expect(p.locator('#strip')).toContainText('+');
+      const rounds = await p.evaluate(() => pDerive(S.party).rounds);
+      // two players (the default), three darts a round
+      for (let i = 0; i < rounds * 6 - 1; i++) await tap(p, 20, 1);
+      await expect(p.locator('#modal')).toBeVisible();
+      expect(await p.evaluate((g) => DATA.games.filter((x) => x.type === g).length, g)).toBe(2);
+    });
+  }
+});
