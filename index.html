@@ -559,7 +559,10 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 #pastP button.on{background:var(--red);border-color:var(--gold)}#pastP button.on b{color:var(--cream)}
 #pastP button b .tick{width:14px;height:14px;vertical-align:-1px;margin-right:4px}
 .plrow{display:flex;align-items:center;width:100%;text-align:left;padding:10px 2px;border-bottom:1px solid rgba(18,18,18,.15);color:var(--ink)}
-.plrow:last-child{border-bottom:none}.plrow span{flex:1;min-width:0}.plrow b{display:block;font-size:18px;text-transform:uppercase}
+.plrow:last-child{border-bottom:none}
+.histcard{margin-top:14px}#modal .mbody:has(.rep){overflow-x:auto}.histcard .plrow b{font-size:16px}.histcard .plrow em{font-style:normal;color:var(--red)}
+#histMore{display:block;margin:8px auto 0}
+.mt.rep td:first-child,.mt.rep th:first-child{text-align:left}.mt.rep td,.mt.rep th{text-align:right;font-size:15px}.mt.rep{font-variant-numeric:tabular-nums}.plrow span{flex:1;min-width:0}.plrow b{display:block;font-size:18px;text-transform:uppercase}
 .plrow small{display:block;font-size:13px;color:var(--mute);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plrow i{font-style:normal;font-size:26px;color:var(--red);padding:0 4px}
 .plbox{text-align:left}.plbox .flabel{font-size:16px;margin:12px 0 6px}.plbox .chint{margin:4px 0 8px}
 .plbox input{flex:1;min-width:0;padding:9px 10px;border-radius:12px;border:2px solid var(--black);font-size:17px;font-weight:700;background:#fff;color:var(--ink)}
@@ -697,6 +700,7 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
       <div class="subpill stpill2" id="stStart"><button data-v="all" class="on">All starts</button><button data-v="501">501</button><button data-v="301">301</button></div>
     </div>
     <div id="stTable"></div>
+    <div class="gcard histcard" id="histCard"><div class="glabel">Match history</div><div id="histList"></div><button class="linkbtn hidden" id="histMore">Show more</button></div>
     <button id="stClear" class="cta dark">Clear this player's stats</button>
     <p class="appver"><button class="linkbtn" id="stToSet">Back up or restore stats in Settings</button></p>
   </div>
@@ -1974,6 +1978,63 @@ function statsParty(pl,type,N){const all=DATA.games.filter(g=>g.player===pl&&g.t
       (type==='bobs'?[['Rounds with no double',a.zero||0]]:type==='halveit'?[['Rounds halved',a.zero||0]]:type==='countup'?[['100+ rounds',a.ton||0],['Rounds with no score',a.zero||0]]:[['Trebles on target',a.tr],['Doubles on target',a.dbl],['Shanghais',a.sh]]).map(([lab,v])=>`<div class="tr"><div><span class="lab">${lab}</span></div><div><span class="n">${v}</span></div><div><span class="n">${(v/a.n).toFixed(1)}</span></div></div>`).join('')+'</div>'}
   $('#stTable').innerHTML=h}
 
+/* ================= MATCH HISTORY =================
+   Every finished game, newest first, for the player picked on the Stats tab. X01 matches are rebuilt from the
+   saved legs (so matches from before this feature show too); the other games from their saved results.
+   Tap one for a report that can be shared as text (Messages, WhatsApp, email) or copied. */
+const HIST={n:20};
+const histDate=t=>{try{return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
+function histAll(){const out=[],byM=new Map(),byG=new Map();
+  for(const l of DATA.legs){if(!l||!l.match)continue;let r=byM.get(l.match);if(!r){r={kind:'x01',id:l.match,date:0,legs:[]};byM.set(l.match,r)}r.legs.push(l);r.date=Math.max(r.date,l.date||0)}
+  for(const g of DATA.games){if(!g||!g.game)continue;let r=byG.get(g.game);if(!r){r={kind:g.type,id:g.game,date:0,games:[]};byG.set(g.game,r)}r.games.push(g);r.date=Math.max(r.date,g.date||0)}
+  for(const r of byM.values())out.push(r);for(const r of byG.values())out.push(r);
+  return out.sort((a,b)=>b.date-a.date)}
+// one match or game, worked out into rows for the report
+function histReport(r){
+  if(r.kind==='x01'){const names=[];for(const l of r.legs)if(!names.includes(l.player))names.push(l.player);
+    const mr=DATA.matches.find(x=>x.id===r.id),legNo=new Set(r.legs.map(l=>l.id.split('-').slice(-2,-1)[0])).size;
+    const rows=names.map(nm=>{const L=r.legs.filter(l=>l.player===nm),nd=L.reduce((a,l)=>a+l.nd,0),sc=L.reduce((a,l)=>a+l.scored,0),f9d=L.reduce((a,l)=>a+l.f9d,0),f9s=L.reduce((a,l)=>a+l.f9s,0);
+      const att=L.reduce((a,l)=>a+(l.dAtt||0),0),hit=L.reduce((a,l)=>a+(l.dHit||0),0),won=L.filter(l=>l.won),b=k=>L.reduce((a,l)=>a+((l.b||{})[k]||0),0);
+      return{name:nm,legs:won.length,sets:mr&&mr.sets?mr.sets[mr.players.indexOf(nm)]:null,avg:nd?sc/nd*3:0,f9:f9d?f9s/f9d*3:0,b180:b(180),b140:b(140),b100:b(100),
+        co:att?Math.round(hit/att*100):null,coTxt:att?hit+'/'+att:'',hi:Math.max(0,...L.map(l=>l.co||0)),best:won.length?Math.min(...won.map(l=>l.nd)):null,start:L[0]&&L[0].start}});
+    const top=Math.max(...rows.map(x=>x.sets!=null?x.sets*1000+x.legs:x.legs));
+    const winner=mr?mr.winner:rows.length>1?(rows.filter(x=>(x.sets!=null?x.sets*1000+x.legs:x.legs)===top).length===1?rows.find(x=>(x.sets!=null?x.sets*1000+x.legs:x.legs)===top).name:''):'';
+    const start=(r.legs[0]&&r.legs[0].start)||501;
+    return{title:`${rows.some(x=>x.start!==start)?'X01 (handicap)':start} · ${legNo} leg${legNo===1?'':'s'}`,date:r.date,winner,rows,x01:true}}
+  const G=r.games,T=r.kind,nm=T==='killer'?'Killer':PNAME[T]||T;
+  const rows=G.map(g=>({name:g.player,won:!!g.won,tie:!!g.tie,nd:g.nd,score:g.score,place:g.place,
+    val:T==='killer'?(g.place?['','1st','2nd','3rd'][g.place]||g.place+'th':'')+(g.taken!=null?` · ${g.taken} lives taken`:''):T==='atc'?`${g.pos||0}/${g.len||20}${g.fin?' · finished':''}`:T==='cricket'?`${g.closed!=null?g.closed+'/7 closed':''}${g.sc!=='none'&&g.score!=null?' · '+g.score+' pts':''}`:String(g.score!=null?g.score:'')}));
+  const w=rows.filter(x=>x.won).map(x=>x.name),t=rows.filter(x=>x.tie).map(x=>x.name);
+  return{title:nm,date:r.date,winner:w.length?w[0]:t.length?t.join(' & ')+' (tie)':G.length===1?'':'',rows,x01:false,solo:G.length===1}}
+function histLine(r,rep){const names=rep.rows.map(x=>x.name);
+  const res=rep.x01&&rep.rows.length>1?rep.rows.map(x=>x.sets!=null?x.sets:x.legs).join('–'):rep.x01?`avg ${rep.rows[0].avg.toFixed(1)}`:rep.solo?rep.rows[0].val:'';
+  return{head:rep.x01?'X01 · '+rep.title:rep.title,sub:`${histDate(r.date)} · ${names.join(' v ')}${res?' · '+res:''}${rep.winner?' · '+rep.winner+' won':''}`}}
+function renderHistory(){const pl=S.st.player,list=$('#histList');if(!list)return;
+  const all=pl?histAll().filter(r=>(r.legs||r.games).some(x=>x.player===pl)):[];
+  $('#histCard').classList.toggle('hidden',!all.length);
+  list.innerHTML=all.slice(0,HIST.n).map((r,i)=>{const h=histLine(r,histReport(r));return`<button class="plrow" data-h="${i}"><span><b>${esc(h.head)}</b><small>${esc(h.sub)}</small></span><i>›</i></button>`}).join('');
+  $('#histMore').classList.toggle('hidden',all.length<=HIST.n);
+  list.onclick=e=>{const b=e.target.closest('[data-h]');if(b)histModal(all[+b.dataset.h])}}
+function histText(rep){const L=[`🎯 ${rep.x01?'X01 '+rep.title:rep.title} · ${histDate(rep.date)}`];if(rep.winner)L.push(`Winner: ${rep.winner}`);
+  for(const x of rep.rows){if(rep.x01){const bits=[`${x.sets!=null?x.sets+' sets, ':''}${x.legs} leg${x.legs===1?'':'s'}`,`avg ${x.avg.toFixed(2)}`,`first 9 ${x.f9.toFixed(1)}`];
+      if(x.b180)bits.push(`180s ${x.b180}`);if(x.b140)bits.push(`140+ ${x.b140}`);if(x.b100)bits.push(`100+ ${x.b100}`);if(x.coTxt)bits.push(`checkout ${x.co}% (${x.coTxt})`);if(x.hi)bits.push(`high out ${x.hi}`);if(x.best)bits.push(`best leg ${x.best} darts`);
+      L.push(`${x.name}: ${bits.join(' · ')}`)}
+    else L.push(`${x.name}: ${x.val}${x.won?' 🏆':''} · ${x.nd} darts`)}
+  return L.join('\n')}
+async function histShare(rep){const text=histText(rep);
+  try{if(navigator.share){await navigator.share({title:'Darts match report',text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);toast('Report copied');return}catch(e){}
+  const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Report copied')}catch(e){toast('Could not copy','bust')}ta.remove()}
+function histModal(r){const rep=histReport(r);
+  let body;if(rep.x01){const c=(lab,f)=>`<tr><td>${lab}</td>${rep.rows.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`;
+    body=`<table class="mt rep"><tr><th></th>${rep.rows.map(x=>`<th>${esc(x.name)}${x.name===rep.winner?' 🏆':''}</th>`).join('')}</tr>`+
+      (rep.rows.some(x=>x.sets!=null)?c('Sets',x=>x.sets):'')+(rep.rows.length>1?c('Legs',x=>x.legs):'')+c('Average',x=>x.avg.toFixed(2))+c('First 9',x=>x.f9.toFixed(2))+c('180s',x=>x.b180)+c('140+',x=>x.b140)+c('100+',x=>x.b100)+
+      c('Checkout',x=>x.coTxt?`${x.co}% <small>(${x.coTxt})</small>`:'–')+c('High out',x=>x.hi||'–')+c('Best leg',x=>x.best?x.best+' darts':'–')+'</table>'}
+  else body=`<table class="mt rep"><tr><th>Player</th><th>Result</th><th>Darts</th></tr>${rep.rows.map(x=>`<tr><td>${esc(x.name)}${x.won?' 🏆':''}</td><td>${esc(x.val)}</td><td>${x.nd}</td></tr>`).join('')}</table>`;
+  $('#mbox').innerHTML=`<div class="mhead"><small>${esc(rep.x01?'X01 '+rep.title:rep.title)} · ${esc(histDate(rep.date))}</small><h3 class="ol">${rep.winner?'🏆 '+esc(rep.winner):'Match report'}</h3></div>
+   <div class="mbody">${body}</div><div class="mbtns"><button id="hmClose">Close</button><button id="hmShare">Share</button></div>`;
+  $('#modal').classList.remove('hidden');$('#hmClose').onclick=hideModal;$('#hmShare').onclick=()=>histShare(rep)}
+
 /* ================= SETTINGS ================= */
 function renderSettings(){renderVoice();
   $('#setTv').textContent=TVNET.code?(tvNetUp()?`linked to TV ${TVNET.code.slice(0,3)} ${TVNET.code.slice(3)}`:`TV ${TVNET.code.slice(0,3)} ${TVNET.code.slice(3)}, connecting`):'not linked';
@@ -2059,6 +2120,7 @@ function renderStats(){const names=stPlayers(),st=S.st;
   if(!st.player||!names.includes(st.player))st.player=names[0]||null;
   $('#stPlayer').innerHTML=names.length?names.map(n=>`<option ${n===st.player?'selected':''}>${esc(n)}</option>`).join(''):'<option>No stats yet</option>';
   {const a=st.player?akaOf(st.player):[];$('#stAka').textContent=a.length?'Also plays as '+a.join(', '):'';}
+  try{renderHistory()}catch(e){console.error(e)}
   $$('#stView button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.view));
   $$('#stRecent button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.recent));
   const isX=['all','501','301'].includes(st.mode);$$('#stMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===(isX?'x01':st.mode)));
@@ -2129,6 +2191,7 @@ function drawHeat(cv,darts){const dpr=devicePixelRatio||1,sz=Math.round((cv.clie
   SEG.forEach((n,i)=>{const a=(i*18-90)*Math.PI/180;c.save();c.translate(187*Math.cos(a),187*Math.sin(a));c.rotate(a+Math.PI/2);c.fillText(n,0,1);c.restore()});
   if(!pts.length){c.fillStyle='#B3995D';c.font=`22px ${FONTD}`;c.fillText('NO DARTS YET',0,0)}}
 $('#stPlayer').onchange=e=>{S.st.player=e.target.value;renderStats()};
+$('#histMore').onclick=()=>{HIST.n+=20;renderHistory()};
 $('#stView').onclick=e=>{const v=e.target.dataset.v;if(v){S.st.view=v;renderStats()}};
 $('#stRecent').onclick=e=>{const v=e.target.dataset.v;if(v!=null){S.st.recent=+v;renderStats()}};
 $('#stMode').onclick=e=>{const v=e.target.dataset.v;if(v){S.st.mode=v==='x01'?'all':v;renderStats()}};

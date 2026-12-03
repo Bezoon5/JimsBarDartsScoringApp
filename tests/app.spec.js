@@ -248,3 +248,35 @@ test.describe("Bob's 27, Halve-It and Count-Up", () => {
     });
   }
 });
+
+test.describe('match history', () => {
+  test('a finished X01 match appears with a report that can be copied', async ({ page: p, context }) => {
+    await startGame(p);
+    const T20 = () => tap(p, 20, 3), M = () => tap(p, 0, 0);
+    // Player 1: 180, 180, 141 (T20 T19 D12); Player 2 misses
+    for (const v of [[T20, T20, T20], [M, M, M], [T20, T20, T20], [M, M, M]]) for (const d of v) await d();
+    await T20(); await tap(p, 19, 3); await tap(p, 12, 2);
+    await expect(p.locator('#modal')).toBeVisible();
+    await p.locator('#mNext').click(); // confirms the result, which saves the legs
+    await p.evaluate(() => { hideModal(); goHome('play'); setHome('stats'); S.st.player = 'Player 1'; renderStats(); });
+    const row = p.locator('#histList .plrow').first();
+    await expect(row).toContainText('X01');
+    await expect(row).toContainText('Player 1 won');
+    await row.click();
+    await expect(p.locator('#mbox')).toContainText('Average');
+    await expect(p.locator('#mbox')).toContainText('167.00');
+    const text = await p.evaluate(() => histText(histReport(histAll()[0])));
+    expect(text).toContain('Winner: Player 1');
+    expect(text).toContain('180s 2');
+    expect(text).toContain('high out 141');
+    expect(text).toContain('best leg 9 darts');
+  });
+
+  test('party games appear in the history', async ({ page: p }) => {
+    await startGame(p, 'countup');
+    for (let i = 0; i < 48; i++) await tap(p, 20, 1);
+    await expect(p.locator('#modal')).toBeVisible();
+    await p.evaluate(() => { hideModal(); goHome('play'); setHome('stats'); S.st.player = 'Player 1'; renderStats(); });
+    await expect(p.locator('#histList .plrow').first()).toContainText('Count-Up');
+  });
+});
