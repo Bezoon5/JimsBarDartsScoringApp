@@ -363,21 +363,21 @@ test.describe('pool', () => {
     await p.locator('#mbox [data-s="0"]').click();
     await expect(p.locator('#pgame')).toBeVisible();
     await frame(p, 0);
-    expect(await p.evaluate(() => pDerive(S.pm).brk)).toBe(1);
+    expect(await p.evaluate(() => poolDerive(S.pm).brk)).toBe(1);
     await frame(p, 1, 'dish');
     await p.locator('#pFoul').click();
     await p.locator('#mbox [data-s="1"]').click();
     await frame(p, 0, 'foul8');
-    let st = await p.evaluate(() => pDerive(S.pm));
+    let st = await p.evaluate(() => poolDerive(S.pm));
     expect(st.fr).toEqual([2, 1]);
     expect(st.dish).toEqual([0, 1]);
     expect(st.fouls).toEqual([0, 1]);
     expect(st.matchBall).toEqual([true, false]);
     await p.locator('#pUndo').click();
-    expect(await p.evaluate(() => pDerive(S.pm).fr)).toEqual([1, 1]);
+    expect(await p.evaluate(() => poolDerive(S.pm).fr)).toEqual([1, 1]);
     await frame(p, 0);
     await frame(p, 0);
-    st = await p.evaluate(() => pDerive(S.pm));
+    st = await p.evaluate(() => poolDerive(S.pm));
     expect(st.over).toBe(true);
     expect(st.winner).toBe(0);
     expect(await p.evaluate(() => DATA.pmatches.length)).toBe(1);
@@ -390,9 +390,9 @@ test.describe('pool', () => {
       PS.players = ['Ann', 'Bob']; PS.race = 2; PS.sets = 2; PS.brk = 'winner'; PS.hcap = true; PS.hc = { bob: 1 }; savePS();
       newPool(); S.pm.first = 0; hideModal();
       pFrame(1, 'pot'); // Bob starts 1 up, wins set 1
-      const a = pDerive(S.pm);
+      const a = poolDerive(S.pm);
       pFrame(0, 'pot'); pFrame(0, 'pot'); // Ann levels on sets... needs 2 frames from 0 v 1
-      const b = pDerive(S.pm);
+      const b = poolDerive(S.pm);
       return { a: { sets: a.sets, fr: a.fr, brk: a.brk, setNo: a.setNo }, b: { sets: b.sets, over: b.over, brk: b.brk } };
     });
     expect(st.a).toEqual({ sets: [0, 1], fr: [0, 1], brk: 1, setNo: 2 });

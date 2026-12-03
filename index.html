@@ -1813,7 +1813,7 @@ function tvVisitEvent(m,t){try{if(!t||!t.done)return;const s=turnSum(t),name=m.p
   else if(s===180)tvEvent({type:'180',name});
   else if(s>=100)tvEvent({type:'ton',name,value:s})}catch{}}
 function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:false};
-  if(!$('#pgame').classList.contains('hidden')&&S.pm)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:pTitle(S.pm,pDerive(S.pm)).replace(/\s*<small>.*<\/small>/,''),pool:poolTV(S.pm)};
+  if(!$('#pgame').classList.contains('hidden')&&S.pm)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:pTitle(S.pm,poolDerive(S.pm)).replace(/\s*<small>.*<\/small>/,''),pool:poolTV(S.pm)};
   if(!$('#ko').classList.contains('hidden')&&KO)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:'Knockout',ko:{html:koHTML(KO,true),champ:KO.champ||''}};
   let title=$('#playTitle').innerHTML;if(S.mode==='party'&&S.party)title=PNAME[S.party.type];
   let win='',sub='';if(!$('#modal').classList.contains('hidden')){const sm=$('#mbox .mhead small'),h=$('#mbox .mhead h3');
@@ -3240,7 +3240,7 @@ function newPool(prev){pFix();
     first:null,ev:[],pot:[],g:null,over:false};
   S.pm=M;poolSave();openPool();pBreakModal()}
 function poolSave(){store.set('oche.pmatch',S.pm)}
-function pDerive(M){const st={fr:[M.sides[0].hc,M.sides[1].hc],sets:[0,0],tot:[0,0],setNo:1,brk:M.first,frames:[],fouls:[0,0],ff:[0,0],dish:[0,0],over:false,winner:null};
+function poolDerive(M){const st={fr:[M.sides[0].hc,M.sides[1].hc],sets:[0,0],tot:[0,0],setNo:1,brk:M.first,frames:[],fouls:[0,0],ff:[0,0],dish:[0,0],over:false,winner:null};
   for(const e of M.ev){
     if(e.k==='foul'){st.fouls[e.s]++;st.ff[e.s]++;continue}
     if(e.k!=='f'||st.over)continue;
@@ -3257,7 +3257,7 @@ function pTitle(M,st){return pSets(M)?`Set ${st.setNo} <small>race to ${M.race} 
 function pGroupOf(M,i){return M.g==null?null:(M.g===i?'spots':'stripes')}
 function pLeft(M,i){const g=pGroupOf(M,i);if(!g)return null;const set=g==='spots'?SPOTS:STRIPES;return set.filter(n=>!M.pot.includes(n))}
 function openPool(){S.mode='pool';musicStop();show('pgame');$$('#pSpk').forEach(b=>b.classList.toggle('off',!VOICE.on));renderPool()}
-function renderPool(){const M=S.pm;if(!M)return;const st=pDerive(M);
+function renderPool(){const M=S.pm;if(!M)return;const st=poolDerive(M);
   $('#pTitle').innerHTML=pTitle(M,st);$('#pSpk').classList.toggle('off',!VOICE.on);
   $('#pBoard').innerHTML=M.sides.map((sd,i)=>{const left=pLeft(M,i),g=pGroupOf(M,i);
     const tags=[];if(st.brk===i&&!st.over)tags.push('<span class="ptag brk">Break</span>');if(st.matchBall[i])tags.push('<span class="ptag hill">Match ball</span>');else if(st.hill[i])tags.push('<span class="ptag hill">'+(st.hill[0]&&st.hill[1]?'Decider':'On the hill')+'</span>');if(g)tags.push(`<span class="ptag grp">${g}</span>`);
@@ -3283,7 +3283,7 @@ $('#pBtns').onclick=e=>{const b=e.target.closest('button');if(!b||!S.pm)return;
 $('#pUndo').onclick=()=>{const M=S.pm;if(!M||!M.ev.length)return;const e=M.ev.pop();
   if(e.k==='f'){if(M.over){M.over=false;delete M.winner;DATA.pmatches=DATA.pmatches.filter(r=>r.id!==M.id);saveData()}M.pot=e.pot||[];M.g=e.g==null?null:e.g;toast('Frame taken back')}else toast('Foul taken back');
   hideModal();poolSave();renderPool()};
-$('#pFoul').onclick=()=>{const M=S.pm;if(!M)return;const st=pDerive(M);if(st.over)return;
+$('#pFoul').onclick=()=>{const M=S.pm;if(!M)return;const st=poolDerive(M);if(st.over)return;
   $('#mbox').innerHTML=`<div class="mhead"><small>${M.rules==='pub'?'Two shots to the other side':'Ball in hand to the other side'}</small><h3 class="ol">Foul by</h3></div>
    <div class="pbreak">${M.sides.map((s,i)=>`<button data-s="${i}">${esc(s.label)}</button>`).join('')}<button class="alt" id="pfX">Cancel</button></div>`;
   $('#modal').classList.remove('hidden');$('#pfX').onclick=hideModal;
@@ -3295,7 +3295,7 @@ function pBreakModal(){const M=S.pm;
   $('#modal').classList.remove('hidden');
   $$('#mbox [data-s]').forEach(b=>b.onclick=()=>{const v=b.dataset.s,s=v==='r'?(Math.random()<.5?0:1):+v;M.first=s;hideModal();poolSave();renderPool();
     if(v==='r')toast(M.sides[s].label+' won the toss','ton',2200);say(`${M.sides[0].label} versus ${M.sides[1].label}. ${M.race>1?'Race to '+words(M.race)+'. ':''}${M.sides[s].label} to break.`);tvEvent({type:'pbreak',name:M.sides[s].label})})}
-function pFrameModal(w){const M=S.pm,st=pDerive(M),l=1-w;if(st.over)return;
+function pFrameModal(w){const M=S.pm,st=poolDerive(M),l=1-w;if(st.over)return;
   if(M.first==null){pBreakModal();return}
   const broke=st.brk===w,lLeft=pLeft(M,l),sweep=!!(lLeft&&lLeft.length===7);
   $('#mbox').innerHTML=`<div class="mhead"><small>Frame to</small><h3 class="ol">${esc(M.sides[w].label)}</h3></div>
@@ -3312,7 +3312,7 @@ function pFrameModal(w){const M=S.pm,st=pDerive(M),l=1-w;if(st.over)return;
   $$('#mbox [data-h]').forEach(b=>b.onclick=()=>{const h=b.dataset.h;pFrame(w,h,$('#pSw').classList.contains('on')||h==='dish')})}
 function pFrame(w,h,sw){const M=S.pm,l=1-w,lLeft=pLeft(M,l);
   M.ev.push({k:'f',w,h,sw:!!sw,left:lLeft?lLeft.length:null,pot:M.pot.slice(),g:M.g,t:Date.now()});M.pot=[];M.g=null;hideModal();
-  const st=pDerive(M),f=st.frames[st.frames.length-1],name=M.sides[w].label;
+  const st=poolDerive(M),f=st.frames[st.frames.length-1],name=M.sides[w].label;
   const lvl=f.matchWon?'match':f.setWon?'set':'frame';
   if(st.over){M.over=true;M.winner=w;poolRecord(M)}
   poolSave();renderPool();
@@ -3326,7 +3326,7 @@ function pFrame(w,h,sw){const M=S.pm,l=1-w,lLeft=pLeft(M,l);
   const sc=lvl==='frame'?(pSets(M)?st.fr[0]+'-'+st.fr[1]:st.tot[0]+'-'+st.tot[1]):pSets(M)?'SETS '+st.sets[0]+'-'+st.sets[1]:st.tot[0]+'-'+st.tot[1];
   tvEvent({type:'pframe',level:lvl,name,dish:h==='dish',sweep:!!sw,how:h,score:sc});
   if(st.over)setTimeout(()=>{if(S.pm===M&&M.over)pMatchModal()},900)}
-function pMatchModal(){const M=S.pm,st=pDerive(M),w=st.winner;
+function pMatchModal(){const M=S.pm,st=poolDerive(M),w=st.winner;
   const rows=M.sides.map((s,i)=>`<tr><td style="text-align:left">${esc(s.label).toUpperCase()}</td>${pSets(M)?`<td>${st.sets[i]}</td>`:''}<td>${st.tot[i]}</td><td>${st.dish[i]}</td><td>${st.fouls[i]}</td></tr>`).join('');
   $('#mbox').innerHTML=`<div class="mhead"><small>Match over · ${pSets(M)?st.sets[w]+'–'+st.sets[1-w]+' sets':st.tot[w]+'–'+st.tot[1-w]}</small><h3 class="ol">🏆 ${esc(M.sides[w].label)}</h3></div>
    <div class="mbody"><table class="mt"><tr><th style="text-align:left">Player</th>${pSets(M)?'<th>Sets</th>':''}<th>Frames</th><th>Dishes</th><th>Fouls</th></tr>${rows}</table></div>
@@ -3337,13 +3337,13 @@ function poolHome(tab){hideModal();S.mode=null;show('home');setSport('pool');set
 $('#pBack').onclick=()=>poolHome();
 $('#pSpk').onclick=()=>{setVoice(!VOICE.on);$('#pSpk').classList.toggle('off',!VOICE.on)};
 // a finished match (or one left unfinished with frames played) becomes one stats record
-function poolRecord(M){const st=pDerive(M);if(!st.frames.length)return;
+function poolRecord(M){const st=poolDerive(M);if(!st.frames.length)return;
   const r={id:M.id,date:M.date,end:Date.now(),rules:M.rules,race:M.race,setsToWin:M.setsToWin,sides:M.sides.map(s=>({names:s.names.map(n=>SN(normName(n))),label:s.label,hc:s.hc||0})),
     fr:st.frames.map(f=>({w:f.w,b:f.b,h:f.h,sw:f.sw?1:0,left:f.left,set:f.set,f:f.f})),frames:st.tot,sets:st.sets,winner:st.over?st.winner:null,fouls:st.fouls};
   DATA.pmatches=DATA.pmatches.filter(x=>x.id!==r.id);DATA.pmatches.push(r);saveData()}
 
 /* ---- TV ---- */
-function poolTV(M){const st=pDerive(M);
+function poolTV(M){const st=poolDerive(M);
   return{race:M.race,sets:pSets(M),setsToWin:M.setsToWin,setNo:st.setNo,rules:M.rules,brk:st.over?null:st.brk,over:st.over,winner:st.winner,frameNo:st.frames.length+1,
     sides:M.sides.map((s,i)=>({names:s.names,label:s.label,fr:st.fr[i],sets:st.sets[i],tot:st.tot[i],hill:st.hill[i],mb:st.matchBall[i],grp:pGroupOf(M,i)||'',left:pLeft(M,i),dish:st.dish[i],fouls:st.fouls[i]})),
     pot:M.pot.slice(),last:st.frames.slice(-12).map(f=>({w:f.w,h:f.h,set:!!f.setWon}))}}
