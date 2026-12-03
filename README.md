@@ -1,8 +1,10 @@
-# 🎯 Jim's Bar Darts Scorer
+# 🎯 Jim's Bar Darts & Pool
 
 A free darts scoring app for iPhone, iPad and laptop. It runs in the web browser, needs no app store, and the whole app is one file: `index.html`.
 
 Score games by keypad, by tapping the board, or let a camera score the darts for you. It also has a caller voice, checkout help, stats and heat maps, all in Jim's Bar red, gold and black.
+
+It also keeps score at **pool** (spots and stripes): pick **Darts** or **Pool** on the front screen.
 
 ---
 
@@ -35,6 +37,19 @@ Both devices remember the code, so next time just open the TV page and start a g
 - **Same device:** on a laptop on HDMI, or an iPad with Stage Manager or Split View, use **Open TV window here** in the same screen.
 - **AirPlay or a cable:** an iPhone or iPad can only *mirror* its screen. Turn it sideways: the game screen switches to a big scoreboard on the left and the keypad on the right.
 - The old same-device-only window couldn't work on iPhone (Safari pauses tabs you aren't looking at) or from the Home Screen app (it opens Safari, which can't see the app). Linking with a code fixes both.
+
+## Pool (2.11)
+Tap **Pool** on the front screen (or **Switch to pool** on the darts Play tab). Darts and pool share the same players, settings, TV link and backup.
+
+- **Rules:** pub rules by default (after a foul the other player gets **two shots**), or **ball in hand**.
+- **Who breaks:** take turns, winner breaks, or loser breaks. At the start, pick who breaks or toss a coin.
+- **Match:** a race to 1–21 frames, optionally in sets (first to 2–9 sets). **Handicap** lets a side start a frame or more up. **Doubles** puts two players on a side.
+- **Scoring a frame:** tap **Frame to …**, then how it was won: potted the 8, **break and dish**, the other side lost on the 8 (potted it early or fouled the black), or a concession. Tick **clean sweep** when the loser didn't pot one of theirs.
+- **Ball tracker (optional):** say who's on spots, then tap balls as they go down. It shows what each side has left and fills in clean sweeps for you.
+- **Foul** button: logs the foul and calls "Foul. Two shots, Sam." **Undo** takes back the last frame or foul.
+- **Caller:** "Dave to break", "Frame, Dave. Dave leads, two frames to one", "Match ball", "Break and dish!", "Frame and the match".
+- **TV:** a pool scoreboard with frames, sets, who's breaking, spots/stripes and the balls each side has left, plus animations for frames, sets, dishes and fouls.
+- **Stats** (Pool › Stats): matches won, frame win %, won when breaking, dishes, clean sweeps, longest run, fouls, lost on the 8, head to head, and recent matches.
 
 ## Features
 
