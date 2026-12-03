@@ -53,6 +53,7 @@ Both devices remember the code, so next time just open the TV page and start a g
 - **Bob's 27** (2.10): start on 27 and aim at double 1, double 2… up to double 20 (optional bull round). Each double hit adds its value; miss all three and its value comes off. Highest score wins.
 - **Halve-It** (2.10): targets 15, 16, any double, 17, 18, any treble, 19, 20 and the bull. Darts on the target score their value; miss the target with all three and your score is halved.
 - **Count-Up** (2.10): every dart counts, over 8, 10 or 20 rounds. Highest total wins.
+- **Share the app** (2.10.1): Settings › Share the app shows a QR code other players can scan to open the scorer on their own phone (made on the device, so it works offline), plus a **Share link** button. The TV's waiting screen QR also opens the scorer, already linked.
 - **Match history** (2.10): the Stats tab lists every finished game for the chosen player. Tap one for a match report (legs, sets, average, first 9, 180s, 140+, 100+, checkout %, high out, best leg) and tap **Share** to send it by message, WhatsApp or email.
 - **CSV export and import** (2.10): in Settings › Stats backup, **Export CSV** saves your stats for Excel, Numbers or Google Sheets, and **Import CSV** adds them back on this or another device (never doubling anything up).
 - **Stats for Around the Clock and Killer** (2.7): Clock shows darts to finish, hit %, finished % and win %; Killer shows darts to become a killer, lives taken, players knocked out, own-number lives lost and finishing place.
@@ -203,6 +204,11 @@ Open that link in **Safari** on iPhone or iPad and tap **Share → Add to Home S
 - **Theme music:** *The Mountain*, used under the [Pixabay Content License](https://pixabay.com/service/license-summary/) (free for commercial and non-commercial use, no attribution required). Trimmed and re-encoded for the app.
 - **Fonts** Alfa Slab One and Zilla Slab (SIL Open Font License).
 - Built for Jim's Bar. Game on! 🍺🎯
+
+---
+
+## Printable sign
+`print/jims-bar-darts-sign-A4.pdf` is an A4 sign for the bar with a QR code to the app, Home Screen steps and how to put the scores on the TV. `print/jims-bar-gift-card-A5.pdf` is an A5 card version. Print at 100% (actual size).
 
 ---
 
