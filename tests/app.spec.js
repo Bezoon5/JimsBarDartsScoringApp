@@ -317,3 +317,28 @@ test.describe('CSV export and import', () => {
     await expect(p.locator('#toast')).toContainText("isn't");
   });
 });
+
+test.describe('share the app', () => {
+  test('Settings shows a QR code for the app and a share link', async ({ page: p }) => {
+    await openApp(p);
+    await p.evaluate(() => setHome('settings'));
+    await p.locator('#shareQR').click();
+    await expect(p.locator('#qrBig svg')).toBeVisible();
+    await expect(p.locator('#mbox .qrurl')).toContainText('index.html');
+  });
+
+  test('the QR generator in the scorer is the same as on the TV page', async () => {
+    const fs = require('fs');
+    const grab = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').match(/function qrMatrix[\s\S]*?\nfunction qrSVG[\s\S]*?\n  return[^\n]*/)[0];
+    expect(grab('index.html')).toBe(grab('tv.html'));
+  });
+
+  test('a QR code for the live address fits and has finder patterns', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const m = await p.evaluate(() => qrMatrix('https://bezoon5.github.io/JimsBarDartsScoringApp/'));
+    const n = m.length, e = n - 7;
+    expect((n - 17) % 4).toBe(0);
+    const finder = (r, c) => [0, 6].every((k) => m[r + k][c] && m[r][c + k]) && m[r + 3][c + 3] === 1;
+    expect(finder(0, 0) && finder(0, e) && finder(e, 0)).toBe(true);
+  });
+});
