@@ -195,3 +195,125 @@ test.describe('release housekeeping', () => {
     expect(await p.evaluate(() => APP_VERSION)).toBe(published);
   });
 });
+
+test.describe("Bob's 27, Halve-It and Count-Up", () => {
+  const play = (p, type, o, visits, n = 1) => p.evaluate(([type, o, visits, n]) => {
+    const pm = { type, players: ['A', 'B', 'C'].slice(0, n), o, turns: [] };
+    visits.forEach((v, i) => pm.turns.push({ p: i % n, darts: v.map(([a, b]) => mkDart(a, b)) }));
+    const s = pDerive(pm);
+    return { score: s.score, winners: s.winners, round: s.round, tgt: s.tgt, rounds: s.rounds };
+  }, [type, o, visits, n]);
+  const M = [0, 0], MISS3 = [M, M, M];
+
+  test("Bob's 27: a double adds, a blank round takes its value off", async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    expect((await play(p, 'bobs', {}, [[[1, 2], [1, 2], M]])).score).toEqual([31]);
+    const r = await play(p, 'bobs', {}, [[[1, 2], M, M], MISS3]);
+    expect(r).toMatchObject({ score: [25], round: 3, tgt: 3 });
+  });
+
+  test("Bob's 27: ends after double 20, or the bull when chosen", async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const all = Array(20).fill(MISS3);
+    expect(await play(p, 'bobs', {}, all)).toMatchObject({ score: [27 - 420], winners: [0], rounds: 20 });
+    expect(await play(p, 'bobs', { bull: true }, all)).toMatchObject({ winners: null, tgt: 25, rounds: 21 });
+    expect((await play(p, 'bobs', { bull: true }, [...all, [[25, 2], M, M]])).score).toEqual([27 - 420 + 50]);
+  });
+
+  test('Halve-It: target darts score, a blank round halves', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    expect((await play(p, 'halveit', {}, [[[15, 3], [20, 3], M], MISS3])).score).toEqual([22]);
+    // round 3 is any double, round 6 any treble, round 9 the bull
+    const r = await play(p, 'halveit', {}, [[[15, 1], M, M], [[16, 1], M, M], [[7, 2], M, M], [[17, 1], M, M], [[18, 1], M, M], [[5, 3], M, M], [[19, 1], M, M], [[20, 1], M, M], [[25, 1], M, M]]);
+    expect(r).toMatchObject({ score: [15 + 16 + 14 + 17 + 18 + 15 + 19 + 20 + 25], winners: [0] });
+  });
+
+  test('Count-Up: highest total after the rounds wins', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const T20 = [20, 3], ONE = [1, 1];
+    const v = []; for (let i = 0; i < 8; i++) { v.push([T20, T20, T20]); v.push([ONE, ONE, ONE]); }
+    expect(await play(p, 'countup', { rounds: 8 }, v, 2)).toMatchObject({ score: [1440, 24], winners: [1 - 1] });
+  });
+
+  for (const g of ['bobs', 'halveit', 'countup']) {
+    test(`${g} plays from the keypad and records stats`, async ({ page: p }) => {
+      await startGame(p, g);
+      await tap(p, 1, 2);
+      if (g !== 'halveit') await expect(p.locator('#strip')).toContainText('+');
+      const rounds = await p.evaluate(() => pDerive(S.party).rounds);
+      // two players (the default), three darts a round
+      for (let i = 0; i < rounds * 6 - 1; i++) await tap(p, 20, 1);
+      await expect(p.locator('#modal')).toBeVisible();
+      expect(await p.evaluate((g) => DATA.games.filter((x) => x.type === g).length, g)).toBe(2);
+    });
+  }
+});
+
+test.describe('match history', () => {
+  test('a finished X01 match appears with a report that can be copied', async ({ page: p, context }) => {
+    await startGame(p);
+    const T20 = () => tap(p, 20, 3), M = () => tap(p, 0, 0);
+    // Player 1: 180, 180, 141 (T20 T19 D12); Player 2 misses
+    for (const v of [[T20, T20, T20], [M, M, M], [T20, T20, T20], [M, M, M]]) for (const d of v) await d();
+    await T20(); await tap(p, 19, 3); await tap(p, 12, 2);
+    await expect(p.locator('#modal')).toBeVisible();
+    await p.locator('#mNext').click(); // confirms the result, which saves the legs
+    await p.evaluate(() => { hideModal(); goHome('play'); setHome('stats'); S.st.player = 'Player 1'; renderStats(); });
+    const row = p.locator('#histList .plrow').first();
+    await expect(row).toContainText('X01');
+    await expect(row).toContainText('Player 1 won');
+    await row.click();
+    await expect(p.locator('#mbox')).toContainText('Average');
+    await expect(p.locator('#mbox')).toContainText('167.00');
+    const text = await p.evaluate(() => histText(histReport(histAll()[0])));
+    expect(text).toContain('Winner: Player 1');
+    expect(text).toContain('180s 2');
+    expect(text).toContain('high out 141');
+    expect(text).toContain('best leg 9 darts');
+  });
+
+  test('party games appear in the history', async ({ page: p }) => {
+    await startGame(p, 'countup');
+    for (let i = 0; i < 48; i++) await tap(p, 20, 1);
+    await expect(p.locator('#modal')).toBeVisible();
+    await p.evaluate(() => { hideModal(); goHome('play'); setHome('stats'); S.st.player = 'Player 1'; renderStats(); });
+    await expect(p.locator('#histList .plrow').first()).toContainText('Count-Up');
+  });
+});
+
+test.describe('CSV export and import', () => {
+  test('exported CSV imports back into an empty device with nothing lost', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const r = await p.evaluate(() => {
+      DATA.legs.push({ id: 'm1-0-0', match: 'm1', player: 'Ann "The Arrow" O\'Neil, Jr', start: 501, dbl: true, date: 1700000000000, multi: true, won: true, darts: [], nd: 15, scored: 501, f9s: 300, f9d: 9, b: { 60: 1, 100: 1, 140: 1, 180: 1 }, dAtt: 2, dHit: 1, co: 81 });
+      DATA.games.push({ id: 'g1-0', game: 'g1', type: 'countup', player: '=SUM(A1)', date: 1700000001000, multi: false, won: false, nd: 24, visits: 8, score: 400, darts: [] });
+      DATA.matches.push({ id: 'm1', date: 1700000000000, players: ['Ann "The Arrow" O\'Neil, Jr', 'Bob'], winner: 'Ann "The Arrow" O\'Neil, Jr', legs: [1, 0], sets: null, start: 501 });
+      DATA.alias.daddy = 'Bob';
+      const lines = [CSV_COLS.join(',')].concat(csvRows().map((r) => CSV_COLS.map((c) => csvCell(c === 'record' ? JSON.stringify(r.record) : r[c])).join(',')));
+      const text = '﻿' + lines.join('\r\n') + '\r\n';
+      const j = csvToBackup(text);
+      return { text, legs: j.legs, games: j.games, matches: j.matches, alias: j.alias, before: { legs: DATA.legs, games: DATA.games, matches: DATA.matches } };
+    });
+    expect(r.legs).toEqual(r.before.legs);
+    expect(r.games).toEqual(r.before.games);
+    expect(r.matches).toEqual(r.before.matches);
+    expect(r.alias).toEqual({ daddy: 'Bob' });
+    expect(r.text).toContain("'=SUM(A1)"); // no formula injection in spreadsheets
+    expect(r.text.split('\r\n')[0]).toBe('﻿kind,date,player,game,won,darts,score,average,first_9,180s,140+,100+,checkout,high_out,opponents,record');
+
+    // import through the Import CSV button on a fresh device, twice: the second time adds nothing
+    const p2 = await p.context().newPage();
+    await p2.goto(page('index.html'));
+    for (let i = 0; i < 2; i++) {
+      await p2.locator('#stFile').setInputFiles({ name: 'stats.csv', mimeType: 'text/csv', buffer: Buffer.from(r.text) });
+      await expect(p2.locator('#toast')).toContainText(i === 0 ? 'Restored 1 leg' : 'Nothing new');
+    }
+    expect(await p2.evaluate(() => [DATA.legs.length, DATA.games.length, DATA.matches.length])).toEqual([1, 1, 1]);
+  });
+
+  test('a CSV that is not an export is refused politely', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    await p.locator('#stFile').setInputFiles({ name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') });
+    await expect(p.locator('#toast')).toContainText("isn't");
+  });
+});
