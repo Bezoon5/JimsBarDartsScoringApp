@@ -223,7 +223,7 @@ Open that link in **Safari** on iPhone or iPad and tap **Share → Add to Home S
 ---
 
 ## Printable sign
-`print/jims-bar-darts-sign-A4.pdf` is an A4 sign for the bar with a QR code to the app, Home Screen steps and how to put the scores on the TV. `print/jims-bar-gift-card-A5.pdf` is an A5 card version. Print at 100% (actual size).
+`print/jims-bar-darts-sign-A4.pdf` is an A4 sign for the bar with a QR code to the app, Home Screen steps and how to put the scores on the TV. `print/jims-bar-gift-card-A5.pdf` is an A5 card version. Photo-size versions (4×6 in) are `print/jims-bar-darts-sign-4x6in.pdf` (portrait) and `print/jims-bar-gift-card-6x4in.pdf` (landscape), for printing on photo paper. Print at 100% (actual size).
 
 ---
 
