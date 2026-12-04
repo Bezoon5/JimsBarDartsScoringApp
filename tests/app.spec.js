@@ -194,6 +194,13 @@ test.describe('release housekeeping', () => {
     await p.goto(page('index.html'));
     expect(await p.evaluate(() => APP_VERSION)).toBe(published);
   });
+
+  test('the TV page has the same version (or an idle TV keeps reloading itself)', () => {
+    const fs = require('fs');
+    const published = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).version;
+    const tv = fs.readFileSync(path.join(ROOT, 'tv.html'), 'utf8').match(/var VER='([^']*)'/)[1];
+    expect(tv).toBe(published);
+  });
 });
 
 test.describe("Bob's 27, Halve-It and Count-Up", () => {

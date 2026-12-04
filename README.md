@@ -256,4 +256,4 @@ node scripts/check-syntax.js
 npx playwright test
 ```
 
-**Releasing.** Raise the version in both `index.html` (`APP_VERSION`) and `version.json` together; a test checks they match, and the in-app update banner relies on it. Bump `CACHE` in `sw.js` whenever `sw.js` changes. Keep `tv.html` to old-style JavaScript (no `=>`, `let`/`const` or template strings) so older smart-TV browsers can run it; `scripts/check-syntax.js` checks this.
+**Releasing.** Raise the version in `index.html` (`APP_VERSION`), `tv.html` (`VER` and the "Version" line) and `version.json` together; a test checks they match, and the in-app update banner relies on it. Bump `CACHE` in `sw.js` whenever `sw.js` changes. Keep `tv.html` to old-style JavaScript (no `=>`, `let`/`const` or template strings) so older smart-TV browsers can run it; `scripts/check-syntax.js` checks this.
