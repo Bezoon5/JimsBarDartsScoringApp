@@ -1,6 +1,6 @@
 {
-  "name": "Jim's Bar Darts & Pool",
-  "short_name": "Jim's Bar",
+  "name": "@JimsPerfectBar",
+  "short_name": "@JimsPerfectBar",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
