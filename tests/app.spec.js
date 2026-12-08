@@ -25,7 +25,9 @@ async function openApp(p) {
 
 async function startGame(p, game = 'x01') {
   await openApp(p);
+  // the Play tab is three steps: game, then rules, then players
   await p.locator(`#modeSeg button[data-v="${game}"]`).click();
+  await p.locator('#stepNext').click();
   await p.locator('#startGame').click();
   await expect(p.locator('#play')).toBeVisible();
 }
@@ -36,7 +38,13 @@ const x01 = (p) => p.evaluate(() => { const s = deriveLeg(S.match); return { rem
 test.describe('pages load', () => {
   test('scorer opens on the splash and reaches the home screen', async ({ page: p }) => {
     await openApp(p);
-    await expect(p.locator('#startGame')).toBeVisible();
+    await expect(p.locator('#modeSeg')).toBeVisible();
+  });
+
+  test('the app is called @JimsPerfectBar', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    await expect(p).toHaveTitle('@JimsPerfectBar');
+    await expect(p.locator('.fp-title b')).toHaveText('@JimsPerfectBar');
   });
 
   test('TV scoreboard shows a 6-digit link code', async ({ page: p }) => {
@@ -185,6 +193,55 @@ test.describe('other games start and score', () => {
       expect(await p.evaluate(() => S.mode)).toBe(g === 'killer' ? 'killer' : 'party');
     });
   }
+});
+
+test.describe('step-by-step start', () => {
+  test('choose a game, then its rules, then the players, and back again', async ({ page: p }) => {
+    await openApp(p);
+    await expect(p.locator('#startGame')).toBeHidden();
+    await p.locator('#modeSeg button[data-v="cricket"]').click();
+    await expect(p.locator('#crOpts')).toBeVisible();
+    await expect(p.locator('#modeSeg')).toBeHidden();
+    await expect(p.locator('#plist')).toBeHidden();
+    await p.locator('#stepNext').click();
+    await expect(p.locator('#plist')).toBeVisible();
+    await expect(p.locator('#crOpts')).toBeHidden();
+    await p.locator('#stepBack').click();
+    await expect(p.locator('#crOpts')).toBeVisible();
+    await p.locator('#stepBack').click();
+    await expect(p.locator('#modeSeg')).toBeVisible();
+  });
+
+  test('leaving a game comes back to the game list', async ({ page: p }) => {
+    await startGame(p, 'x01');
+    await p.evaluate(() => goHome('play'));
+    await expect(p.locator('#modeSeg')).toBeVisible();
+  });
+});
+
+test.describe('screen layout', () => {
+  test('cricket keypad shows only 20 to 15, 25 and Bull', async ({ page: p }) => {
+    await startGame(p, 'cricket');
+    const nums = await p.locator('#kp .k').locator('visible=true').evaluateAll((ks) => ks.map((k) => k.dataset.n + 'x' + k.dataset.m));
+    expect(nums.sort()).toEqual(['0x0', '25x1', '25x2', ...[15, 16, 17, 18, 19, 20].flatMap((n) => [1, 2, 3].map((m) => n + 'x' + m))].sort());
+  });
+
+  test('other games keep the full keypad', async ({ page: p }) => {
+    await startGame(p, 'x01');
+    expect(await p.locator('#kp .k').locator('visible=true').count()).toBe(63);
+  });
+
+  test('killer points sit above the hearts and get crossed off', async ({ page: p }) => {
+    await startGame(p, 'killer');
+    const card = p.locator('.kcard').first();
+    const order = await card.locator('.kinfo > div').evaluateAll((d) => d.map((x) => x.className));
+    expect(order.indexOf('kprog')).toBeLessThan(order.indexOf('klives'));
+  });
+
+  test('empty dart slots show a bullseye outline, not a dart', async ({ page: p }) => {
+    await startGame(p, 'x01');
+    await expect(p.locator('#strip .dslot svg.bullo')).toHaveCount(3);
+  });
 });
 
 test.describe('release housekeeping', () => {

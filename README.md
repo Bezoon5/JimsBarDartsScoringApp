@@ -1,4 +1,4 @@
-# 🎯 Jim's Bar Darts & Pool
+# 🎯 @JimsPerfectBar Darts & Pool
 
 A free darts scoring app for iPhone, iPad and laptop. It runs in the web browser, needs no app store, and the whole app is one file: `index.html`.
 
@@ -218,7 +218,7 @@ Open that link in **Safari** on iPhone or iPad and tap **Share → Add to Home S
 ## Credits
 - **Theme music:** *The Mountain*, used under the [Pixabay Content License](https://pixabay.com/service/license-summary/) (free for commercial and non-commercial use, no attribution required). Trimmed and re-encoded for the app.
 - **Fonts** Alfa Slab One and Zilla Slab (SIL Open Font License).
-- Built for Jim's Bar. Game on! 🍺🎯
+- Built for Jim's bar (@JimsPerfectBar). Game on! 🍺🎯
 
 ---
 
@@ -229,7 +229,7 @@ Open that link in **Safari** on iPhone or iPad and tap **Share → Add to Home S
 
 ## Privacy
 
-Jim's Bar Darts Scorer has no accounts, adverts, analytics or cookies, and nothing is uploaded to a server we run.
+@JimsPerfectBar has no accounts, adverts, analytics or cookies, and nothing is uploaded to a server we run.
 
 - **Stats and games** are saved only in this browser on this device (local storage). Back ups and CSV exports are files you save yourself.
 - **TV scoreboard:** while a TV is linked, player names and scores are sent through free public relays (HiveMQ, EMQX and Eclipse) under your 6-digit code, so the TV can follow the game. Nothing else is sent, and nothing is sent when no TV is linked.
