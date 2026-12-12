@@ -577,8 +577,6 @@ html,body{margin:0;height:100%;background:var(--black);overflow:hidden}
 #tvIdle>svg{width:12vh;height:12vh}#tvIdle>b{font-size:9vh}
 #h2h{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:5;-webkit-animation:fadein .5s;animation:fadein .5s}
 .sb tr.bout{opacity:.45}.sb td.bres{font-size:44px}
-#tvSound{position:absolute;left:50%;top:2.5vh;transform:translateX(-50%);-webkit-transform:translateX(-50%);z-index:8;font:700 3vh sans-serif;padding:1.6vh 4vh;border-radius:2vh;border:.5vh solid var(--gold);background:var(--red);color:var(--cream);box-shadow:0 1vh 3vh rgba(0,0,0,.6)}
-#tvSound:focus{outline:.5vh solid var(--cream);outline-offset:.4vh}
 .tvvl{margin-top:1.5vh;font-size:2.4vh;color:var(--gold);opacity:.85}
 /* ===== broadcast view (X01) ===== */
 #bc{display:none}
@@ -739,7 +737,7 @@ html,body{margin:0;height:100%;background:var(--black);overflow:hidden}
   </div>
   <div id="tvIdle"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#B3995D" stroke="#000" stroke-width="2"/><circle cx="20" cy="20" r="13.5" fill="#AA0000" stroke="#000" stroke-width="1.5"/><circle cx="20" cy="20" r="8" fill="#fff8ec"/><circle cx="20" cy="20" r="3.5" fill="#121212"/></svg><b class="ol">@JimsPerfectBar</b><span>TV scoreboard · waiting for a game</span><div class="tvhow">On the phone or iPad doing the scoring, tap <b>TV scoreboard</b> and enter this code:</div><div class="tvlinkrow"><div class="tvcodebig" id="tvCodeBig">······</div><div class="tvqr"><div id="tvQR"></div><small>or scan with a phone camera: it opens the scorer, already linked</small></div></div><small>Start a game on the scorer and it appears here.</small><div class="tvvl" id="tvVoiceLine"></div></div>
   <div id="tvNet"></div>
-  <div id="tvDiag"></div><div id="tvUA"></div><button id="tvSound" class="hidden">Press OK for the caller's voice</button>
+  <div id="tvDiag"></div><div id="tvUA"></div>
   <div id="tvWin" class="hidden"><small id="tvWinSub"></small><b class="ol" id="tvWinName"></b></div>
   <div id="stats" class="hidden"></div><div id="h2h" class="hidden"></div><div id="fx"></div><div id="tvCall" class="hidden"></div>
   <button id="tvFull">Full screen</button>
@@ -996,7 +994,7 @@ function call(text){if(/\bbc\b/.test($('tvStage').className))return;if(Date.now(
 function nextCall(){var el=$('tvCall'),wait=S.animUntil-Date.now();if(wait>0&&S.calls.length){el.className='hidden';S.callT=setTimeout(nextCall,wait+100);return}var t=S.calls.shift();if(t==null){el.className='hidden';S.callT=0;return}
   el.textContent=t.replace(/[!.]+$/,'');el.className=/one hundred and eighty|game shot|killer!|shanghai|is out|wins/i.test(t)?'big':'';
   S.callT=setTimeout(nextCall,S.calls.length?1300:2600)}
-window.addEventListener('resize',fit);
+window.addEventListener('resize',fit);/* 2.15: measure again once the theme's web fonts arrive, so the board never runs off the TV */try{if(document.fonts){if(document.fonts.ready)document.fonts.ready.then(fit);if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',fit)}}catch(e){};
 if(window.WebSocket){for(var i=0;i<RELAYS.length;i++)S.relays.push(new Relay(RELAYS[i],[TOPIC+code,TOPIC+code+'/c'],function(t,p){try{got(JSON.parse(p))}catch(e){}},state))}
 state();setInterval(state,4000);
 // ---------- caller voice on the TV ----------
@@ -1006,10 +1004,10 @@ function pickV(){try{var vs=speechSynthesis.getVoices(),i;for(i=0;i<vs.length;i+
 if(V.has){pickV();try{speechSynthesis.onvoiceschanged=pickV}catch(e){}}
 function voiceStatus(){var j=JSON.stringify({speech:V.has&&V.works!==false,ready:V.ready&&V.works===true,why:V.why||'',voices:V.nv,t:Date.now()});for(var i=0;i<S.relays.length;i++)S.relays[i].pub(TOPIC+code+'/s',j,true);voiceUI()}
 setInterval(voiceStatus,60000);
-function voiceUI(){var b=$('tvSound'),l=$('tvVoiceLine'),t=!V.has?"Caller voice: this TV's browser has no speech, so the caller plays on the phone or iPad":
+function voiceUI(){var l=$('tvVoiceLine'),t=!V.has?"Caller voice: this TV's browser has no speech, so the caller plays on the phone or iPad":
   V.works===false?"Caller voice: this TV's browser didn't make a sound ("+V.why+"), so the caller plays on the phone or iPad. Press OK to try again.":
   V.testing?'Caller voice: testing...':V.works===true?'Caller voice: on (sound from this TV)':'Caller voice: press OK on the remote to turn the sound on';
-  if(l)l.textContent=t;if(b){b.textContent=V.works===false?'Press OK to try the TV voice again':"Press OK for the caller's voice";b.className=(V.has&&!V.testing&&V.works!==true&&V.want)?'':'hidden'}}
+  if(l)l.textContent=t}
 // pressing OK turns the sound on and says a test line; if the browser never actually starts speaking (some TVs have
 // the feature but no voices), the TV reports that and the scorer keeps the caller on the phone or iPad
 function activate(){if(!V.has||V.testing||V.works===true)return;V.ready=true;V.testing=true;V.works=null;pickV();
@@ -1023,7 +1021,6 @@ function activate(){if(!V.has||V.testing||V.works===true)return;V.ready=true;V.t
     if(started&&(dur>=350||timeout)){V.works=true;V.testing=false;V.why='';voiceStatus()}else{V.why=V.nv?'finished instantly, no sound':'no voices installed';fail()}}
   function fail(){clearTimeout(tm);V.works=false;V.testing=false;V.ready=false;try{speechSynthesis.cancel()}catch(e){}voiceStatus()}}
 document.addEventListener('keydown',function(e){activate()},true);document.addEventListener('click',activate,true);document.addEventListener('touchstart',activate,true);
-$('tvSound').onclick=activate;try{$('tvSound').focus()}catch(e){}
 function speak(d){if(!V.has)return;if(V.works!==true){V.want=true;voiceUI();return}var now=Date.now(),k=[];for(var i=0;i<V.q.length;i++){var x=V.q[i];if(!(x.dart&&(d.dart||now-x.ts>2500)))k.push(x)}
   V.q=k;if(V.q.length>6)V.q.splice(0,V.q.length-6);V.q.push({text:d.text,dart:d.dart,rate:d.rate,pitch:d.pitch,vol:d.vol,ts:now});vNext()}
 function vNext(){if(V.cur||!V.q.length)return;var it=V.q.shift();if(Date.now()-it.ts>(it.dart?3000:9000))return vNext();
@@ -1040,9 +1037,9 @@ window.addEventListener('storage',function(e){if(e.key===P+'tv'||e.key===P+'tvca
 $('tvFull').onclick=function(){var el=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
 window.addEventListener('mousemove',function(){tv.className=tv.className.replace(/\s*mouse/,'')+' mouse';clearTimeout(S.mouseT);S.mouseT=setTimeout(function(){tv.className=tv.className.replace(/\s*mouse/,'')},2500)});
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
-$('tvUA').textContent='Version 2.14 \u00b7 '+navigator.userAgent;
+$('tvUA').textContent='Version 2.15 \u00b7 '+navigator.userAgent;
 // new version: the TV can't be tapped, so it reloads itself as soon as it's idle (between games)
-var VER='2.14',upd=null;
+var VER='2.15',upd=null;
 function vnum(v){var a=String(v||'').split('.'),o=[];for(var i=0;i<a.length;i++)o.push(parseInt(a[i],10)||0);return o}
 function vnewer(a,b){var x=vnum(a),y=vnum(b),n=Math.max(x.length,y.length);for(var i=0;i<n;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 function updGo(){if(upd&&/\bidle\b/.test(tv.className))location.replace(location.pathname+'?tv='+code+'&v='+encodeURIComponent(upd))}
