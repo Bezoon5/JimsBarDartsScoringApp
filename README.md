@@ -30,7 +30,7 @@ Both devices remember the code, so next time just open the TV page and start a g
 
 **Caller voice on the TV**
 - In **Settings** (the gear tab), or on the TV scoreboard screen, choose where the caller plays: **This device**, **TV** or **Both**.
-- TV browsers only allow sound after a button press, so press **OK** on the remote once when the TV page shows "Press OK for the caller's voice".
+- TV browsers only allow sound after a button press, so press **OK** on the remote once when the scoreboard is showing (the scorer shows whether the TV voice is ready).
 - The TV tells the scorer whether its voice is ready. If the TV's browser can't speak, or its sound isn't on yet, the caller keeps playing on the phone or iPad.
 
 **Other ways**
