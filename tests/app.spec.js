@@ -564,3 +564,112 @@ test.describe('2.29: dart marks, phantom darts and Link a TV on a sideways iPad'
     await c.close();
   });
 });
+
+test.describe('checkout help, bust and game shot moments, heat map, league night (2.18)', () => {
+  const tvSend = async (p, d) => p.evaluate((d) => new BroadcastChannel('jimsbar-tv').postMessage(Object.assign({ id: 'x' + Math.random(), t: Date.now() }, d)), d);
+
+  test('the scorer sends the visit plan and the darts thrown at it', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const x = await p.evaluate(() => {
+      newMatch(null, { players: ['A', 'B'], start: 501, custom: 501, doubleOut: true, legs: 1, sets: 1, mode: 'x01' });
+      const m = S.match; m.players[0].start = 140; m.players.forEach((pl) => { pl.start = 140; });
+      m.leg.turns.push({ p: 0, darts: [mkDart(20, 3)] });
+      return tvX01(m);
+    });
+    expect(x.vrem).toBe(140);
+    expect(x.plan).toHaveLength(3);
+    expect(x.pdone).toEqual(['T20']);
+    expect(x.route.length).toBeGreaterThan(0);
+  });
+
+  test('the TV ticks darts that hit the plan and lights the next target', async ({ page: p }) => {
+    await p.goto(page('tv.html'));
+    const base = { start: 501, dbl: true, sets: 0, setsToWin: 1, legsToWin: 1, setNo: 1, legNo: 1, leg: 0, cur: 0, over: false, done: false, starter: 0,
+      players: [{ name: 'Dave', rem: 80, sets: 0, legs: 0, avg: 60, last: null, from: 0 }, { name: 'Sue', rem: 501, sets: 0, legs: 0, avg: 0, last: null, from: 0 }] };
+    await tvSend(p, { k: 'snap', live: true, title: 'X01', board: '', strip: '', x: Object.assign({}, base, { thrown: 1, plan: ['T20', 'T20', 'D10'], vrem: 140, pdone: ['T20'], route: ['T20', 'D10'],
+      visit: { p: 0, open: true, total: 60, darts: [{ l: 'T20', x: 0, y: 103, m: 3 }] } }) });
+    await expect(p.locator('.bc-route.co b.hit')).toHaveText(/T20/);
+    await expect(p.locator('.bc-route.co b.nx')).toHaveText('T20');
+    await expect(p.locator('.bc-route.co')).toContainText('STARTED ON 140');
+    await expect(p.locator('#bcTgt .tgt path')).toHaveCount(1);
+  });
+
+  test('the TV shows a bust with the darts crossed out and the caller line', async ({ page: p }) => {
+    await p.goto(page('tv.html'));
+    await tvSend(p, { k: 'ev', type: 'bust', name: 'Dave', rem: 32, darts: ['T20', '20', '1'], line: 'Too many. Still 32' });
+    await expect(p.locator('.fbust .bb')).toHaveText('BUST');
+    await expect(p.locator('.fbust .bdarts span')).toHaveCount(3);
+    await expect(p.locator('.fbust .fline')).toHaveText('TOO MANY. STILL 32');
+  });
+
+  test('bust and game shot lines', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const r = await p.evaluate(() => {
+      const m = { doubleOut: true };
+      return [bustLine({ darts: [mkDart(16, 1), mkDart(16, 1)] }, 32, m), bustLine({ darts: [mkDart(20, 1)] }, 21, m), bustLine({ darts: [mkDart(20, 3)] }, 32, m),
+        gameshotLine([mkDart(20, 2)], 40), gameshotLine([mkDart(20, 3), mkDart(20, 3), mkDart(25, 2)], 170), gameshotLine([mkDart(20, 3), mkDart(16, 2)], 92)];
+    });
+    expect(r).toEqual(['Needed a double. Still 32', 'Left on one. Still 21', 'Too many. Still 32', 'Double tops', 'The Big Fish', 'Out on double 16']);
+  });
+
+  test('a finished match has a heat map for each player', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    await p.locator('#enterBtn').click();
+    await p.evaluate(() => {
+      newMatch(null, { players: ['A', 'B'], start: 501, custom: 501, doubleOut: true, legs: 1, sets: 1, mode: 'x01' });
+      const v = [[20, 3], [20, 3], [20, 3], [0, 0], [0, 0], [0, 0], [20, 3], [20, 3], [20, 3], [0, 0], [0, 0], [0, 0], [20, 3], [19, 3], [12, 2]];
+      for (const [n, m] of v) addDart(mkDart(n, m));
+      nextLeg();
+    });
+    await p.locator('#mHeat').click();
+    await expect(p.locator('#mbox .hmcv')).toHaveCount(2);
+    await expect(p.locator('#mbox .hmcell').first()).toContainText('9 darts');
+    await p.locator('#hmBack').click();
+    await expect(p.locator('#mHeat')).toBeVisible();
+  });
+
+  test('league night: everyone plays everyone, the table adds up and nobody plays twice in a row', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const r = await p.evaluate(() => {
+      const names = ['A', 'B', 'C', 'D', 'E'], fix = lgBuild(names, false);
+      const k = { id: 'k1', fmt: 'league', game: 'x01', o: { start: 501, legs: 2, sets: 1 }, players: names, fix, order: fix.map((_, i) => i), played: [], over: false };
+      const pairs = new Set(fix.map((x) => [x.a, x.b].sort().join()));
+      let back2back = 0, prev = null;
+      const q = lgQueue(k);
+      for (const i of q) { const x = k.fix[i]; if (prev && (prev.includes(x.a) || prev.includes(x.b))) back2back++; prev = [x.a, x.b]; x.w = x.a; x.ra = 2; x.rb = 1; k.played.push(i); }
+      koFlow(k);
+      const t = lgTable(k);
+      return { n: fix.length, pairs: pairs.size, back2back, over: k.over, champ: k.champ, pts: t.reduce((a, r) => a + r.pts, 0), p: t.map((r) => r.p) };
+    });
+    expect(r.n).toBe(10);
+    expect(r.pairs).toBe(10);
+    expect(r.back2back).toBe(0);
+    expect(r.over).toBe(true);
+    expect(r.pts).toBe(20);
+    expect(r.p).toEqual([4, 4, 4, 4, 4]);
+  });
+
+  test('league night plays through the normal match screens and the result reaches the table', async ({ page: p }) => {
+    await openApp(p);
+    await p.locator('#modeSeg button[data-v="ko"]').click();
+    await p.locator('#koFmt button[data-v="league"]').click();
+    await expect(p.locator('#koTwiceRow')).toBeVisible();
+    await expect(p.locator('#koFinalRow')).toBeHidden();
+    await p.evaluate(() => { S.setup.players = ['Ann', 'Bob', 'Cat']; S.setup.legs = 1; S.setup.sets = 1; S.setup.start = 501; saveSetup(); renderHome(); });
+    await p.locator('#stepNext').click();
+    await p.locator('#startGame').click();
+    await expect(p.locator('#koTitle')).toHaveText('League');
+    await expect(p.locator('.lgt tbody tr')).toHaveCount(3);
+    await p.locator('#koPlay').click();
+    await expect(p.locator('#play')).toBeVisible();
+    await p.evaluate(() => {
+      const v = [[20, 3], [20, 3], [20, 3], [0, 0], [0, 0], [0, 0], [20, 3], [20, 3], [20, 3], [0, 0], [0, 0], [0, 0], [20, 3], [19, 3], [12, 2]];
+      for (const [n, m] of v) addDart(mkDart(n, m));
+      nextLeg();
+    });
+    await expect(p.locator('#mKO')).toHaveText('Back to the table');
+    await p.locator('#mKO').click();
+    await expect(p.locator('.lgt tbody tr').first().locator('.pts')).toHaveText('2');
+    await expect(p.locator('.lgf.done')).toHaveCount(1);
+  });
+});
