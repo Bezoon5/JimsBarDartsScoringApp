@@ -741,6 +741,13 @@ html,body{margin:0;height:100%;background:var(--black);overflow:hidden}
 .fgs .co em{display:block;font-style:normal;font-size:3.6vh;color:var(--cream);opacity:.85;margin-top:.5vh;letter-spacing:.2em}
 .fgs .tonco{font-family:var(--fd);font-size:11vh;color:var(--cream);vertical-align:middle;margin-right:1vh;-webkit-animation:glow 1s infinite alternate;animation:glow 1s infinite alternate}
 @-webkit-keyframes glow{to{text-shadow:0 0 3vh var(--gold),0 0 6vh var(--gold)}}@keyframes glow{to{text-shadow:0 0 3vh var(--gold),0 0 6vh var(--gold)}}
+/* 2.22: break of throw: the score box of the player who broke, as on TV coverage, and a tag on the graphics */
+.sb td.sc.brk{font-size:22px;white-space:nowrap;line-height:1.05;letter-spacing:.02em;-webkit-animation:brkin .6s ease-out both;animation:brkin .6s ease-out both}
+@-webkit-keyframes brkin{from{opacity:0;-webkit-transform:scale(.7)}}@keyframes brkin{from{opacity:0;transform:scale(.7)}}
+.fgs .brkt,.sth .brkt{display:inline-block;background:var(--gold);color:var(--ink);font-weight:700;letter-spacing:.14em;border-radius:1vh;white-space:nowrap}
+.fgs .brkt{font-size:4.6vh;padding:.6vh 2.6vh;margin-top:1.4vh;-webkit-animation:rise .45s 1s both;animation:rise .45s 1s both}
+.sth .brkt{font-size:2.8vh;padding:.4vh 2vh;margin-top:.8vh}
+.sb:not(.mid):not(.many) .sbar{font-size:15px;gap:0 6px}
 /* ===== stats between legs ===== */
 #stats{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:5;-webkit-animation:fadein .5s;animation:fadein .5s}
 @-webkit-keyframes fadein{from{opacity:0}}@keyframes fadein{from{opacity:0}}
@@ -1006,7 +1013,7 @@ function bcast(x){var st=$('tvStage');st.className='wide bc';$('tvWin').classNam
   for(i=0;i<n;i++){p=x.players[i];var on=i===x.cur&&!x.over&&!x.done,pips='';
     if(on){for(var k=0;k<3;k++)pips+='<i class="pip'+(k<x.thrown?' used':'')+'"></i>'}
     h+='<tr class="pl'+(on?' on':'')+'"><td class="ar">'+(on?'<i class="tri"></i>':'')+'</td><td class="nm"><div class="nmt">'+esc(p.name)+(i===x.starter?'<span class="thr"></span>':'')+'</div><div class="meta">'+(p.from?'FROM '+p.from+(p.last!=null?' \u00b7 ':''):'')+(p.last!=null?'LAST '+p.last:'')+(pips?'<span class="pips">'+pips+'</span>':'')+'</div><div class="sbar">'+sbar(p,x)+'</div></td>'
-      +(x.sets?'<td class="sl">'+p.sets+'</td>':'')+'<td class="sl">'+(x.sets||x.legsToWin>1?p.legs:'')+'</td><td class="sc">'+p.rem+'</td></tr>'}
+      +(x.sets?'<td class="sl">'+p.sets+'</td>':'')+'<td class="sl">'+(x.sets||x.legsToWin>1?p.legs:'')+'</td>'+(i===x.brk&&!x.thrown?'<td class="sc brk">BREAK OF<br>THROW</td>':'<td class="sc">'+p.rem+'</td>')+'</tr>'}
   h+='</table>';
   var v=x.visit,vh='';
   if(v){var who=x.players[v.p]?x.players[v.p].name:'';
@@ -1080,7 +1087,7 @@ function fx(d){var box=$('fx'),el=document.createElement('div'),dur=2500,nm=esc(
     var stg=$('tvStage');stg.classList.remove('jolt');void stg.offsetWidth;stg.classList.add('jolt');setTimeout(function(){stg.classList.remove('jolt')},700)}
   else if(d.type==='gameshot'){var hi=d.value>=100,lvl=d.level;
     el.className='fx fgs'+(hi?' hi':'')+' l-'+lvl;
-    el.innerHTML='<div class="band"></div><div class="gsin"><small>'+(lvl==='match'?'GAME SHOT AND THE MATCH':lvl==='set'?'GAME SHOT AND THE SET':'GAME SHOT')+'</small><b class="ol">'+nm+'</b><div class="co">'+(hi?'<span class="tonco">'+d.value+'</span> CHECKOUT':'CHECKOUT '+d.value)+'</div><div class="gsd">'+gsDarts(d.darts||[])+'</div>'+(d.line?'<div class="fline">'+esc(d.line).toUpperCase()+'</div>':'')+'</div>';
+    el.innerHTML='<div class="band"></div><div class="gsin"><small>'+(lvl==='match'?'GAME SHOT AND THE MATCH':lvl==='set'?'GAME SHOT AND THE SET':'GAME SHOT AND THE LEG')+'</small><b class="ol">'+nm+'</b>'+(d.brk?'<div class="brkt">BREAK OF THROW</div>':'')+'<div class="co">'+(hi?'<span class="tonco">'+d.value+'</span> CHECKOUT':'CHECKOUT '+d.value)+'</div><div class="gsd">'+gsDarts(d.darts||[])+'</div>'+(d.line?'<div class="fline">'+esc(d.line).toUpperCase()+'</div>':'')+'</div>';
     if(lvl!=='leg'||hi)confetti(el,lvl==='match'?110:60);dur=lvl==='match'?5200:4300;
     var sd=d;clearTimeout(S.statsT);S.statsT=setTimeout(function(){if(sd.leg&&sd.leg.length)showLegTV(sd);else showStats(sd)},dur-200)}
    else if(d.type==='pframe'){var lv=d.level;el.className='fx fgs l-'+(lv==='frame'?'leg':lv);
@@ -1117,7 +1124,7 @@ function heatCanvas(cv,pts){var sz=Math.round((cv.clientWidth||300)*(window.devi
 // ---------- 2.33: leg and set graphic: who won it, each player's darts and average for that leg, and the leg's heat map ----------
 function showLegTV(d){var L=(d.leg||[]).slice(),el=$('stats'),i,w=null;if(!L.length||S.pre)return;
   for(i=0;i<L.length;i++)if(L[i].win){w=L[i];if(i>3){L.splice(i,1);L.unshift(w)}}
-  var n=Math.min(L.length,4),set=d.level==='set',h='<div class="stc hm lg"><div class="sth"><small>'+(set?'GAME SHOT AND THE SET':'LEG '+(d.legNo||''))+(w?' \u00b7 '+w.nd+' DARTS \u00b7 CHECKOUT '+d.value:'')+'</small><b class="ol">'+(set?'SET':'LEG')+' TO '+esc(d.name).toUpperCase()+'</b></div><div class="hmrow n'+n+'">';
+  var n=Math.min(L.length,4),set=d.level==='set',h='<div class="stc hm lg"><div class="sth"><small>'+(set?'GAME SHOT AND THE SET':'LEG '+(d.legNo||''))+(w?' \u00b7 '+w.nd+' DARTS \u00b7 CHECKOUT '+d.value:'')+'</small><b class="ol">'+(set?'SET':'LEG')+' TO '+esc(d.name).toUpperCase()+'</b>'+(d.brk?'<span class="brkt">BREAK OF THROW</span>':'')+'</div><div class="hmrow n'+n+'">';
   for(i=0;i<n;i++){var q=L[i];h+='<div class="hmc'+(q.win?' win':'')+'"><b>'+esc(q.name)+'</b><div class="lgn"><span><i>DARTS</i>'+q.nd+'</span><span><i>AVERAGE</i>'+(+q.avg).toFixed(1)+'</span></div><canvas id="lgTv'+i+'"></canvas><small>'+esc(q.note||'')+'</small></div>'}
   el.innerHTML=h+'</div></div>';el.className='';for(i=0;i<n;i++)heatCanvas($('lgTv'+i),L[i].pts||[]);
   clearTimeout(S.statsT2);clearTimeout(S.heatT);S.statsT2=setTimeout(hideStats,30000);S.heatT=setTimeout(function(){showStats(d)},9000)}
@@ -1254,9 +1261,9 @@ window.addEventListener('storage',function(e){if(e.key===P+'tv'||e.key===P+'tvca
 $('tvFull').onclick=function(){var el=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
 window.addEventListener('mousemove',function(){tv.className=tv.className.replace(/\s*mouse/,'')+' mouse';clearTimeout(S.mouseT);S.mouseT=setTimeout(function(){tv.className=tv.className.replace(/\s*mouse/,'')},2500)});
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
-$('tvUA').textContent='Version 2.21 \u00b7 '+navigator.userAgent;
+$('tvUA').textContent='Version 2.22 \u00b7 '+navigator.userAgent;
 // new version: the TV can't be tapped, so it reloads itself as soon as it's idle (between games)
-var VER='2.21',upd=null;
+var VER='2.22',upd=null;
 function vnum(v){var a=String(v||'').split('.'),o=[];for(var i=0;i<a.length;i++)o.push(parseInt(a[i],10)||0);return o}
 function vnewer(a,b){var x=vnum(a),y=vnum(b),n=Math.max(x.length,y.length);for(var i=0;i<n;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 function updGo(){if(upd&&/\bidle\b/.test(tv.className))location.replace(location.pathname+'?tv='+code+'&v='+encodeURIComponent(upd))}
