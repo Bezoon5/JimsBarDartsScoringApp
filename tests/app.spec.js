@@ -1083,3 +1083,89 @@ test('voice: hands-free acts on the words as soon as they hold still, and only o
   await expect(p.locator('#vcard')).toBeHidden({ timeout: 3000 });
   expect((await x01(p)).rem[0]).toBe(441);
 });
+
+test.describe('2.24: celebrate a ton, a three-dart finish, a bull and a treble 20', () => {
+  // plays the darts and returns what the caller said, the moments sent to the TV and the celebration on the scorer
+  const throwDarts = (p, darts, o = {}) => p.evaluate(([darts, o]) => {
+    const said = [], evs = []; say = (t) => said.push(t); tvLive = () => true; tvNetSend = (d) => { if (d.k === 'ev') evs.push(d); };
+    newMatch(null, { players: ['Ann', 'Bob'], start: 501, custom: 501, doubleOut: true, legs: 3, sets: 1, mode: 'x01' });
+    said.length = 0;
+    if (o.start) S.match.players.forEach((pl) => { pl.start = o.start; });
+    if (o.total) micTotal(o.total);
+    for (const [n, m] of darts) addDart(mkDart(n, m));
+    if (o.next) nextFor();
+    return { said, evs: evs.map((e) => [e.type, e.kind || e.value || '', e.title && e.type === 'ton' ? e.title : '']), last: evs[evs.length - 1], cele: document.querySelector('#cele').textContent, box: !!document.querySelector('#mbox .tdf') };
+  }, [darts, o]);
+
+  test('a treble 20 and a bull get a quick flourish, plain darts do not', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    expect((await throwDarts(p, [[20, 1], [18, 3], [5, 2]])).evs).toEqual([]);
+    const r = await throwDarts(p, [[20, 3], [25, 1], [5, 1]]);
+    expect(r.evs).toEqual([['dart', 't20', ''], ['dart', 'b25', '']]);
+    expect(r.said).toEqual(['Treble twenty!', 'Twenty-five, in the bull!', 'five', 'ninety.']);
+    expect((await throwDarts(p, [[25, 2], [25, 1]])).cele).toBe('Bull 25');
+    expect((await throwDarts(p, [[25, 2]])).said).toEqual(['Bullseye!']);
+  });
+
+  test('100 is a ton, more is a ton plus, and the last dart gets no flourish of its own', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const a = await throwDarts(p, [[20, 1], [20, 1], [20, 3]]);
+    expect(a.evs).toEqual([['ton', 100, 'Ton']]);
+    expect(a.said.slice(-2)).toEqual(['treble twenty', 'one hundred! A ton, Ann!']);
+    expect(a.cele).toBe('100Ton · Ann');
+    const b = await throwDarts(p, [[20, 3], [20, 3]], { next: true });
+    expect(b.evs).toEqual([['dart', 't20', ''], ['dart', 't20', ''], ['ton', 120, 'Ton plus']]);
+    expect(b.said).toEqual(['Treble twenty!', 'Another treble twenty!', 'one hundred and twenty! Ton plus, Ann!']);
+    expect((await throwDarts(p, [[20, 3], [20, 3], [20, 3]])).evs.map((e) => e[0])).toEqual(['dart', 'dart', '180']);
+  });
+
+  test('a bust or a checkout keeps its own moment', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    expect((await throwDarts(p, [[20, 3]], { start: 40 })).evs.map((e) => e[0])).toEqual(['bust']);
+    const one = await throwDarts(p, [[25, 2]], { start: 50 });
+    expect(one.evs.map((e) => e[0])).toEqual(['gameshot']);
+    expect([one.last.three, one.box]).toEqual([false, false]);
+    expect(one.said).not.toContain('A three-dart finish!');
+  });
+
+  test('a finish with all three darts is called and tagged', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const r = await throwDarts(p, [[19, 1], [1, 1], [20, 2]], { start: 60 });
+    expect([r.last.type, r.last.three, r.box]).toEqual(['gameshot', true, true]);
+    expect(r.said.slice(-2)).toEqual(['Game shot, and the first leg, Ann!', 'A three-dart finish!']);
+  });
+
+  test('a spoken total can be a ton, but never claims a treble 20 it did not see', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    expect((await throwDarts(p, [], { total: 60 })).evs).toEqual([]);
+    const r = await throwDarts(p, [], { total: 100 });
+    expect(r.evs).toEqual([['ton', 100, 'Ton']]);
+    expect(r.last.darts).toEqual([]);
+  });
+
+  test('the scorer celebration never blocks the keypad, and Undo clears it', async ({ page: p }) => {
+    await startGame(p);
+    await tap(p, 20, 3);
+    await expect(p.locator('#cele')).toContainText('Treble twenty');
+    await expect(p.locator('#cele')).toHaveCSS('pointer-events', 'none');
+    const c = await p.locator('#cele').boundingBox(), k = await p.locator('#kp').boundingBox();
+    expect(c.y + c.height <= k.y + 1 || c.x + c.width <= k.x + 1, 'beside or above the keypad').toBe(true);
+    await p.locator('#undoBtn').click();
+    await expect(p.locator('#cele')).toBeHidden();
+  });
+
+  test('the TV shows each celebration, and a big moment replaces a small one', async ({ page: p }) => {
+    await p.goto(page('tv.html'));
+    const send = (d) => p.evaluate((d) => new BroadcastChannel('jimsbar-tv').postMessage(Object.assign({ id: 'x' + Math.random(), t: Date.now() }, d)), d);
+    await send({ k: 'ev', type: 'dart', kind: 't20', name: 'Ann' });
+    await expect(p.locator('.fdart b')).toHaveText('TREBLE TWENTY');
+    await send({ k: 'ev', type: 'ton', name: 'Ann', value: 121, title: 'Ton plus', darts: ['T20', 'T20', '1'] });
+    await expect(p.locator('.fcel b')).toHaveText('121');
+    await expect(p.locator('.fcel .ct')).toHaveText('TON PLUS');
+    await expect(p.locator('.fdart')).toHaveCount(0);
+    await send({ k: 'ev', type: 'dart', kind: 'bull', name: 'Bob' });
+    await send({ k: 'ev', type: 'gameshot', level: 'leg', name: 'Ann', value: 60, three: true, brk: true, darts: ['19', '1', 'D20'], stats: [] });
+    await expect(p.locator('.fgs .brkt')).toHaveText(['BREAK OF THROW', 'THREE-DART FINISH']);
+    await expect(p.locator('.fdart')).toHaveCount(0);
+  });
+});
