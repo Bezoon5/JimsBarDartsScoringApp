@@ -673,3 +673,25 @@ test.describe('checkout help, bust and game shot moments, heat map, league night
     await expect(p.locator('.lgf.done')).toHaveCount(1);
   });
 });
+
+test.describe('2.19: following the dart point past the barrel', () => {
+  test('a faint point beyond the barrel moves the tip, only on the camera side, never more than 10 mm', async ({ page: p }) => {
+    await openApp(p);
+    const r = await p.evaluate(() => {
+      // a 500x100 work picture where picture pixels are board mm, the camera sits off the top of the board
+      cam.W = 500; cam.Hh = 100; window.uvOf = (x, y) => [x, y]; cam.H = [1, 0, 0, 0, 1, 0, 0, 0, 1]; cam.k = 0; window.camGround = () => [0, 300];
+      const mk = () => new Uint8ClampedArray(500 * 100 * 4).fill(100), f = mk(), a = mk();
+      const streak = (x, y0, n) => { for (let y = y0; y < y0 + n; y++) { const q = (y * 500 + x) * 4; f[q] = f[q + 1] = f[q + 2] = 118; } }; // a faint change, under the dart threshold
+      streak(20, 61, 5); streak(40, 61, 30); streak(60, 51, 4);
+      cam.tipCtx = { f, a, thr: 30 };
+      const near = pointExt([20, 60], [0, 1]), long = pointExt([40, 60], [0, 1]);
+      window.camGround = () => [0, -300]; const far = pointExt([60, 50], [0, 1]);
+      cam.tipCtx = null; const none = pointExt([20, 60], [0, 1]);
+      return { near, long, far, none };
+    });
+    expect(r.near).toEqual([20, 65]);
+    expect(r.long[1]).toBeCloseTo(70, 5); // capped at 10 mm
+    expect(r.far).toEqual([60, 50]);
+    expect(r.none).toEqual([20, 60]);
+  });
+});

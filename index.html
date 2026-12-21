@@ -2121,7 +2121,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='2.18',APP_DATE='21 Dec 2026';
+const APP_VERSION='2.19',APP_DATE='21 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3004,7 +3004,21 @@ function tipOnLine(P,Ln){const d=Ln.d,line=[];for(const[x,y]of P){const pe=-x*d[
   if(line.length<4)return null;line.sort((a,b)=>a[0]-b[0]);
   // walk to the tip end (the far end in the camera's flight-to-tip direction), bridging gaps but ignoring lone specks
   let ext=line[0][0];for(let i=line.length-1;i>=0;i--){const e=line[i][0];let c=0;for(let j=i;j>=0&&line[j][0]>=e-3;j--)c++;if(c>=4){ext=e;break}}
-  const sel=line.filter(u=>u[0]<=ext&&u[0]>=ext-1.6);return[sel.reduce((a,u)=>a+u[1],0)/sel.length,sel.reduce((a,u)=>a+u[2],0)/sel.length]}
+  const sel=line.filter(u=>u[0]<=ext&&u[0]>=ext-1.6);return pointExt([sel.reduce((a,u)=>a+u[1],0)/sel.length,sel.reduce((a,u)=>a+u[2],0)/sel.length],d)}
+// 2.19: the change picture usually stops where the barrel ends, because the thin steel point barely shows. Follow the line on
+// past it with a lower threshold, a pixel either side, until the point runs out (up to about a centimetre), so a dart that
+// went into the treble isn't read as the single just inside it. In the test clips the point showed up as a faint streak.
+function pointExt(tip,d){const c=cam.tipCtx;if(!c||!c.a)return tip;const W=cam.W,H=cam.Hh,lo=c.thr*.45,max=Math.max(6,Math.round(W*.025));let last=0,miss=0;
+  for(let s=1;s<=max;s++){let hit=false;for(let o=-1;o<=1&&!hit;o++){const px=Math.round(tip[0]+d[0]*s-d[1]*o),py=Math.round(tip[1]+d[1]*s+d[0]*o);if(px<0||py<0||px>=W||py>=H)continue;const q=(py*W+px)*4;if(Math.abs(lum(c.f,q)-lum(c.a,q))>lo)hit=true}
+    if(hit){last=s;miss=0}else if(++miss>1)break}
+  if(!last)return tip;
+  // only on the camera's side of the board, where the clips show the point hidden behind the barrel; across the board the point
+  // shows, and on the far side following it overshot. Never more than 10 mm on the board.
+  const g=camGround();if(!g)return tip;const[u0,v0]=uvOf(...tip),b0=toB(u0,v0),near=(b0[0]*g[0]+b0[1]*g[1])/Math.hypot(g[0],g[1]);if(near<50){rlog('point',{px:last,skip:'far side'});return tip}
+  let e=[tip[0]+d[0]*last,tip[1]+d[1]*last];const[u1,v1]=uvOf(...e),b1=toB(u1,v1),mm=Math.hypot(b1[0]-b0[0],b1[1]-b0[1]);
+  if(mm>10){const k=10/mm;e=[tip[0]+d[0]*last*k,tip[1]+d[1]*last*k]}rlog('point',{px:last,mm:+mm.toFixed(1)});return e}
+// where the camera is, seen straight on: the spot on the board's plane under it (board mm)
+function camGround(){const p=cam.pose;if(!p)return null;if(p.g)return p.g;const R=[p.r1,p.r2,p.r3];p.g=[0,1].map(i=>-(R[i][0]*p.t[0]+R[i][1]*p.t[1]+R[i][2]*p.t[2]));return p.g}
 // a long thin change running across the way darts point from this camera is a ring edge or a reflection, not a dart
 // a second dart in the same look must look like a dart: long and thin along the way darts point from this camera
 function dartShaped(P){const ln=dartLine(P);if(!ln)return true;const pe=P.map(([x,y])=>-x*ln.d[1]+y*ln.d[0]).sort((a,b)=>a-b),al=P.map(([x,y])=>x*ln.d[0]+y*ln.d[1]).sort((a,b)=>a-b),
@@ -3320,7 +3334,7 @@ ov.addEventListener('pointerup',e=>{if(cam.view==='mini'){openFull('live');retur
   if(cam.stage==='live'){if(!cam.H||!S.mode)return;const[x,y]=toB(u,v),[n,m]=scoreAt(x,y);const d=mkDart(n,m,x,y,false);input(d,'tap');toast(longName(d));renderCFVisit()}});
 
 /* --- detection loop --- */
-function tick(){if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)return;const teaching=cam.stage==='teach'&&cam.teach&&cam.teach.started;
+function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)return;const teaching=cam.stage==='teach'&&cam.teach&&cam.teach.started;
   if(!(teaching||(cam.stage==='live'&&S.mode)))return;
   const f=grab();if(!cam.prev){cam.prev=cam.ref=f;if(!cam.empty)cam.empty=f;return}
   if(cam.quiet>0)cam.quiet--;const mo=motion(f,cam.prev);cam.hist=[cam.prev,...(cam.hist||[])].slice(0,3);cam.prev=f;
@@ -3339,7 +3353,7 @@ function tick(){if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)return;const tea
       if(!teaching&&cam.waitMoved&&cam.still>=17&&!cam.nudged){cam.nudged=true;rlog('nudge');$('#bannerTxt').textContent='Darts out? Tap Done';$('#banner').classList.add('nudge')}
       cam.ref=f;if(cam.still>=14)calWatch(f)}return}
   if(!teaching&&!cam.auto){cam.ref=f;return}
-  const r=changeMask(f,alignTo(cam.ref,f),thr),minPx=Math.max(6,cam.N*.0004);
+  const refA=alignTo(cam.ref,f),r=changeMask(f,refA,thr),minPx=Math.max(6,cam.N*.0004);cam.tipCtx={f,a:refA,thr};
   // most of the picture changed at once: the camera was knocked (or the light changed), not a dart
   if(r.c>cam.N*.2){rlog('skip',{why:'bigchange',px:r.c});cam.ref=f;calWatch(f,true);return}
   if(r.c<minPx||r.c>cam.N*.25){rlog('skip',{why:r.c<minPx?'small':'big',px:r.c,minPx:+minPx.toFixed(0)});
