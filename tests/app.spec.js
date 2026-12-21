@@ -1148,3 +1148,165 @@ test.describe('2.24: celebrate a ton, a three-dart finish, a bull and a treble 2
     await expect(p.locator('.fdart')).toHaveCount(0);
   });
 });
+
+test.describe('close calls near a wire', () => {
+  // the picture is the board in mm, and the camera sits straight on so there is no extra margin on one side
+  const setup = (p) => p.evaluate(() => {
+    cam.H = cam.Hinv = [1, 0, 0, 0, 1, 0, 0, 0, 1]; cam.k = 0; cam.on = true; cam.auto = true; cam.pose = null; cam.close = 'normal'; LEARN.s = []; LEARN.on = false;
+    window.land = (x, y) => { const d = mkDart(...scoreAt(x, y), x, y, false); d.det = { x, y }; hideCC(); addDart(d); offerCloseCall(d, x, y); return d.label; };
+    window.from = (n) => { S.match.start = n; S.match.players.forEach((q) => { if (q.start != null) q.start = n; }); };
+    window.card = () => (CC ? CC.o.map((o) => o.label).join('|') : null);
+    window.strip = () => stripVisit().darts.map((d) => d.label).join(' ');
+    // a spot at radius r, so many degrees clockwise from the middle of the 20
+    window.at = (r, deg) => [r * Math.sin(deg * Math.PI / 180), r * Math.cos(deg * Math.PI / 180)];
+  });
+
+  test('asks at a treble, a double, the bull and between neighbouring numbers, not in the middle of a bed', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    const r = await p.evaluate(() => {
+      const near = (x, y) => wiresNear(x, y, closeMargin(x, y)).map((w) => mkDart(...scoreAt(...w.p), 0, 0).label);
+      return { treble: near(0, 100), under: near(0, 97), dbl: near(0, 163), out: near(0, 171), bull: near(0, 5), outer: near(0, 14.5),
+        next: near(...at(130, 8.3)), other: near(...at(130, -8.3)), trebles: near(...at(103, 8.5)).sort(), corner: near(...at(97.5, 8.3)).sort(), safe: near(0, 130), mid: near(...at(130, 5)) };
+    });
+    expect(r.treble).toEqual(['20']);
+    expect(r.under).toEqual(['T20']);
+    expect(r.dbl).toEqual(['20']);
+    expect(r.out).toEqual(['D20']);
+    expect(r.bull).toEqual(['25']);
+    expect(r.outer).toEqual(['20']);
+    expect(r.next).toEqual(['1']);
+    expect(r.other).toEqual(['5']);
+    expect(r.trebles).toEqual(['T1']);
+    expect(r.corner).toEqual(['1', 'T20']);
+    expect(r.safe).toEqual([]);
+    expect(r.mid).toEqual([]);
+  });
+
+  test('the pick is scored at once; one tap switches it, no answer keeps it', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    expect(await p.evaluate(() => land(...at(130, 8.3)))).toBe('20');
+    expect((await x01(p)).rem[0]).toBe(481); // scored straight away
+    await expect(p.locator('#ccall')).toBeVisible();
+    await expect(p.locator('#ccB .pick')).toContainText('20');
+    await p.locator('#ccB button').nth(1).click();
+    await expect(p.locator('#ccall')).toBeHidden();
+    expect((await x01(p)).rem[0]).toBe(500); // now a single 1
+    // left alone, it goes when the next dart lands and keeps the camera's pick
+    const r = await p.evaluate(() => { land(0, 100); const a = card(); land(0, 130); return { a, b: card(), s: strip(), n: LEARN.s.length }; });
+    expect(r).toEqual({ a: 'T20|20', b: null, s: '1 T20 20', n: 1 }); // only an answer teaches the camera
+  });
+
+  test('the card goes when the darts come out, on Next, and on undo', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    const r = await p.evaluate(() => {
+      const o = []; land(0, 100); keepEmpty(); o.push(card()); land(0, 100); undo(); o.push(card()); land(0, 100); const open = card(); nextTap(); o.push(card()); return { o, open };
+    });
+    expect(r).toEqual({ o: [null, null, null], open: 'T20|20' });
+  });
+
+  test('in 501 it stays quiet when both beds come to the same thing', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    const r = await p.evaluate(() => {
+      const left = (n) => { S.match.leg.turns = []; from(n); S.match.pending = null; };
+      const o = {};
+      left(10); land(0, 100); o.bothBust = card();
+      left(40); land(0, 161); o.dbl = card() + ' ' + strip();
+      return o;
+    });
+    expect(r.bothBust).toBeNull();
+    expect(r.dbl).toBe('20|D20 20');
+  });
+
+  test('switching to the double wins the leg, and switching off it takes the win back', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    await p.evaluate(() => { from(40); land(0, 161); });
+    await p.locator('#ccB button').nth(1).click();
+    expect(await p.evaluate(() => !!S.match.pending)).toBe(true);
+    await p.evaluate(() => { undo(); land(0, 163); });
+    expect(await p.evaluate(() => !!S.match.pending)).toBe(true);
+    await p.locator('#ccB button').nth(1).click(); // still reachable above the game shot box
+    await expect(p.locator('#modal')).toBeHidden();
+    expect(await p.evaluate(() => ({ pend: S.match.pending, s: strip(), wait: cam.awaitRemoval }))).toEqual({ pend: null, s: '20', wait: false });
+    expect((await x01(p)).rem[0]).toBe(20);
+  });
+
+  test('a bust that was not a bust opens the visit again for the next dart', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    const r = await p.evaluate(() => {
+      from(40); land(0, 100); const bust = { wait: cam.awaitRemoval, c: card() }; ccAnswer(1);
+      return { bust, wait: cam.awaitRemoval, s: strip(), rem: deriveLeg(S.match).rem[0] };
+    });
+    expect(r).toEqual({ bust: { wait: true, c: 'T20|20' }, wait: false, s: '20', rem: 20 });
+  });
+
+  test('cricket only asks when a number in play is involved', async ({ page: p }) => {
+    await startGame(p, 'cricket');
+    await setup(p);
+    const r = await p.evaluate(() => { land(...at(130, 8.3 + 18)); const a = card(); land(...at(130, 8.3)); return { a, b: card() }; }); // 1 | 18, then 20 | 1
+    expect(r).toEqual({ a: '1|18', b: '20|1' });
+    const q = await p.evaluate(() => { undo(); undo(); land(...at(130, -18 - 8.3)); return card(); }); // 5 | 12: neither counts
+    expect(q).toBeNull();
+  });
+
+  test('killer: the switch works after the camera\'s pick won the game', async ({ page: p }) => {
+    await startGame(p, 'killer');
+    await setup(p);
+    const r = await p.evaluate(() => {
+      const km = S.killer; km.players = ['A', 'B']; km.fixed = [20, 1]; km.assign = []; km.turns = []; km.lives = 1; km.pts = 1; km.mult = false; km.suicide = false;
+      land(0, 130); land(...at(130, 9.7)); const a = { over: km.over, c: card() }; ccAnswer(1);
+      return { a, over: km.over, s: strip(), modal: document.querySelector('#modal').classList.contains('hidden') };
+    });
+    expect(r).toEqual({ a: { over: true, c: '1|20' }, over: false, s: '20 20', modal: true });
+  });
+
+  test('voice picks a side: treble, twenty, yes', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    const r = await p.evaluate(() => {
+      const say = (xy, t) => { land(...xy); const c = card(); micHandle([t]); const o = [c, card(), strip().split(' ').pop(), !!MIC.pend]; micClear(); hideCC(); return o; };
+      const o = { treble: say([0, 97], 'treble'), twenty: say([0, 100], 'twenty'), yes: say([0, 100], 'yes') };
+      S.match.leg.turns = []; o.one = say(at(130, 8.3), 'it was a one');
+      land(...at(103, 8.5)); o.unclear = ccHeard('treble'); o.t1 = ccHeard('treble one'); o.other = ccHeard('double eight'); return o;
+    });
+    expect(r.treble).toEqual(['20|T20', null, 'T20', false]);
+    expect(r.twenty).toEqual(['T20|20', null, '20', false]);
+    expect(r.yes).toEqual(['T20|20', null, 'T20', false]);
+    expect(r.one).toEqual(['20|1', null, '1', false]);
+    expect([r.unclear, r.t1, r.other]).toEqual([null, 1, null]);
+  });
+
+  test('it asks less where the answers show it gets the beds right, and a confirmed dart keeps what was learned', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    const r = await p.evaluate(() => {
+      const m0 = closeMargin(0, 100), q = (x, y, tx, ty) => ({ x, y, tx, ty, w: 1 });
+      LEARN.s = Array.from({ length: 12 }, (_, i) => q(i - 6, 101, i - 6, 101)); const right = closeMargin(0, 100), far = closeMargin(0, -100);
+      LEARN.s = Array.from({ length: 12 }, (_, i) => (i % 2 ? q(i - 6, 101, i - 6, 101) : q(i - 6, 101, i - 6, 97))); const half = closeMargin(0, 100);
+      LEARN.s = []; const d = mkDart(20, 3, 0, 101, false); d.det = { x: 0, y: 97 }; learnFrom(d, d, 'confirm'); // seen at 97, moved to 101 by learning, confirmed
+      return { m0, right, far, half, ty: LEARN.s[0].ty };
+    });
+    expect(r.m0).toBeCloseTo(2.5, 5);
+    expect(r.right).toBeLessThan(1.4);
+    expect(r.far).toBeCloseTo(2.5, 5);
+    expect(r.half).toBeCloseTo(2.5, 1);
+    expect(r.ty).toBe(101);
+  });
+
+  test('Often, Normal or Never in Settings, and an old "off" becomes Never', async ({ page: p }) => {
+    await openApp(p);
+    expect(await p.evaluate(() => [closeMode(null, true), closeMode(null, false), closeMode('often', false)])).toEqual(['normal', 'never', 'often']);
+    await p.locator('#nav button[data-v="settings"]').click();
+    await expect(p.locator('#setClose .on')).toHaveText('Normal');
+    await p.locator('#setClose button[data-v="often"]').click();
+    expect(await p.evaluate(() => closeMargin(0, 130))).toBe(5);
+    await p.locator('#setClose button[data-v="never"]').click();
+    await p.reload();
+    expect(await p.evaluate(() => [cam.close, closeMargin(0, 130)])).toEqual(['never', 0]);
+  });
+});
