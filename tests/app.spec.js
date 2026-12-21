@@ -1174,6 +1174,59 @@ test.describe('2.24: celebrate a ton, a three-dart finish, a bull and a treble 2
   });
 });
 
+test.describe('camera alignment and the point of the dart', () => {
+  // a drawn board with 9.5 mm bands (wider than the official 8), turned a little, as a camera straight on would see it
+  const board = (p) => p.evaluate(() => {
+    const W = 1280, H = 720, k = 1.9, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+    c.fillStyle = '#333'; c.fillRect(0, 0, W, H); c.translate(W / 2, H / 2); c.rotate(0.012);
+    const rad = (d) => (d - 90) * Math.PI / 180, seg = (r0, r1, i, col) => { c.beginPath(); c.arc(0, 0, r1 * k, rad(i * 18 - 9), rad(i * 18 + 9)); c.arc(0, 0, r0 * k, rad(i * 18 + 9), rad(i * 18 - 9), true); c.closePath(); c.fillStyle = col; c.fill(); };
+    for (let i = 0; i < 20; i++) { const e = i % 2 === 0; seg(15.6, 160.5, i, e ? '#161616' : '#e6d9b8'); seg(98.2, 107.7, i, e ? '#c8202c' : '#127a3c'); seg(160.5, 170, i, e ? '#c8202c' : '#127a3c'); }
+    c.fillStyle = '#127a3c'; c.beginPath(); c.arc(0, 0, 15.6 * k, 0, 7); c.fill(); c.fillStyle = '#c8202c'; c.beginPath(); c.arc(0, 0, 6.35 * k, 0, 7); c.fill();
+    window.brd = cv; window.bk = k; return true;
+  });
+
+  test('measures this board\'s own rings and takes out a small turn', async ({ page: p }) => {
+    await openApp(p);
+    await board(p);
+    const r = await p.evaluate(() => {
+      const W = 1280, H = 720, F = { H: [W / bk, 0, -W / 2 / bk, 0, -H / bk, H / 2 / bk, 0, 0, 1], k: 0 }, q = fineFit(brd, W, H, F, null); if (!q) return null;
+      const [x, y] = applyH(q.H, ...undK(0.5 + 165 * bk * Math.sin(0.012) / W, 0.5 - 165 * bk * Math.cos(0.012) / H, q.k));
+      cam.ring = q.ring; const lab = (rr) => scoreAt(...ringStd([0, rr])).join('x'), o = { ring: q.ring, x, y, inT: lab(98.8), outT: lab(97.4), back: ringStd(ringReal(20, 101)) }; cam.ring = null; return o;
+    });
+    expect(r).not.toBeNull();
+    [15.6, 98.2, 107.7, 160.5].forEach((v, i) => expect(Math.abs(r.ring[i] - v)).toBeLessThan(0.7));
+    expect(Math.abs(r.x)).toBeLessThan(0.4); // the 20 is straight up again
+    expect(Math.abs(r.y - 165)).toBeLessThan(0.6);
+    expect([r.inT, r.outT]).toEqual(['20x3', '20x1']);
+    expect(r.back[0]).toBeCloseTo(20, 4);
+    expect(r.back[1]).toBeCloseTo(101, 4);
+  });
+
+  test('follows the thin steel point across a bright wire to its end, and stops there', async ({ page: p }) => {
+    await openApp(p);
+    await board(p);
+    const r = await p.evaluate(() => {
+      const W = 1280, H = 720; Object.defineProperty(vid, 'videoWidth', { get: () => W }); Object.defineProperty(vid, 'videoHeight', { get: () => H });
+      cam.H = [W / bk, 0, -W / 2 / bk, 0, -H / bk, H / 2 / bk, 0, 0, 1]; cam.k = 0; cam.ring = null; cam.roi = { sx: 0, sy: 0, sw: W, sh: H }; cam.W = 640; cam.Hh = 360;
+      const mk = (dart) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(brd, 0, 0); x.lineCap = 'butt';
+        if (dart) { x.strokeStyle = '#ddd'; x.lineWidth = 9; x.beginPath(); x.moveTo(500, 560); x.lineTo(500, 460); x.stroke(); x.strokeStyle = '#555'; x.lineWidth = 2; x.beginPath(); x.moveTo(500, 460); x.lineTo(500, 442); x.stroke(); }
+        x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(400, 451); x.lineTo(600, 451); x.stroke(); return c; };
+      HI.f = [1, 2]; HI.cv = [mk(true), mk(false)]; const q = tipHi([249.75, 230], [0, -1], 1, 2); return q && [q[0] * 2, q[1] * 2];
+    });
+    expect(Math.abs(r[0] - 500)).toBeLessThan(2.5);
+    expect(Math.abs(r[1] - 442)).toBeLessThan(3);
+  });
+
+  test('corrections learned before tips were read to the end are dropped once, later ones are kept', async ({ page: p }) => {
+    await openApp(p);
+    const r = await p.evaluate(() => {
+      const q = [{ x: 1, y: 100, tx: 1, ty: 104, w: 1 }]; store.set(kk('oche.learn'), q); store.del(kk('oche.learnv')); learnLoad(); const a = LEARN.s.length;
+      LEARN.s = q; learnSave(); learnLoad(); return [a, LEARN.s.length];
+    });
+    expect(r).toEqual([0, 1]);
+  });
+});
+
 test.describe('close calls near a wire', () => {
   // the picture is the board in mm, and the camera sits straight on so there is no extra margin on one side
   const setup = (p) => p.evaluate(() => {
@@ -1191,7 +1244,7 @@ test.describe('close calls near a wire', () => {
     await setup(p);
     const r = await p.evaluate(() => {
       const near = (x, y) => wiresNear(x, y, closeMargin(x, y)).map((w) => mkDart(...scoreAt(...w.p), 0, 0).label);
-      return { treble: near(0, 100), under: near(0, 97), dbl: near(0, 163), out: near(0, 171), bull: near(0, 5), outer: near(0, 14.5),
+      return { treble: near(0, 100), under: near(0, 97.6), dbl: near(0, 163), out: near(0, 171), bull: near(0, 5), outer: near(0, 14.5),
         next: near(...at(130, 8.3)), other: near(...at(130, -8.3)), trebles: near(...at(103, 8.5)).sort(), corner: near(...at(97.5, 8.3)).sort(), safe: near(0, 130), mid: near(...at(130, 5)) };
     });
     expect(r.treble).toEqual(['20']);
@@ -1295,7 +1348,7 @@ test.describe('close calls near a wire', () => {
     await setup(p);
     const r = await p.evaluate(() => {
       const say = (xy, t) => { land(...xy); const c = card(); micHandle([t]); const o = [c, card(), strip().split(' ').pop(), !!MIC.pend]; micClear(); hideCC(); return o; };
-      const o = { treble: say([0, 97], 'treble'), twenty: say([0, 100], 'twenty'), yes: say([0, 100], 'yes') };
+      const o = { treble: say([0, 97.6], 'treble'), twenty: say([0, 100], 'twenty'), yes: say([0, 100], 'yes') };
       S.match.leg.turns = []; o.one = say(at(130, 8.3), 'it was a one');
       land(...at(103, 8.5)); o.unclear = ccHeard('treble'); o.t1 = ccHeard('treble one'); o.other = ccHeard('double eight'); return o;
     });
@@ -1304,6 +1357,40 @@ test.describe('close calls near a wire', () => {
     expect(r.yes).toEqual(['T20|20', null, 'T20', false]);
     expect(r.one).toEqual(['20|1', null, '1', false]);
     expect([r.unclear, r.t1, r.other]).toEqual([null, 1, null]);
+  });
+
+  test('close calls left alone come back once the visit is in, until the darts come out', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    const r = await p.evaluate(() => {
+      const end = () => { hideCC(); showCC(); }; // what the camera does after the last dart
+      land(0, 100); land(0, 130); land(0, 97.6); const last = card(); end();
+      const o = { last, first: card(), txt: $('#ccT').textContent }; ccAnswer(1); o.next = card(); o.s = strip(); ccAnswer(0); o.done = card();
+      showCC(); o.again = card(); return o;
+    });
+    expect(r).toEqual({ last: '20|T20', first: 'T20|20', txt: 'Dart 1: 1 mm from the wire1 more to check after this', next: '20|T20', s: '20 20 20', done: null, again: null });
+    const q = await p.evaluate(() => { cleared(); land(0, 100); land(0, 100); replaceDart(0, mkDart(5, 1)); const one = [card(), CQ.length]; cleared(); showCC(); return { one, gone: card() }; });
+    expect(q).toEqual({ one: ['T20|20', 1], gone: null }); // a dart changed by hand is not asked about again
+  });
+
+  test('sideways, the card sits low on the scoreboard and clear of the darts, the keys and the game shot buttons', async ({ page: p }) => {
+    const box = (q) => p.locator(q).boundingBox(), apart = (a, b) => a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1;
+    await p.setViewportSize({ width: 1180, height: 790 });
+    await startGame(p);
+    await setup(p);
+    await p.evaluate(() => { from(40); land(0, 100); undo(); land(0, 161); });
+    let c = await box('#ccall');
+    expect(c.y).toBeGreaterThan(395);
+    expect(c.width).toBeGreaterThan(560);
+    for (const q of ['#strip', '#play > .inp']) expect(apart(c, await box(q))).toBe(true);
+    await p.evaluate(() => { undo(); land(0, 163); });
+    await expect(p.locator('#modal')).toBeVisible();
+    c = await box('#ccall');
+    expect(apart(c, await box('#mbox'))).toBe(true);
+    expect(c.y + c.height).toBeLessThanOrEqual(790);
+    // on a phone it stays clear of the dart boxes, and of the buttons in the box
+    await p.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(async () => apart(await box('#ccall'), await box('#mbox .mbtns'))).toBe(true);
   });
 
   test('it asks less where the answers show it gets the beds right, and a confirmed dart keeps what was learned', async ({ page: p }) => {
@@ -1316,10 +1403,10 @@ test.describe('close calls near a wire', () => {
       LEARN.s = []; const d = mkDart(20, 3, 0, 101, false); d.det = { x: 0, y: 97 }; learnFrom(d, d, 'confirm'); // seen at 97, moved to 101 by learning, confirmed
       return { m0, right, far, half, ty: LEARN.s[0].ty };
     });
-    expect(r.m0).toBeCloseTo(2.5, 5);
-    expect(r.right).toBeLessThan(1.4);
-    expect(r.far).toBeCloseTo(2.5, 5);
-    expect(r.half).toBeCloseTo(2.5, 1);
+    expect(r.m0).toBeCloseTo(1.6, 5);
+    expect(r.right).toBeLessThan(0.9);
+    expect(r.far).toBeCloseTo(1.6, 5);
+    expect(r.half).toBeCloseTo(1.6, 1);
     expect(r.ty).toBe(101);
   });
 
@@ -1329,7 +1416,7 @@ test.describe('close calls near a wire', () => {
     await p.locator('#nav button[data-v="settings"]').click();
     await expect(p.locator('#setClose .on')).toHaveText('Normal');
     await p.locator('#setClose button[data-v="often"]').click();
-    expect(await p.evaluate(() => closeMargin(0, 130))).toBe(5);
+    expect(await p.evaluate(() => closeMargin(0, 130))).toBe(3);
     await p.locator('#setClose button[data-v="never"]').click();
     await p.reload();
     expect(await p.evaluate(() => [cam.close, closeMargin(0, 130)])).toEqual(['never', 0]);

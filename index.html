@@ -418,7 +418,7 @@ body:has(#play.fixing) #ccall{display:none}
 @media (max-height:740px){.k .kb,.k.d small,.k.t small{display:none}.kband{padding:1px 0 0;font-size:11px}.pmain{min-height:112px}}
 .k.x{background:var(--char2);color:var(--cream);font-size:clamp(18px,5.4vw,28px)}
 .k.flash{filter:brightness(.75)}
-.bot{display:flex;height:clamp(60px,9vh,86px);flex:0 0 auto;border-top:3px solid var(--gold);padding-bottom:env(safe-area-inset-bottom);background:var(--black)}
+.bot{display:flex;box-sizing:content-box;height:clamp(57px,calc(9vh - 3px),83px);flex:0 0 auto;border-top:3px solid var(--gold);padding-bottom:env(safe-area-inset-bottom);background:var(--black)}
 .bot .undo{flex:0 0 30%;display:flex;align-items:center;justify-content:center;border-right:3px solid var(--gold);color:var(--gold);gap:6px;font-size:16px}
 .bot .undo svg{width:34px;height:24px}
 .bot .next{flex:1;background:var(--red);font-size:clamp(26px,7.5vw,44px)}
@@ -460,19 +460,22 @@ body:has(#play.fixing) #ccall{display:none}
 .offrow{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--cream)}
 .offrow button{background:var(--char);color:var(--gold);border:2px solid var(--gold);border-radius:8px;padding:6px 10px;font-size:13px}
 .tdone{margin-top:6px;font-size:13px;color:var(--goldl)}
-.ccall{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);width:min(440px,94vw);z-index:61;background:var(--black);border:3px solid var(--gold);border-radius:14px;padding:10px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px #000c}
+/* 3.0.1: bigger, and at the bottom of the scoreboard (ccPlace sets top and left), clear of the dart boxes, the keys and Undo / Next */
+.ccall{position:fixed;left:8px;top:58px;width:min(560px,calc(100vw - 16px));z-index:61;background:var(--black);border:3px solid var(--gold);border-radius:16px;padding:10px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px #000c}
 .ccall.hidden{display:none}
-.ccall canvas{width:112px;height:112px;border-radius:10px;border:2px solid var(--gold);flex:0 0 112px;background:#222}
+.ccall canvas{width:var(--ccz,124px);height:var(--ccz,124px);border-radius:12px;border:2px solid var(--gold);flex:0 0 auto;background:#222}
 .cc-r{flex:1;min-width:0}
-.cc-t{color:var(--gold);font-size:14px;font-weight:700;margin-bottom:7px}
-.cc-b{display:flex;gap:8px}
-.cc-b button{flex:1;min-width:0;font-family:var(--fd);font-weight:400;font-size:28px;line-height:1.05;padding:8px 4px 7px;border-radius:10px;border:2px solid #000}
-.cc-b button small{display:block;font-family:system-ui,sans-serif;font-size:12px;font-weight:700;line-height:1.3;text-shadow:none}
+.cc-t{color:var(--gold);font-size:16px;font-weight:700;line-height:1.2;margin-bottom:9px}.cc-t span{display:block;color:var(--cream);font-size:.86em}
+.cc-b{display:flex;gap:10px}
+.cc-b button{flex:1;min-width:0;min-height:74px;font-family:var(--fd);font-weight:400;font-size:33px;line-height:1.05;padding:8px 4px 7px;border-radius:12px;border:2px solid #000}
+.cc-b button small{display:block;font-family:system-ui,sans-serif;font-size:14px;font-weight:700;line-height:1.3;text-shadow:none}
 .cc-b button.pick{outline:3px solid var(--gold);outline-offset:2px}
 .cc-b button.m1{background:var(--cream);color:var(--ink)}.cc-b button.m2{background:var(--gold);color:var(--ink)}.cc-b button.m3{background:var(--red);color:var(--cream)}.cc-b button.m0{background:#444;color:#eee}
-/* beside the keypad, over the camera bar, so it never covers a key */
-@media (orientation:landscape) and (min-width:700px){.ccall{left:8px;transform:none;width:min(440px,56vw)}}
-@media (max-width:480px){.ccall{gap:10px;padding:8px}.ccall canvas{width:92px;height:92px;flex-basis:92px}.cc-b button{font-size:23px}.cc-b button small{font-size:11px}}
+.cc-b.three button{font-size:27px}
+@media (orientation:landscape) and (min-width:700px){.ccall{--ccz:clamp(130px,23vh,200px);padding:14px;gap:18px}.cc-t{font-size:22px}.cc-b button{min-height:clamp(84px,14vh,120px);font-size:clamp(40px,7vh,60px)}.cc-b button small{font-size:18px}.cc-b.three button{font-size:clamp(30px,5vh,42px)}
+  /* beside the game shot box: the picture on top, the buttons under it */
+  .ccall.tall{flex-direction:column;align-items:stretch;gap:12px}.ccall.tall canvas{align-self:center}.ccall.tall .cc-b button{font-size:clamp(34px,5.6vh,46px)}.ccall.tall .cc-b.three button{font-size:30px}}
+body:has(#ccall:not(.hidden)) .banner{bottom:max(calc(96px + env(safe-area-inset-bottom)),var(--ccb,0px))}
 /* text fitting helpers */
 .fp-title small,.fp-title b,.fp-play{white-space:nowrap}
 .brand span{white-space:nowrap;min-width:0;overflow:hidden;padding:0 .1em .12em}
@@ -1193,7 +1196,7 @@ html.sp-pool .dartsonly{display:none}
 
 <div id="modal" class="modal hidden"><div class="mbox" id="mbox"></div></div>
 <div id="banner" class="banner hidden"><span id="bannerTxt">Pull your darts</span><button id="bannerBtn">Done</button></div>
-<div id="ccall" class="ccall hidden"><canvas id="ccZoom" width="224" height="224" aria-hidden="true"></canvas><div class="cc-r"><div class="cc-t" id="ccT" role="status"></div><div class="cc-b" id="ccB"></div></div></div>
+<div id="ccall" class="ccall hidden"><canvas id="ccZoom" width="400" height="400" aria-hidden="true"></canvas><div class="cc-r"><div class="cc-t" id="ccT" role="status"></div><div class="cc-b" id="ccB"></div></div></div>
 <div id="cele" class="cele hidden" aria-hidden="true"></div><div id="toast" class="toast"></div>
 <div id="heard" class="heard hide"></div>
 <div id="vcard" class="vcard hidden" role="status" aria-live="polite"><div class="vc-q" id="vcQ"></div><div class="vc-a" id="vcA"></div><div class="vc-h" id="vcHint"></div><div class="vc-b"><button id="vcNo" aria-label="Cancel">✕</button><button id="vcYes" aria-label="Do it now">✓</button></div><div class="vc-bar"><i id="vcBar"></i></div></div>
@@ -2459,7 +2462,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='3.0',APP_DATE='21 Dec 2026';
+const APP_VERSION='3.0.1',APP_DATE='21 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3078,7 +3081,7 @@ function camMigrate(label){if(!label||!cam.devId)return;const map=store.get('och
 function loadPts(){const p=calGet('oche.calpts');if(!p||!p.length)return null;return p.map((q,k)=>Array.isArray(q)?{u:q[0],v:q[1],i:k}:q)}
 // how often to ask about close calls; before 2.26 it was a tick box (on = normal, off = never)
 function closeMode(v,old){return['often','normal','never'].includes(v)?v:old===false?'never':'normal'}
-function setClose(v){cam.close=closeMode(v);store.set('oche.closeAsk',cam.close);if(cam.close==='never')hideCC()}
+function setClose(v){cam.close=closeMode(v);store.set('oche.closeAsk',cam.close);if(cam.close==='never'){hideCC();CQ=[]}}
 const cam={devId:store.get('oche.camdev',null),on:false,stream:null,H:null,pts:null,Hinv:null,calib:[],stage:null,view:'none',drag:-1,
   auto:store.get('oche.auto',true),sens:store.get('oche.sens',6),tip:store.get('oche.tip','auto'),close:closeMode(store.get('oche.closeAsk',null),store.get('oche.close',true)),corr:null,
   awaitRemoval:false,W:0,Hh:0,roi:null,mask:null,N:0,prev:null,ref:null,empty:null,still:0,timer:null,near:null,ptr:null,lastDet:null,raf:0,teach:null};
@@ -3092,8 +3095,8 @@ function gauss(A,b){const n=b.length;A=A.map((r,i)=>r.concat([b[i]]));
 // wide webcam lenses bend straight lines (barrel distortion). One radial term k, measured from the 9 calibration points.
 function undK(u,v,k){if(!k)return[u,v];const ar=(vid.videoWidth||16)/(vid.videoHeight||9),x=(u-.5)*ar,y=v-.5,f=1+k*(x*x+y*y);return[.5+x*f/ar,.5+y*f]}
 function disK(u,v,k){if(!k)return[u,v];let p=[u,v];for(let i=0;i<8;i++){const q=undK(p[0],p[1],k);p=[p[0]+(u-q[0]),p[1]+(v-q[1])]}return p}
-const toB=(u,v)=>applyH(cam.H,...undK(u,v,cam.k));
-const toI=(Hi,x,y,k=cam.k)=>disK(...applyH(Hi,x,y),k);
+const toB=(u,v)=>ringStd(applyH(cam.H,...undK(u,v,cam.k)));
+const toI=(Hi,x,y,k=cam.k)=>disK(...applyH(Hi,...ringReal(x,y)),k);
 let fitMemo={key:'',r:null};
 function fitCal(pts){const key=JSON.stringify(pts)+'|'+vid.videoWidth;if(fitMemo.key===key)return fitMemo.r;
   const H0=solveHN(pts,0);let best={H:H0,k:0,q:calQuality(H0,pts,0)};
@@ -3139,18 +3142,87 @@ function snapToBoard(costOnly){try{if(!vid.videoWidth||cam.calib.length<4)return
   const g=[1+p[0],p[1],p[2]*10,p[3],1+p[4],p[5]*10,p[6]/1000,p[7]/1000,1],M=mul3(g,H0),Mi=inv3(M),k=k0+p[8];
   cam.calib=cam.calib.map(q=>{const[x,y]=calDst(q.i),[uu,vv]=applyH(Mi,x,y),[u,v]=disK(uu,vv,k);return{...q,u,v}});fitMemo={};
   return{ok:true,c0,c1:R1.f}}catch{return null}}
+/* --- Fine alignment (3.0.1): measure where the coloured rings and the number wires really are, all the way round, and fit the
+   camera to them. Boards differ: the official 8 mm of a treble or double is the gap between its wires, and on many boards the
+   band from wire to wire is 9 to 10 mm wide. So the ring sizes are measured too, and the picture is scored on this board's
+   own rings (ringOut / ringIn stretch them onto the standard ones, so every other part of the app can go on using those). */
+const RING_STD=[0,R.bull,R.outer,R.tIn,R.tOut,R.dIn,R.dOut];
+function ringMap(r,a,b){const n=a.length-1;if(r>=a[n])return r+b[n]-a[n];for(let i=1;i<=n;i++)if(r<a[i])return b[i-1]+(r-a[i-1])*(b[i]-b[i-1])/(a[i]-a[i-1]);return r}
+const ringKnots=g=>[0,R.bull*g[0]/R.outer,g[0],g[1],g[2],g[3],R.dOut];
+function ringStd(p){if(!cam.ring)return p;const r=Math.hypot(p[0],p[1]);if(r<.01)return p;const k=ringMap(r,ringKnots(cam.ring),RING_STD)/r;return[p[0]*k,p[1]*k]}// measured mm -> standard board mm
+function ringReal(x,y){if(!cam.ring)return[x,y];const r=Math.hypot(x,y);if(r<.01)return[x,y];const k=ringMap(r,RING_STD,ringKnots(cam.ring))/r;return[x*k,y*k]}// and back
+// F: the alignment to start from {H, k}. Returns the improved one with this board's rings, or null when the board can't be seen clearly
+function fineFit(src,w,h,F,ring){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(src,0,0,w,h);const D=cx.getImageData(0,0,w,h).data,ar=w/h;
+  const un=(u,v,k)=>{const x=(u-.5)*ar,y=v-.5,f=1+k*(x*x+y*y);return[.5+x*f/ar,.5+y*f]},di=(u,v,k)=>{let p=[u,v];for(let i=0;i<8;i++){const q=un(p[0],p[1],k);p=[p[0]+u-q[0],p[1]+v-q[1]]}return p};
+  let H=F.H.slice(),k=F.k||0,g=(ring||[R.outer,98.5,107.5,160.8]).slice(),P=[],rms=0;
+  // colour at a spot given in polar board mm: how red (+) or green (-) it is, and its place in the picture
+  const at=(Hi,r,t)=>{const[u,v]=di(...applyH(Hi,r*Math.sin(t),r*Math.cos(t)),k),X=u*w-.5,Y=v*h-.5,i=Math.floor(X),j=Math.floor(Y);if(i<0||j<0||i>=w-1||j>=h-1)return null;const a=X-i,b=Y-j,o=(j*w+i)*4;
+    const c=[0,1,2].map(q=>(D[o+q]*(1-a)+D[o+4+q]*a)*(1-b)+(D[o+w*4+q]*(1-a)+D[o+w*4+4+q]*a)*b);return[c[0]-(c[1]+c[2])/2,c[1]-c[0]]};
+  for(let round=0;round<3;round++){const Hi=inv3(H);if(!Hi)return null;P=[];const reach=round?4.5:7;
+    const spot=(r,t,kind,z)=>{const q=di(...applyH(Hi,r*Math.sin(t),r*Math.cos(t)),k);P.push({u:q[0],v:q[1],kind,z})};
+    // band edges: the colour of each bed, averaged over a few degrees, crosses half way
+    const edge=(prof,step,r0,dir)=>{let pk=-1e9,i0=0;const n=prof.length;prof.forEach((s,i)=>{if(s>pk){pk=s;i0=i}});let lo=1e9;for(let i=i0;i>=0&&i<n;i+=dir)lo=Math.min(lo,prof[i]);if(pk-lo<28)return null;const th=(pk+lo)/2;
+      for(let i=i0;i+dir>=0&&i+dir<n;i+=dir)if(prof[i]>=th&&prof[i+dir]<th)return r0+step*(i+dir*(prof[i]-th)/(prof[i]-prof[i+dir]));return null};
+    for(let s=0;s<20;s++)for(const off of[-5,0,5]){const ch=s%2,t0=(s*18+off)*Math.PI/180;
+      for(const[a,b,ia,ib]of[[g[1],g[2],1,2],[g[3],R.dOut,3,4]]){const r0=a-reach,st=.4,n=Math.ceil((b+reach-r0)/st),pr=[];
+        for(let i=0;i<n;i++){let m=0,c=0;for(const e of[-1.6,-.8,0,.8,1.6]){const q=at(Hi,r0+i*st,t0+e*Math.PI/180);if(q){m+=q[ch];c++}}pr.push(c?m/c:-1e3)}
+        const lo=edge(pr,st,r0,-1),hi=edge(pr,st,r0,1);if(lo==null||hi==null||hi-lo<4||hi-lo>15)continue;spot(lo,t0,'r',ia);spot(hi,t0,'r',ib)}
+      const pr=[];for(let i=0;i<30;i++){let m=0;for(const e of[-3,0,3]){const q=at(Hi,9.5+i*.4,t0+e*Math.PI/180);m+=q?q[1]:-1e3}pr.push(m/3)}const e=edge(pr,.4,9.5,1);if(e!=null&&Math.abs(e-g[0])<4)spot(e,t0,'r',0)}
+    // number wires: inside the treble and double bands, red turns to green
+    for(let s=0;s<20;s++)for(const[a,b]of[[g[1],g[2]],[g[3],R.dOut]])for(const f of[.35,.65]){const r=a+(b-a)*f,tw=(s*18+9),span=reach/r*180/Math.PI,V=[];
+      for(let i=-24;i<=24;i++){const t=(tw+span*i/24)*Math.PI/180;let m=0;for(const e of[-.8,0,.8]){const q=at(Hi,r+e,t);m+=q?Math.max(-90,Math.min(90,(q[0]-q[1])*(s%2?-1:1))):0}V.push(m/3)}
+      const L=V.slice(0,12).sort((p,q)=>p-q)[6],Rr=V.slice(-12).sort((p,q)=>p-q)[6];if(L-Rr<60)continue;const th=(L+Rr)/2;let x=null,cnt=0;for(let i=0;i<48;i++)if(V[i]>=th&&V[i+1]<th){x=i+(V[i]-th)/(V[i]-V[i+1]);cnt++}
+      if(cnt!==1)continue;spot(r,(tw+span*(x-24)/24)*Math.PI/180,'a',tw)}
+    if(P.length<170)return null;
+    // least squares: the 8 numbers of the perspective, the lens bend and the 4 ring sizes, ignoring spots that don't fit
+    const S0=[...H.slice(0,8).map(q=>Math.max(1e-3,Math.abs(q))*1e-4),1e-3,.05,.05,.05,.05];let p=[...H.slice(0,8),k,...g];
+    const res=p=>{const h9=[...p.slice(0,8),1],o=new Float64Array(P.length);for(let i=0;i<P.length;i++){const s=P[i],[x,y]=applyH(h9,...un(s.u,s.v,p[8])),r=Math.hypot(x,y);
+      if(s.kind==='r')o[i]=r-(s.z===4?R.dOut:p[9+s.z]);else{let a=Math.atan2(x,y)*180/Math.PI-s.z;a=((a+540)%360)-180;o[i]=a*Math.PI/180*r}}return o};
+    let e=res(p);for(let it=0;it<12;it++){const J=p.map((_,j)=>{const q=p.slice();q[j]+=S0[j];const f=res(q);return f.map((v,i)=>(v-e[i])/S0[j]*S0[j])});
+      const n=p.length,A=Array.from({length:n},()=>new Array(n).fill(0)),B=new Array(n).fill(0);
+      for(let i=0;i<P.length;i++){const a=Math.abs(e[i]),wt=a>4?0:a>.8?.8/a:1;for(let x=0;x<n;x++){const jx=J[x][i]*wt;B[x]-=jx*e[i];for(let y=x;y<n;y++)A[x][y]+=jx*J[y][i]}}
+      // seen straight on, a lens bend and other ring sizes look alike: lean gently towards the bend we came with and usual rings
+      [F.k||0,R.outer,98.5,107.5,160.8].forEach((v,j)=>{const x=8+j,wt=j?.5:50;A[x][x]+=wt*S0[x]**2;B[x]-=wt*S0[x]*(p[x]-v)});
+      for(let x=0;x<n;x++){for(let y=0;y<x;y++)A[x][y]=A[y][x];A[x][x]*=1+1e-7}
+      const d=solveSym(A,B);if(!d)return null;const q=p.map((v,j)=>v+d[j]*S0[j]);const f=res(q);let m=0;d.forEach((v,j)=>{m=Math.max(m,Math.abs(v))});p=q;e=f;if(m<1e-3)break}
+    H=[...p.slice(0,8),1];k=p[8];g=p.slice(9);const good=[...e].filter(v=>Math.abs(v)<4);rms=Math.sqrt(good.reduce((a,v)=>a+v*v,0)/good.length);if(good.length<P.length*.85)return null}
+  const ok=rms<1.3&&g[0]>13&&g[0]<19&&g[1]>94&&g[1]<101&&g[2]>105&&g[2]<110.5&&g[3]>156&&g[3]<164.5&&Math.abs(k)<.8&&H.every(isFinite);
+  return ok?{H,k,ring:g,rms,n:P.length}:null}
+function solveSym(A,b){const n=b.length,s=A.map((r,i)=>1/Math.sqrt(r[i]||1)),M=A.map((r,i)=>r.map((v,j)=>v*s[i]*s[j]));const x=gauss(M,b.map((v,i)=>v*s[i]));return x&&x.every(isFinite)?x.map((v,i)=>v*s[i]):null}
+// fine-tune cam.calib in place; true when the rings and wires could be measured
+function fineCal(){const F=fitCal(cam.calib);if(!F.H||!vid.videoWidth)return null;const r=fineFit(vid,vid.videoWidth,vid.videoHeight,F,cam.ring);rlog('fine',r?{n:r.n,rms:+r.rms.toFixed(2),k:+r.k.toFixed(3),ring:r.ring.map(v=>+v.toFixed(1))}:{fail:1});if(!r)return null;
+  const Hi=inv3(r.H);cam.calib=CALPTS.map((c,i)=>{const[u,v]=disK(...applyH(Hi,...calDst(i)),r.k);return{u,v,i}});fitMemo={};cam.ring=r.ring;return r}
+// make cam.calib the live calibration. What was learned from corrections is kept, moved onto the new alignment.
+function calApply(){const F=fitCal(cam.calib);if(!F.H)return false;const old=cam.H&&cam.Hinv?{Hi:cam.Hinv,k:cam.k||0,ring:cam.liveRing||null}:null,ring=cam.ring;let uv=null;
+  if(old&&LEARN.s.length&&!cam.corr){cam.ring=old.ring;uv=LEARN.s.map(q=>[toI(old.Hi,q.x,q.y,old.k),toI(old.Hi,q.tx,q.ty,old.k),scoreAt(q.tx,q.ty)]);cam.ring=ring}
+  cam.k=F.k;cam.liveRing=ring;store.set(kk('oche.K'),F.k);store.set(kk('oche.ring'),ring||null);setH(F.H);cam.pts=cam.calib.map(p=>({...p}));store.set(kk('oche.calpts'),cam.pts);
+  if(uv){LEARN.s=LEARN.s.map((q,i)=>{const[x,y]=toB(...uv[i][0]),b=scoreAt(x,y),w=uv[i][2],o={...q,x:+x.toFixed(1),y:+y.toFixed(1)};
+      const t=b[0]===w[0]&&b[1]===w[1]?[x,y]:nearestInBed(x,y,...w)||toB(...uv[i][1]);o.tx=+t[0].toFixed(1);o.ty=+t[1].toFixed(1);return o});learnSave();learnCheck(false)}
+  return true}
+// keep the alignment right while playing: with the board empty and still, measure it again now and then, and move over to the
+// new measurement when two in a row agree that the old one is off by more than a hair. Nothing to tap.
+function fineWatch(){if(!cam.on||!cam.pts||cam.autoCal===false||cam.awaitRemoval||(cam.before&&cam.before.length))return false;const now=Date.now();if(now-(cam.fineT||0)<(cam.fineTry||!cam.ring?3000:90000))return false;cam.fineT=now;
+  const keep=cam.calib,ring=cam.ring;cam.calib=cam.pts.map(p=>({...p}));fitMemo={};const r=fineCal(),pts=cam.calib,nr=cam.ring;cam.calib=keep;cam.ring=ring;fitMemo={};if(!r){cam.fineTry=null;cam.fineT=now+60000;return false}
+  const Hi=inv3(r.H),spots=k=>{const o=[];for(let a=0;a<360;a+=30)o.push(disK(...applyH(Hi,...pol(k,a)),r.k));return o},out=[];
+  cam.ring=nr;const now2=[...spots(103),...spots(166)];const want=now2.map((q,i)=>ringStd(pol(i<12?103:166,(i%12)*30)));cam.ring=ring;
+  now2.forEach((q,i)=>{const[x,y]=toB(...q);out.push(Math.hypot(x-want[i][0],y-want[i][1]))});const mean=out.reduce((a,v)=>a+v,0)/out.length,worst=Math.max(...out);
+  rlog('finewatch',{mean:+mean.toFixed(2),worst:+worst.toFixed(2)});
+  if(worst<.7&&ring){cam.fineTry=null;return false}
+  const t=cam.fineTry;if(!t||t.some((q,i)=>Math.hypot((q[0]-now2[i][0])*vid.videoWidth,(q[1]-now2[i][1])*vid.videoHeight)>2.5)){cam.fineTry=now2;return false}
+  cam.fineTry=null;cam.calib=pts;cam.ring=nr;fitMemo={};if(!calApply())return false;calRefReset();cam.calWant=true;rlog('finecal',{mean:+mean.toFixed(2),worst:+worst.toFixed(2)});if(mean>1)toast('📷 Lined up with your board’s rings and wires ✓','',3000);return true}
 // nudge the whole grid: a touch bigger/smaller or turned, about the bull
 function nudgeGrid(ds,dt){const F=fitCal(cam.calib);if(!F.H)return;const s=1+ds,t=dt*Math.PI/180,c=Math.cos(t)/s,sn=Math.sin(t)/s;
   const G=[c,-sn,0,sn,c,0,0,0,1],M=mul3(G,F.H),Mi=inv3(M);cam.calib=cam.calib.map(q=>{const[x,y]=calDst(q.i),[uu,vv]=applyH(Mi,x,y),[u,v]=disK(uu,vv,F.k);return{...q,u,v}});fitMemo={};cam.snapMsg='';renderCF()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.gnudge button');if(!b)return;const g=b.dataset.g;nudgeGrid(g==='s+'?.005:g==='s-'?-.005:0,g==='r+'?.3:g==='r-'?-.3:0)});
-function runSnap(){const r=snapToBoard();cam.snapMsg=!r?'Couldn\'t see the red and green rings clearly — your taps are used as they are.':r.ok?`Snapped to your board ✓ (rings now line up ${Math.round((1-r.c1/r.c0)*100)}% better)`:'Your taps already line up well with the rings.';
+function runSnap(){const r=snapToBoard(),q=fineCal();cam.snapMsg=q?`Lined up with your board’s rings and wires ✓ (measured at ${q.n} places, within ${q.rms.toFixed(1)} mm)`:!r?'Couldn\'t see the red and green rings clearly — your taps are used as they are.':r.ok?`Snapped to your board ✓ (rings now line up ${Math.round((1-r.c1/r.c0)*100)}% better)`:'Your taps already line up well with the rings.';
   if(cam.stage==='adjust')renderCF()}
 function mul3(a,b){const o=new Array(9).fill(0);for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++)o[i*3+j]+=a[i*3+k]*b[k*3+j];return o}
 /* --- Learn from corrections: every time you fix a camera dart, remember where it really was.
    Nearby mistakes are averaged into a gentle local shift. It is only switched on while it would have
    scored your own past corrections better, and Reset forgets everything. Stored per camera and calibration. */
 const LEARN={s:[],on:false,stat:null};
-function learnLoad(){LEARN.s=store.get(kk('oche.learn'),[])||[];learnCheck(false)}
+// what was learned before 3.0.1 made up for tips read short, which are now read properly: start again
+function learnLoad(){LEARN.s=store.get(kk('oche.learn'),[])||[];if(store.get(kk('oche.learnv'),1)<2){store.set(kk('oche.learnv'),2);if(LEARN.s.length){LEARN.s=[];learnSave()}}learnCheck(false)}
 function learnSave(){if(LEARN.s.length>200)LEARN.s=LEARN.s.slice(-200);store.set(kk('oche.learn'),LEARN.s)}
 function learnShift(x,y,skip=-1){let sx=0,sy=0,sw=0;const S2=2*45*45;
   LEARN.s.forEach((q,i)=>{if(i===skip)return;const d2=(q.x-x)**2+(q.y-y)**2;if(d2>S2*4)return;const w=Math.exp(-d2/S2)*(q.w||1);sx+=w*(q.tx-q.x);sy+=w*(q.ty-q.y);sw+=w});
@@ -3207,14 +3279,14 @@ function autoRecal(m){try{if(!cam.on||!cam.pts||!cam.roi||!vid.videoWidth)return
   cam.calib=old.map(p=>({...p}));fitMemo={};const a=snapToBoard(true);cam.calib=moved.map(p=>({...p}));fitMemo={};const b=snapToBoard(true);
   rlog('autorecal',{dx:+m.dx.toFixed(1),dy:+m.dy.toFixed(1),before:a&&+a.c0.toFixed(2),after:b&&+b.c0.toFixed(2)});
   if(!a||!b||!(b.c0<a.c0*.8)){cam.calib=old;fitMemo={};return false}
-  snapToBoard();const F=fitCal(cam.calib);if(!F.H){cam.calib=old;fitMemo={};return false}
-  cam.k=F.k;store.set(kk('oche.K'),F.k);setH(F.H);cam.pts=cam.calib.map(p=>({...p}));store.set(kk('oche.calpts'),cam.pts);calRefReset();cam.calWant=true;
+  snapToBoard();fineCal();if(!calApply()){cam.calib=old;fitMemo={};return false}
+  calRefReset();cam.calWant=true;
   toast('📷 The board moved, so the camera lined itself up again ✓','',3500);return true}catch{return false}}
 function hideMoved(){const e=document.getElementById('camMoved');if(e)e.classList.add('hidden')}
 $('#cmIgnore').onclick=()=>{hideMoved();if(cam.prev)calRefSet(cam.prev)};// this is how it is now
 $('#cmFix').onclick=()=>{if(!cam.on||!cam.pts){hideMoved();return}cam.calib=cam.pts.map(p=>({...p}));toast('Fixing calibration…','',1500);
-  setTimeout(()=>{const r=snapToBoard();if(r&&r.ok){const F=fitCal(cam.calib);if(F.H){cam.k=F.k;store.set(kk('oche.K'),F.k);setH(F.H);cam.pts=cam.calib.map(p=>({...p}));store.set(kk('oche.calpts'),cam.pts);
-      rlog('refixed',{k:F.k});calRefReset();cam.calWant=true;toast('Camera re-lined up ✓','',2500);return}}
+  setTimeout(()=>{const r=snapToBoard(),q=fineCal();if(q||(r&&r.ok)){if(calApply()){
+      rlog('refixed',{k:cam.k});calRefReset();cam.calWant=true;toast('Camera re-lined up ✓','',2500);return}}
     hideMoved();toast("Couldn't fix it automatically — tap the camera, then Recal",'bust',4000)},80)};
 function setH(H,save=true){cam.H=H;cam.Hinv=H?inv3(H):null;if(H&&save)store.set(kk('oche.H'),H);buildWork();cam.prev=cam.ref=cam.empty=null;cam.still=0}
 
@@ -3348,7 +3420,7 @@ function takeout(f){const v=stripVisit(),n=v.past?0:v.darts.length;rlog('takeout
 // for a few seconds after, while nothing has landed and the picture is steady, keep it up to date
 // 2.29: the empty board as it was before the visit just cleared. Right after darts come out the board can still sway, or the last
 // dart can be pulled after Done was tapped: a change that only puts the board back the way it was then is not a new dart.
-function keepEmpty(){hideCC();if(cam.visitEmpty){cam.prevEmpty=cam.visitEmpty;cam.prevEmptyT=performance.now()}cam.visitEmpty=null;try{tvSoon()}catch{}}
+function keepEmpty(){hideCC();CQ=[];if(cam.visitEmpty){cam.prevEmpty=cam.visitEmpty;cam.prevEmptyT=performance.now()}cam.visitEmpty=null;try{tvSoon()}catch{}}
 function wasEmpty(P,f,thr){return!!(cam.prevEmpty&&performance.now()-(cam.prevEmptyT||0)<300000&&looksEmpty(P,f,thr,alignTo(cam.prevEmpty,f)))}
 function emptyRefresh(f){if(cam.before&&cam.before.length||cam.awaitRemoval||performance.now()-(cam.clearedAt||0)>9000)return;cam.empty=f;if(!cam.emptyNew){cam.emptyNew=1;rlog('empty',{})}}
 function boardLooksClear(e,f,thr,minDart){const b=bestBlob(e.ch);if(b&&b.length>=minDart)return false;
@@ -3371,7 +3443,39 @@ function tipOnLine(P,Ln){const d=Ln.d,line=[];for(const[x,y]of P){const pe=-x*d[
 // 2.19: the change picture usually stops where the barrel ends, because the thin steel point barely shows. Follow the line on
 // past it with a lower threshold, a pixel either side, until the point runs out (up to about a centimetre), so a dart that
 // went into the treble isn't read as the single just inside it. In the test clips the point showed up as a faint streak.
-function pointExt(tip,d){const c=cam.tipCtx;if(!c||!c.a)return tip;const W=cam.W,H=cam.Hh,lo=c.thr*.45,max=Math.max(6,Math.round(W*.025));let last=0,miss=0;
+/* --- 3.0.1: find the very end of the steel point in the full-size camera picture. The dart is spotted in a smaller copy, where
+   the thin point is less than a pixel wide: the tip was read short, or ran on along a wire that shook when the dart landed.
+   Here the picture is compared with the full-size one from just before the dart, each pixel against the spot around it, so a
+   shaken wire doesn't count; the line of the barrel is followed up to where the point stops. */
+const HI={cv:[],f:[]};
+// one full-size copy each for the reference picture, the last one and this one
+function hiKeep(f){try{const r=cam.roi;if(!r)return;let i=[0,1,2].find(i=>!HI.f[i]||(HI.f[i]!==cam.ref&&HI.f[i]!==cam.prev));if(i==null)i=0;const c=HI.cv[i]||(HI.cv[i]=document.createElement('canvas'));
+  if(c.width!==r.sw||c.height!==r.sh){c.width=r.sw;c.height=r.sh}c.getContext('2d',{willReadFrequently:true}).drawImage(vid,r.sx,r.sy,r.sw,r.sh,0,0,r.sw,r.sh);HI.f[i]=f}catch{}}
+// raw: the end of the barrel (work pixels), d: the way the point runs, now/ref: the two pictures' keys. Returns work pixels or null
+function tipHi(raw,d,now,ref){const a=HI.f.indexOf(now),b=HI.f.indexOf(ref);if(a<0||b<0||!raw||!d)return null;const r=cam.roi,kx=r.sw/cam.W,ky=r.sh/cam.Hh;
+  const b0=toB(...uvOf(...raw)),b1=toB(...uvOf(raw[0]+d[0]*10,raw[1]+d[1]*10)),mmw=Math.hypot(b1[0]-b0[0],b1[1]-b0[1])/10;if(!(mmw>.05&&mmw<5))return null;
+  let dx=d[0]*kx,dy=d[1]*ky;const l=Math.hypot(dx,dy);dx/=l;dy/=l;const mm=mmw/l,cx=(raw[0]+.5)*kx-.5,cy=(raw[1]+.5)*ky-.5;// mm per full-size pixel, along the dart
+  const back=Math.max(14,16*kx),fwd=Math.min(70,17/mm),side=Math.max(9,7*kx),xs=[-back,fwd].flatMap(s=>[-side,side].map(t=>[cx+dx*s-dy*t,cy+dy*s+dx*t]));
+  const x0=Math.max(4,Math.floor(Math.min(...xs.map(p=>p[0])))),y0=Math.max(4,Math.floor(Math.min(...xs.map(p=>p[1])))),x1=Math.min(r.sw-5,Math.ceil(Math.max(...xs.map(p=>p[0])))),y1=Math.min(r.sh-5,Math.ceil(Math.max(...xs.map(p=>p[1]))));
+  const w=x1-x0+1,h=y1-y0+1;if(w<8||h<8)return null;const A=HI.cv[a].getContext('2d').getImageData(x0,y0,w,h).data,M=4,W2=w+2*M,B=HI.cv[b].getContext('2d').getImageData(x0-M,y0-M,W2,h+2*M).data;
+  // the board can shift a pixel or two when a dart lands: line the two patches up first
+  let best=1e18,sx=0,sy=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){let s=0;for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const p=(y*w+x)*4,q=((y+M+j)*W2+x+M+i)*4;s+=Math.min(40,Math.abs(A[p+1]-B[q+1]))}if(s<best){best=s;sx=i;sy=j}}
+  const D=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=(y*w+x)*4;let m=0;for(let c=0;c<3;c++){let lo=255,hi=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const v=B[((y+M+sy+j)*W2+x+M+sx+i)*4+c];if(v<lo)lo=v;if(v>hi)hi=v}m=Math.max(m,A[p+c]-hi,lo-A[p+c])}D[y*w+x]=m}
+  const get=(X,Y)=>{const i=Math.round(X-x0),j=Math.round(Y-y0);return i<0||j<0||i>=w||j>=h?0:D[j*w+i]};
+  // noise in this patch well away from the dart sets how faint a point may be
+  const side2=[];for(let s=0;s<fwd;s+=1.5)for(const t of[-side,-side*.85,-side*.7,side*.7,side*.85,side])side2.push(get(cx+dx*s-dy*t,cy+dy*s+dx*t));side2.sort((p,q)=>p-q);const nz=side2[Math.floor(side2.length*.8)],T=Math.max(9,Math.min(30,side2[Math.floor(side2.length*.93)]+5));
+  // the barrel's own centre line
+  let n=0,ms=0,mt=0,ss=0,st=0;for(let s=-back;s<=-1;s++){let wt=0,wtT=0;for(let t=-side;t<=side;t++){const v=get(cx+dx*s-dy*t,cy+dy*s+dx*t);if(v>T){wt+=1;wtT+=t}}if(wt<2)continue;const t=wtT/wt;n++;ms+=s;mt+=t;ss+=s*s;st+=s*t}
+  let k=0,o=0;if(n>6){const q=n*ss-ms*ms;k=q>0?(n*st-ms*mt)/q:0;k=Math.max(-.35,Math.min(.35,k));o=(mt-k*ms)/n}
+  // try lines leaning a little either way from the barrel; along each, add up what stands out above the floor. A gap where the
+  // point crosses a bright wire costs a little, and is won back if the point carries on past it.
+  const F=Math.max(7,Math.min(22,nz+4));let bs=-1e9,end=null,tl=0;const s0=-Math.min(back,8);
+  for(let kk=-.3;kk<=.3+1e-9;kk+=.03)for(let oo=-2;oo<=2;oo+=1){let sum=0,gap=0,b=-1e9,be=null;for(let s=s0;s<=fwd;s++){const t=o+k*s0+oo+(k+kk)*(s-s0);
+      const v=Math.max(get(cx+dx*s-dy*t,cy+dy*s+dx*t),(get(cx+dx*s-dy*(t-.6),cy+dy*s+dx*(t-.6))+get(cx+dx*s-dy*(t+.6),cy+dy*s+dx*(t+.6)))/2);
+      const e=Math.max(-9,Math.min(25,v-F));sum+=e;if(e<=0){if(++gap*mm>3.5)break}else{gap=0}if(e>0&&sum>b){b=sum;be=s}}
+    const sc=b-Math.abs(kk)*120-Math.abs(oo)*6;if(be!=null&&sc>bs){bs=sc;end=be;tl=o+k*s0+oo+(k+kk)*(be-s0)}}
+  if(end==null)return null;const X=cx+dx*end-dy*tl,Y=cy+dy*end+dx*tl;rlog('tip',{mm:+(end*mm).toFixed(1),F:+F.toFixed(0),sh:[sx,sy]});return[(X+.5)/kx-.5,(Y+.5)/ky-.5]}
+function pointExt(tip,d){cam.tipRaw={t:tip,d};const c=cam.tipCtx;if(!c||!c.a)return tip;const W=cam.W,H=cam.Hh,lo=c.thr*.45,max=Math.max(6,Math.round(W*.025));let last=0,miss=0;
   for(let s=1;s<=max;s++){let hit=false;for(let o=-1;o<=1&&!hit;o++){const px=Math.round(tip[0]+d[0]*s-d[1]*o),py=Math.round(tip[1]+d[1]*s+d[0]*o);if(px<0||py<0||px>=W||py>=H)continue;const q=(py*W+px)*4;if(Math.abs(lum(c.f,q)-lum(c.a,q))>lo)hit=true}
     if(hit){last=s;miss=0}else if(++miss>1)break}
   if(!last)return tip;
@@ -3445,8 +3549,8 @@ function tipFromBlob(P){const Ln=dartLine(P);if(Ln){const t=tipOnLine(P,Ln);if(t
 /* --- upgrade 6: close calls near a wire ---
    The camera's best guess is always scored straight away. When the tip is within a few mm of a wire (between a treble or
    double and the single, between two neighbouring numbers, or at the bull) and the bed next door would change the game,
-   a small card offers a switch. It never holds up play: no answer keeps the score, and the card goes when the next dart
-   lands, the darts come out, or on Next. */
+   a card offers a switch. It never holds up play: no answer keeps the score, and the card goes when the next dart lands.
+   3.0.1: once the visit is in, the ones without an answer come back one by one, until the darts come out or on Next. */
 // the wires within thr mm that have a different bed on the other side, nearest first: how far, a spot just over it, and which wire
 function wiresNear(x,y,thr){const r=Math.hypot(x,y),out=[],here=scoreAt(x,y);
   const add=(mm,p,w)=>{const s=scoreAt(...p);if(s[0]!==here[0]||s[1]!==here[1])out.push({mm,p,w})};
@@ -3457,7 +3561,8 @@ function wiresNear(x,y,thr){const r=Math.hypot(x,y),out=[],here=scoreAt(x,y);
 function nearestAlt(x,y,thr){const w=wiresNear(x,y,thr)[0];return w?w.p:null}
 // how far off the camera could be here, in mm: more on the camera's own side of the board, where the steel point hides
 // behind the barrel, and less where your answers show it has been getting the beds right
-const CLOSE_MM={normal:[2.5,1.5],often:[5,2]};
+// 3.0.1: about half of what it was, now the point is read to its very end on a finely measured board
+const CLOSE_MM={normal:[1.6,.4],often:[3,1]};
 function closeMargin(x,y){const c=CLOSE_MM[cam.close];if(!c)return 0;const g=camGround(),gl=g?Math.hypot(g[0],g[1]):0;
   const near=gl>1?Math.max(0,Math.min(1,(x*g[0]+y*g[1])/gl/R.dOut)):0;return(c[0]+c[1]*near)*closeTrust(x,y)}
 // 1 = nothing learned yet, down to 0.35 after many right calls around here. Each answer is judged by what the app would say
@@ -3473,30 +3578,49 @@ function ccState(){if(S.mode==='game'){const s=deriveLeg(S.match);return JSON.st
   if(S.mode==='killer'){const s=kDerive(S.killer);return JSON.stringify([s.lives,s.pts,s.killer,s.out,s.winner,s.cur,!!s.open])}
   const s=pDerive(S.party);return JSON.stringify([s.score,s.pos,s.marks.map(m=>CRK.map(n=>Math.min(3,m[n]||0))),s.winners,s.cur,!!s.open])}
 function ccMatters(t,i,d2){if(!t)return true;const d=t.darts[i],a=ccState();t.darts[i]=d2;const b=ccState();t.darts[i]=d;ccState();return a!==b}
-let CC=null;// the open card: {d the dart, o [camera's pick, the bed next door, and a third where two wires meet]}
+let CC=null;// the open card: {d the dart, o [camera's pick, the bed next door, and a third where two wires meet], img its picture, mm}
+let CQ=[];// this visit's close calls still waiting for an answer: they come back once the visit is in, until the darts are pulled
 function hideCC(){CC=null;$('#ccall').classList.add('hidden')}
 function offerCloseCall(d,x,y){if(cam.close==='never'||(S.mode==='game'&&S.match.bull))return;
   const t=ccTurn(),i=t?t.darts.indexOf(d):S.mode==='practice'?S.practice.darts.indexOf(d):-1;if(i<0)return;
   const o=[d],W=[];for(const w of wiresNear(x,y,closeMargin(x,y))){const d2=mkDart(...scoreAt(...w.p),w.p[0],w.p[1],false);d2.cc=1;if(!ccMatters(t,i,d2))continue;o.push(d2);W.push(w)}
-  o.length=Math.min(3,o.length);if(o.length<2)return;CC={d,o};rlog('close',{label:d.label,alt:o.slice(1).map(q=>q.label).join(),mm:+W[0].mm.toFixed(1)});
-  $('#ccT').textContent=W[0].mm<1?'Close call: right on the wire':`Close call: ${Math.round(W[0].mm)} mm from the wire`;
-  $('#ccB').innerHTML=o.map((q,k)=>`<button data-k="${k}" class="m${q.m||0}${k?'':' pick'}">${q.label}<small>${k?'Switch':'Scored'}</small></button>`).join('');
-  try{ccDraw(x,y,W.slice(0,2).map(w=>w.w))}catch{}$('#ccall').classList.remove('hidden')}
+  o.length=Math.min(3,o.length);if(o.length<2)return;const q={d,o,mm:W[0].mm,img:document.createElement('canvas')};rlog('close',{label:d.label,alt:o.slice(1).map(q=>q.label).join(),mm:+W[0].mm.toFixed(1)});
+  q.img.width=q.img.height=$('#ccZoom').width;try{ccDraw(q.img,x,y,W.slice(0,2).map(w=>w.w))}catch{}CQ=ccLeft();CQ.push(q);ccOpen(q)}
+// the visit on show; behind the game shot box, the visit that won
+function ccVisit(){const v=stripVisit(),t=ccTurn();if(v.darts.length||!t)return v;const won=S.mode==='game'?S.match.pending:S.mode==='killer'?S.killer.over:S.party.over;return won?{darts:t.darts,turn:t,past:true}:v}
+// the ones about a dart that still stands in the visit on show, where the bed next door would still make a difference
+function ccLeft(){let v;try{v=ccVisit()}catch{}if(!v||!v.darts)return[];return CQ.filter(q=>{const i=v.darts.indexOf(q.d);if(i<0)return false;q.i=i;if(!v.turn)return true;try{return q.o.slice(1).some(d=>ccMatters(v.turn,i,d))}catch{return true}}).sort((a,b)=>a.i-b.i)}
+function ccOpen(q){CC=q;const v=ccVisit(),i=v.darts.indexOf(q.d),more=CQ.length-1;
+  $('#ccT').innerHTML=`${i>=0?`Dart ${i+1}: `:''}${q.mm<1?'right on the wire':`${Math.round(q.mm)} mm from the wire`}${v.past&&more>0?`<span>${more} more to check after this</span>`:''}`;
+  $('#ccB').innerHTML=q.o.map((d,k)=>`<button data-k="${k}" class="m${d.m||0}${k?'':' pick'}">${d.label}<small>${k?'Switch':'Scored'}</small></button>`).join('');$('#ccB').classList.toggle('three',q.o.length>2);
+  const c=$('#ccZoom').getContext('2d');c.clearRect(0,0,400,400);c.drawImage(q.img,0,0);$('#ccall').classList.remove('hidden');ccPlace()}
+// show the next close call of this visit that has no answer yet, if there is one
+function showCC(){if(CC||S.edit||!S.mode||cam.close==='never'||!cam.on)return;CQ=ccLeft();if(CQ.length)ccOpen(CQ[0])}
+// put the card at the bottom of the scoreboard; left of the game shot box when that is up, above the buttons on the full camera screen
+function ccPlace(){const e=$('#ccall');if(e.classList.contains('hidden'))return;const W=innerWidth,H=innerHeight,wide=W>H&&W>=700,won=!$('#modal').classList.contains('hidden'),full=cam.view==='full',b=$('#play>.board').getBoundingClientRect(),st=$('#strip').getBoundingClientRect(),mb=$('#mbox').getBoundingClientRect();
+  e.classList.remove('tall');e.style.width='';let x,bot,top=0;
+  if(full){const p=document.querySelector('.cf-panel').getBoundingClientRect();bot=(p.height?p.top:H)-10;x=(W-e.offsetWidth)/2}
+  else if(won&&wide&&mb.left>=270){e.classList.add('tall');e.style.width=Math.min(420,mb.left-20)+'px';x=10;bot=H-34}
+  else if(won){x=(W-e.offsetWidth)/2;const f=document.querySelector('#mbox .mbtns');bot=(f?f.getBoundingClientRect().top:H)-10}
+  else{const w=Math.min(b.width-16,wide?760:560);e.style.width=w+'px';x=b.left+(b.width-w)/2;bot=b.bottom-(wide?38:6);top=st.bottom+4}
+  const h=e.offsetHeight,y=Math.max(top,bot-h);e.style.left=Math.max(6,x)+'px';e.style.top=y+'px';document.documentElement.style.setProperty('--ccb',won||full||y+h<H-170?'0px':H-y+8+'px')}
+addEventListener('resize',()=>requestAnimationFrame(ccPlace));
+new MutationObserver(()=>ccPlace()).observe($('#modal'),{attributes:true,attributeFilter:['class']});
 $('#ccB').onclick=e=>{const b=e.target.closest('button');if(b)ccAnswer(+b.dataset.k)};
 // the live picture around the tip, turned so 20 is at the top like the board, with the wires drawn in and the close ones marked
-function ccDraw(x,y,hot){const cv=$('#ccZoom'),c=cv.getContext('2d'),N=cv.width,mm=20,k=N/2/mm;c.setTransform(1,0,0,1,0,0);c.fillStyle='#222';c.fillRect(0,0,N,N);if(!cam.Hinv||!vid.videoWidth)return;
+function ccDraw(cv,x,y,hot){const c=cv.getContext('2d'),N=cv.width,mm=20,k=N/2/mm;c.setTransform(1,0,0,1,0,0);c.fillStyle='#222';c.fillRect(0,0,N,N);if(!cam.Hinv||!vid.videoWidth)return;
   const px=(a,b)=>{const[u,v]=toI(cam.Hinv,a,b);return[u*vid.videoWidth,v*vid.videoHeight]},o=px(x,y),e=px(x+5,y),n=px(x,y+5);
   const a=(e[0]-o[0])/5,b=(n[0]-o[0])/5,p=(e[1]-o[1])/5,q=(n[1]-o[1])/5,D=a*q-b*p;if(Math.abs(D)<1e-9)return;
   const A=k*q/D,C=-k*b/D,B=k*p/D,E=-k*a/D;// picture pixels to card pixels (y up on the board is up on the card)
   const m=(u,v)=>[N/2+A*(u-o[0])+C*(v-o[1]),N/2+B*(u-o[0])+E*(v-o[1])];
   const[ox,oy]=m(0,0);c.setTransform(A,B,C,E,ox,oy);c.drawImage(vid,0,0);c.setTransform(1,0,0,1,0,0);
-  const line=(pts,hot)=>{for(const[lw,col]of hot?[[8,'#000a'],[4.5,'#ffe100']]:[[1.5,'#ffffff8c']]){c.lineWidth=lw;c.strokeStyle=col;c.beginPath();pts.forEach((z,i)=>{const t=m(...px(...z));i?c.lineTo(...t):c.moveTo(...t)});c.stroke()}};
+  const line=(pts,hot)=>{for(const[lw,col]of hot?[[13,'#000a'],[7,'#ffe100']]:[[2.5,'#ffffff8c']]){c.lineWidth=lw;c.strokeStyle=col;c.beginPath();pts.forEach((z,i)=>{const t=m(...px(...z));i?c.lineTo(...t):c.moveTo(...t)});c.stroke()}};
   const ring=(r0,hot)=>{const a0=Math.atan2(x,y),h=Math.min(Math.PI,40/r0),P=[];for(let i=-24;i<=24;i++){const t=a0+h*i/24;P.push([r0*Math.sin(t),r0*Math.cos(t)])}line(P,hot)};
   const spoke=(deg,hot)=>{const t=deg*Math.PI/180,r=Math.hypot(x,y),r0=Math.max(R.outer,r-40),r1=Math.min(R.dOut,r+40);if(r1>r0)line([[r0*Math.sin(t),r0*Math.cos(t)],[r1*Math.sin(t),r1*Math.cos(t)]],hot)};
   for(const r0 of[R.bull,R.outer,R.tIn,R.tOut,R.dIn,R.dOut])if(!hot.some(w=>w.r===r0))ring(r0);for(let i=0;i<20;i++)spoke(i*18+9);
   for(const w of hot)w.r!=null?ring(w.r,1):spoke(w.a,1);
-  for(const[lw,col]of[[7,'#000'],[3,'#ff3b3b']]){c.lineWidth=lw;c.strokeStyle=col;c.beginPath();c.arc(N/2,N/2,9,0,7);c.stroke()}}
-function ccAnswer(k,how){const q=CC;hideCC();if(!q)return;if(!k){learnFrom(q.d,q.d,'confirm');return}
+  for(const[lw,col]of[[12,'#000'],[5,'#ff3b3b']]){c.lineWidth=lw;c.strokeStyle=col;c.beginPath();c.arc(N/2,N/2,16,0,7);c.stroke()}}
+function ccAnswer(k,how){const q=CC;hideCC();if(!q)return;CQ=CQ.filter(z=>z!==q);if(!k){learnFrom(q.d,q.d,'confirm');if(ccVisit().past)showCC();return}
   // the camera's pick may have won the leg or the game: take that back first, then change the dart
   const m=S.match,km=S.killer,pm=S.party,t=ccTurn();if(t&&!t.darts.includes(q.d))return;
   if(S.mode==='game'&&m.pending){m.pending=null;hideModal();cam.awaitRemoval=true}
@@ -3553,7 +3677,7 @@ async function recDone(){const type=(REC.mr&&REC.mr.mimeType)||REC.mime||'video/
   const tr=cam.stream&&cam.stream.getVideoTracks()[0];let camInfo={};try{camInfo={label:tr.label,settings:tr.getSettings()}}catch{}
   const meta={app:"@JimsPerfectBar",recorded:new Date().toISOString(),seconds:+REC.dur.toFixed(1),ua:navigator.userAgent,screen:[innerWidth,innerHeight],
     video:{w:vid.videoWidth,h:vid.videoHeight,type},camera:camInfo,
-    calibration:{pts:cam.pts,H:cam.H,k:cam.k,corr:cam.corr,roi:cam.roi,work:[cam.W,cam.Hh],near:cam.near},learn:{on:LEARN.on,stat:LEARN.stat,samples:LEARN.s},
+    calibration:{pts:cam.pts,H:cam.H,k:cam.k,ring:cam.ring,corr:cam.corr,roi:cam.roi,work:[cam.W,cam.Hh],near:cam.near},learn:{on:LEARN.on,stat:LEARN.stat,samples:LEARN.s},
     settings:{auto:cam.auto,sens:cam.sens,tip:cam.tip,close:cam.close},events:REC.log};
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');
   const files=[{name:'clip.'+ext,blob:video},{name:'log.json',blob:new Blob([JSON.stringify(meta,null,1)],{type:'application/json'})}];if(snap)files.push({name:'board.jpg',blob:snap});
@@ -3585,7 +3709,7 @@ function placeVideo(where){const host=where==='full'?$('#cfStage'):$('#cthumb');
 function fitVideo(){const host=vbox.parentElement;if(!host||!vid.videoWidth)return;const cw=host.clientWidth,ch=host.clientHeight,ar=vid.videoWidth/vid.videoHeight;
   let w=Math.min(cw,ch*ar),h=w/ar;w=Math.round(w)+'px';h=Math.round(h)+'px';if(vbox.style.width!==w||vbox.style.height!==h){vbox.style.width=w;vbox.style.height=h}}
 function openFull(stage){cam.view='full';cam.stage=stage;$('#camFull').classList.remove('hidden');placeVideo('full');renderCF()}
-function minimise(){if((cam.stage==='points'||cam.stage==='adjust')&&!cam.H){toast('Finish calibrating first');return}
+function minimise(){if((cam.stage==='points'||cam.stage==='adjust')&&!cam.H){toast('Finish calibrating first');return}cam.ring=cam.liveRing||null;
   cam.teach=null;cam.stage='live';cam.view='mini';$('#camFull').classList.add('hidden');placeVideo('mini');updateCamUI();renderPlay()}
 function cfMsg(t){const el=$('#cfMsg');el.innerHTML=t||'';el.classList.toggle('hidden',!t)}
 function diagramSVG(idx,teachP){let s=`<circle r="56" fill="#121212" stroke="#B3995D" stroke-width="2"/><circle r="44" fill="none" stroke="#c8342d" stroke-width="5"/><circle r="27" fill="none" stroke="#1f8f55" stroke-width="4"/><circle r="5" fill="#c8342d"/>`;
@@ -3610,8 +3734,8 @@ function renderCF(){const st=cam.stage;$('#cfCal').classList.toggle('hidden',!(s
     if(!cam.snapped&&cam.on&&vid.videoWidth){cam.snapped=true;cam.snapMsg='Fine-tuning to your board…';setTimeout(runSnap,60)}
     $('#cfTxt').innerHTML=`<b>Check the gold rings sit on your board.</b> Drag any point to fine-tune.<div class="gnudge">Grid size <button data-g="s-">−</button><button data-g="s+">+</button> Turn <button data-g="r-">↺</button><button data-g="r+">↻</button></div>${cam.snapMsg?`<div style="margin-top:4px;color:#5fd39a">${cam.snapMsg}</div>`:''}<div style="margin-top:4px">${qualityText(F.q)}${Math.abs(F.k)>=.01?`<br><span style="color:#d8bf87">Lens bend corrected (${(Math.abs(F.k)*100).toFixed(0)}%)</span>`:''}</div>`;
     $('#cfCalBtns').innerHTML=`<button id="cbRedo">Redo all</button><button id="cbSnap">Snap to board</button><button id="cbGood" class="go">Looks good</button>`;
-    $('#cbRedo').onclick=()=>{cam.calib=[];cam.stage='points';renderCF()};$('#cbSnap').onclick=()=>{cam.snapMsg='Fine-tuning to your board…';renderCF();setTimeout(runSnap,60)};
-    $('#cbGood').onclick=()=>{const F=fitCal(cam.calib),H=F.H;if(!H){toast('Points look wrong — redo','bust');return}cam.k=F.k;store.set(kk('oche.K'),F.k);rlog('calibrated',{pts:cam.calib,H,k:F.k,q:F.q});setH(H);calRefReset();cam.calWant=true;LEARN.s=[];learnSave();learnCheck(false);cam.pts=cam.calib.map(p=>({...p}));store.set(kk('oche.calpts'),cam.pts);toast('Calibrated ✓');minimise()};
+    $('#cbRedo').onclick=()=>{cam.calib=[];cam.ring=null;cam.stage='points';renderCF()};$('#cbSnap').onclick=()=>{cam.snapMsg='Fine-tuning to your board…';renderCF();setTimeout(runSnap,60)};
+    $('#cbGood').onclick=()=>{const F=fitCal(cam.calib),H=F.H;if(!H){toast('Points look wrong — redo','bust');return}rlog('calibrated',{pts:cam.calib,H,k:F.k,q:F.q});LEARN.s=[];learnSave();learnCheck(false);calApply();calRefReset();cam.calWant=true;toast('Calibrated ✓');minimise()};
     cfMsg(null);
   }else if(st==='teach'){renderTeach()}
   else{cfMsg(cam.auto?'Watching for darts. Tap a dart on the video to score it by hand.':'Auto-detect is off. Tap each dart on the video to score it.');renderCFVisit()}
@@ -3688,7 +3812,7 @@ async function camStart(){
       try{cam.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},...size}})}catch(e2){e=e2;cam.stream=null}}
     if(!cam.stream){cfMsg('Camera blocked or not found ('+(e.name||'error')+'). In Safari tap <b>aA → Website Settings → Camera → Allow</b>; on a laptop allow the camera in the address bar. Then try again.');return false}}
   try{const tr=cam.stream.getVideoTracks()[0],id=tr.getSettings().deviceId;if(id){cam.devId=id;store.set('oche.camdev',id);camMigrate(tr.label)}}catch{}
-  cam.k=calGet('oche.K')||0;cam.H=calGet('oche.H');setTimeout(()=>{if(!cam.switching){cam.switching=true;camPreferUSB().catch(()=>{}).then(()=>{cam.switching=false})}},1200);cam.Hinv=cam.H?inv3(cam.H):null;cam.pts=loadPts();cam.corr=calGet('oche.corr');learnLoad();listCams();
+  cam.k=calGet('oche.K')||0;cam.H=calGet('oche.H');setTimeout(()=>{if(!cam.switching){cam.switching=true;camPreferUSB().catch(()=>{}).then(()=>{cam.switching=false})}},1200);cam.Hinv=cam.H?inv3(cam.H):null;cam.pts=loadPts();cam.corr=calGet('oche.corr');cam.ring=cam.liveRing=calGet('oche.ring')||null;cam.fineTry=null;cam.fineT=0;learnLoad();listCams();
   vid.srcObject=cam.stream;try{await vid.play()}catch{}
   await new Promise(r=>{if(vid.videoWidth)r();else vid.onloadedmetadata=()=>r()});
   cam.on=true;setH(cam.H,false);cam.calRef=undefined;setTimeout(lockExposure,2500);
@@ -3787,7 +3911,7 @@ ov.addEventListener('pointerup',e=>{if(cam.view==='mini'){openFull('live');retur
 /* --- detection loop --- */
 function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)return;const teaching=cam.stage==='teach'&&cam.teach&&cam.teach.started;
   if(!(teaching||(cam.stage==='live'&&S.mode)))return;
-  const f=grab();if(!cam.prev){cam.prev=cam.ref=f;if(!cam.empty)cam.empty=f;return}
+  const f=grab();hiKeep(f);if(!cam.prev){cam.prev=cam.ref=f;if(!cam.empty)cam.empty=f;return}
   if(cam.quiet>0)cam.quiet--;const mo=motion(f,cam.prev);cam.hist=[cam.prev,...(cam.hist||[])].slice(0,3);cam.prev=f;
   // learn this camera's background noise so a grainy picture isn't mistaken for constant movement
   cam.noise=cam.noise==null?mo:(mo<cam.noise*2.5?cam.noise*.95+mo*.05:cam.noise*.995+mo*.005);
@@ -3795,7 +3919,7 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
   if(REC.on&&performance.now()-(REC.lastM||0)>1000){REC.lastM=performance.now();rlog('m',{mo:+mo.toFixed(2),noise:+cam.noise.toFixed(2),mThr:+motionThr.toFixed(2),thr:+thr.toFixed(1),still:cam.still,await:cam.awaitRemoval})}
   if(mo>motionThr){cam.still=0;if(cam.awaitRemoval)cam.waitMoved=true;return}cam.still++;if(cam.still<2||(cam.still-2)%3!==0)return;
   const waiting=teaching?cam.teach.waiting:cam.awaitRemoval;
-  if(cam.still>=8&&!waiting&&!(cam.before&&cam.before.length)&&!(cam.quiet>0)&&(cam.calWant||cam.calRef===undefined)){cam.calWant=false;calWatch(f,true);if(!cam.ref)return}
+  if(cam.still>=8&&!waiting&&!(cam.before&&cam.before.length)&&!(cam.quiet>0)){if(cam.calWant||cam.calRef===undefined){cam.calWant=false;calWatch(f,true);if(!cam.ref)return}if(!teaching&&fineWatch())return}
   const minDart=Math.max(cam.N*.0015,Math.max(6,cam.N*.0004)*2);if(cam.quiet>0){cam.ref=f;return}// just cleared: let the hand get away first
   cam.emptyA=cam.empty?alignTo(cam.empty,f):null;
   if(waiting){const e=changeMask(f,cam.emptyA,thr);const how=e.c<Math.max(8,cam.N*.002)?'still':boardLooksClear(e,f,thr,minDart)?'board':(!teaching&&dartsGone(f,thr))?'spots':(!teaching&&cam.prevEmpty&&changeMask(f,alignTo(cam.prevEmpty,f),thr).c<Math.max(8,cam.N*.002))?'before':'';if(how){if(!teaching)keepEmpty();cam.foot=[];cam.before=[];cam.quiet=4;cam.ref=cam.empty=f;cam.clearedAt=performance.now();cam.emptyNew=0;rlog('cleared',{auto:true,how});calWatch(f);
@@ -3833,7 +3957,7 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
     // 2.29: for a moment after the darts come out the board is still swaying on its bracket: a small change then is the board
     // settling, not a dart (nobody can walk back and throw that quickly). A full-size dart still counts.
     if(!teaching&&blob.length<minDart*3&&performance.now()-(cam.clearedAt||0)<2800){rlog('skip',{why:'afterclear',px:blob.length});if(!k)emptyRefresh(f);break}
-    const[tx,ty]=tipFromBlob(blob),[u,v]=uvOf(tx,ty);let[x,y]=toB(u,v);
+    cam.tipRaw=null;let[tx,ty]=tipFromBlob(blob);if(cam.tipRaw){const q=tipHi(cam.tipRaw.t,cam.tipRaw.d,f,prevRef);if(q)[tx,ty]=q}let[u,v]=uvOf(tx,ty),[x,y]=toB(u,v);
     // 2.29: a small extra change off the board in the same moment as a dart is its flight's shadow or a reflection, not a second dart
     if(k&&blob.length<minDart&&Math.hypot(x,y)>R.dOut+4){rlog('skip',{why:'offboard2',px:blob.length});break}
     if(k&&found.some(o=>Math.hypot(o.x-x,o.y-y)<30))break;// a second piece of the same dart
@@ -3841,9 +3965,9 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
     if(Math.hypot(x,y)>R.dOut+2&&blob.some(([a,b])=>a<=1||b<=1||a>=cam.W-2||b>=cam.Hh-2)&&(blob.length>minDart*6||tx<=3||ty<=3||tx>=cam.W-4||ty>=cam.Hh-4||Math.hypot(x,y)>REACH-8)){rlog('skip',{why:'edge',px:blob.length});if(!k&&!found.length)return;break}
     let bx0=1e9,by0=1e9,bx1=-1,by1=-1;for(const[a,b]of blob){if(a<bx0)bx0=a;if(a>bx1)bx1=a;if(b<by0)by0=b;if(b>by1)by1=b}
     found.push({x,y,u,v,n:blob.length,box:[bx0,by0,bx1,by1],foot:blob.filter((_,i)=>i%4===0)});
-    if(!teaching&&found.length<3&&blob.length>=minDart*1.5&&cam.pose&&cam.tip==='auto'){const sp=splitPair(blob,[tx,ty]);if(sp){const[u2,v2]=uvOf(...sp.t),[x2,y2]=toB(u2,v2);
+    if(!teaching&&found.length<3&&blob.length>=minDart*1.5&&cam.pose&&cam.tip==='auto'){const sp=splitPair(blob,[tx,ty]);if(sp){const q=cam.tipRaw&&tipHi(cam.tipRaw.t,cam.tipRaw.d,f,prevRef);if(q)sp.t=q;const[u2,v2]=uvOf(...sp.t),[x2,y2]=toB(u2,v2);
       // the same dart already counted this visit (the reference picture missed it) is not a second dart
-      const seen=currentTurnDarts().some(o=>o.det&&Math.hypot(o.x-x2,o.y-y2)<12)||found.some(o=>Math.hypot(o.x-x2,o.y-y2)<5);
+      const seen=currentTurnDarts().some(o=>o.det&&Math.hypot(o.x-x2,o.y-y2)<12)||found.some(o=>Math.hypot(o.x-x2,o.y-y2)<8);// 3.0.1: nor are two points that end up in the same spot: one dart's fat barrel can look like two
       rlog('pair',{px:sp.Q.length,mm:+sp.mm.toFixed(1),x:+x2.toFixed(1),y:+y2.toFixed(1),seen});
       if(!seen){const f=found[found.length-1];const inQ=new Set(sp.Q);f.foot=blob.filter((q,i)=>i%4===0&&!inQ.has(q));f.n=blob.length-sp.Q.length;
         found.push({x:x2,y:y2,u:u2,v:v2,n:sp.Q.length,box:f.box,foot:sp.Q.filter((_,i)=>i%4===0),pair:1})}}}
@@ -3856,7 +3980,8 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
     const[num,mu]=scoreAt(x,y),d=mkDart(num,mu,x,y,false);d.det=det;cam.lastDet={x,y,t:Date.now()};cam.waitMoved=false;cam.nudged=false;if(o===found[0])hideCC();
     rlog('det',{label:d.label,x:+x.toFixed(1),y:+y.toFixed(1),u:+o.u.toFixed(4),v:+o.v.toFixed(4),px:o.n,of:found.length});
     addDart(d);offerCloseCall(d,x,y);if(!CC||CC.d!==d)toast('📷 '+d.label+' — tap it to correct','',4000);
-    {const alt=nearestAlt(x,y,1.5);if(alt){const[n2,m2]=scoreAt(alt[0],alt[1]);if(n2!==d.n||m2!==d.m)tvvReplay([d],'Close call: '+d.label)}}}}
+    {const alt=nearestAlt(x,y,1.5);if(alt){const[n2,m2]=scoreAt(alt[0],alt[1]);if(n2!==d.n||m2!==d.m)tvvReplay([d],'Close call: '+d.label)}}}
+  if(CQ.length&&stripVisit().past){hideCC();showCC()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam.on)camStop()});
 addEventListener('resize',()=>requestAnimationFrame(fitVideo));
 
