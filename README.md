@@ -24,8 +24,9 @@ Both devices remember the code, so next time just open the TV page and start a g
 **Broadcast view (X01)**
 - A TV-style scoreboard: each player's sets, legs and score, the thrower highlighted with darts-left markers, averages and last visit.
 - The dartboard shows where each dart in the visit landed (exact with the camera, the right bed with the keypad).
-- The checkout route for the player on a finish (e.g. T20 · T19 · D12), updating after every dart.
-- Animations for 180s, ton-plus visits, busts and game shots (with a big ton-plus checkout flash and confetti for sets and matches).
+- Checkout help (2.18): the finish needed at the start of the visit (e.g. T20 · T19 · D12), each dart ticked off as it hits, the best route from what's left, and the next target glowing on the board.
+- Animations for 180s, ton-plus visits, busts and game shots (with a big ton-plus checkout flash and confetti for sets and matches). Busts get a red flash, the darts crossed out and a caller line ("Too many. Still 32"); game shots show the darts one by one with a caller line ("Double tops", "The Big Fish").
+- At the end of a match, each player's heat map after the match statistics.
 - A head-to-head stats panel after every leg and at the end of the match: legs, sets, averages, 180s, 140+, 100+, checkout % and highest checkout.
 
 **Caller voice on the TV**
@@ -66,6 +67,7 @@ Tap **Pool** on the front screen (or **Switch to pool** on the darts Play tab). 
 - **Around the Clock**: hit 1 to 20 in order; single, double or treble all count. First to finish wins. Options: finish on the bull, and doubles/trebles skip ahead 2/3. Good solo practice too.
 - **Shanghai**: round 1 aim for 1s, round 2 for 2s, and so on (7, 9 or 20 rounds). Only that number scores, doubles ×2 and trebles ×3. A single, double and treble of the number in one visit is a **Shanghai** and wins outright (can be turned off). Most points at the end wins; ties are shared.
 - **Knockout**: 3–16 players in a draw, played as X01 or Cricket matches. Winners go through, byes fill round 1 when the numbers don't divide, and the final can be one leg longer. The draw shows on the phone and on the TV, and the caller announces who goes through and the champion.
+- **League night** (2.18): pick **League** under Knockout & League. Everyone plays everyone (once, or home and away). The app picks the next match so nobody waits too long (or tap *Play a different match* if someone isn't ready) and keeps the table: 2 points a win, then legs won minus legs lost. The table shows on the phone and on the TV.
 - **Bob's 27** (2.10): start on 27 and aim at double 1, double 2… up to double 20 (optional bull round). Each double hit adds its value; miss all three and its value comes off. Highest score wins.
 - **Halve-It** (2.10): targets 15, 16, any double, 17, 18, any treble, 19, 20 and the bull. Darts on the target score their value; miss the target with all three and your score is halved.
 - **Count-Up** (2.10): every dart counts, over 8, 10 or 20 rounds. Highest total wins.
@@ -102,6 +104,7 @@ Uses the device's built-in speech.
 - 60+ / 100+ / 140+ / 180 counts.
 - Filters for the recent 10 / 100 / 1000 / all legs, and by 501, 301 or practice.
 - Heat map and PPR trend chart for each player.
+- Every finished match has a **Heat map** button showing where each player's darts landed in that match.
 - Everything is saved on the device. Nothing is uploaded anywhere.
 
 ### Title screen and music

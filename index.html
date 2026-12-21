@@ -503,6 +503,13 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 .mbtns button{flex:1;padding:16px 4px;font-size:20px;border-right:2px solid var(--black);background:var(--cream2)}
 .mbtns button:last-child{border-right:none;background:var(--gold)}
 .mt{width:100%;border-collapse:collapse;font-size:18px;margin-top:4px}
+.mbox .mheat{display:block;width:auto;margin:0 16px 14px;padding:10px 12px;font-size:17px;border:2px solid var(--black);border-radius:10px;background:var(--cream2);color:var(--black);box-shadow:none}
+.hmgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hmgrid.many{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hmgrid:has(.hmcell:only-child){grid-template-columns:minmax(0,1fr)}
+.hmcell{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.hmcell b{font-size:17px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
+.hmcell small{font-size:12px;opacity:.8;text-align:center}
+.hmcv{width:100%;aspect-ratio:1;display:block}
 .mt td,.mt th{padding:6px 4px;border-bottom:1px solid #d6c7a6}
 .mt th{color:var(--red);font-size:13px;text-transform:uppercase}
 
@@ -545,7 +552,28 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 .kobtns .cta.ghost{background:transparent;color:var(--cream);border:2px solid var(--gold);box-shadow:none}
 .koon #xOpts>.rules,.koon #crOpts>.rules{display:none}
 .kohint{margin:8px 0 0}
+#koFmt button{font-size:clamp(17px,5.4vw,24px)}
 .kosep{margin-top:18px;padding-top:12px;border-top:2px dashed rgba(18,18,18,.25)}
+/* league night table and fixtures (2.18) */
+.lgwrap{padding:2px 0 12px}
+.league{display:grid;gap:14px;max-width:760px;margin:0 auto}
+.lgtw{background:var(--char);border:2px solid #4a4a4a;border-radius:12px;overflow:hidden}
+.lgt{width:100%;border-collapse:collapse;color:var(--cream);font-size:15px;font-variant-numeric:tabular-nums}
+.lgt th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700;padding:8px 4px;text-align:center;border-bottom:2px solid #4a4a4a}
+.lgt td{padding:8px 4px;text-align:center;border-bottom:1px solid #3a3a3a}
+.lgt tr:last-child td{border-bottom:none}
+.lgt .pos{width:26px;color:var(--gold);font-weight:700}
+.lgt .nm{text-align:left;max-width:0;width:40%}.lgt td.nm span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;text-transform:uppercase}
+.lgt .pts{font-family:var(--fd);font-weight:400;font-size:18px;color:var(--gold)}
+.lgt th.pts{font-family:var(--ft);font-size:11px}
+.lgt tr.lead td,.lgt tr.champ td{background:rgba(var(--gold-rgb),.18)}
+.lgfix h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:12px 0 6px;font-weight:700}
+.lgfix h4:first-child{margin-top:0}
+.lgf{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;background:var(--char);border:1px solid #3a3a3a;border-radius:8px;margin-bottom:6px;color:var(--cream);font-size:15px;font-weight:700;text-transform:uppercase}
+.lgf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lgf span:first-child{text-align:right}
+.lgf b{font-family:var(--fd);font-weight:400;color:var(--gold);min-width:34px;text-align:center}
+.lgf span.l{opacity:.5}
+.lgskip{display:block;margin:10px auto 0;background:none;border:none;color:var(--red);font-size:14px;font-weight:700;text-decoration:underline;padding:4px}
 /* TV bracket */
 #tvStage.ko{width:1280px;padding:10px 18px 18px}
 #tvStage.ko .bracket{overflow:visible}
@@ -558,6 +586,11 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 #tvStage.ko .konext{max-width:none;margin:0 0 12px;padding:8px 14px 10px}
 #tvStage.ko .konext .vs{font-size:40px;margin:4px 0 0}
 #tvStage.ko .konext .cta{display:none}
+#tvStage.ko .league.tv{max-width:none;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start;gap:18px}
+#tvStage.ko .league.tv .lgt{font-size:26px}#tvStage.ko .league.tv .lgt th{font-size:15px;padding:10px 6px}#tvStage.ko .league.tv .lgt td{padding:10px 6px}
+#tvStage.ko .league.tv .lgt .pts{font-size:32px}#tvStage.ko .league.tv .lgt .pos{width:40px}
+#tvStage.ko .league.tv .lgfix h4{font-size:17px;margin:0 0 8px}#tvStage.ko .league.tv .lgcol+.lgcol{margin-top:16px}
+#tvStage.ko .league.tv .lgf{font-size:22px;padding:10px 12px}#tvStage.ko .league.tv .lgf b{font-size:24px}
 /* cricket & shanghai stats */
 #stMode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
 .stpill2{margin-top:-2px}
@@ -760,16 +793,19 @@ html.sp-pool .dartsonly{display:none}
     <div class="stephead" id="stepHead"><button id="stepBack" class="stepback" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div class="stepinfo"><small id="stepNo"></small><b id="stepName"></b><span class="stepdots" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
     <div class="gcard stepcard" id="stepGame">
       <div class="glabel">Choose a game</div>
-      <div class="seg2 modeseg" id="modeSeg"><button data-v="x01"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></i><span>X01</span></button><button data-v="killer"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5s-6.5-4-8.3-8C2.4 8.6 4.1 5.2 7.3 5.2c1.9 0 3.2 1 4.7 2.8 1.5-1.8 2.8-2.8 4.7-2.8 3.2 0 4.9 3.4 3.6 6.3-1.8 4-8.3 8-8.3 8z"/><path d="M12 9.5v6M9 12.5h6"/></svg></i><span>Killer</span></button><button data-v="cricket"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg></i><span>Cricket</span></button><button data-v="atc"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></i><span>Around<br class="gbr"> the Clock</span></button><button data-v="shanghai"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21L6 4.55A17.5 17.5 0 0 1 18 4.55Z"/><path d="M7.9 9.7A12 12 0 0 1 16.1 9.7"/><path d="M9.6 14.4A7 7 0 0 1 14.4 14.4"/></svg></i><span>Shanghai</span></button><button data-v="bobs"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6.5"/><path d="M9.1 3.5A9 9 0 0 1 14.9 3.5L14.1 6A6.5 6.5 0 0 0 9.9 6Z" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></i><span>Bob's 27</span></button><button data-v="halveit"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg></i><span>Halve-It</span></button><button data-v="countup"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V14M10 20V9M16 20V12M22 20V4"/><path d="M2 20h21"/></svg></i><span>Count-Up</span></button><button data-v="ko"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1.2 1.8A5 5 0 0 1 7 8V7zm10 0v1c0 .6-.1 1.2-.2 1.8A2 2 0 0 0 18 8V7h-1zM6 20h12v2H6z"/></svg></i><span>Knockout</span></button></div>
+      <div class="seg2 modeseg" id="modeSeg"><button data-v="x01"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></i><span>X01</span></button><button data-v="killer"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5s-6.5-4-8.3-8C2.4 8.6 4.1 5.2 7.3 5.2c1.9 0 3.2 1 4.7 2.8 1.5-1.8 2.8-2.8 4.7-2.8 3.2 0 4.9 3.4 3.6 6.3-1.8 4-8.3 8-8.3 8z"/><path d="M12 9.5v6M9 12.5h6"/></svg></i><span>Killer</span></button><button data-v="cricket"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg></i><span>Cricket</span></button><button data-v="atc"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></i><span>Around<br class="gbr"> the Clock</span></button><button data-v="shanghai"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21L6 4.55A17.5 17.5 0 0 1 18 4.55Z"/><path d="M7.9 9.7A12 12 0 0 1 16.1 9.7"/><path d="M9.6 14.4A7 7 0 0 1 14.4 14.4"/></svg></i><span>Shanghai</span></button><button data-v="bobs"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6.5"/><path d="M9.1 3.5A9 9 0 0 1 14.9 3.5L14.1 6A6.5 6.5 0 0 0 9.9 6Z" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></i><span>Bob's 27</span></button><button data-v="halveit"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg></i><span>Halve-It</span></button><button data-v="countup"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V14M10 20V9M16 20V12M22 20V4"/><path d="M2 20h21"/></svg></i><span>Count-Up</span></button><button data-v="ko"><i class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1.2 1.8A5 5 0 0 1 7 8V7zm10 0v1c0 .6-.1 1.2-.2 1.8A2 2 0 0 0 18 8V7h-1zM6 20h12v2H6z"/></svg></i><span>Knockout<br>&amp; League</span></button></div>
     </div>
     <div class="gcard stepcard" id="stepRules">
       <div class="glabel" id="optTitle">Options</div>
       <div id="koOpts" class="hidden">
-        <div class="rules">Everyone goes into the draw. Win your match to go through; lose and you're out. The last player standing is the champion. If the numbers don't divide evenly, some players get a bye into round 2.</div>
+        <div class="flabel">Format</div><div class="seg2" id="koFmt"><button data-v="ko">Knockout</button><button data-v="league">League</button></div>
+        <div class="rules" id="koRulesKO">Everyone goes into the draw. Win your match to go through; lose and you're out. The last player standing is the champion. If the numbers don't divide evenly, some players get a bye into round 2.</div>
+        <div class="rules hidden" id="koRulesLg">League night: everyone plays everyone. The app picks the next match so nobody waits too long, and keeps the table: 2 points for a win, then legs won minus legs lost. Top of the table at the end is the champion.</div>
         <div class="flabel">Matches</div><div class="seg2" id="koGame"><button data-v="x01">X01</button><button data-v="cricket">Cricket</button></div>
-        <div class="flabel">Draw</div><div class="seg2" id="koDraw"><button data-v="random">Random</button><button data-v="list">As listed</button></div>
+        <div id="koDrawWrap"><div class="flabel">Draw</div><div class="seg2" id="koDraw"><button data-v="random">Random</button><button data-v="list">As listed</button></div></div>
         <p class="chint kohint" id="koNote"></p>
-        <div class="lrow"><span>Longer final<small>one more leg (or set) to win the final</small></span><button class="tog" id="koFinal" aria-label="Longer final"></button></div>
+        <div class="lrow" id="koFinalRow"><span>Longer final<small>one more leg (or set) to win the final</small></span><button class="tog" id="koFinal" aria-label="Longer final"></button></div>
+        <div class="lrow hidden" id="koTwiceRow"><span>Play each other twice<small>home and away</small></span><button class="tog" id="koTwice" aria-label="Play each other twice"></button></div>
         <div class="flabel kosep" id="koSep">Match options</div>
       </div>
       <div id="cOpts" class="hidden pOpts">
@@ -1186,20 +1222,23 @@ function renderHome(){const st=S.setup;try{bkCheck()}catch{}
   $('#customWrap').classList.toggle('hidden',st.start!=='x01');$('#customStart').value=st.custom;
   $('#dblToggle').classList.toggle('on',st.doubleOut);$('#legVal').textContent=st.legs;{const ns=st.sets||1;$('#setVal').textContent=ns;$('#setHint').textContent=ns>1?'first to '+ns:'off';$('#legLab').textContent=ns>1?'Legs per set':'Legs';$('#legHint').textContent='first to '+st.legs;$('#fmtNote').textContent=ns>1?`Match: first to ${ns} sets, each set first to ${st.legs} leg${st.legs>1?'s':''} (best of ${ns*2-1} sets).`:st.legs>1?`Match: first to ${st.legs} legs (best of ${st.legs*2-1}). Turn Sets on for a sets match.`:''}renderVoice();
   st.mode=st.mode||'x01';st.k=Object.assign({lives:3,pts:3,assign:'throw',suicide:true,demote:true,mult:false},st.k||{});
-  st.atc=Object.assign({bull:false,jump:false},st.atc||{});st.ko=Object.assign({game:'x01',draw:'random',final:true},st.ko||{});st.sh=Object.assign({rounds:7,instant:true},st.sh||{});st.cr=Object.assign({score:'std'},st.cr||{});st.bobs=Object.assign({bull:false},st.bobs||{});st.cu=Object.assign({rounds:8},st.cu||{});st.hi=Object.assign({},st.hi||{});
+  st.atc=Object.assign({bull:false,jump:false},st.atc||{});st.ko=Object.assign({game:'x01',draw:'random',final:true,fmt:'ko',twice:false},st.ko||{});st.sh=Object.assign({rounds:7,instant:true},st.sh||{});st.cr=Object.assign({score:'std'},st.cr||{});st.bobs=Object.assign({bull:false},st.bobs||{});st.cu=Object.assign({rounds:8},st.cu||{});st.hi=Object.assign({},st.hi||{});
   $$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.mode));const isKO=st.mode==='ko',gm=isKO?st.ko.game:st.mode;$('#vPlay').classList.toggle('koon',isKO);$('#koOpts').classList.toggle('hidden',!isKO);
   $('#kOpts').classList.toggle('hidden',gm!=='killer');$('#xOpts').classList.toggle('hidden',gm!=='x01');
   $('#cOpts').classList.toggle('hidden',gm!=='atc');$('#sOpts').classList.toggle('hidden',gm!=='shanghai');$('#crOpts').classList.toggle('hidden',gm!=='cricket');$('#bOpts').classList.toggle('hidden',gm!=='bobs');$('#hOpts').classList.toggle('hidden',gm!=='halveit');$('#uOpts').classList.toggle('hidden',gm!=='countup');
   if(isKO){$$('#koGame button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.ko.game));$$('#koDraw button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.ko.draw));$('#koFinal').classList.toggle('on',!!st.ko.final);
+    const lg=st.ko.fmt==='league';$$('#koFmt button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.ko.fmt));$('#koTwice').classList.toggle('on',!!st.ko.twice);
+    $('#koRulesKO').classList.toggle('hidden',lg);$('#koRulesLg').classList.toggle('hidden',!lg);$('#koDrawWrap').classList.toggle('hidden',lg);$('#koFinalRow').classList.toggle('hidden',lg);$('#koTwiceRow').classList.toggle('hidden',!lg);
     const n=st.players.length;let size=2;while(size<n)size*=2;const byes=size-n,rn=Math.round(Math.log2(size));
-    $('#koNote').textContent=n<3?'Add at least 3 players for a knockout.':`${n} players: ${rn} round${rn>1?'s':''}${byes?`, ${byes} bye${byes>1?'s':''} in round 1`:''}${byes&&st.ko.draw==='list'?' (to the top of the list)':''}.`;$('#koSep').textContent=st.ko.game==='x01'?'X01 match options':'Cricket match options'}
+    if(lg){const nm=n*(n-1)/2*(st.ko.twice?2:1);$('#koNote').textContent=n<3?'Add at least 3 players for a league.':`${n} players: ${nm} matches. Everyone plays everyone${st.ko.twice?' twice':''}.`}
+    else $('#koNote').textContent=n<3?'Add at least 3 players for a knockout.':`${n} players: ${rn} round${rn>1?'s':''}${byes?`, ${byes} bye${byes>1?'s':''} in round 1`:''}${byes&&st.ko.draw==='list'?' (to the top of the list)':''}.`;$('#koSep').textContent=st.ko.game==='x01'?'X01 match options':'Cricket match options'}
   $('#startGame').textContent=isKO?'Start knockout':'Start game';requestAnimationFrame(fitModes);
   $('#cBull').classList.toggle('on',st.atc.bull);$('#cJump').classList.toggle('on',st.atc.jump);$('#sInstant').classList.toggle('on',st.sh.instant);
   $$('#sRounds button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.sh.rounds));$$('#crScore button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.cr.score));$('#bBull').classList.toggle('on',!!st.bobs.bull);$$('#uRounds button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.cu.rounds));
   $('#kLives').textContent=st.k.lives;$('#kPts').textContent=st.k.pts;$$('#kAssign button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.k.assign));
   $('#kSuicide').classList.toggle('on',st.k.suicide);$('#kDemote').classList.toggle('on',st.k.demote);$('#kMult').classList.toggle('on',st.k.mult);
   $('#plist').innerHTML=st.players.map((p,i)=>`<div class="prow" data-r="${i}">${st.players.length>1?`<span class="grip" aria-label="Hold and drag to change the order">${i+1}<i></i><i></i></span>`:''}<input data-i="${i}" value="${esc(p)}" maxlength="14" placeholder="Name" aria-label="Player ${i+1} name">${hcapOn()?hcapSel(i,p):''}${st.players.length>1?`<button data-x="${i}" aria-label="Remove">×</button>`:''}</div>`).join('');
-  $('#optTitle').textContent={x01:'X01',killer:'Killer',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',bobs:"Bob's 27",halveit:'Halve-It',countup:'Count-Up',ko:'Knockout'}[st.mode]+' options';$('#hcapToggle').classList.toggle('on',!!st.hcap);{const el=$('#h2hNote');const ps=st.players.map((p,i)=>canonName(p,'Player '+(i+1)));let t='';if(st.mode==='x01'&&ps.length===2){const h=h2h(ps[0],ps[1]);t=h.played||h.legs[0]+h.legs[1]?`Head to head: ${ps[0]} ${h.matches[0]}–${h.matches[1]} ${ps[1]} · legs ${h.legs[0]}–${h.legs[1]} · averages ${h.avg[0].toFixed(1)} v ${h.avg[1].toFixed(1)}`:`Head to head: first meeting of ${ps[0]} and ${ps[1]}`}el.textContent=t}$('#bullToggle').classList.toggle('on',!!st.bulloff);{const hs=st.hcap?st.players.map((p,i)=>(st.hstart||{})[canonName(p,'Player '+(i+1)).toLowerCase()]).filter(Boolean):[];$('#hcapHint').textContent=st.hcap?(hs.length?'start scores set beside each name':'choose a start score beside each name'):'everyone starts on the same score'}
+  $('#optTitle').textContent=(st.mode==='ko'&&st.ko.fmt==='league'?'League':{x01:'X01',killer:'Killer',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',bobs:"Bob's 27",halveit:'Halve-It',countup:'Count-Up',ko:'Knockout'}[st.mode])+' options';$('#hcapToggle').classList.toggle('on',!!st.hcap);{const el=$('#h2hNote');const ps=st.players.map((p,i)=>canonName(p,'Player '+(i+1)));let t='';if(st.mode==='x01'&&ps.length===2){const h=h2h(ps[0],ps[1]);t=h.played||h.legs[0]+h.legs[1]?`Head to head: ${ps[0]} ${h.matches[0]}–${h.matches[1]} ${ps[1]} · legs ${h.legs[0]}–${h.legs[1]} · averages ${h.avg[0].toFixed(1)} v ${h.avg[1].toFixed(1)}`:`Head to head: first meeting of ${ps[0]} and ${ps[1]}`}el.textContent=t}$('#bullToggle').classList.toggle('on',!!st.bulloff);{const hs=st.hcap?st.players.map((p,i)=>(st.hstart||{})[canonName(p,'Player '+(i+1)).toLowerCase()]).filter(Boolean):[];$('#hcapHint').textContent=st.hcap?(hs.length?'start scores set beside each name':'choose a start score beside each name'):'everyone starts on the same score'}
   $('#addPlayer').classList.toggle('hidden',st.players.length>=maxPlayers());$('#porderHint').classList.toggle('hidden',st.players.length<2);
   {const inList=new Set(st.players.map(n=>String(SN(normName(n))).toLowerCase())),P=pastPlayers().slice(0,24);
    $('#pastWrap').classList.toggle('hidden',!P.length);
@@ -1270,11 +1309,13 @@ addEventListener('resize',fitModes);try{document.fonts&&document.fonts.ready.the
 $('#koGame').onclick=e=>{const v=e.target.dataset.v;if(v){S.setup.ko.game=v;saveSetup();renderHome()}};
 $('#koDraw').onclick=e=>{const v=e.target.dataset.v;if(v){S.setup.ko.draw=v;saveSetup();renderHome()}};
 $('#koFinal').onclick=()=>{S.setup.ko.final=!S.setup.ko.final;saveSetup();renderHome()};
+$('#koFmt').onclick=e=>{const v=e.target.dataset.v;if(v){S.setup.ko.fmt=v;saveSetup();renderHome();setStep(S.step||2)}};
+$('#koTwice').onclick=()=>{S.setup.ko.twice=!S.setup.ko.twice;saveSetup();renderHome()};
 $('#koResume').onclick=()=>openKO();
 $('#modeSeg').onclick=e=>{const bt=e.target.closest('button');const v=bt&&bt.dataset.v;if(v){S.setup.mode=v;saveSetup();renderHome();setStep(2)}};
 const GAME_NAMES={x01:'X01',killer:'Killer',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',bobs:"Bob's 27",halveit:'Halve-It',countup:'Count-Up',ko:'Knockout'};
 function setStep(n){S.step=n;const v=$('#vPlay');v.classList.remove('st1','st2','st3');v.classList.add('st'+n);
-  $('#stepNo').textContent='Step '+n+' of 3';$('#stepName').textContent=n===1?'Choose a game':n===2?GAME_NAMES[S.setup.mode]+' · set the rules':"Who's playing?";
+  $('#stepNo').textContent='Step '+n+' of 3';$('#stepName').textContent=n===1?'Choose a game':n===2?(S.setup.mode==='ko'&&S.setup.ko&&S.setup.ko.fmt==='league'?'League':GAME_NAMES[S.setup.mode])+' · set the rules':"Who's playing?";
   window.scrollTo(0,0);if(n===1)requestAnimationFrame(fitModes)}
 $('#stepBack').onclick=()=>setStep(Math.max(1,(S.step||1)-1));
 $('#stepNext').onclick=()=>setStep(3);
@@ -1684,8 +1725,9 @@ function partyModal(){const pm=S.party,s=pDerive(pm),w=pm.winner||[],T=pm.type;
   const rows=pm.players.map((nm,i)=>`<tr><td style="text-align:left">${esc(nm).toUpperCase()}</td><td>${val(i)}</td><td>${w.includes(i)?'🏆':''}</td></tr>`).join('');
   $('#mbox').innerHTML=`<div class="mhead"><small>${PNAME[T]} · ${w.length>1?'tie':'winner'}</small><h3 class="ol">🏆 ${w.map(i=>esc(pm.players[i])).join(' & ')}</h3></div>
    <div class="mbody"><table class="mt">${rows}</table></div>
-   <div class="mbtns">${pm.ko?'<button id="pmUndo">Undo dart</button><button id="pmKO">Back to the draw</button>':'<button id="pmUndo">Undo dart</button><button id="pmAgain">Play again</button><button id="pmDone">Done</button>'}</div>`;
-  $('#modal').classList.remove('hidden');if(pm.ko){$('#pmUndo').onclick=partyUndo;$('#pmKO').onclick=()=>openKO();return}
+   <button class="cta ghost mheat" id="pmHeat">Heat map</button>
+   <div class="mbtns">${pm.ko?'<button id="pmUndo">Undo dart</button><button id="pmKO">'+(KO&&LG(KO)?'Back to the table':'Back to the draw')+'</button>':'<button id="pmUndo">Undo dart</button><button id="pmAgain">Play again</button><button id="pmDone">Done</button>'}</div>`;
+  $('#modal').classList.remove('hidden');$('#pmHeat').onclick=()=>heatModal('Heat map',pm.players.map((nm,i)=>({name:nm,darts:pm.turns.filter(t=>t.p===i).flatMap(t=>t.darts)})),()=>partyModal());if(pm.ko){$('#pmUndo').onclick=partyUndo;$('#pmKO').onclick=()=>openKO();return}
   $('#pmUndo').onclick=partyUndo;$('#pmAgain').onclick=()=>{hideModal();newParty(T,{players:pm.players})};$('#pmDone').onclick=()=>goHome('play')}
 
 /* input routing */
@@ -1851,12 +1893,16 @@ function tvX01(m){if(m.bull){const b=m.bull,R=b.rounds[b.rounds.length-1],cur=bu
   const vis=st.open||(last&&!m.pending?null:last)||null,show=st.open||last||null;
   const thrown=st.open&&st.open.p===st.cur?st.open.darts.length:0;
   const rem=st.rem[st.cur],co=!m.over&&!m.pending&&rem<=170?checkout(rem,3-thrown,m.doubleOut):null;
+  // checkout help: the route as it stood when this visit began, and the darts thrown at it so far
+  const od=thrown?st.open.darts:[],vrem=rem+od.reduce((a,d)=>a+d.v,0),pc=!m.over&&!m.pending&&vrem<=170?checkout(vrem,3,m.doubleOut):null;
   const lastVisit=p=>{for(let i=tr.length-1;i>=0;i--)if(tr[i].p===p&&tr[i].done)return tr[i].bust?'BUST':turnSum(tr[i]);return null};
   return{start:HCAP(m)?'HANDICAP':m.start,dbl:m.doubleOut,sets:SETS(m),setsToWin:m.setsToWin||1,legsToWin:m.legsToWin,setNo:m.setNo||1,legNo:SETS(m)?(m.legInSet||0)+1:m.legs.length+1,
     leg:m.legs.length,cur:st.cur,thrown,over:!!m.over,done:!!m.pending,starter:m.leg.starter,
     players:m.players.map((p,i)=>{const s=playerStats(m,i);return{from:HCAP(m)?PST(m,i):0,name:p.name,rem:st.rem[i],sets:p.sets||0,legs:p.legs,avg:Math.round(s.avg*10)/10,last:lastVisit(i)}}),
     visit:show?{p:show.p,open:!!st.open,total:show.bust?'BUST':turnSum(show),darts:show.darts.map(d=>({l:d.label,x:d.x,y:d.y,m:d.m}))}:null,
-    route:co?co.route.map(tLabel):null,h2h:!m.legs.length&&!tr.length?tvH2H(m):null}}
+    route:co?co.route.map(tLabel):null,plan:pc?pc.route.map(tLabel):null,vrem,pdone:od.map(d=>d.label),h2h:!m.legs.length&&!tr.length?tvH2H(m):null}}
+// each player's dart positions for the TV's end-of-match heat map (whole mm keeps the message small)
+function tvHeat(m){return m.players.map((pl,i)=>({name:pl.name,note:heatNote(matchDarts(m,i)),pts:matchDarts(m,i).filter(d=>d.x!=null).map(d=>[Math.round(d.x),Math.round(d.y)])}))}
 // match stats for the TV between legs (and at the end)
 function tvMatchStats(m){const legs=[...m.legs,m.leg];
   return m.players.map((pl,p)=>{let nd=0,sc=0,b180=0,b140=0,b100=0,dA=0,dH=0,hi=0;
@@ -1864,15 +1910,23 @@ function tvMatchStats(m){const legs=[...m.legs,m.leg];
     const lr=legRecord(m,m.leg,p,null);
     return{name:pl.name,avg:nd?Math.round(sc/nd*30)/10:0,legAvg:lr.nd?Math.round(lr.scored/lr.nd*30)/10:0,b180,b140,b100,co:dA?Math.round(dH/dA*100):null,coTxt:dA?`${dH}/${dA}`:'',hi,legDarts:lr.nd,legs:(pl.legsTotal||0)+(m.pending&&m.pending.p===p?1:0),sets:pl.sets||0}})}
 function tvEvent(o){if(!tvLive())return;const d=Object.assign({k:'ev',id:Date.now()+Math.random(),t:Date.now()},o);tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tvcall',JSON.stringify(d))}catch{}}
+// the caller's line under the big bust and game shot moments on the TV
+function bustLine(t,rem,m){const v=turnSum(t),last=t.darts[t.darts.length-1];
+  if(m.doubleOut&&v===rem&&last&&last.m!==2&&!(last.n===25&&last.m===2))return`Needed a double. Still ${rem}`;
+  if(v===rem-1&&m.doubleOut)return`Left on one. Still ${rem}`;
+  return`Too many. Still ${rem}`}
+function gameShotDbl(d){return d.n===25?'the bull':(d.m===2?'double ':d.m===3?'treble ':'')+d.n}
+function gameshotLine(darts,total){const c=checkoutCall(darts,total);if(c&&!/ checkout!$/.test(c))return c.replace(/!$/,'');const last=darts[darts.length-1];
+  return darts.length===1?'One dart, '+gameShotDbl(last):'Out on '+gameShotDbl(last)}
 function tvVisitEvent(m,t){try{if(!t||!t.done)return;const s=turnSum(t),name=m.players[t.p].name;
-  if(t.checkout){const o=legOutcome(m,t.p);tvEvent({type:'gameshot',level:o.matchWon?'match':o.setWon?'set':'leg',name,value:s,darts:t.darts.map(d=>d.label),
+  if(t.checkout){const o=legOutcome(m,t.p);tvEvent({type:'gameshot',level:o.matchWon?'match':o.setWon?'set':'leg',name,value:s,darts:t.darts.map(d=>d.label),line:gameshotLine(t.darts,s),heat:o.matchWon?tvHeat(m):null,
       stats:tvMatchStats(m),title:o.matchWon?'Match statistics':o.setWon?`After set ${m.setNo||1}`:`After leg ${m.legs.length+1}`,sets:SETS(m)})}
-  else if(t.bust)tvEvent({type:'bust',name});
+  else if(t.bust){const st=deriveLeg(m);tvEvent({type:'bust',name,rem:st.rem[t.p],darts:t.darts.map(d=>d.label),line:bustLine(t,st.rem[t.p],m)})}
   else if(s===180)tvEvent({type:'180',name});
   else if(s>=100)tvEvent({type:'ton',name,value:s})}catch{}}
 function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:false};
   if(!$('#pgame').classList.contains('hidden')&&S.pm)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:pTitle(S.pm,poolDerive(S.pm)).replace(/\s*<small>.*<\/small>/,''),pool:poolTV(S.pm)};
-  if(!$('#ko').classList.contains('hidden')&&KO)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:'Knockout',ko:{html:koHTML(KO,true),champ:KO.champ||''}};
+  if(!$('#ko').classList.contains('hidden')&&KO)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:LG(KO)?'League':'Knockout',ko:{html:koHTML(KO,true),champ:KO.champ||'',league:LG(KO)}};
   let title=$('#playTitle').innerHTML;if(S.mode==='party'&&S.party)title=PNAME[S.party.type];
   let win='',sub='';if(!$('#modal').classList.contains('hidden')){const sm=$('#mbox .mhead small'),h=$('#mbox .mhead h3');
     if(sm&&h&&/winner|tie|game shot|match over/i.test(sm.textContent)){win=h.textContent.replace('🏆','').trim();sub=sm.textContent}}
@@ -2037,7 +2091,7 @@ function tvGot(d){if(!d||!d.id||TVS.seen.has(d.id))return;TVS.seen.add(d.id);if(
   const tv=$('#tv');tv.classList.toggle('idle',!d.live);if(!d.live){$('#tvWin').classList.add('hidden');return}
   $('#tvTitle').innerHTML=d.title;
   if(d.ko){const b=$('#tvBoard');b.className='board koboard';b.innerHTML=d.ko.html;b.style.gridTemplateColumns='';$('#tvStrip').innerHTML='';$('#tvStage').className='ko';
-    $('#tvWin').classList.toggle('hidden',!d.ko.champ);if(d.ko.champ){$('#tvWinSub').textContent='Knockout champion';$('#tvWinName').textContent=d.ko.champ}tvFit();return}
+    $('#tvWin').classList.toggle('hidden',!d.ko.champ);if(d.ko.champ){$('#tvWinSub').textContent=d.ko.league?'League champion':'Knockout champion';$('#tvWinName').textContent=d.ko.champ}tvFit();return}
   $('#tvStage').classList.remove('ko');
   const b=$('#tvBoard');b.className=d.bcls;b.innerHTML=d.board;
   const n=b.querySelectorAll('.pn,.kcard').length,isK=/kboard/.test(d.bcls);
@@ -2060,7 +2114,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='2.16',APP_DATE='21 Dec 2026';
+const APP_VERSION='2.18',APP_DATE='21 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -2086,10 +2140,23 @@ function matchModal(p){const m=S.match;
   const rows=m.players.map((pl,i)=>{const s=playerStats(m,i);return`<tr><td style="text-align:left">${esc(pl.name).toUpperCase()}</td>${SETS(m)?`<td>${pl.sets||0}</td>`:''}<td>${SETS(m)?(pl.legsTotal||0):pl.legs}</td><td>${s.avg.toFixed(1)}</td><td>${s.best}</td><td>${s.darts}</td></tr>`}).join('');
   $('#mbox').innerHTML=`<div class="mhead"><small>Match over</small><h3 class="ol">🏆 ${esc(m.players[p].name)}</h3></div>
    <div class="mbody"><table class="mt"><tr><th style="text-align:left">Player</th>${SETS(m)?'<th>Sets</th>':''}<th>Legs</th><th>PPR</th><th>Best</th><th>Darts</th></tr>${rows}</table></div>
-   <div class="mbtns">${m.ko?'<button id="mStats">Stats</button><button id="mKO">Back to the draw</button>':'<button id="mHome">Home</button><button id="mStats">Stats</button><button id="mRe">Rematch</button>'}</div>`;
+   <button class="cta ghost mheat" id="mHeat">Heat map</button><div class="mbtns">${m.ko?'<button id="mStats">Stats</button><button id="mKO">'+(KO&&LG(KO)?'Back to the table':'Back to the draw')+'</button>':'<button id="mHome">Home</button><button id="mStats">Stats</button><button id="mRe">Rematch</button>'}</div>`;
   $('#modal').classList.remove('hidden');
+  $('#mHeat').onclick=()=>heatModal('Heat map',m.players.map((pl,i)=>({name:pl.name,darts:matchDarts(m,i)})),()=>matchModal(p));
   if(m.ko){$('#mKO').onclick=()=>openKO();$('#mStats').onclick=()=>{S.st.player=SN(m.players[p].name);S.st.mode='all';goHome('stats')};return}
   $('#mRe').onclick=()=>{hideModal();newMatch(m)};$('#mHome').onclick=goHome;$('#mStats').onclick=()=>{S.st.player=SN(m.players[p].name);goHome('stats')}}
+/* ---- heat map at the end of a match: where each player's darts landed ---- */
+function matchDarts(m,i){const out=[];for(const leg of m.legs.includes(m.leg)?m.legs:[...m.legs,m.leg])for(const t of leg.turns)if(t.p===i)out.push(...t.darts);return out}
+function heatNote(darts){const by={};let n=0;for(const d of darts){n++;if(d.m>0)by[d.n]=(by[d.n]||0)+1}
+  const top=Object.keys(by).sort((a,b)=>by[b]-by[a])[0];if(!n)return'No darts';
+  return`${n} dart${n>1?'s':''}${top?` · most in the ${top==25?'bull':top}${top==25?'':'s'} (${Math.round(by[top]/n*100)}%)`:''}`}
+function heatModal(title,P,back){const many=P.length>2;
+  $('#mbox').innerHTML=`<div class="mhead"><small>Where the darts landed</small><h3>${esc(title)}</h3></div>
+   <div class="mbody"><div class="hmgrid${many?' many':''}">${P.map((x,i)=>`<div class="hmcell"><b>${esc(x.name)}</b><canvas class="hmcv" id="hmcv${i}" aria-label="Heat map for ${esc(x.name)}"></canvas><small>${esc(heatNote(x.darts))}</small></div>`).join('')}</div>
+   <p class="chint">Brighter means more darts. Camera and board-picture darts are exact; keypad darts go in the middle of the bed.</p></div>
+   <div class="mbtns"><button id="hmBack">Back</button></div>`;
+  $('#modal').classList.remove('hidden');$('#hmBack').onclick=back;
+  requestAnimationFrame(()=>P.forEach((x,i)=>drawHeat($('#hmcv'+i),x.darts)))}
 function goHome(tab){camStop();hideModal();S.mode=null;show('home');try{setStep(1)}catch{}setHome(typeof tab==='string'?tab:S.home);if(MUSIC.on)musicStart()}
 $('#playBack').onclick=()=>{const kt=(S.mode==='game'&&S.match&&S.match.ko)||(S.mode==='party'&&S.party&&S.party.ko);if(kt&&KO&&KO.id===kt.id){openKO();return}goHome(S.mode==='practice'?'practice':'play')};
 
@@ -2105,29 +2172,66 @@ function koBuild(names,draw){const P=names.slice();if(draw==='random')for(let i=
   for(let k=0;k<byes;k++)byeAt.add(Math.floor(k*half/byes));// spread the byes through the draw
   const R=[[]];let pi=0;for(let i=0;i<half;i++)R[0].push(byeAt.has(i)?{a:P[pi++],b:null}:{a:P[pi++],b:P[pi++]});
   for(let len=half/2;len>=1;len/=2)R.push([...Array(len)].map(()=>({a:null,b:null})));return R}
-function koFlow(k){const R=k.rounds;R[0].forEach(x=>{if(x.b==null){x.w=x.a;x.bye=true}});
+/* League night (2.18): a round robin kept in the same object as a knockout (fmt 'league'), so matches, undo, resume
+   and the TV all go through the knockout plumbing. k.fix holds every fixture; k.order is the playing order. */
+const LG=k=>!!k&&k.fmt==='league';
+const koX=(k,r,i)=>LG(k)?k.fix[i]:k.rounds[r]&&k.rounds[r][i];
+function lgBuild(names,twice){const P=names.slice();for(let i=P.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[P[i],P[j]]=[P[j],P[i]]}
+  if(P.length%2)P.push(null);const n=P.length,F=[],half=n/2;let A=P.slice();
+  // circle method: everyone plays once a round, so the next match is never someone who has just played (where it can be helped)
+  for(let r=0;r<n-1;r++){for(let i=0;i<half;i++){const a=A[i],b=A[n-1-i];if(a&&b)F.push(r%2&&i===0?{a:b,b:a}:{a,b})}A=[A[0],A[n-1],...A.slice(1,n-1)]}
+  if(twice)F.push(...F.map(x=>({a:x.b,b:x.a})));
+  return F.map(x=>({a:x.a,b:x.b,w:null,ra:null,rb:null}))}
+function lgTable(k){const T={};k.players.forEach(n=>T[n]={name:n,p:0,w:0,l:0,f:0,a:0,pts:0});
+  for(const x of k.fix){if(!x.w)continue;const A=T[x.a],B=T[x.b];if(!A||!B)continue;A.p++;B.p++;const wa=x.w===x.a;(wa?A:B).w++;(wa?B:A).l++;(wa?A:B).pts+=2;
+    A.f+=x.ra||0;A.a+=x.rb||0;B.f+=x.rb||0;B.a+=x.ra||0}
+  const hh=(a,b)=>{let s=0;for(const x of k.fix)if(x.w&&((x.a===a&&x.b===b)||(x.a===b&&x.b===a)))s+=x.w===a?1:-1;return s};
+  return Object.values(T).sort((a,b)=>b.pts-a.pts||(b.f-b.a)-(a.f-a.a)||b.f-a.f||-hh(a.name,b.name)||k.players.indexOf(a.name)-k.players.indexOf(b.name))}
+function lgHTML(k,tv){const T=lgTable(k),nx=koNext(k),done=k.fix.filter(x=>x.w).length,lead=T[0];
+  let top='';if(tv){if(k.champ)top=`<div class="konext champ"><small>League champion</small><div class="cname">${esc(k.champ)}</div></div>`;
+    else if(nx){const x=k.fix[nx.i];top=`<div class="konext"><small>League · match ${done+1} of ${k.fix.length} · next up</small><div class="vs"><span>${esc(x.a)}</span><i>v</i><span>${esc(x.b)}</span></div></div>`}}
+  const rows=T.map((r,i)=>`<tr class="${k.champ&&i===0?'champ':''}${!k.champ&&done&&i===0&&lead.pts>0?' lead':''}"><td class="pos">${i+1}</td><td class="nm"><span>${esc(r.name)}</span></td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td>${r.f}</td><td>${r.a}</td><td>${r.f-r.a>0?'+':''}${r.f-r.a}</td><td class="pts">${r.pts}</td></tr>`).join('');
+  const unit=k.game==='cricket'?(k.o.cr&&k.o.cr.score==='none'?'Closed':'Points'):(k.o.sets>1?'Sets':'Legs');
+  const tbl=`<table class="lgt"><thead><tr><th class="pos">#</th><th class="nm">Player</th><th title="Played">P</th><th title="Won">W</th><th title="Lost">L</th><th title="${unit} won">${unit[0]}+</th><th title="${unit} lost">${unit[0]}-</th><th>+/-</th><th class="pts">Pts</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const ord=lgQueue(k),fx=(i,cls)=>{const x=k.fix[i],w=x.w;return`<div class="lgf ${cls}"><span class="${w===x.a?'w':w?'l':''}">${esc(x.a)}</span><b>${w?`${x.ra??''}-${x.rb??''}`:'v'}</b><span class="${w===x.b?'w':w?'l':''}">${esc(x.b)}</span></div>`};
+  const played=(k.played||[]).slice(-(tv?4:99)).reverse();
+  const fixt=tv?(ord.length>1?`<div class="lgcol"><h4>Coming up</h4>${ord.slice(1,5).map(i=>fx(i,'')).join('')}</div>`:'')+(played.length?`<div class="lgcol"><h4>Results</h4>${played.map(i=>fx(i,'done')).join('')}</div>`:'')
+    :(ord.length>1?`<h4>Coming up</h4>${ord.slice(1).map(i=>fx(i,'')).join('')}`:'')+(played.length?`<h4>Results</h4>${played.map(i=>fx(i,'done')).join('')}`:'');
+  return top+`<div class="league${tv?' tv':''}"><div class="lgtw">${tbl}</div><div class="lgfix">${fixt}</div></div>`}
+function koFlow(k){if(LG(k)){k.over=k.fix.every(x=>x.w);k.champ=k.over?lgTable(k)[0].name:null;return}const R=k.rounds;R[0].forEach(x=>{if(x.b==null){x.w=x.a;x.bye=true}});
   for(let r=1;r<R.length;r++)R[r].forEach((x,i)=>{x.a=R[r-1][2*i].w||null;x.b=R[r-1][2*i+1].w||null;if(x.w&&x.w!==x.a&&x.w!==x.b){x.w=null;x.ra=x.rb=null}});
   const F=R[R.length-1][0];k.champ=F.w||null;k.over=!!F.w}
-function koNext(k){for(let r=0;r<k.rounds.length;r++)for(let i=0;i<k.rounds[r].length;i++){const x=k.rounds[r][i];if(!x.w&&x.a&&x.b)return{r,i}}return null}
-function koRound(k,r){const left=k.rounds.length-r;return left===1?'Final':left===2?'Semi-finals':left===3?'Quarter-finals':'Round '+(r+1)}
-const koRound1=(k,r)=>koRound(k,r).replace(/s$/,'');
+// League order: pick the match whose players have waited longest since they last played (never played counts as longest),
+// so nobody plays twice in a row when it can be helped. Matches put back with "play a different match" wait until the rest are done.
+function lgQueue(k){const last={},left=k.order.filter(i=>!k.fix[i].w),held=new Set(k.held||[]),Q=[];let t=0;
+  (k.played||[]).forEach(i=>{const x=k.fix[i];last[x.a]=last[x.b]=++t});
+  while(left.length){let bi=-1,bs=null;left.forEach((i,j)=>{const x=k.fix[i],ra=t-(last[x.a]||-99),rb=t-(last[x.b]||-99),sc=[held.has(i)?1:0,-Math.min(ra,rb),-(ra+rb),j];
+      const d=bs&&sc.findIndex((v,q)=>v!==bs[q]);if(!bs||(d>=0&&sc[d]<bs[d])){bs=sc;bi=j}});
+    const i=left.splice(bi,1)[0],x=k.fix[i];Q.push(i);last[x.a]=last[x.b]=++t}
+  return Q}
+function koNext(k){if(LG(k)){const q=lgQueue(k);return q.length?{r:0,i:q[0]}:null}for(let r=0;r<k.rounds.length;r++)for(let i=0;i<k.rounds[r].length;i++){const x=k.rounds[r][i];if(!x.w&&x.a&&x.b)return{r,i}}return null}
+function koRound(k,r){if(LG(k))return'League';const left=k.rounds.length-r;return left===1?'Final':left===2?'Semi-finals':left===3?'Quarter-finals':'Round '+(r+1)}
+const koRound1=(k,r)=>LG(k)?'League match':koRound(k,r).replace(/s$/,'');
 function koFormat(k){const o=k.o;if(k.game==='cricket')return'Cricket'+(o.cr.score==='cut'?' · cut-throat':o.cr.score==='none'?' · no points':'');
   const fm=o.sets>1?`first to ${o.sets} sets`:`first to ${o.legs} leg${o.legs>1?'s':''}`;return`${o.start} · ${fm}${o.doubleOut?'':' · straight out'}`}
 function newKO(){const st=S.setup,names=st.players.map((p,i)=>canonName(p,'Player '+(i+1)));
-  if(names.length<3){toast('A knockout needs at least 3 players','bust',3000);return}
+  const lgOn=st.ko.fmt==='league';
+  if(names.length<3){toast(`A ${lgOn?'league':'knockout'} needs at least 3 players`,'bust',3000);return}
   if(new Set(names.map(n=>n.toLowerCase())).size<names.length){toast('Give each player a different name','bust',3000);return}
   const ko=st.ko,o=ko.game==='cricket'?{cr:Object.assign({},st.cr)}:{start:gameStart(st),doubleOut:st.doubleOut,legs:st.legs,sets:st.sets||1,bulloff:!!st.bulloff,hcap:!!st.hcap,hstart:Object.assign({},st.hstart||{}),longFinal:!!ko.final};
   if(ko.game==='cricket')o.longFinal=false;
+  if(lgOn){o.longFinal=false;const fix=lgBuild(names,!!ko.twice);KO={id:'k'+Date.now(),date:Date.now(),fmt:'league',game:ko.game,o,players:names,fix,order:fix.map((_,i)=>i),played:[],twice:!!ko.twice,over:false,champ:null};koFlow(KO);koSave();
+    const n0=koNext(KO),y=n0&&KO.fix[n0.i];openKO();say(`League night! ${words(names.length)} players, ${words(fix.length)} matches.${y?` First up: ${y.a} versus ${y.b}.`:''}`,{rate:.95});return}
   KO={id:'k'+Date.now(),date:Date.now(),game:ko.game,o,players:names,rounds:koBuild(names,ko.draw),over:false,champ:null};koFlow(KO);koSave();
   const nx=koNext(KO),x=nx&&KO.rounds[nx.r][nx.i];openKO();
   say(`Knockout night! ${words(names.length)} players.${x?` First up: ${x.a} versus ${x.b}.`:''}`,{rate:.95})}
-function koResult(tag,name,res){if(!KO||KO.id!==tag.id)return;const x=KO.rounds[tag.r]&&KO.rounds[tag.r][tag.i];if(!x)return;
-  x.w=name;x.ra=res?res[0]:null;x.rb=res?res[1]:null;KO.fresh={r:tag.r,i:tag.i};koFlow(KO);
-  if(KO.over&&!DATA.kos.some(r=>r.id===KO.id)){DATA.kos.push({id:KO.id,date:Date.now(),game:KO.game,players:KO.players.map(SN),champ:SN(KO.champ)});saveData()}
+function koResult(tag,name,res){if(!KO||KO.id!==tag.id)return;const x=koX(KO,tag.r,tag.i);if(!x)return;
+  x.w=name;x.ra=res?res[0]:null;x.rb=res?res[1]:null;KO.fresh={r:tag.r,i:tag.i};if(LG(KO)){KO.played=(KO.played||[]).filter(i=>i!==tag.i);KO.played.push(tag.i);KO.held=[]}koFlow(KO);
+  if(KO.over&&!DATA.kos.some(r=>r.id===KO.id)){DATA.kos.push(Object.assign({id:KO.id,date:Date.now(),game:KO.game,players:KO.players.map(SN),champ:SN(KO.champ)},LG(KO)?{league:1}:{}));saveData()}
   koSave()}
-function koUnresult(tag){if(!KO||KO.id!==tag.id)return;const x=KO.rounds[tag.r]&&KO.rounds[tag.r][tag.i];if(!x)return;
-  const was=KO.over;x.w=null;x.ra=x.rb=null;KO.fresh=null;koFlow(KO);if(was&&!KO.over){DATA.kos=DATA.kos.filter(r=>r.id!==KO.id);saveData()}koSave()}
-function koHTML(k,tv){const R=k.rounds,nx=koNext(k);
+function koUnresult(tag){if(!KO||KO.id!==tag.id)return;const x=koX(KO,tag.r,tag.i);if(!x)return;
+  const was=KO.over;x.w=null;x.ra=x.rb=null;KO.fresh=null;if(LG(KO))KO.played=(KO.played||[]).filter(i=>i!==tag.i);koFlow(KO);if(was&&!KO.over){DATA.kos=DATA.kos.filter(r=>r.id!==KO.id);saveData()}koSave()}
+function koHTML(k,tv){if(LG(k))return lgHTML(k,tv);const R=k.rounds,nx=koNext(k);
   const box=(x,r,i)=>{const cur=nx&&nx.r===r&&nx.i===i,res=(v)=>v==null?'':`<b>${v}</b>`;
     const row=(nm,sc,side)=>{if(!nm)return`<div class="kpl ${x.bye&&side==='b'?'bye':'tbd'}"><span>${x.bye&&side==='b'?'bye':'to come'}</span></div>`;
       const cls=x.w?(x.w===nm?'w':'l'):'';return`<div class="kpl ${cls}"><span>${esc(nm)}</span>${x.bye?'':res(sc)}</div>`};
@@ -2141,10 +2245,12 @@ function koHTML(k,tv){const R=k.rounds,nx=koNext(k);
   return top+`<div class="bracket">${h}</div>`}
 let koEndArm=0;
 function openKO(){camStop();hideModal();S.mode=null;musicStop();show('ko');renderKO();
-  const k=KO;if(!k)return;const f=k.fresh;if(f){k.fresh=null;koSave();const x=k.rounds[f.r][f.i];
+  const k=KO;if(!k)return;const f=k.fresh;if(f){k.fresh=null;koSave();const x=koX(k,f.r,f.i);
+    if(LG(k)){if(k.over)say(`${k.champ} wins the league!`,{rate:.9,pitch:1.05});else{const t=lgTable(k),nx=koNext(k),y=nx&&k.fix[nx.i];say(`${x.w} wins. ${t[0].name} ${t[1]&&t[1].pts===t[0].pts?'is level at the top':'leads the table'}.${y?` Next up: ${y.a} versus ${y.b}.`:''}`,{rate:.95})}return}
     if(k.over)say(`${k.champ} is the knockout champion!`,{rate:.9,pitch:1.05});
     else{say(`${x.w} goes through to the ${koRound(k,f.r+1).toLowerCase()}.`,{rate:.95});const nx=koNext(k);if(nx){const y=k.rounds[nx.r][nx.i];say(`Next up: ${y.a} versus ${y.b}.`)}}}}
 function renderKO(){const k=KO;if(!k){goHome('play');return}
+  $('#koBracket').className=LG(k)?'lgwrap':'bracket';if(LG(k)){renderLeague(k);return}
   const nx=koNext(k),R=k.rounds;$('#koTitle').textContent='Knockout';$('#koSub').textContent=`${k.players.length} players · ${koFormat(k)}`;
   let nh='';
   if(k.over)nh=`<div class="konext champ">${TROPHY_SVG.replace('<svg','<svg class="trophy"')}<small>Knockout champion</small><div class="cname">${esc(k.champ)}</div></div>`;
@@ -2163,11 +2269,24 @@ function renderKO(){const k=KO;if(!k){goHome('play');return}
   // keep the draw in view: scroll the bracket so the next match is visible
   requestAnimationFrame(()=>{const c=$('#koBracket .kbox.cur'),b=$('#koBracket');if(c&&b&&b.scrollWidth>b.clientWidth){const x=c.closest('.kcolw').offsetLeft-12;b.scrollLeft=Math.max(0,x)}fitText($('#koTitle'))});
   tvSoon()}
-function koPlay(){const k=KO,nx=koNext(k);if(!nx)return;const x=k.rounds[nx.r][nx.i],tag={id:k.id,r:nx.r,i:nx.i};
+function renderLeague(k){const nx=koNext(k),done=k.fix.filter(x=>x.w).length;$('#koTitle').textContent='League';$('#koSub').textContent=`${k.players.length} players · ${koFormat(k)}${k.twice?' · home and away':''}`;
+  let nh='';if(k.over)nh=`<div class="konext champ">${TROPHY_SVG.replace('<svg','<svg class="trophy"')}<small>League champion</small><div class="cname">${esc(k.champ)}</div></div>`;
+  else if(nx){const x=k.fix[nx.i],m0=store.get('oche.match',null),res=m0&&!m0.over&&m0.ko&&m0.ko.id===k.id&&m0.ko.i===nx.i;const left=k.fix.length-done;
+    nh=`<div class="konext"><small>Match ${done+1} of ${k.fix.length}${left>1?` · ${left-1} more after this`:' · last match'}</small><div class="vs"><span>${esc(x.a)}</span><i>v</i><span>${esc(x.b)}</span></div><button class="cta" id="koPlay">${res?'Resume match':'Play match'}</button>${left>1&&!res?'<button class="lgskip" id="lgSkip">Someone not ready? Play a different match</button>':''}</div>`}
+  $('#koNext').innerHTML=nh;$('#koBracket').innerHTML=lgHTML(k,false);
+  $('#koBtns').innerHTML=k.over?'<button class="cta ghost" id="koDone">Done</button><button class="cta" id="koAgain">New league</button>':'<button class="cta ghost" id="koEnd">End league</button>';
+  if($('#koPlay'))$('#koPlay').onclick=koPlay;
+  if($('#lgSkip'))$('#lgSkip').onclick=()=>{const i=nx.i;k.held=(k.held||[]).filter(j=>j!==i);k.held.push(i);k.order=k.order.filter(j=>j!==i);k.order.push(i);koSave();renderLeague(k);const n2=koNext(k),y=n2&&k.fix[n2.i];if(y)say(`Next up: ${y.a} versus ${y.b}.`)};
+  if($('#koDone'))$('#koDone').onclick=()=>{KO=null;store.del('oche.ko');goHome('play')};
+  if($('#koAgain'))$('#koAgain').onclick=()=>{const fix=lgBuild(k.players,k.twice);KO=Object.assign({},k,{id:'k'+Date.now(),date:Date.now(),fix,order:fix.map((_,i)=>i),played:[],over:false,champ:null});koFlow(KO);koSave();renderLeague(KO);const n2=koNext(KO),y=n2&&KO.fix[n2.i];if(y)say(`New league. First up: ${y.a} versus ${y.b}.`)};
+  if($('#koEnd'))$('#koEnd').onclick=e=>{if(Date.now()-koEndArm>3000){koEndArm=Date.now();e.target.textContent='Tap again to end it';setTimeout(()=>{if(e.target.isConnected)e.target.textContent='End league'},3000);return}
+    const m0=store.get('oche.match',null);if(m0&&m0.ko)store.del('oche.match');KO=null;store.del('oche.ko');goHome('play')};
+  $('#koSpk').classList.toggle('off',!VOICE.on);requestAnimationFrame(()=>fitText($('#koTitle')));tvSoon()}
+function koPlay(){const k=KO,nx=koNext(k);if(!nx)return;const x=koX(k,nx.r,nx.i),tag={id:k.id,r:nx.r,i:nx.i};
   const m0=store.get('oche.match',null);if(m0&&!m0.over&&m0.ko&&m0.ko.id===k.id&&m0.ko.r===nx.r&&m0.ko.i===nx.i){S.match=m0;S.mode='game';openPlay();return}
   say(`${koRound1(k,nx.r)}. ${x.a} versus ${x.b}.`,{rate:.95});
   if(k.game==='cricket'){newParty('cricket',{players:[x.a,x.b]},{o:k.o.cr,ko:tag});return}
-  const o=k.o,fin=nx.r===k.rounds.length-1&&o.longFinal;
+  const o=k.o,fin=!LG(k)&&nx.r===k.rounds.length-1&&o.longFinal;
   newMatch(null,{players:[x.a,x.b],start:o.start,custom:o.start,doubleOut:o.doubleOut,legs:fin&&o.sets<=1?o.legs+1:o.legs,sets:fin&&o.sets>1?o.sets+1:o.sets,mode:'x01',hcap:o.hcap,hstart:o.hstart,bulloff:o.bulloff,ko:tag})}
 $('#koBack').onclick=()=>goHome('play');
 $('#koSpk').onclick=()=>{setVoice(!VOICE.on);toast(VOICE.on?'Caller on':'Caller muted');$('#koSpk').classList.toggle('off',!VOICE.on);if(VOICE.on)say('Game on!')};
@@ -2396,7 +2515,7 @@ function csvRows(){const iso=t=>t?new Date(t).toISOString():'',R=[];
   for(const g of DATA.games)R.push({kind:'game',date:iso(g.date),player:g.player,game:g.type,won:g.won?1:0,darts:g.nd,score:g.score!=null?g.score:'',record:g});
   for(const q of DATA.prac){const ds=q.darts||[],sc=ds.reduce((a,d)=>a+(d.v||0),0);R.push({kind:'practice',date:iso(q.date),player:q.player,game:q.target||'',darts:ds.length,score:sc,average:ds.length?(sc/ds.length*3).toFixed(2):'',record:q})}
   for(const m of DATA.matches)R.push({kind:'x01_match',date:iso(m.date),player:m.winner,game:m.start,won:1,score:(m.sets||m.legs||[]).join('-'),opponents:(m.players||[]).join(' v '),record:m});
-  for(const k of DATA.kos||[])R.push({kind:'knockout',date:iso(k.date),player:k.champ,won:1,record:k});
+  for(const k of DATA.kos||[])R.push({kind:k.league?'league':'knockout',date:iso(k.date),player:k.champ,won:1,record:k});
   for(const a in DATA.alias||{})R.push({kind:'nickname',player:DATA.alias[a],game:a,record:{from:a,to:DATA.alias[a]}});
   return R}
 function csvExport(){const d=new Date(),pad=n=>String(n).padStart(2,'0'),name=`jimsbar-stats-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.csv`;
@@ -2413,7 +2532,7 @@ function csvToBackup(text){const rows=csvParse(text),head=(rows.shift()||[]).map
   if(ki<0||ri<0)throw new Error('not an exported stats CSV');
   const j={legs:[],prac:[],matches:[],games:[],kos:[],alias:{}};
   for(const r of rows){let o;try{o=JSON.parse(r[ri]||'')}catch(e){continue}if(!o||typeof o!=='object')continue;
-    const k=(r[ki]||'').trim();if(k==='x01_leg')j.legs.push(o);else if(k==='game')j.games.push(o);else if(k==='practice')j.prac.push(o);else if(k==='x01_match')j.matches.push(o);else if(k==='knockout')j.kos.push(o);else if(k==='nickname'&&o.from&&o.to)j.alias[o.from]=o.to}
+    const k=(r[ki]||'').trim();if(k==='x01_leg')j.legs.push(o);else if(k==='game')j.games.push(o);else if(k==='practice')j.prac.push(o);else if(k==='x01_match')j.matches.push(o);else if(k==='knockout')j.kos.push(o);else if(k==='league'){o.league=1;j.kos.push(o)}else if(k==='nickname'&&o.from&&o.to)j.alias[o.from]=o.to}
   return j}
 $('#stCsvOut').onclick=()=>csvExport();
 $('#stCsvIn').onclick=()=>$('#stFile').click();
@@ -2517,7 +2636,7 @@ function renderStats(){const names=stPlayers(),st=S.st;
   $('#stSum').innerHTML=`<div><small>Legs played</small><b>${all.length}</b></div><div><small>Legs won</small><b>${multi.filter(l=>l.won).length}/${multi.length}</b></div><div><small>Solo legs</small><b>${all.length-multi.length}</b></div>`;
   $('#stClear').classList.toggle('hidden',!pl);
   const N=st.recent||Infinity;
-  {const kw=(DATA.kos||[]).filter(k=>k.champ===pl).length;if(kw)$('#stSum').innerHTML+=`<div><small>Knockouts won</small><b>${kw}</b></div>`}
+  {const W=(DATA.kos||[]).filter(k=>k.champ===pl),kw=W.filter(k=>!k.league).length,lw=W.length-kw;if(kw)$('#stSum').innerHTML+=`<div><small>Knockouts won</small><b>${kw}</b></div>`;if(lw)$('#stSum').innerHTML+=`<div><small>Leagues won</small><b>${lw}</b></div>`}
   if(PNAME[st.mode]||st.mode==='killer'){statsParty(pl,st.mode,N);return}
   if(st.mode==='prac'){const ss=DATA.prac.filter(s=>s.player===pl);let darts=ss.flatMap(s=>s.darts);if(isFinite(N))darts=darts.slice(-N*20);
     drawVis(darts,`Practice darts: ${darts.length}`,null);
@@ -2577,7 +2696,7 @@ function drawHeat(cv,darts){const dpr=devicePixelRatio||1,sz=Math.round((cv.clie
   for(let i=0;i<20;i++){const a=(i*18-9-90)*Math.PI/180;c.beginPath();c.moveTo(R.outer*Math.cos(a),R.outer*Math.sin(a));c.lineTo(R.dOut*Math.cos(a),R.dOut*Math.sin(a));c.stroke()}
   c.fillStyle='#fff8ec';c.font=`19px ${FONTD}`;c.textAlign='center';c.textBaseline='middle';
   SEG.forEach((n,i)=>{const a=(i*18-90)*Math.PI/180;c.save();c.translate(187*Math.cos(a),187*Math.sin(a));c.rotate(a+Math.PI/2);c.fillText(n,0,1);c.restore()});
-  if(!pts.length){c.fillStyle='#B3995D';c.font=`22px ${FONTD}`;c.fillText('NO DARTS YET',0,0)}}
+  if(!pts.length){c.fillStyle='#B3995D';c.font=`22px ${FONTD}`;c.fillText(darts.length?'NO BOARD HITS':'NO DARTS YET',0,0)}}
 $('#stPlayer').onchange=e=>{S.st.player=e.target.value;renderStats()};
 $('#histMore').onclick=()=>{HIST.n+=20;renderHistory()};
 $('#stView').onclick=e=>{const v=e.target.dataset.v;if(v){S.st.view=v;renderStats()}};
