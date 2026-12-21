@@ -920,3 +920,61 @@ test.describe('2.33: clear next player, live stats, Requires banner, leg graphic
     expect(r.unsure).toEqual({ u: 0.5, asked: true });
   });
 });
+
+test.describe('2.22: break of throw, and calling the leg, set and match', () => {
+  // the starter scores nothing and the other player wins the leg in 9 darts, or the starter wins it
+  const play = (p, sets, legs, plan, names = ['Ann', 'Bob']) => p.evaluate(([sets, legs, plan, names]) => {
+    const said = [], evs = []; say = (t) => said.push(t); tvLive = () => true; tvNetSend = (d) => evs.push(d);
+    newMatch(null, { players: names, start: 501, custom: 501, doubleOut: true, legs, sets, mode: 'x01' });
+    const T = (...v) => { for (const [n, m] of v) addDart(mkDart(n, m)); }, miss = [[0, 0], [0, 0], [0, 0]];
+    const out = [];
+    for (const w of plan) {
+      said.length = 0;
+      const v = [[[20, 3], [20, 3], [20, 3]], [[20, 3], [20, 3], [20, 3]], [[20, 3], [19, 3], [12, 2]]]; let i = 0;
+      while (!S.match.pending) { if (deriveLeg(S.match).cur === w) T(...v[i++]); else T(...miss); }
+      const ev = evs.filter((e) => e.type === 'gameshot').pop();
+      const r = { said: said.filter((x) => /^Game shot|Break/.test(x)), brk: ev.brk, x: tvX01(S.match).brk, box: !!document.querySelector('#mbox .brk'), head: document.querySelector('#mbox .mhead small').textContent };
+      nextLeg(); r.after = tvX01(S.match).brk; if (!S.match.over) { addDart(mkDart(0, 0)); r.gone = tvX01(S.match).brk; gameUndo(); }
+      out.push(r);
+    }
+    return out;
+  }, [sets, legs, plan, names]);
+
+  test('a leg against the throw is a break, a leg with it is not', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const [a, b, c] = await play(p, 1, 3, [1, 1, 1]);
+    expect(a).toEqual({ said: ['Game shot, and the first leg, Bob!', 'Break of throw!'], brk: true, x: 1, box: true, head: 'Game shot and the leg', after: 1, gone: -1 });
+    expect(b).toEqual({ said: ['Game shot, and the second leg, Bob!'], brk: false, x: -1, box: false, head: 'Game shot and the leg', after: -1, gone: -1 });
+    expect(c.said).toEqual(['Game shot, and the match, Bob!', 'Break of throw!']);
+    expect(c.head).toBe('Game shot and the match');
+  });
+
+  test('sets: legs count again in each set, and the set and match are called', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const r = await play(p, 2, 2, [0, 0, 0, 0]);
+    expect(r.map((x) => x.said[0])).toEqual(['Game shot, and the first leg, Ann!', 'Game shot, and the first set, Ann!', 'Game shot, and the first leg, Ann!', 'Game shot, and the match, Ann!']);
+    expect(r.map((x) => x.brk)).toEqual([false, true, true, false]);
+  });
+
+  test('no break of throw with three players', async ({ page: p }) => {
+    await p.goto(page('index.html'));
+    const [a] = await play(p, 1, 2, [2], ['Ann', 'Bob', 'Cat']);
+    expect(a.said).toEqual(['Game shot, and the first leg, Cat!']);
+    expect([a.brk, a.x, a.box]).toEqual([false, -1, false]);
+  });
+
+  test('the TV shows Break of throw in the score box and on the graphics', async ({ page: p }) => {
+    await p.goto(page('tv.html'));
+    const send = (d) => p.evaluate((d) => new BroadcastChannel('jimsbar-tv').postMessage(Object.assign({ id: 'x' + Math.random(), t: Date.now() }, d)), d);
+    const pl = (name, legs) => ({ name, rem: 501, sets: 0, legs, avg: 50, last: null, from: 0 });
+    const x = { start: 501, dbl: true, sets: false, setsToWin: 1, legsToWin: 3, setNo: 1, legNo: 2, leg: 1, cur: 1, thrown: 0, over: false, done: false, starter: 1, brk: 1, players: [pl('Ann', 0), pl('Bob', 1)] };
+    await send({ k: 'snap', live: true, title: 'X01', board: '', strip: '', x });
+    await expect(p.locator('.sb tr.pl').nth(1).locator('.sc')).toHaveText('BREAK OFTHROW');
+    await expect(p.locator('.sb tr.pl').nth(0).locator('.sc')).toHaveText('501');
+    await send({ k: 'ev', type: 'gameshot', level: 'leg', name: 'Bob', value: 141, brk: true, darts: ['T20', 'T19', 'D12'], stats: [] });
+    await expect(p.locator('.fgs small')).toHaveText('GAME SHOT AND THE LEG');
+    await expect(p.locator('.fgs .brkt')).toHaveText('BREAK OF THROW');
+    await send({ k: 'snap', live: true, title: 'X01', board: '', strip: '', x: Object.assign({}, x, { thrown: 1, brk: -1 }) });
+    await expect(p.locator('.sb td.brk')).toHaveCount(0);
+  });
+});
