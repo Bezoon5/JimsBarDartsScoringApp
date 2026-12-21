@@ -532,6 +532,7 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 .hmcell b{font-size:17px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
 .hmcell small{font-size:12px;opacity:.8;text-align:center}
 .hmcv{width:100%;aspect-ratio:1;display:block}
+/* 2.22: break of throw */.mhead .brk{display:inline-block;margin-top:8px;padding:4px 12px 5px;border-radius:8px;background:var(--gold);color:var(--ink);font-size:16px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.mbox .hmgrid.lgsum .hmcell.win b{color:var(--red)}
 /* 2.33: the leg's heat maps in the game shot box */.hmgrid.lgsum{grid-template-columns:repeat(var(--c,2),minmax(0,1fr));margin:12px 0 2px;text-align:center}.hmgrid.lgsum .hmcv{max-width:min(190px,28vh);margin:0 auto}.hmgrid.lgsum .hmcell.win b{color:var(--gold)}
 .mt td,.mt th{padding:6px 4px;border-bottom:1px solid #d6c7a6}
 .mt th{color:var(--red);font-size:13px;text-transform:uppercase}
@@ -1409,9 +1410,16 @@ function callDart(d){if(VOICE.each&&!S.padding)say(dartWords(d),{dart:1})}
 // sets: legs count within the current set; a set goes to whoever reaches legsToWin, the match to setsToWin sets
 const SETS=m=>(m.setsToWin||1)>1;
 function legOutcome(m,p){const setWon=m.players[p].legs+1>=m.legsToWin;return{setWon:SETS(m)&&setWon,matchWon:setWon&&(!SETS(m)||(m.players[p].sets||0)+1>=m.setsToWin)}}
+// 2.22: "the first leg", "the second set", "the match". With sets, legs count from one again in each set.
+const NTH=['zeroth','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth'];
+function wonWhat(m,o){if(o.matchWon)return'match';const n=o.setWon?m.setNo||1:SETS(m)?(m.legInSet||0)+1:m.legs.length+1,w=o.setWon?'set':'leg';return NTH[n]?NTH[n]+' '+w:w}
+// 2.22: break of throw: in a two-player game, the leg goes to the player who did not throw first in it. Returns that player, or -1.
+// Between legs it still answers for the leg just finished, until the first dart of the next one.
+function breaker(m){if(m.players.length!==2)return -1;let leg=m.leg;if(!leg.turns.length)leg=m.legs[m.legs.length-1];if(!leg)return -1;
+  const w=deriveLeg(m,leg).winner;return w!=null&&w!==leg.starter?w:-1}
 function callGameVisit(t){const m=S.match,st=deriveLeg(m);if(!t||!t.done)return;
   if(t.checkout){const p=t.p,o=legOutcome(m,p),sp=checkoutCall(t.darts,turnSum(t));if(sp)say(sp,{rate:.92,pitch:1.05});
-    say(`Game shot, and the ${o.matchWon?'match':o.setWon?'set':'leg'}, ${m.players[p].name}!`,{rate:.95});return}
+    say(`Game shot, and the ${wonWhat(m,o)}, ${m.players[p].name}!`,{rate:.95});if(breaker(m)===p)say('Break of throw!',{rate:.95});return}
   if(t.bust)say('Bust!');else for(const[x,o]of visitCall(t.darts,turnSum(t)))say(x,o);
   const nr=st.rem[st.cur];if(nr<=170&&checkout(nr,3,m.doubleOut))say(`${m.players[st.cur].name}, you require ${words(nr)}.`,{rate:.98})}
 function callPracVisit(darts){const total=darts.reduce((a,d)=>a+d.v,0);for(const[x,o]of visitCall(darts,total))say(x,o)}
@@ -2014,7 +2022,7 @@ function tvX01(m){if(m.bull){const b=m.bull,R=b.rounds[b.rounds.length-1],cur=bu
   const od=thrown?st.open.darts:[],vrem=rem+od.reduce((a,d)=>a+d.v,0),pc=!m.over&&!m.pending&&vrem<=170?checkout(vrem,3,m.doubleOut):null;
   const lastVisit=p=>{for(let i=tr.length-1;i>=0;i--)if(tr[i].p===p&&tr[i].done)return tr[i].bust?'BUST':turnSum(tr[i]);return null};
   return{start:HCAP(m)?'HANDICAP':m.start,dbl:m.doubleOut,sets:SETS(m),setsToWin:m.setsToWin||1,legsToWin:m.legsToWin,setNo:m.setNo||1,legNo:SETS(m)?(m.legInSet||0)+1:m.legs.length+1,
-    leg:m.legs.length,cur:st.cur,thrown,over:!!m.over,done:!!m.pending,starter:m.leg.starter,
+    leg:m.legs.length,cur:st.cur,thrown,over:!!m.over,done:!!m.pending,starter:m.leg.starter,brk:breaker(m),
     players:m.players.map((p,i)=>{const s=playerStats(m,i),c=coStats(m,i);return{from:HCAP(m)?PST(m,i):0,name:p.name,rem:st.rem[i],sets:p.sets||0,legs:p.legs,avg:Math.round(s.avg*10)/10,last:lastVisit(i),best:s.best,coA:c.a,coH:c.h,co:c.pct}}),
     visit:show?{p:show.p,open:!!st.open,total:show.bust?'BUST':turnSum(show),darts:show.darts.map(d=>({l:d.label,x:d.x,y:d.y,m:d.m}))}:null,
     route:co?co.route.map(tLabel):null,plan:pc?pc.route.map(tLabel):null,vrem,pdone:od.map(d=>d.label),h2h:!m.legs.length&&!tr.length?tvH2H(m):null}}
@@ -2039,7 +2047,7 @@ function gameShotDbl(d){return d.n===25?'the bull':(d.m===2?'double ':d.m===3?'t
 function gameshotLine(darts,total){const c=checkoutCall(darts,total);if(c&&!/ checkout!$/.test(c))return c.replace(/!$/,'');const last=darts[darts.length-1];
   return darts.length===1?'One dart, '+gameShotDbl(last):'Out on '+gameShotDbl(last)}
 function tvVisitEvent(m,t){try{if(!t||!t.done)return;const s=turnSum(t),name=m.players[t.p].name;
-  if(t.checkout){const o=legOutcome(m,t.p);tvvReplay(t.darts.slice(-1),'Checkout '+s);tvEvent({type:'gameshot',level:o.matchWon?'match':o.setWon?'set':'leg',name,value:s,darts:t.darts.map(d=>d.label),line:gameshotLine(t.darts,s),heat:o.matchWon?tvHeat(m):null,legNo:m.legs.length+1,leg:o.matchWon?null:legCard(m,t.p).map(x=>({name:x.name,win:x.win,nd:x.nd,avg:x.avg,note:x.note,pts:x.pts})),
+  if(t.checkout){const o=legOutcome(m,t.p);tvvReplay(t.darts.slice(-1),'Checkout '+s);tvEvent({type:'gameshot',level:o.matchWon?'match':o.setWon?'set':'leg',name,value:s,darts:t.darts.map(d=>d.label),line:gameshotLine(t.darts,s),heat:o.matchWon?tvHeat(m):null,brk:breaker(m)===t.p,legNo:m.legs.length+1,leg:o.matchWon?null:legCard(m,t.p).map(x=>({name:x.name,win:x.win,nd:x.nd,avg:x.avg,note:x.note,pts:x.pts})),
       stats:tvMatchStats(m),title:o.matchWon?'Match statistics':o.setWon?`After set ${m.setNo||1}`:`After leg ${m.legs.length+1}`,sets:SETS(m)})}
   else if(t.bust){const st=deriveLeg(m);tvEvent({type:'bust',name,rem:st.rem[t.p],darts:t.darts.map(d=>d.label),line:bustLine(t,st.rem[t.p],m)})}
   else if(s===180){tvEvent({type:'180',name});tvvReplay(t.darts,'180!')}
@@ -2285,7 +2293,7 @@ addEventListener('online',checkUpdate);
 /* modals */
 function hideModal(){$('#modal').classList.add('hidden')}
 function legModal(){const m=S.match,p=m.pending.p,st=deriveLeg(m),t=st.last;const o=legOutcome(m,p),win=o.matchWon,L=legCard(m,p);
-  $('#mbox').innerHTML=`<div class="mhead"><small>${win?'Game shot and the match':o.setWon?'Game shot and the set':'Game shot'}</small><h3 class="ol">${esc(m.players[p].name)}</h3></div>
+  $('#mbox').innerHTML=`<div class="mhead"><small>${win?'Game shot and the match':o.setWon?'Game shot and the set':'Game shot and the leg'}</small><h3 class="ol">${esc(m.players[p].name)}</h3>${breaker(m)===p?'<div class="brk">Break of throw</div>':''}</div>
    <div class="mbody">CHECKOUT<div class="co">${turnSum(t)}</div>${t.darts.map(d=>d.label).join(' · ')}
    <div class="hmgrid lgsum" style="--c:${Math.min(L.length,4)}">${L.map((x,i)=>`<div class="hmcell${x.win?' win':''}"><b>${esc(x.name)}</b><canvas class="hmcv" id="lgcv${i}" aria-label="This leg's heat map for ${esc(x.name)}"></canvas><small>${x.nd} darts · avg ${x.avg.toFixed(1)}</small></div>`).join('')}</div></div>
    <div class="mbtns"><button id="mUndo">Undo dart</button><button id="mNext">${win?'Finish':o.setWon?'Next set':'Next leg'}</button></div>`;
