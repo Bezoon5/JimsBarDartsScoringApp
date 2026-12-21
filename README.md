@@ -35,6 +35,7 @@ Both devices remember the code, so next time just open the TV page and start a g
 
 **Other ways**
 - **Same device:** on a laptop on HDMI, or an iPad with Stage Manager or Split View, use **Open TV window here** in the same screen.
+- **Live board on the TV:** with the scoring camera on, the TV can show the live board beside the scores, straightened so 20 is at 12 o'clock however the camera is mounted. In Link a TV choose **Side by side** (board left, scores right), **Big board** (board fills the screen, scores top right) or **Scores only**. The video goes straight from the phone to the TV and works best on the same Wi-Fi; TV browsers that can't play live video keep the normal scoreboard.
 - **AirPlay or a cable:** an iPhone or iPad can only *mirror* its screen. Turn it sideways: the game screen switches to a big scoreboard on the left and the keypad on the right.
 - The old same-device-only window couldn't work on iPhone (Safari pauses tabs you aren't looking at) or from the Home Screen app (it opens Safari, which can't see the app). Linking with a code fixes both.
 
@@ -232,7 +233,8 @@ Open that link in **Safari** on iPhone or iPad and tap **Share → Add to Home S
 @JimsPerfectBar has no accounts, adverts, analytics or cookies, and nothing is uploaded to a server we run.
 
 - **Stats and games** are saved only in this browser on this device (local storage). Back ups and CSV exports are files you save yourself.
-- **TV scoreboard:** while a TV is linked, player names and scores are sent through free public relays (HiveMQ, EMQX and Eclipse) under your 6-digit code, so the TV can follow the game. Nothing else is sent, and nothing is sent when no TV is linked.
+- **TV scoreboard:** while a TV is linked, player names and scores are sent through free public relays (HiveMQ, EMQX and Eclipse) under your 6-digit code, so the TV can follow the game. Nothing else goes through the relays, and nothing is sent when no TV is linked.
+- **Board video on the TV:** while the scoring camera is on and a TV is linked, the camera picture goes straight from the scoring device to the TV (WebRTC, peer to peer, like a video call). The relays only carry the short messages that set up the link, and Google's public STUN server helps the two devices find each other. Turn it off with *Scores only* in Link a TV.
 - **Camera scoring:** video is processed on the device and never leaves it, unless you choose to save or share a test clip.
 - **Voice scoring:** uses the browser's own speech recognition. Depending on the browser, Apple or Google may process the audio to turn it into text.
 - **Fonts** load from Google Fonts when online, which lets Google see that a device opened the page.
