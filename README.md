@@ -23,6 +23,7 @@ Both devices remember the code, so next time just open the TV page and start a g
 
 **Broadcast view (X01)**
 - A TV-style scoreboard: each player's sets, legs and score, the thrower highlighted with darts-left markers, averages and last visit.
+- Celebrations (2.24): a treble 20 or a bull (25 or 50) gets a quick flourish on the TV and the scorer, a visit of 100 or more gets a big one, and a checkout with all three darts is tagged *Three-dart finish*. The caller joins in.
 - The dartboard shows where each dart in the visit landed (exact with the camera, the right bed with the keypad).
 - Checkout help (2.18): the finish needed at the start of the visit (e.g. T20 · T19 · D12), each dart ticked off as it hits, the best route from what's left, and the next target glowing on the board.
 - Animations for 180s, ton-plus visits, busts and game shots (with a big ton-plus checkout flash and confetti for sets and matches). Busts get a red flash, the darts crossed out and a caller line ("Too many. Still 32"); game shots show the darts one by one with a caller line ("Double tops", "The Big Fish").

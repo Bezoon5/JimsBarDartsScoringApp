@@ -700,6 +700,20 @@ html,body{margin:0;height:100%;background:var(--black);overflow:hidden}
 .fton b{font-family:var(--fd);font-weight:400;font-size:13vh;line-height:1;color:var(--cream)}.fton span{font-size:5vh;font-weight:700;letter-spacing:.12em;color:var(--goldl)}
 @-webkit-keyframes slidein{0%{-webkit-transform:translateX(-110%)}15%{-webkit-transform:none}85%{-webkit-transform:none;opacity:1}100%{-webkit-transform:translateX(-110%);opacity:0}}
 @keyframes slidein{0%{transform:translateX(-110%)}15%{transform:none}85%{transform:none;opacity:1}100%{transform:translateX(-110%);opacity:0}}
+/* 2.24: celebrations: .fdart is the quick flourish for a treble 20 or a bull, .fcel the big one for 100 or more */
+.fdart{justify-content:flex-end;align-items:flex-start;padding:0 0 8vh}
+.fdart .lt{display:flex;align-items:center;gap:2vh;background:var(--red);border:.5vh solid var(--gold);border-left:none;border-radius:0 2vh 2vh 0;padding:1vh 3vh 1vh 2vh;box-shadow:0 1vh 4vh rgba(0,0,0,.6);-webkit-animation:slidein 1.9s both;animation:slidein 1.9s both}
+.fdart b{display:block;font-family:var(--fd);font-weight:400;font-size:5.6vh;line-height:1.05;color:var(--cream);white-space:nowrap}.fdart span{display:block;font-size:3vh;font-weight:700;letter-spacing:.14em;color:var(--goldl)}
+.fdart svg{width:9.5vh;height:9.5vh;display:block;-webkit-animation:dhit .5s .25s both;animation:dhit .5s .25s both}
+@-webkit-keyframes dhit{0%{-webkit-transform:scale(2.4);opacity:0}60%{-webkit-transform:scale(.88);opacity:1}100%{-webkit-transform:none}}@keyframes dhit{0%{transform:scale(2.4);opacity:0}60%{transform:scale(.88);opacity:1}100%{transform:none}}
+.fcel{background:radial-gradient(ellipse at center,rgba(0,0,0,.82),rgba(0,0,0,.5));-webkit-animation:fxin 3.2s forwards;animation:fxin 3.2s forwards}
+.fcel .ring{position:absolute;left:50%;top:44%;width:60vh;height:60vh;margin:-30vh 0 0 -30vh;border:1.4vh solid var(--gold);border-radius:50%;-webkit-animation:cring 1.1s .15s ease-out both;animation:cring 1.1s .15s ease-out both}.fcel .ring.r2{-webkit-animation-delay:.5s;animation-delay:.5s}
+@-webkit-keyframes cring{0%{-webkit-transform:scale(.2);opacity:1}100%{-webkit-transform:scale(2.3);opacity:0}}@keyframes cring{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.3);opacity:0}}
+.fcel b{position:relative;font-family:var(--fd);font-weight:400;font-size:32vh;line-height:1;color:var(--cream);-webkit-animation:zoom .55s cubic-bezier(.2,1.6,.4,1) both;animation:zoom .55s cubic-bezier(.2,1.6,.4,1) both}
+.fcel .ct{position:relative;margin-top:1.5vh;background:var(--gold);color:var(--ink);border-radius:1vh;padding:.5vh 3vh;font-size:6vh;font-weight:700;letter-spacing:.16em;-webkit-animation:rise .45s .35s both;animation:rise .45s .35s both}
+.fcel .cn{position:relative;margin-top:1.4vh;font-size:5vh;font-weight:700;letter-spacing:.14em;color:var(--cream);-webkit-animation:rise .45s .5s both;animation:rise .45s .5s both}
+.fcel .gsd{position:relative;display:flex;justify-content:center;gap:2vh;margin-top:2vh}.fcel .gsd span{font-family:var(--fd);font-size:6vh;color:var(--black);background:var(--cream);border-radius:1.5vh;padding:.2vh 2.4vh;-webkit-animation:dpop .35s both;animation:dpop .35s both}.fcel .gsd span.t{background:#c8342d;color:#fff}.fcel .gsd span.d{background:#1f8f55;color:#fff}
+.fgs .brkt+.brkt{margin-left:2vh}
 .fbust{-webkit-animation:fxin 2.8s forwards;animation:fxin 2.8s forwards;background:radial-gradient(ellipse at center,rgba(120,0,0,.55),rgba(0,0,0,.8))}
 .fbust .flash{position:absolute;left:0;top:0;right:0;bottom:0;background:#ff1a1a;-webkit-animation:bflash .7s ease-out forwards;animation:bflash .7s ease-out forwards}
 @-webkit-keyframes bflash{0%{opacity:.85}30%{opacity:.15}45%{opacity:.6}100%{opacity:0}}@keyframes bflash{0%{opacity:.85}30%{opacity:.15}45%{opacity:.6}100%{opacity:0}}
@@ -1078,17 +1092,25 @@ function hideH2H(){var el=$('h2h');if(el&&el.className!=='hidden')el.className='
 function confetti(box,nPieces){var cols=['#B3995D','#fff8ec','#c8342d','#1f8f55','#FEE505','#ffffff'];for(var i=0;i<nPieces;i++){var c=document.createElement('i');c.className='cf';
   c.style.left=(Math.random()*100)+'%';c.style.background=cols[i%cols.length];var du=(2.2+Math.random()*1.8).toFixed(2);c.style.animationDuration=du+'s';c.style.webkitAnimationDuration=du+'s';
   var de=(Math.random()*0.8).toFixed(2);c.style.animationDelay=de+'s';c.style.webkitAnimationDelay=de+'s';c.style.width=(0.6+Math.random()*0.9).toFixed(2)+'vh';box.appendChild(c)}}
-function fx(d){var box=$('fx'),el=document.createElement('div'),dur=2500,nm=esc(d.name).toUpperCase();
+// 2.24: the picture beside a quick flourish: the treble 20 bed, or the bull
+var FD_WORDS={t20:'TREBLE TWENTY',bull:'BULLSEYE',b25:'BULL 25'};
+function fdIcon(k){if(k==='t20')return'<svg viewBox="-50 -50 100 100"><circle r="49" fill="#111"/><g transform="translate(0,62)"><path d="M-17-107A108 108 0 0 1 17-107L0 0Z" fill="#1a1a1a" stroke="#ddd" stroke-width="1.5"/><path d="M-13.5-85A86 86 0 0 1 13.5-85L11-69A70 70 0 0 0-11-69Z" fill="#e2352d" stroke="#fff" stroke-width="2.5"/></g><text y="36" text-anchor="middle" font-size="24" font-weight="700" font-family="sans-serif" fill="#fff">20</text></svg>';
+  return'<svg viewBox="-50 -50 100 100"><circle r="49" fill="#111"/><circle r="38" fill="#1f8f55" stroke="#fff" stroke-width="'+(k==='b25'?5:2)+'"/><circle r="17" fill="'+(k==='bull'?'#e2352d':'#7a1f1b')+'" stroke="#fff" stroke-width="'+(k==='bull'?5:2)+'"/></svg>'}
+function fx(d){var box=$('fx'),el=document.createElement('div'),dur=2500,nm=esc(d.name||'').toUpperCase(),old=box.querySelector('.fdart');
+  // a quick flourish never sits on top of a big moment, and gives way to the next one
+  if(d.type==='dart'){if(!FD_WORDS[d.kind]||Date.now()<S.animUntil-300)return;if(old)box.removeChild(old);el.className='fx fdart';
+    el.innerHTML='<div class="lt">'+fdIcon(d.kind)+'<div><b>'+FD_WORDS[d.kind]+'</b>'+(nm?'<span>'+nm+'</span>':'')+'</div></div>';box.appendChild(el);setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},2000);return}
+  if(old)box.removeChild(old);
   if(d.type==='180'){el.className='fx f180';el.innerHTML='<div class="rays"></div><div class="big ol">180</div><div class="sub">'+nm+'</div>';confetti(el,70);dur=3800}
-  else if(d.type==='ton'){el.className='fx fton';el.innerHTML='<div class="lt"><b>'+d.value+'</b><span>'+nm+'</span></div>';dur=2600}
+  else if(d.type==='ton'){el.className='fx fcel';el.innerHTML='<div class="ring"></div><div class="ring r2"></div><b class="ol">'+d.value+'</b><div class="ct">'+esc(d.title||(d.value===100?'Ton':'Ton plus')).toUpperCase()+'</div>'+(nm?'<div class="cn">'+nm+'</div>':'')+'<div class="gsd">'+gsDarts(d.darts||[]).replace(' last','')+'</div>';confetti(el,d.value>=140?60:36);dur=3200}
   else if(d.type==='bull'){el.className='fx fton';el.innerHTML='<div class="lt"><b>FIRST</b><span>'+nm+' THROWS FIRST</span></div>';dur=3000}
   else if(d.type==='bust'){el.className='fx fbust';var bd='';for(var bi=0;bi<(d.darts||[]).length;bi++)bd+='<span style="-webkit-animation-delay:'+(.35+bi*.12)+'s;animation-delay:'+(.35+bi*.12)+'s">'+esc(d.darts[bi])+'</span>';
     el.innerHTML='<div class="flash"></div><div class="bb">BUST</div><div class="bn">'+nm+'</div>'+(bd?'<div class="bdarts">'+bd+'</div>':'')+(d.line?'<div class="fline">'+esc(d.line).toUpperCase()+'</div>':'');dur=2800;
     var stg=$('tvStage');stg.classList.remove('jolt');void stg.offsetWidth;stg.classList.add('jolt');setTimeout(function(){stg.classList.remove('jolt')},700)}
   else if(d.type==='gameshot'){var hi=d.value>=100,lvl=d.level;
     el.className='fx fgs'+(hi?' hi':'')+' l-'+lvl;
-    el.innerHTML='<div class="band"></div><div class="gsin"><small>'+(lvl==='match'?'GAME SHOT AND THE MATCH':lvl==='set'?'GAME SHOT AND THE SET':'GAME SHOT AND THE LEG')+'</small><b class="ol">'+nm+'</b>'+(d.brk?'<div class="brkt">BREAK OF THROW</div>':'')+'<div class="co">'+(hi?'<span class="tonco">'+d.value+'</span> CHECKOUT':'CHECKOUT '+d.value)+'</div><div class="gsd">'+gsDarts(d.darts||[])+'</div>'+(d.line?'<div class="fline">'+esc(d.line).toUpperCase()+'</div>':'')+'</div>';
-    if(lvl!=='leg'||hi)confetti(el,lvl==='match'?110:60);dur=lvl==='match'?5200:4300;
+    el.innerHTML='<div class="band"></div><div class="gsin"><small>'+(lvl==='match'?'GAME SHOT AND THE MATCH':lvl==='set'?'GAME SHOT AND THE SET':'GAME SHOT AND THE LEG')+'</small><b class="ol">'+nm+'</b>'+(d.brk?'<div class="brkt">BREAK OF THROW</div>':'')+(d.three?'<div class="brkt three">THREE-DART FINISH</div>':'')+'<div class="co">'+(hi?'<span class="tonco">'+d.value+'</span> CHECKOUT':'CHECKOUT '+d.value)+'</div><div class="gsd">'+gsDarts(d.darts||[])+'</div>'+(d.line?'<div class="fline">'+esc(d.line).toUpperCase()+'</div>':'')+'</div>';
+    if(lvl!=='leg'||hi||d.three)confetti(el,lvl==='match'?110:60);dur=lvl==='match'?5200:4300;
     var sd=d;clearTimeout(S.statsT);S.statsT=setTimeout(function(){if(sd.leg&&sd.leg.length)showLegTV(sd);else showStats(sd)},dur-200)}
    else if(d.type==='pframe'){var lv=d.level;el.className='fx fgs l-'+(lv==='frame'?'leg':lv);
      el.innerHTML='<div class="band"></div><div class="gsin"><small>'+(d.dish?'BREAK AND DISH':lv==='match'?'FRAME AND THE MATCH':lv==='set'?'FRAME AND THE SET':'FRAME')+'</small><b class="ol">'+nm+'</b><div class="co">'+esc(d.score||'')+(d.sweep?'<em>CLEAN SWEEP</em>':'')+'</div></div>';
@@ -1261,9 +1283,9 @@ window.addEventListener('storage',function(e){if(e.key===P+'tv'||e.key===P+'tvca
 $('tvFull').onclick=function(){var el=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
 window.addEventListener('mousemove',function(){tv.className=tv.className.replace(/\s*mouse/,'')+' mouse';clearTimeout(S.mouseT);S.mouseT=setTimeout(function(){tv.className=tv.className.replace(/\s*mouse/,'')},2500)});
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
-$('tvUA').textContent='Version 2.23 \u00b7 '+navigator.userAgent;
+$('tvUA').textContent='Version 2.24 \u00b7 '+navigator.userAgent;
 // new version: the TV can't be tapped, so it reloads itself as soon as it's idle (between games)
-var VER='2.23',upd=null;
+var VER='2.24',upd=null;
 function vnum(v){var a=String(v||'').split('.'),o=[];for(var i=0;i<a.length;i++)o.push(parseInt(a[i],10)||0);return o}
 function vnewer(a,b){var x=vnum(a),y=vnum(b),n=Math.max(x.length,y.length);for(var i=0;i<n;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 function updGo(){if(upd&&/\bidle\b/.test(tv.className))location.replace(location.pathname+'?tv='+code+'&v='+encodeURIComponent(upd))}
