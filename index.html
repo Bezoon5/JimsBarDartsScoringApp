@@ -954,7 +954,7 @@ html.sp-pool .dartsonly{display:none}
       <div class="seg2 txtseg" id="setInput"><button data-v="keypad">Keypad</button><button data-v="board">Board picture</button></div>
       <div class="lrow"><span>Zoom the board<small>magnify where you touch the board picture</small></span><button class="tog" id="setZoom" aria-label="Zoom the board"></button></div>
       <div class="lrow" id="setMicRow"><span>Voice scoring<small>tap the mic to keep listening, or hold it while you speak. Say "treble twenty", or fix one: "dart two double top"</small></span><button class="tog" id="setMic" aria-label="Voice scoring"></button></div>
-      <div class="lrow" id="setMicAskRow"><span>Wait for my OK<small>off: what was heard is scored after 3 seconds unless you say "no". On: say "yes" or tap ✓ every time</small></span><button class="tog" id="setMicAsk" aria-label="Wait for my OK before voice scores"></button></div>
+      <div class="lrow" id="setMicAskRow"><span>Wait for my OK<small>off: what was heard is scored after 1½ seconds unless you say "no". On: say "yes" or tap ✓ every time</small></span><button class="tog" id="setMicAsk" aria-label="Wait for my OK before voice scores"></button></div>
       <p class="chint setnote">The camera is set up from the camera button on the game screen. You can switch keypad, board picture and voice there at any time.</p>
     </div>
     <div class="gcard">
@@ -1832,10 +1832,10 @@ function nextTap(){hideCC();if(cam.on&&cam.awaitRemoval&&S.mode&&stripVisit().pa
    understood is shown on a card first and only applied after a short countdown (or after "yes" / OK, if the player
    chose that in Settings); "no", "cancel" or the ✕ drops it. Uses the browser's speech recognition (Safari, Chrome). */
 const SRX=window.SpeechRecognition||window.webkitSpeechRecognition;
-const MIC={on:false,rec:null,want:store.get('oche.mic',false),ask:store.get('oche.micAsk',false),wait:3000,hT:0,pend:null,pT:0,ptt:null,dT:0,held:false};
+const MIC={on:false,rec:null,want:store.get('oche.mic',false),ask:store.get('oche.micAsk',false),wait:1500,hT:0,pend:null,pT:0,ptt:null,dT:0,held:false};
 const NUMW={zero:0,oh:0,nil:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fourty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,to:2,too:2,for:4,won:1,ate:8};
 function micNorm(t){t=' '+String(t).toLowerCase().replace(/[’']/g,'').replace(/-/g,' ').replace(/[^a-z0-9 ]/g,' ')+' ';
-  t=t.replace(/ double tops? /g,' D 20 ').replace(/ tops /g,' D 20 ').replace(/ d (?=\d|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)/g,' D ').replace(/ t (?=\d|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)/g,' T ');t=t.replace(/ (bulls eye|bullseye|inner bull|red bull|bull) /g,' bull ').replace(/ (outer bull|outer|green bull|single bull) /g,' twentyfive ').replace(/ (triple|trebles|treble|tribal|terrible|tremble) /g,' T ').replace(/ (doubles|double|dub) /g,' D ').replace(/ single /g,' S ')
+  t=t.replace(/ double tops? /g,' D 20 ').replace(/ tops /g,' D 20 ').replace(/ d (?=\d|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)/g,' D ').replace(/ t (?=\d|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)/g,' T ');t=t.replace(/ (bulls eye|bullseye|inner bull|red bull|bull) /g,' bull ').replace(/ (outer bull|outer|green bull|single bull) /g,' twentyfive ').replace(/ (triple|trebles|treble|tribal|terrible|tremble|trouble|troubles|trebble|trebbles|trebel|tripple|tribble|travel) /g,' T ').replace(/ (doubles|double|dub|dubble|doubled) /g,' D ').replace(/ single /g,' S ')
    .replace(/ (missed|miss|mist|nothing|no score|zero|outside) /g,' M ');
   // number words -> digits ("one hundred and forty five" -> 145, "one eighty" -> 180, "twenty five" -> 25)
   const w=t.trim().split(/\s+/),out=[];
@@ -1944,15 +1944,20 @@ function micHandle(alts){let r=null,said=alts[0];
   if(r.kind==='no'){if(MIC.pend){micClear();heard('Cancelled')}return}
   const p=micPlan(r);if(p.err){heard(p.err,1);return}
   micOffer(p,said)}
+const micKey=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function micEarly(t){const k=micKey(t),r=micRead(t);return!!r&&r.kind!=='bad'&&!/(^| )(dart|change|fix|make|that|it|its|was|is|to|no|nope|add|and|the|a|one hundred|hundred)( (one|two|three|1|2|3|first|second|third|last|dart|one|number))?$/.test(k)}
 function micRec(ptt){let rec;try{rec=new SRX()}catch{toast('Voice scoring is not available here','bust');return null}
-  rec.lang='en-GB';rec.continuous=true;rec.interimResults=!!ptt;rec.maxAlternatives=5;rec._int=null;rec._any=false;
+  rec.lang='en-GB';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;rec._int=null;rec._any=false;
   rec.onresult=e=>{if(!ptt&&(SAY.cur||Date.now()-(SAY.lastEnd||0)<500))return;// don't score the caller's own voice
     for(let i=e.resultIndex;i<e.results.length;i++){const R=e.results[i],alts=[];for(let k=0;k<R.length;k++)alts.push(R[k].transcript);if(!alts.join('').trim())continue;rec._any=true;
-      if(R.isFinal){rec._int=null;micHandle(alts)}else{rec._int=alts;heard('🎙 '+alts[0].trim(),0,8000)}}};
+      if(R.isFinal){rec._int=null;clearTimeout(rec._eT);const did=rec._did;rec._did=null;if(did&&did===micKey(alts[0]))continue;micHandle(alts)}
+      else{rec._int=alts;if(ptt){heard('🎙 '+alts[0].trim(),0,8000);continue}
+        // hands-free: once the words have held still for a moment and make a whole phrase, act without waiting for the end of speech
+        clearTimeout(rec._eT);rec._eT=setTimeout(()=>{if(rec._int!==alts||!micEarly(alts[0]))return;rec._did=micKey(alts[0]);micHandle(alts)},350)}}};
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){MIC.want=false;store.set('oche.mic',false);micStop();toast('Microphone blocked. In Safari tap aA → Website Settings → Microphone → Allow','bust',4500)}};
   return rec}
 function micStart(){if(!SRX||MIC.on)return;const rec=micRec(false);if(!rec)return;MIC.rec=rec;MIC.on=true;
-  rec.onend=()=>{if(MIC.on&&MIC.rec===rec){setTimeout(()=>{if(MIC.on&&MIC.rec===rec)try{rec.start()}catch{}},250)}};
+  rec.onend=()=>{if(MIC.on&&MIC.rec===rec){setTimeout(()=>{if(MIC.on&&MIC.rec===rec)try{rec.start()}catch{}},80)}};
   try{rec.start()}catch{}micUI()}
 function micStop(){MIC.on=false;const r=MIC.rec;MIC.rec=null;try{r&&r.stop()}catch{}micClear();micUI()}
 // push to talk: hold the microphone (while hands-free is off), speak, let go
@@ -2302,7 +2307,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='2.24',APP_DATE='21 Dec 2026';
+const APP_VERSION='2.25',APP_DATE='21 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -2665,7 +2670,7 @@ $('#setPlayers').onclick=e=>{const b=e.target.closest('.plrow');if(b)editPlayer(
 $('#setTvBtn').onclick=()=>$('#tvBtn').click();
 $('#setInput').onclick=e=>{const v=e.target.dataset.v;if(v){S.input=v;store.set('oche.input',v);renderSettings()}};
 $('#setZoom').onclick=()=>{S.zoom=!S.zoom;S.vb=null;store.set('oche.zoom',S.zoom);renderSettings()};
-$('#setMicAsk').onclick=()=>{MIC.ask=!MIC.ask;store.set('oche.micAsk',MIC.ask);renderSettings();toast(MIC.ask?'Voice waits for "yes" or ✓':'Voice scores after 3 seconds')};
+$('#setMicAsk').onclick=()=>{MIC.ask=!MIC.ask;store.set('oche.micAsk',MIC.ask);renderSettings();toast(MIC.ask?'Voice waits for "yes" or ✓':'Voice scores after 1½ seconds')};
 $('#setMic').onclick=()=>{MIC.want=!MIC.want;store.set('oche.mic',MIC.want);renderSettings();toast(MIC.want?'Voice scoring starts on the game screen':'Voice scoring off')};
 $('#setUpd').onclick=async()=>{if(!/^https?:/.test(location.protocol)){toast('Updates are checked online');return}if(updVer){$('#updbar').click();return}updLast=0;const b=$('#setUpd');b.textContent='Checking…';await checkUpdate();b.textContent='Check for update';toast(updVer?`Version ${updVer} is ready: tap the banner to update`:`You have the latest version (${APP_VERSION})`)};
 $('#stToSet').onclick=()=>setHome('settings');
