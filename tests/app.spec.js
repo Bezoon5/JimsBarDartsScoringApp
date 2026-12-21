@@ -784,6 +784,90 @@ test.describe('2.20: fixing a dart on the picture, touching darts, TV replay and
     await expect.poll(() => p.evaluate(() => document.getElementById('tvZoom').style.transform)).toBe('none');
   });
 });
+test.describe('voice fixes', () => {
+  test('only dart words are understood, chatter is ignored', async ({ page: p }) => {
+    await startGame(p);
+    const r = await p.evaluate(() => {
+      const k = (t) => { const x = micRead(t); return x && (x.kind + (x.d ? ':' + x.d.label : '') + (x.darts ? ':' + x.darts.map((d) => d.label).join(',') : '') + (x.i != null ? '@' + x.i : '') + (x.total ? ':' + x.total : '')); };
+      return {
+        t20: k('treble twenty'), three: k('treble 20, 5 and 1'), top: k('double top'), bull: k('Bullseye'), miss: k('missed'),
+        fix2: k('dart two treble nineteen'), fix2b: k('change dart 2 to double 16'), last: k('change the last one to five'),
+        was: k("that was a treble twenty"), no: k('no, double eight'), undo: k('undo'), back: k('go back'), next: k('next'),
+        yes: k('yes'), cancel: k('cancel'), total: k('one hundred and forty'), add: k('add treble twenty'),
+        chat1: k('I had twenty quid on that'), chat2: k('pass me a drink'), chat3: k('treble'), four: k('twenty twenty twenty twenty'),
+        split: k('treble 25'),
+      };
+    });
+    expect(r).toEqual({
+      t20: 'add:T20', three: 'add:T20,5,1', top: 'add:D20', bull: 'add:Bull', miss: 'add:Miss',
+      fix2: 'fix:T19@1', fix2b: 'fix:D16@1', last: 'fix:5@last', was: 'fix:T20@last', no: 'no+:D8',
+      undo: 'undo', back: 'undo', next: 'next', yes: 'yes', cancel: 'no', total: 'total:140', add: 'add:T20',
+      chat1: 'bad', chat2: 'bad', chat3: 'bad', four: 'bad', split: 'add:T20,5',
+    });
+  });
+
+  test('a heard score waits on a card and can be cancelled', async ({ page: p }) => {
+    await startGame(p);
+    await p.evaluate(() => { MIC.wait = 400; micHandle(['treble twenty']); });
+    await expect(p.locator('#vcard')).toBeVisible();
+    await expect(p.locator('#vcA')).toHaveText('T20');
+    await p.locator('#vcNo').click();
+    await expect(p.locator('#vcard')).toBeHidden();
+    await p.waitForTimeout(600);
+    expect((await x01(p)).rem[0]).toBe(501);
+    // left alone, it scores after the countdown
+    await p.evaluate(() => micHandle(['treble twenty']));
+    await expect(p.locator('#vcard')).toBeHidden({ timeout: 3000 });
+    expect((await x01(p)).rem[0]).toBe(441);
+    // saying no stops it
+    await p.evaluate(() => { MIC.wait = 5000; micHandle(['five']); micHandle(['no']); });
+    await expect(p.locator('#vcard')).toBeHidden();
+    expect((await x01(p)).rem[0]).toBe(441);
+  });
+
+  test('fix a dart by voice, and "wait for my OK" needs a yes', async ({ page: p }) => {
+    await startGame(p);
+    await tap(p, 20, 1); await tap(p, 5, 1);
+    await p.evaluate(() => { MIC.ask = true; micHandle(['dart one, treble twenty']); });
+    await expect(p.locator('#vcA')).toHaveText('Dart 1: 20 → T20');
+    await p.waitForTimeout(400);
+    expect((await x01(p)).rem[0]).toBe(476);   // nothing applied yet (20 + 5)
+    await p.evaluate(() => micHandle(['yes']));
+    await expect(p.locator('#vcard')).toBeHidden();
+    expect(await p.evaluate(() => stripVisit().darts.map((d) => d.label))).toEqual(['T20', '5']);
+    // a fix for a dart that isn't there is refused
+    await p.evaluate(() => micHandle(['dart three double top']));
+    await expect(p.locator('#vcard')).toBeHidden();
+    await expect(p.locator('#heard')).toHaveText("There's no dart 3 to change");
+    // undo by voice, confirmed with the ✓
+    await p.evaluate(() => micHandle(['undo']));
+    await p.locator('#vcYes').click();
+    expect(await p.evaluate(() => stripVisit().darts.map((d) => d.label))).toEqual(['T20']);
+  });
+});
+
+test('voice: hold the mic to talk, let go, and the heard darts show for checking', async ({ page: p }) => {
+  await p.addInitScript(() => {
+    window.SpeechRecognition = window.webkitSpeechRecognition = class {
+      start() { window.__rec = this; }
+      stop() { const alt = [{ transcript: 'treble nineteen' }]; alt.isFinal = true;
+        this.onresult && this.onresult({ resultIndex: 0, results: [alt] }); this.onend && this.onend(); }
+      abort() { this.onend && this.onend(); }
+    };
+  });
+  await startGame(p);
+  const mic = p.locator('#micBtn');
+  await expect(mic).toBeVisible();
+  const b = await mic.boundingBox();
+  await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await p.mouse.down();
+  await expect(mic).toHaveClass(/ptt/);
+  await p.mouse.up();
+  await expect(p.locator('#vcA')).toHaveText('T19');
+  await expect(mic).not.toHaveClass(/ptt|on/);   // a hold doesn't switch hands-free on
+  await p.locator('#vcYes').click();
+  expect((await x01(p)).rem[0]).toBe(444);
+});
 
 test.describe('2.33: clear next player, live stats, Requires banner, leg graphic, auto re-calibrate', () => {
   const tvSend = async (p, d) => p.evaluate((d) => new BroadcastChannel('jimsbar-tv').postMessage(Object.assign({ id: 'x' + Math.random(), t: Date.now() }, d)), d);
