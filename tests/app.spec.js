@@ -482,3 +482,39 @@ test.describe('pool', () => {
     await expect(p.locator('#vPPlay')).toBeHidden();
   });
 });
+
+test.describe('board video on the TV', () => {
+  test('the straightened picture puts 20 at 12 o\'clock whatever the camera angle', async ({ page: p }) => {
+    await openApp(p);
+    const r = await p.evaluate(() => {
+      // a camera turned 110 degrees and squashed: board mm -> picture
+      const th = 110 * Math.PI / 180, a = 1.45 * Math.cos(th), b = .95 * Math.sin(th), c = -1.45 * Math.sin(th), d = .95 * Math.cos(th);
+      cam.Hinv = [a / 1280, -c / 1280, .5, b / 720, -d / 720, .5, 0, 0, 1]; cam.k = 0;
+      const m = tvvMesh();
+      // vertex list repeats corners; find the output's top-middle point and map it back to the board
+      let top = null; for (let k = 0; k < m.length; k += 4) if (Math.abs(m[k]) < 1e-6 && Math.abs(m[k + 1] - 1) < 1e-6) { top = [m[k + 2], m[k + 3]]; break; }
+      const H = inv3(cam.Hinv), [x, y] = applyH(H, top[0], top[1]);
+      return { x, y, seg: scoreAt(x * 0.75, y * 0.75)[0], ready: tvvReady() };
+    });
+    expect(Math.abs(r.x)).toBeLessThan(0.5);
+    expect(r.y).toBeGreaterThan(200);
+    expect(r.seg).toBe(20);
+    expect(r.ready).toBe(false); // no TV linked and no camera on: nothing is streamed
+  });
+
+  test('Link a TV offers the three TV views and remembers the choice', async ({ page: p }) => {
+    await openApp(p);
+    await p.evaluate(() => tvPair());
+    const seg = p.locator('#tvvSeg button');
+    await expect(seg).toHaveText([/side by side/i, /big board/i, /scores only/i]);
+    await p.locator('#tvvSeg button[data-v="big"]').click();
+    await expect(p.locator('#tvvSeg button[data-v="big"]')).toHaveClass(/on/);
+    expect(await p.evaluate(() => TVV.view)).toBe('big');
+  });
+
+  test('the TV page lays out board video beside the scores', async ({ page: p }) => {
+    await p.goto(page('tv.html'));
+    await expect(p.locator('#tvCam')).toBeHidden();
+    expect(await p.locator('#tvCamV').getAttribute('muted')).not.toBeNull();
+  });
+});

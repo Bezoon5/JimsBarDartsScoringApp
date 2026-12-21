@@ -725,10 +725,18 @@ html,body{margin:0;height:100%;background:var(--black);overflow:hidden}
 .pl-hist span.set{box-shadow:0 0 0 3px var(--cream)}
 .pl-rule{font-size:22px;font-weight:700;letter-spacing:.12em;color:var(--gold);white-space:nowrap}
 .ball{display:block;width:100%;height:100%}
+#tvCam{display:none;position:absolute;top:50%;background:#000;border:4px solid var(--gold);border-radius:18px;overflow:hidden}
+body.cam #tvCam{display:block}body.cam #tv.idle~#tvCam,body.cam #tv.idle #tvCam{display:none}
+body.cam #tvStage.bc .bc-board{display:none!important}body.cam #tvStage.bc{width:760px}
+#tvCam.big{border:0;border-radius:0;top:0;margin-top:0!important;height:100%!important}
+#tvCam video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+#tvCam b{position:absolute;left:14px;top:12px;padding:3px 10px 3px 24px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font:700 18px/1.2 Arial,sans-serif;letter-spacing:.1em}
+#tvCam b:before{content:'';position:absolute;left:9px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#e33}
 </style>
 </head>
 <body>
 <section id="tv">
+  <div id="tvCam"><video id="tvCamV" autoplay muted playsinline></video><b>LIVE</b></div>
   <div id="tvStage">
     <div class="tvhead"><div class="tvbrand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#B3995D" stroke="#000" stroke-width="2"/><circle cx="20" cy="20" r="13.5" fill="#AA0000" stroke="#000" stroke-width="1.5"/><circle cx="20" cy="20" r="8" fill="#fff8ec"/><circle cx="20" cy="20" r="3.5" fill="#121212"/></svg><span class="ol">@JimsPerfectBar</span></div><div class="tvtitle ol" id="tvTitle"></div></div>
     <div id="tvBoard" class="board"></div>
@@ -858,7 +866,7 @@ S.boot=Date.now();
 function got(d){if(!d||!d.id||S.seen[d.id])return;S.seen[d.id]=1;if(++S.nseen>300){S.seen={};S.nseen=0}
   if(d.k==='call'){if(Date.now()-d.t<8000){if(d.speak)speak(d);if(!d.dart)call(d.text)}return}
   if(d.k==='ev'){if(Date.now()-d.t<10000)fx(d);return}
-  if(d.k!=='snap'||d.t<S.t)return;S.t=d.t;if(d.live&&Date.now()-d.t>6*36e5)d={k:'snap',live:false};
+  if(d.k!=='snap'||d.t<S.t)return;S.t=d.t;cvWant(d.live&&d.cam);if(d.live&&Date.now()-d.t>6*36e5)d={k:'snap',live:false};
   tv.className=d.live?'':'idle';if(!d.live){$('tvWin').className='hidden';hideStats();hideH2H();return}
   $('tvTitle').innerHTML=d.title;
   if(d.ko){koView(d.ko);return}
@@ -989,14 +997,52 @@ function showStats(d){var P=d.stats||[];if(!P.length||S.pre)return;var n=P.lengt
   el.innerHTML=h+'</div>';el.className='';clearTimeout(S.statsT2);S.statsT2=setTimeout(hideStats,d.level==='match'?30000:11000)}
 function hideStats(){clearTimeout(S.statsT2);var el=$('stats');if(el&&el.className!=='hidden')el.className='hidden'}
 function fit(){var st=$('tvStage');var tf='translate(-50%,-50%)';st.style.transform=st.style.webkitTransform=tf;var w=st.offsetWidth,h=st.offsetHeight;if(!w||!h)return;
-  var k=Math.min(window.innerWidth*0.97/w,window.innerHeight*0.96/h);tf+=' scale('+k+')';st.style.transform=st.style.webkitTransform=tf}
+  var k=cvFit(st,w,h)||Math.min(window.innerWidth*0.97/w,window.innerHeight*0.96/h);tf+=' scale('+k+')';st.style.transform=st.style.webkitTransform=tf}
 function call(text){if(/\bbc\b/.test($('tvStage').className))return;if(Date.now()<S.animUntil+800&&/^(one hundred|game shot|bust)|checkout!?$/i.test(text))return;S.calls.push(text);if(S.calls.length>2)S.calls.splice(0,S.calls.length-2);if(!S.callT)nextCall()}
 function nextCall(){var el=$('tvCall'),wait=S.animUntil-Date.now();if(wait>0&&S.calls.length){el.className='hidden';S.callT=setTimeout(nextCall,wait+100);return}var t=S.calls.shift();if(t==null){el.className='hidden';S.callT=0;return}
   el.textContent=t.replace(/[!.]+$/,'');el.className=/one hundred and eighty|game shot|killer!|shanghai|is out|wins/i.test(t)?'big':'';
   S.callT=setTimeout(nextCall,S.calls.length?1300:2600)}
 window.addEventListener('resize',fit);/* 2.15: measure again once the theme's web fonts arrive, so the board never runs off the TV */try{if(document.fonts){if(document.fonts.ready)document.fonts.ready.then(fit);if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',fit)}}catch(e){};
-if(window.WebSocket){for(var i=0;i<RELAYS.length;i++)S.relays.push(new Relay(RELAYS[i],[TOPIC+code,TOPIC+code+'/c'],function(t,p){try{got(JSON.parse(p))}catch(e){}},state))}
+if(window.WebSocket){for(var i=0;i<RELAYS.length;i++)S.relays.push(new Relay(RELAYS[i],[TOPIC+code,TOPIC+code+'/c',TOPIC+code+'/rp'],function(t,p){if(t===TOPIC+code+'/rp'){cvMsg(p);return}try{got(JSON.parse(p))}catch(e){}},state))}
 state();setInterval(state,4000);
+// ---------- board video from the scoring camera (2.28) ----------
+// The scorer streams its camera, already straightened with 20 at the top, straight to this page over WebRTC.
+// The relays only carry the short hello/offer/answer. The scorer picks the view: board on the left with the scores
+// beside it, or a big board with the scores in the top right. TVs that can't play live video keep the normal scoreboard.
+var CV;var RTC=window.RTCPeerConnection||window.webkitRTCPeerConnection,RSD=window.RTCSessionDescription||window.webkitRTCSessionDescription;
+CV={view:'side',pc:null,pid:'',tv:'tv'+Math.random().toString(36).slice(2,10),want:false,hiT:0,offerAt:0,ok:false,seen:{},nseen:0};
+// lays out the board video and the scoreboard; returns the scoreboard scale, or 0 for the normal full-width scoreboard.
+// side: board on the left, scores beside it. big: board fills the height on the left, scores in the top right.
+function cvFit(st,w,h){var b=$('tvCam'),W=window.innerWidth,H=window.innerHeight,on=CV&&CV.ok&&tv&&!/\bidle\b/.test(tv.className);
+  st.style.left=st.style.top='';if(b)b.className=CV&&CV.view==='big'?'big':'';if(!on||!b){if(b)b.style.width=b.style.height='';return 0}
+  var g=Math.round(W*0.015),s,rx,rw,rh,k;
+  if(CV.view==='big'){s=Math.min(H,Math.round(W*0.6));b.style.left='0px';rx=s+g;rw=W-s-g*2;rh=H/2-g;k=Math.min(rw/w,rh/h);st.style.top=Math.round(g+h*k/2)+'px'}
+  else{s=Math.round(Math.min(W*0.46,H*0.94));b.style.left=g+'px';rx=s+g*2;rw=W-rx-g;k=Math.min(rw*0.97/w,H*0.96/h)}
+  b.style.width=b.style.height=s+'px';b.style.marginTop=(-s/2)+'px';st.style.left=Math.round(rx+rw/2)+'px';return k}
+function cvPub(d){d.id=Math.random().toString(36).slice(2);d.t=Date.now();d.tv=CV.tv;var j=JSON.stringify(d);for(var i=0;i<S.relays.length;i++)S.relays[i].pub(TOPIC+code+'/rt',j,false)}
+function cvHi(){CV.hiT=Date.now();cvPub({k:'hi'})}
+function cvWant(on){var vw=on==='big'?'big':'side';if(vw!==CV.view){CV.view=vw;if(CV.ok)fit()}CV.want=!!(on&&RTC);if(!CV.want){if(CV.pc)cvDrop();return}if(!CV.pc&&Date.now()-CV.hiT>4000)cvHi()}
+setInterval(function(){if(CV.want&&!CV.ok&&(!CV.pc||Date.now()-CV.offerAt>15000)){if(CV.pc)cvDrop();cvHi()}},6000);
+function cvDesc(o){return RSD?new RSD(o):o}
+function cvIce(pc){return new Promise(function(res){if(pc.iceGatheringState==='complete'){res();return}var to=setTimeout(res,2500);
+  pc.onicegatheringstatechange=function(){if(pc.iceGatheringState==='complete'){clearTimeout(to);res()}}})}
+function cvMsg(p){var d;try{d=JSON.parse(p)}catch(e){return}if(!d||!d.id||CV.seen[d.id])return;CV.seen[d.id]=1;if(++CV.nseen>300){CV.seen={};CV.nseen=0}
+  if(d.k==='bye'){if(CV.pc)cvDrop();return}
+  if(d.k!=='offer'||d.tv!==CV.tv||!RTC)return;if(CV.pc)cvDrop();
+  var pc;try{pc=new RTC({iceServers:[{urls:'stun:stun.l.google.com:19302'}]})}catch(e){diag('Board video: '+e.message);return}
+  CV.pc=pc;CV.pid=d.pid;CV.offerAt=Date.now();
+  pc.ontrack=function(e){if(CV.pc===pc)cvShow(e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]))};
+  if(!('ontrack' in pc))pc.onaddstream=function(e){if(CV.pc===pc)cvShow(e.stream)};
+  pc.oniceconnectionstatechange=function(){if(CV.pc!==pc)return;var s=pc.iceConnectionState;
+    if(s==='failed'||s==='closed')cvDrop();else if(s==='disconnected')setTimeout(function(){if(CV.pc===pc&&pc.iceConnectionState==='disconnected')cvDrop()},6000)};
+  pc.setRemoteDescription(cvDesc({type:'offer',sdp:d.sdp})).then(function(){return pc.createAnswer()}).then(function(a){return pc.setLocalDescription(a)})
+    .then(function(){return cvIce(pc)}).then(function(){if(CV.pc===pc)cvPub({k:'answer',pid:CV.pid,sdp:pc.localDescription.sdp})})
+    ['catch'](function(e){diag('Board video: '+(e&&e.message||e));if(CV.pc===pc)cvDrop()})}
+function cvShow(stream){var v=$('tvCamV');try{v.srcObject=stream}catch(e){v.src=URL.createObjectURL(stream)}v.muted=true;
+  v.onplaying=function(){if(!CV.pc)return;CV.ok=true;document.body.className=(document.body.className.replace(/\bcam\b/g,'')+' cam').replace(/^\s+/,'');fit()};
+  try{var pr=v.play();if(pr&&pr['catch'])pr['catch'](function(){})}catch(e){}}
+function cvDrop(){var pc=CV.pc;CV.pc=null;CV.ok=false;try{pc&&pc.close()}catch(e){}var v=$('tvCamV');v.onplaying=null;try{v.srcObject=null}catch(e){}try{v.removeAttribute('src');v.load()}catch(e){}
+  document.body.className=document.body.className.replace(/\s*\bcam\b/g,'');fit()}
 // ---------- caller voice on the TV ----------
 // TV browsers only allow sound after a button press on the page, so the first OK/click turns it on.
 var V={has:!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),ready:false,works:null,testing:false,why:'',nv:0,q:[],cur:null,wd:0,voice:null,want:false};
@@ -1037,9 +1083,9 @@ window.addEventListener('storage',function(e){if(e.key===P+'tv'||e.key===P+'tvca
 $('tvFull').onclick=function(){var el=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
 window.addEventListener('mousemove',function(){tv.className=tv.className.replace(/\s*mouse/,'')+' mouse';clearTimeout(S.mouseT);S.mouseT=setTimeout(function(){tv.className=tv.className.replace(/\s*mouse/,'')},2500)});
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
-$('tvUA').textContent='Version 2.15 \u00b7 '+navigator.userAgent;
+$('tvUA').textContent='Version 2.16 \u00b7 '+navigator.userAgent;
 // new version: the TV can't be tapped, so it reloads itself as soon as it's idle (between games)
-var VER='2.15',upd=null;
+var VER='2.16',upd=null;
 function vnum(v){var a=String(v||'').split('.'),o=[];for(var i=0;i<a.length;i++)o.push(parseInt(a[i],10)||0);return o}
 function vnewer(a,b){var x=vnum(a),y=vnum(b),n=Math.max(x.length,y.length);for(var i=0;i<n;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 function updGo(){if(upd&&/\bidle\b/.test(tv.className))location.replace(location.pathname+'?tv='+code+'&v='+encodeURIComponent(upd))}

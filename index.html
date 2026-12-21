@@ -720,6 +720,8 @@ html.sp-pool .dartsonly{display:none}
 .stepinfo small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--goldl);font-weight:700}
 #stepNext,#startGame{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:5}
 #tv .kpts i{width:30px;height:30px}
+.tvvrow small{display:block;margin-top:6px}.seg2.tvvseg button{font-family:inherit;font-size:15px;font-weight:700;text-transform:uppercase;padding:9px 2px;text-shadow:none}
+.tvvcv{position:fixed;left:-9999px;top:0;width:2px;height:2px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1875,7 +1877,7 @@ function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Dat
   let win='',sub='';if(!$('#modal').classList.contains('hidden')){const sm=$('#mbox .mhead small'),h=$('#mbox .mhead h3');
     if(sm&&h&&/winner|tie|game shot|match over/i.test(sm.textContent)){win=h.textContent.replace('🏆','').trim();sub=sm.textContent}}
   return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title,bcls:$('#board').className,board:$('#board').innerHTML,strip:$('#strip').innerHTML,win,sub,x:S.mode==='game'&&S.match?tvX01(S.match):null}}
-function tvPost(){tvTimer=0;if(TVM)return;const d=tvSnap();tvNetSend(d);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tv',JSON.stringify(d))}catch{}}
+function tvPost(){tvTimer=0;if(TVM)return;const d=tvSnap();d.cam=tvvReady()?TVV.view:0;tvNetSend(d);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tv',JSON.stringify(d))}catch{}}
 function tvSoon(){if(!TVM&&!tvTimer)tvTimer=setTimeout(tvPost,60)}
 function tvCallPost(text,o={},speak=false){if(!tvLive()||!text)return;const d={k:'call',id:Date.now()+Math.random(),t:Date.now(),text:String(text),dart:!!o.dart,rate:o.rate||0,pitch:o.pitch||0,speak:!!speak,vol:VOICE.vol};tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tvcall',JSON.stringify(d))}catch{}}
 if(!TVM){const mo=new MutationObserver(tvSoon);['#board','#strip','#playTitle','#mbox'].forEach(q=>mo.observe($(q),{childList:true,subtree:true,characterData:true,attributes:true}));
@@ -1920,7 +1922,7 @@ const TVNET={code:TVM?'':store.get('oche.tvcode',''),relays:[]};
 function tvVoiceOK(){const st=TVNET.tvStat;return!!(TVNET.code&&tvNetUp()&&st&&st.speech&&st.ready&&Date.now()-st.t<180000)}
 function tvVoiceText(){const st=TVNET.tvStat;if(!TVNET.code)return'';if(!st||Date.now()-st.t>180000)return'TV voice: waiting to hear from the TV (is the TV page open?)';if(!st.speech)return"TV voice: this TV's browser didn't make a sound"+(st.why?' ('+st.why+')':'')+', so the caller stays on this device';if(!st.ready)return'TV voice: press OK on the TV remote once to turn its sound on';return'TV voice: ready'}
 function tvNetUp(){return TVNET.relays.some(r=>r.ok)}
-function tvNetStart(){tvNetStop();if(TVM||!TVNET.code||!('WebSocket' in window))return tvNetState();TVNET.tvStat=null;TVNET.relays=RELAY_URLS.map(u=>{const rl=new Relay(u,(t,p)=>{if(t===TV_TOPIC+TVNET.code+'/s'){try{TVNET.tvStat=JSON.parse(p);tvNetState()}catch{}}},tvNetState);rl.sub(TV_TOPIC+TVNET.code+'/s');return rl});tvNetState();tvPost()}
+function tvNetStart(){tvNetStop();if(TVM||!TVNET.code||!('WebSocket' in window))return tvNetState();TVNET.tvStat=null;TVNET.relays=RELAY_URLS.map(u=>{const rl=new Relay(u,(t,p)=>{if(t===TV_TOPIC+TVNET.code+'/rt'){tvvMsg(p);return}if(t===TV_TOPIC+TVNET.code+'/s'){try{TVNET.tvStat=JSON.parse(p);tvNetState()}catch{}}},tvNetState);rl.sub(TV_TOPIC+TVNET.code+'/s');rl.sub(TV_TOPIC+TVNET.code+'/rt');return rl});tvNetState();tvPost()}
 function tvNetStop(){TVNET.relays.forEach(r=>r.close());TVNET.relays=[]}
 function tvNetSend(d,call){if(!TVNET.code)return;const t=TV_TOPIC+TVNET.code+(call?'/c':''),j=JSON.stringify(d);TVNET.relays.forEach(r=>r.pub(t,j,!call,!call))}
 function tvNetState(){const dot=$('#tvDot');if(dot){dot.className='tvdot'+(TVNET.code?(tvNetUp()?' on':' wait'):'')}
@@ -1928,8 +1930,61 @@ function tvNetState(){const dot=$('#tvDot');if(dot){dot.className='tvdot'+(TVNET
   const tvv=$('#tvVoice');if(tvv){tvv.textContent=tvVoiceText();tvv.className='tvvoice'+(tvVoiceOK()?' on':'')}
   const ws=$('#whereNote');if(ws)ws.textContent=VOICE.where==='here'?'':TVNET.code?tvVoiceText():'Link a TV first (TV scoreboard button). Until then the caller plays here.';
   const n=$('#tvNote');if(n)n.textContent=TVNET.code?`Linked to TV ${TVNET.code}${tvNetUp()?' · live':' · connecting…'} — tap to change or unlink.`:'Show the game big on a smart TV, laptop or tablet: tap to link it with a code.'}
+/* ================= BOARD VIDEO ON THE TV (2.28) ================= */
+// While the scoring camera is on, its picture goes to the TV beside the scores. The calibration already says where
+// every point of the board is in the picture, so the picture is redrawn face-on with 20 at 12 o'clock, however the
+// camera is mounted. It goes straight to the TV over WebRTC; the relays only carry the short hello/offer/answer.
+const TVV={view:store.get('oche.tvview','side'),pcs:new Map(),cv:null,gl:null,stream:null,timer:0,seen:new Set(),key:'',n:0,was:false};
+const TVV_PX=540,TVV_MM=215,TVV_GRID=24;// picture size in pixels; board millimetres from the bull to the picture's edge
+function tvvReady(){return!!(TVV.view!=='off'&&TVNET.code&&cam.on&&cam.Hinv&&vid.videoWidth&&window.RTCPeerConnection&&HTMLCanvasElement.prototype.captureStream)}
+function tvvSend(d){if(!TVNET.code)return;d.id=Math.random().toString(36).slice(2);d.t=Date.now();const j=JSON.stringify(d);TVNET.relays.forEach(r=>r.pub(TV_TOPIC+TVNET.code+'/rp',j,false,false))}
+function tvvMsg(p){let d;try{d=JSON.parse(p)}catch{return}if(!d||!d.id||!d.tv||TVV.seen.has(d.id))return;TVV.seen.add(d.id);if(TVV.seen.size>300)TVV.seen=new Set([d.id]);
+  if(d.k==='hi')tvvOffer(d.tv);
+  else if(d.k==='answer'){const c=TVV.pcs.get(d.tv);if(c&&c.pid===d.pid&&!c.answered){c.answered=true;c.pc.setRemoteDescription({type:'answer',sdp:d.sdp}).catch(()=>tvvClose(d.tv))}}
+  else if(d.k==='bye')tvvClose(d.tv)}
+function tvvIce(pc){return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();const to=setTimeout(res,2500);
+  pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(to);res()}})})}
+async function tvvOffer(tv){if(!tvvReady())return;const old=TVV.pcs.get(tv);if(old&&!old.dead&&Date.now()-old.t0<12000)return;tvvClose(tv);
+  if(TVV.pcs.size>=3)return;const st=tvvStream();if(!st)return;
+  let pc;try{pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]})}catch{return}
+  const c={pc,pid:Math.random().toString(36).slice(2,10),t0:Date.now(),answered:false,dead:false};TVV.pcs.set(tv,c);
+  st.getVideoTracks().forEach(tr=>pc.addTrack(tr,st));
+  const watch=()=>{const s=pc.connectionState||pc.iceConnectionState;if(s==='failed'||s==='closed'){c.dead=true;if(TVV.pcs.get(tv)===c)tvvClose(tv)}};
+  pc.onconnectionstatechange=watch;pc.oniceconnectionstatechange=watch;
+  try{await pc.setLocalDescription(await pc.createOffer());await tvvIce(pc);if(TVV.pcs.get(tv)!==c)return;
+    tvvSend({k:'offer',tv,pid:c.pid,sdp:pc.localDescription.sdp})}catch{tvvClose(tv)}}
+function tvvClose(tv){const c=TVV.pcs.get(tv);if(!c)return;TVV.pcs.delete(tv);try{c.pc.close()}catch{}if(!TVV.pcs.size){clearInterval(TVV.timer);TVV.timer=0}}
+function tvvStopAll(){if(TVV.pcs.size)tvvSend({k:'bye',tv:'*'});[...TVV.pcs.keys()].forEach(tvvClose)}
+// a WebGL canvas that redraws the camera picture straightened, and is streamed as the video track
+function tvvStream(){if(!TVV.stream){const cv=document.createElement('canvas');cv.width=cv.height=TVV_PX;cv.className='tvvcv';cv.setAttribute('aria-hidden','true');
+    const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:false,alpha:false});if(!gl)return null;
+    const sh=(type,src)=>{const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);return o},pg=gl.createProgram();
+    gl.attachShader(pg,sh(gl.VERTEX_SHADER,'attribute vec2 p;attribute vec2 q;varying vec2 v;void main(){v=q;gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D t;varying vec2 v;void main(){if(v.x<0.||v.x>1.||v.y<0.||v.y>1.)gl_FragColor=vec4(0.,0.,0.,1.);else gl_FragColor=texture2D(t,v);}'));
+    gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))return null;gl.useProgram(pg);
+    const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+    [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([a,b])=>gl.texParameteri(gl.TEXTURE_2D,a,b));
+    TVV.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,TVV.buf);
+    const ap=gl.getAttribLocation(pg,'p'),aq=gl.getAttribLocation(pg,'q');gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(aq);
+    gl.vertexAttribPointer(ap,2,gl.FLOAT,false,16,0);gl.vertexAttribPointer(aq,2,gl.FLOAT,false,16,8);
+    document.body.appendChild(cv);TVV.cv=cv;TVV.gl=gl;TVV.key='';
+    try{TVV.stream=cv.captureStream(15)}catch{return null}}
+  if(!TVV.timer){TVV.timer=setInterval(tvvDraw,66);tvvDraw()}
+  return TVV.stream}
+// mesh of the output square: each corner's board position (x right, y towards 20) mapped back into the camera picture
+function tvvMesh(){const N=TVV_GRID,pt=[],out=[];
+  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const gx=i/N,gy=j/N,[u,v]=toI(cam.Hinv,(2*gx-1)*TVV_MM,(1-2*gy)*TVV_MM);pt.push([2*gx-1,1-2*gy,u,v])}
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;[a,b,c,b,d,c].forEach(k=>out.push(...pt[k]))}
+  return new Float32Array(out)}
+function tvvDraw(){const gl=TVV.gl;if(!gl||!cam.on||!cam.Hinv||vid.readyState<2||!vid.videoWidth)return;
+  const key=cam.Hinv.join(',')+'|'+cam.k+'|'+vid.videoWidth+'x'+vid.videoHeight;
+  if(key!==TVV.key){TVV.key=key;const m=tvvMesh();TVV.n=m.length/4;gl.bindBuffer(gl.ARRAY_BUFFER,TVV.buf);gl.bufferData(gl.ARRAY_BUFFER,m,gl.STATIC_DRAW)}
+  try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,vid)}catch{return}
+  gl.viewport(0,0,TVV_PX,TVV_PX);gl.drawArrays(gl.TRIANGLES,0,TVV.n)}
+// tell the TV straight away when the board video becomes available or goes away
+setInterval(()=>{const r=tvvReady();if(r!==TVV.was){TVV.was=r;if(!r)tvvStopAll();tvSoon()}},1500);
 function tvLink(code){TVNET.code=code;store.set('oche.tvcode',code);tvNetStart()}
-function tvUnlink(){if(TVNET.code){const d={k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:false};tvNetSend(d)}const rs=TVNET.relays;TVNET.relays=[];setTimeout(()=>rs.forEach(r=>r.close()),1500);TVNET.code='';store.set('oche.tvcode','');tvNetState()}
+function tvUnlink(){tvvStopAll();if(TVNET.code){const d={k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:false};tvNetSend(d)}const rs=TVNET.relays;TVNET.relays=[];setTimeout(()=>rs.forEach(r=>r.close()),1500);TVNET.code='';store.set('oche.tvcode','');tvNetState()}
 const IS_IPHONE=/iPhone|iPod/.test(navigator.userAgent),IS_STANDALONE=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
 function tvUrl(code){return location.origin+location.pathname.replace(/[^\/]*$/,'')+'tv.html'+(code?'?tv='+code:'')}
 function tvPair(){const mb=$('#mbox');
@@ -1937,7 +1992,8 @@ function tvPair(){const mb=$('#mbox');
   <div class="mbody tvpair"><div class="tvstate" id="tvState"></div>
    <ol><li>On the TV's web browser, a laptop or a tablet, open:<span class="tvurl">${esc(tvUrl())}</span></li>
    <li>Type the code it shows:<div class="tvcode"><input id="tvCodeIn" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="000000" value="${esc(TVNET.code)}"><button class="tvgo" id="tvGo">Link</button></div></li></ol>
-   <small>Both need internet. Only names and scores are sent, through free public relays (HiveMQ, EMQX, Eclipse), under the code. The code is remembered, so next time the TV just needs that page open.</small>
+   <small>Both need internet. Names and scores are sent through free public relays (HiveMQ, EMQX, Eclipse), under the code. The code is remembered, so next time the TV just needs that page open.</small>
+   <div class="tvwhere tvvrow"><b>TV view while the scoring camera is on</b><div class="seg2 tvvseg" id="tvvSeg" role="radiogroup" aria-label="TV view">${[['side','Side by side'],['big','Big board'],['off','Scores only']].map(([v,l])=>`<button role="radio" data-v="${v}" aria-checked="${TVV.view===v}" class="${TVV.view===v?'on':''}">${l}</button>`).join('')}</div><small>Side by side: the board on the left, straightened with 20 at the top, and the scores on the right. Big board: the board fills the TV with the scores in the top right corner. The video goes straight from this device to the TV, not through the relays, and works best with both on the same Wi-Fi.</small></div>
    <div class="tvalt">${IS_IPHONE?'':`<b>Same device</b> (laptop on HDMI, or iPad with Stage Manager or Split View):<button id="tvHere">Open TV window here</button>`}
    <div class="tvwhere"><b>Caller voice plays on</b><div class="seg2 whereSeg"><button data-v="here">This device</button><button data-v="tv">TV</button><button data-v="both">Both</button></div><div class="tvvoice" id="tvVoice"></div></div>
    <b>AirPlay or a cable</b> just mirrors this screen: turn the ${IS_IPHONE?'iPhone':'device'} sideways for a big scoreboard with the keypad beside it.</div></div>
@@ -1945,7 +2001,7 @@ function tvPair(){const mb=$('#mbox');
   $('#modal').classList.remove('hidden');tvNetState();renderWhere();
   const inp=$('#tvCodeIn');inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,6)};
   const go=()=>{const c=inp.value.replace(/\D/g,'');if(c.length!==6){toast('Enter the 6-digit code from the TV','bust');inp.focus();return}tvLink(c);toast('Linked to TV '+c);tvPair()};
-  $('#tvGo').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+  $$('#tvvSeg button').forEach(b=>b.onclick=()=>{TVV.view=b.dataset.v;store.set('oche.tvview',TVV.view);$$('#tvvSeg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});if(TVV.view==='off')tvvStopAll();tvSoon()});$('#tvGo').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
   if($('#tvOff'))$('#tvOff').onclick=()=>{if(TVNET.code){tvUnlink();toast('TV unlinked')}hideModal()};$('#tvDone').onclick=hideModal;
   const here=$('#tvHere');if(here)here.onclick=()=>{if(!TVNET.code)tvLink(String(Math.floor(100000+Math.random()*900000)));
     const w=window.open(tvUrl(TVNET.code),'jimsbartv','popup,width=1280,height=720');if(!w)toast('Allow pop-ups to open the TV window','bust');setTimeout(tvPost,600);hideModal()}}
@@ -2004,7 +2060,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='2.15',APP_DATE='12 Dec 2026';
+const APP_VERSION='2.16',APP_DATE='21 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3054,7 +3110,7 @@ async function camStart(){
   await new Promise(r=>{if(vid.videoWidth)r();else vid.onloadedmetadata=()=>r()});
   cam.on=true;setH(cam.H,false);cam.calRef=undefined;setTimeout(lockExposure,2500);
   clearInterval(cam.timer);cam.timer=setInterval(tick,250);cancelAnimationFrame(cam.raf);cam.raf=requestAnimationFrame(draw);return true}
-function camStop(){hideMoved();if(REC.on)recStop();clearInterval(cam.timer);cancelAnimationFrame(cam.raf);if(cam.stream)cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null;cam.on=false;cam.awaitRemoval=false;cam.view='none';cam.stage=null;cam.teach=null;vid.srcObject=null;$('#camFull').classList.add('hidden');hideCC();updateCamUI()}
+function camStop(){tvvStopAll();hideMoved();if(REC.on)recStop();clearInterval(cam.timer);cancelAnimationFrame(cam.raf);if(cam.stream)cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null;cam.on=false;cam.awaitRemoval=false;cam.view='none';cam.stage=null;cam.teach=null;vid.srcObject=null;$('#camFull').classList.add('hidden');hideCC();updateCamUI()}
 function afterCamReady(){cam.calib=cam.pts?cam.pts.map(p=>({...p})):[];cam.stage=cam.calib.length>=4?'adjust':'points';renderCF()}
 $('#camBtn').onclick=async()=>{if(cam.on){openFull('live');return}cam.calib=[];openFull('points');if(await camStart())afterCamReady()};
 // built-in iPad/iPhone/laptop cameras; anything else (e.g. "WEB CAM") is treated as a USB camera
