@@ -509,6 +509,16 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 .cammoved button{padding:10px 12px;border-radius:10px;border:2px solid var(--goldd);background:var(--black);color:var(--gold);font-weight:700;font-size:16px}.cammoved button.go{background:var(--gold);color:var(--ink)}
 .toast{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%) scale(.95);background:var(--black);color:var(--cream);font-family:var(--fd);font-size:24px;padding:8px 18px 10px;border-radius:12px;z-index:60;opacity:0;transition:.2s;pointer-events:none;max-width:92vw;text-align:center;text-transform:uppercase;border:2px solid var(--gold)}
 .toast.show{opacity:1;transform:translateX(-50%) scale(1)}
+/* 2.24: celebrations over the score boxes. Never over the keypad, and taps go straight through. */
+.cele{position:fixed;z-index:59;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cele .cl{display:flex;align-items:center;gap:.35em;max-width:94%;background:var(--red);border:3px solid var(--gold);border-radius:14px;padding:.12em .6em .16em;box-shadow:0 6px 24px rgba(0,0,0,.55);animation:celein 1.3s both}
+.cele b{font-family:var(--fd);font-weight:400;font-size:clamp(26px,calc(var(--h)*.26),64px);line-height:1.05;color:var(--cream);text-transform:uppercase;white-space:nowrap}
+.cele.low{align-items:flex-end}.cele.low b{font-size:26px}.cele.big{background:rgba(0,0,0,.72);animation:celebg 2.2s both}.cele.big .cl{flex-direction:column;gap:0;background:none;border:none;box-shadow:none;padding:0;animation:celezoom .5s cubic-bezier(.2,1.6,.4,1) both}
+.cele.big b{font-size:clamp(54px,calc(var(--h)*.52),190px);line-height:1;text-shadow:0 0 .25em rgba(var(--gold-rgb),.75)}
+.cele.big span{font-weight:700;font-size:clamp(17px,calc(var(--h)*.12),40px);line-height:1.15;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;white-space:nowrap}
+@keyframes celein{0%{opacity:0;transform:scale(.5)}14%{opacity:1;transform:scale(1.08)}22%,82%{opacity:1;transform:none}100%{opacity:0;transform:scale(.96)}}
+@keyframes celebg{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}@keyframes celezoom{from{opacity:0;transform:scale(.2)}}
+@media (prefers-reduced-motion:reduce){.cele,.cele.big,.cele .cl,.cele.big .cl{animation:none}}
 .toast.bust{background:var(--red)}.toast.ton{background:var(--gold);color:var(--ink);border-color:#000}
 .modal{position:fixed;inset:0;background:#000b;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
 .mbox{background:var(--cream);border-radius:16px;overflow:hidden;max-width:440px;width:100%;text-align:center;border:3px solid var(--black);box-shadow:0 0 0 3px var(--gold)}
@@ -532,7 +542,7 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 .hmcell b{font-size:17px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
 .hmcell small{font-size:12px;opacity:.8;text-align:center}
 .hmcv{width:100%;aspect-ratio:1;display:block}
-/* 2.22: break of throw */.mhead .brk{display:inline-block;margin-top:8px;padding:4px 12px 5px;border-radius:8px;background:var(--gold);color:var(--ink);font-size:16px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.mbox .hmgrid.lgsum .hmcell.win b{color:var(--red)}
+/* 2.22: break of throw */.mhead .brk,.mhead .tdf{display:inline-block;margin-top:8px;padding:4px 12px 5px;border-radius:8px;background:var(--gold);color:var(--ink);font-size:16px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.mbox .hmgrid.lgsum .hmcell.win b{color:var(--red)}
 /* 2.33: the leg's heat maps in the game shot box */.hmgrid.lgsum{grid-template-columns:repeat(var(--c,2),minmax(0,1fr));margin:12px 0 2px;text-align:center}.hmgrid.lgsum .hmcv{max-width:min(190px,28vh);margin:0 auto}.hmgrid.lgsum .hmcell.win b{color:var(--gold)}
 .mt td,.mt th{padding:6px 4px;border-bottom:1px solid #d6c7a6}
 .mt th{color:var(--red);font-size:13px;text-transform:uppercase}
@@ -1112,7 +1122,7 @@ html.sp-pool .dartsonly{display:none}
 <div id="modal" class="modal hidden"><div class="mbox" id="mbox"></div></div>
 <div id="banner" class="banner hidden"><span id="bannerTxt">Pull your darts</span><button id="bannerBtn">Done</button></div>
 <div id="ccall" class="ccall hidden"><canvas id="ccZoom" width="120" height="120"></canvas><div class="cc-r"><div class="cc-t">Close call — which was it?</div><div class="cc-b"><button id="ccA"></button><button id="ccB"></button></div></div></div>
-<div id="toast" class="toast"></div>
+<div id="cele" class="cele hidden" aria-hidden="true"></div><div id="toast" class="toast"></div>
 <div id="heard" class="heard hide"></div>
 <div id="vcard" class="vcard hidden" role="status" aria-live="polite"><div class="vc-q" id="vcQ"></div><div class="vc-a" id="vcA"></div><div class="vc-h" id="vcHint"></div><div class="vc-b"><button id="vcNo" aria-label="Cancel">✕</button><button id="vcYes" aria-label="Do it now">✓</button></div><div class="vc-bar"><i id="vcBar"></i></div></div>
 <button class="updbar" id="updbar" type="button" hidden></button>
@@ -1389,14 +1399,14 @@ document.addEventListener('pointerdown',unlockVoice,{capture:true});
 function dartWords(d){if(d.m===0)return'miss';if(d.n===25)return d.m===2?'bullseye':'twenty-five';if(d.m===2&&d.n===20)return'double top';return(d.m===3?'treble ':d.m===2?'double ':'')+words(d.n)}
 const hasSet=(darts,keys)=>{const k=darts.map(dkey).sort().join();return k===[...keys].sort().join()};
 const isShanghai=darts=>{if(darts.length!==3)return false;const n=darts[0].n;return n>0&&n<25&&darts.every(d=>d.n===n)&&new Set(darts.map(d=>d.m)).size===3};
-function visitCall(darts,total){// specials for a normal (non-checkout) visit
+function visitCall(darts,total,who){// specials for a normal (non-checkout) visit
   if(total===180)return[['One hundred',{rate:.85,pitch:1.05}],['and eighty!',{rate:.7,pitch:1.15}]];
   const out=[];
   if(isShanghai(darts))out.push(['Shanghai!']);
   else if(hasSet(darts,['T20','T5','T1']))out.push(['Champagne breakfast!']);
   else if(hasSet(darts,['S20','S5','S1']))out.push(['Bed and breakfast.']);
   if(total===57){out.push(['Heinz fifty-seven!']);return out}
-  out.push([total===0?'No score.':words(total)+(total>=100?'!':'.'),{rate:total>=100?.92:1.02}]);return out}
+  out.push([total===0?'No score.':words(total)+(total>=100?'! '+(total===100?'A ton':'Ton plus')+(who?', '+who:'')+'!':'.'),{rate:total>=100?.92:1.02}]);return out}
 function checkoutCall(darts,total){const last=darts[darts.length-1],bull=darts.some(d=>d.n===25&&d.m===2);
   if(total===170)return'The Big Fish!';
   if(total===130&&hasSet(darts,['T20','S20','DB']))return'The Little Fish!';
@@ -1406,7 +1416,26 @@ function checkoutCall(darts,total){const last=darts[darts.length-1],bull=darts.s
   if(last.n===20&&last.m===2)return'Double tops!';
   if(total===57)return'Heinz fifty-seven!';
   if(total>=100)return words(total)+' checkout!';return''}
-function callDart(d){if(VOICE.each&&!S.padding)say(dartWords(d),{dart:1})}
+/* 2.24: celebrations. A treble 20 or a bull (25 or 50) gets a quick flourish as it lands; a visit of 100 or more gets a big
+   one. Only the biggest moment shows: a dart that busts, wins the leg or completes the ton has no flourish of its own.
+   Returns the caller's line for the dart, said in place of the plain call. Darts filled in for a spoken total don't count,
+   because which beds were really hit isn't known. */
+const hurrahKind=d=>d.n===20&&d.m===3?'t20':d.n===25?(d.m===2?'bull':'b25'):'';
+const HURRAH={t20:['Treble twenty','Treble twenty!','Another treble twenty!'],bull:['Bullseye','Bullseye!','Another bullseye!'],b25:['Bull 25','Twenty-five, in the bull!','Another twenty-five!']};
+const tonName=s=>s===180?'Maximum':s===100?'Ton':'Ton plus';
+function hurrah(name,darts,o={}){try{const s=darts.reduce((a,x)=>a+x.v,0),k=hurrahKind(darts[darts.length-1]);
+  if(o.done&&s>=100&&o.ton!==false){hurrahShow(s,tonName(s)+(name?' · '+name:''));
+    if(s===180){tvEvent({type:'180',name});tvvReplay(darts,'180!')}else tvEvent({type:'ton',name,value:s,title:tonName(s),darts:S.spokenTotal?[]:darts.map(x=>x.label)});return''}
+  if(!k||S.padding||S.spokenTotal)return'';
+  const again=darts.filter(x=>hurrahKind(x)===k).length>1;hurrahShow(HURRAH[k][0]);tvEvent({type:'dart',kind:k,name});return HURRAH[k][again?2:1]}catch{return''}}
+let celeT;function hurrahShow(big,sub){hurrahDraw(big,sub);requestAnimationFrame(()=>{if($('#cele').innerHTML)hurrahDraw(big,sub)});// again once the scores are redrawn, in case they moved
+  clearTimeout(celeT);celeT=setTimeout(hurrahHide,sub?2200:1300)}
+function hurrahDraw(big,sub){const el=$('#cele'),full=cam.on&&cam.view==='full',r=$('#board').getBoundingClientRect(),h=full?innerHeight*.4:Math.max(r.height,90);
+  el.className='cele'+(sub?' big':h<260?' low':'');el.style.cssText=full?`left:0;right:0;top:${innerHeight*.3}px;height:${h}px;--h:${h}px`:`left:${r.left}px;width:${r.width}px;top:${r.top}px;height:${h}px;--h:${h}px`;
+  el.innerHTML=`<div class="cl"><b>${esc(String(big))}</b>${sub?`<span>${esc(sub)}</span>`:''}</div>`;const b=el.querySelector('b'),max=(full?innerWidth:r.width)*.92;
+  el.querySelectorAll('b,span').forEach(x=>{let f=parseFloat(getComputedStyle(x).fontSize);while(x.offsetWidth>max&&f>12){f-=2;x.style.fontSize=f+'px'}})}
+function hurrahHide(){clearTimeout(celeT);const el=$('#cele');el.className='cele hidden';el.innerHTML=''}
+function callDart(d,line){if(line){say(line,{dart:1,rate:1,pitch:1.12});return}if(VOICE.each&&!S.padding)say(dartWords(d),{dart:1})}
 // sets: legs count within the current set; a set goes to whoever reaches legsToWin, the match to setsToWin sets
 const SETS=m=>(m.setsToWin||1)>1;
 function legOutcome(m,p){const setWon=m.players[p].legs+1>=m.legsToWin;return{setWon:SETS(m)&&setWon,matchWon:setWon&&(!SETS(m)||(m.players[p].sets||0)+1>=m.setsToWin)}}
@@ -1419,8 +1448,8 @@ function breaker(m){if(m.players.length!==2)return -1;let leg=m.leg;if(!leg.turn
   const w=deriveLeg(m,leg).winner;return w!=null&&w!==leg.starter?w:-1}
 function callGameVisit(t){const m=S.match,st=deriveLeg(m);if(!t||!t.done)return;
   if(t.checkout){const p=t.p,o=legOutcome(m,p),sp=checkoutCall(t.darts,turnSum(t));if(sp)say(sp,{rate:.92,pitch:1.05});
-    say(`Game shot, and the ${wonWhat(m,o)}, ${m.players[p].name}!`,{rate:.95});if(breaker(m)===p)say('Break of throw!',{rate:.95});return}
-  if(t.bust)say('Bust!');else for(const[x,o]of visitCall(t.darts,turnSum(t)))say(x,o);
+    say(`Game shot, and the ${wonWhat(m,o)}, ${m.players[p].name}!`,{rate:.95});if(breaker(m)===p)say('Break of throw!',{rate:.95});if(t.darts.length===3)say('A three-dart finish!',{rate:.95,pitch:1.05});return}
+  if(t.bust)say('Bust!');else for(const[x,o]of visitCall(t.darts,turnSum(t),m.players[t.p].name))say(x,o);
   const nr=st.rem[st.cur];if(nr<=170&&checkout(nr,3,m.doubleOut))say(`${m.players[st.cur].name}, you require ${words(nr)}.`,{rate:.98})}
 function callPracVisit(darts){const total=darts.reduce((a,d)=>a+d.v,0);for(const[x,o]of visitCall(darts,total))say(x,o)}
 function renderWhere(){$$('.whereSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.v===VOICE.where);b.onclick=()=>{VOICE.where=b.dataset.v;store.set('oche.voiceWhere',VOICE.where);renderWhere();tvNetState();if(VOICE.where!=='here'&&VOICE.on){const was=VOICE.on;say('Game on!')}}});tvNetState()}
@@ -1490,11 +1519,11 @@ function legRecord(m,leg,p,winner){let rem=PST(m,p),nd=0,scored=0,f9s=0,f9d=0,ti
   return{id:m.id+'-'+m.legs.length+'-'+p,match:m.id,player:SN(m.players[p].name),start:PST(m,p),hcap:HCAP(m)||undefined,dbl:m.doubleOut,date:Date.now(),multi:m.players.length>1,won:p===winner,darts,nd,scored,f9s,f9d,b,dAtt,dHit,co}}
 function afterChange(t){const m=S.match,st=deriveLeg(m);persistGame();
   if(st.winner!=null){m.pending={p:st.winner};renderPlay();legModal();return}
-  if(t&&t.bust)toast('Bust','bust');else if(t&&t.done){const s=turnSum(t);if(s===180)toast('One hundred and eighty!','ton');else if(s>=100)toast(s,'ton')}
+  if(t&&t.bust)toast('Bust','bust');
   if(t&&t.done&&cam.on&&cam.auto&&!cam.awaitRemoval&&!cam.showLast){cam.awaitRemoval=true;cam.removalTurn=t}
   renderPlay()}
 function gameAdd(d){const m=S.match;if(m.bull){bullAdd(d);return}if(m.pending||m.over)return;let st=deriveLeg(m);let t=st.open;
-  if(!t){t={p:st.cur,darts:[]};m.leg.turns.push(t)}t.darts.push(d);deriveLeg(m);if(t.done){m.pending=null;const s2=deriveLeg(m);if(s2.winner!=null)m.pending={p:s2.winner};tvVisitEvent(m,t);m.pending=null}callDart(d);if(t.done)callGameVisit(t);afterChange(t)}
+  if(!t){t={p:st.cur,darts:[]};m.leg.turns.push(t)}t.darts.push(d);deriveLeg(m);if(t.done){m.pending=null;const s2=deriveLeg(m);if(s2.winner!=null)m.pending={p:s2.winner};tvVisitEvent(m,t);m.pending=null}callDart(d,t.bust||t.checkout?'':hurrah(m.players[t.p].name,t.darts,t));if(t.done)callGameVisit(t);afterChange(t)}
 function gameUndo(){const m=S.match;if(m.bull){bullUndo();return}if(m.over)return;m.pending=null;hideModal();S.edit=null;const tr=m.leg.turns,last=tr[tr.length-1];if(!last){if(m.bullDone&&!m.legs.length){m.bull=m.bullDone.bull;delete m.bullDone;m.first=0;m.leg.starter=0;bullUndo()}return}
   last.darts.pop();if(!last.darts.length)tr.pop();cam.awaitRemoval=false;persistGame();renderPlay()}
 function gameNext(){const m=S.match;if(m.bull){bullAdd(mkDart(0,0));return}if(m.pending||m.over)return;S.edit=null;const st=deriveLeg(m);const have=st.open?st.open.darts.length:0;
@@ -1526,8 +1555,8 @@ function nextLeg(){const m=S.match;const p=m.pending.p;
 /* practice */
 function pracSave(){const p=S.practice;const s={id:p.id,player:SN(p.player),mode:'practice',target:p.target,date:p.date,darts:p.darts.map(rec)};
   const i=DATA.prac.findIndex(x=>x.id===p.id);if(i>=0)DATA.prac[i]=s;else DATA.prac.push(s);saveData()}
-function pracAdd(d){const p=S.practice;p.darts.push(d);pracSave();callDart(d);
-  if(p.darts.length%3===0){const s=p.darts.slice(-3).reduce((a,x)=>a+x.v,0);callPracVisit(p.darts.slice(-3));if(s===180)toast('One hundred and eighty!','ton');if(cam.on&&cam.auto)cam.awaitRemoval=true}
+function pracAdd(d){const p=S.practice;p.darts.push(d);pracSave();const v=p.darts.slice(-((p.darts.length-1)%3+1));callDart(d,hurrah('',v,{done:v.length===3}));
+  if(p.darts.length%3===0){const s=p.darts.slice(-3).reduce((a,x)=>a+x.v,0);callPracVisit(p.darts.slice(-3));if(cam.on&&cam.auto)cam.awaitRemoval=true}
   renderPlay()}
 function pracUndo(){S.edit=null;S.practice.darts.pop();cam.awaitRemoval=false;pracSave();renderPlay()}
 function pracNext(){S.edit=null;const k=S.practice.darts.length%3;if(k===0)return;S.padding=true;try{for(let i=k;i<3;i++)pracAdd(mkDart(0,0))}finally{S.padding=false}}
@@ -1544,7 +1573,7 @@ function stripVisit(){
   if(k)return{darts:d.slice(-k),base:d.length-k,past:false};
   if(d.length&&lastShown())return{darts:d.slice(-3),base:d.length-3,past:true};
   return{darts:[],base:d.length,past:false}}
-function replaceDart(i,d,how){const wasPast=stripVisit().past;{const o=stripVisit().darts[i];if(o&&o.det&&how==='tap'&&!d.a&&Math.hypot(d.x-o.x,d.y-o.y)>2)learnFrom(o,d,'tap');else if(o&&o.det&&!(o.n===d.n&&o.m===d.m))learnFrom(o,d,'fix');rlog('fix',{i,how:how||'key',from:o&&o.label,fx:o&&o.x,fy:o&&o.y,to:d.label,x:d.a?null:d.x,y:d.a?null:d.y})}if(S.mode==='killer'){killerReplace(i,d);chgToast(d,wasPast);return}if(S.mode==='party'){partyReplace(i,d);chgToast(d,wasPast);return}const v=stripVisit();if(i>=v.darts.length)return;
+function replaceDart(i,d,how){hurrahHide();const wasPast=stripVisit().past;{const o=stripVisit().darts[i];if(o&&o.det&&how==='tap'&&!d.a&&Math.hypot(d.x-o.x,d.y-o.y)>2)learnFrom(o,d,'tap');else if(o&&o.det&&!(o.n===d.n&&o.m===d.m))learnFrom(o,d,'fix');rlog('fix',{i,how:how||'key',from:o&&o.label,fx:o&&o.x,fy:o&&o.y,to:d.label,x:d.a?null:d.x,y:d.a?null:d.y})}if(S.mode==='killer'){killerReplace(i,d);chgToast(d,wasPast);return}if(S.mode==='party'){partyReplace(i,d);chgToast(d,wasPast);return}const v=stripVisit();if(i>=v.darts.length)return;
   if(S.mode==='game'){const m=S.match;if(m.pending||m.over)return;const t=v.turn;t.darts[i]=d;
     // trim darts thrown after a bust or checkout
     let s=t.before;for(let j=0;j<t.darts.length;j++){s-=t.darts[j].v;if(s<0||(m.doubleOut&&s===1)||s===0){t.darts.length=j+1;break}}
@@ -1695,7 +1724,7 @@ function pDerive(pm){const n=pm.players.length,o=pm.o,T=pm.type,R={n,cur:0,open:
   else if(ROUNDED.includes(T)&&R.round>R.rounds&&!R.open){const top=Math.max(...score);R.winners=score.map((s,i)=>s===top?i:-1).filter(i=>i>=0)}
   return R}
 function partyAdd(d){const pm=S.party;if(pm.over)return;let s=pDerive(pm);let t=s.open;if(!t){t={p:s.cur,darts:[]};pm.turns.push(t)}t.darts.push(d);
-  s=pDerive(pm);callDart(d);const fx=t.fx[t.darts.length-1],nm=pm.players[t.p];
+  s=pDerive(pm);const cu=pm.type==='countup';callDart(d,!s.winners&&(cu||pm.type==='cricket')?hurrah(pm.players[t.p],t.darts,{done:t.done,ton:cu}):'');const fx=t.fx[t.darts.length-1],nm=pm.players[t.p];
   if(fx==='SHANGHAI'){say('Shanghai!',{rate:.9});toast('SHANGHAI!','ton')}
   else if(fx==='CLOSED'&&!S.padding){say(`${d.n===25?'Bull':words(d.n)} closed.`);toast(`${d.n===25?'Bull':d.n} closed`)}
   if(s.winners){partyEnd(s);return}
@@ -1772,9 +1801,9 @@ function input(d,src){hideCC();
   rlog('input',{src:src||'key',label:d.label,x:d.a?null:d.x,y:d.a?null:d.y});
   if(src!=='cam'&&cam.on){cam.awaitRemoval=false;if(cam.prev)cam.ref=cam.prev}
   addDart(d);try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
-function addDart(d){cam.showLast=false;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
+function addDart(d){hurrahHide();cam.showLast=false;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
 const nextFor=()=>S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext();
-const undo=()=>{hideCC();rlog('undo');try{const v=stripVisit(),ld=v.darts[v.darts.length-1];if(!v.past&&ld&&ld.det&&cam.before&&cam.before.length){cam.before.pop();if(cam.foot)cam.foot.pop();if(!cam.before.length)cam.visitEmpty=null}}catch{}S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
+const undo=()=>{hideCC();hurrahHide();rlog('undo');try{const v=stripVisit(),ld=v.darts[v.darts.length-1];if(!v.past&&ld&&ld.det&&cam.before&&cam.before.length){cam.before.pop();if(cam.foot)cam.foot.pop();if(!cam.before.length)cam.visitEmpty=null}}catch{}S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
 $('#undoBtn').onclick=undo;
 $('#nextBtn').onclick=nextTap;
 /* 2.33: once a visit is in (three darts, a bust, a checkout, or the darts pulled) the strip shows it as done and says
@@ -1891,7 +1920,7 @@ function micTotalPlan(total){const m=S.match;if(S.mode!=='game'||!m||m.bull)retu
   if(!co)return{err:`${total} isn't possible with three darts`};
   return{darts:co.route.map(t=>mkDart(t.n,t.m))}}
 function micTotal(total){const p=micTotalPlan(total);if(p.err){heard(p.err,1);return false}const m=S.match;
-  for(const d of p.darts)input(d,'voice');if(p.darts.length<3&&!m.pending&&deriveLeg(m).open)nextFor();return true}
+  S.spokenTotal=true;try{for(const d of p.darts)input(d,'voice');if(p.darts.length<3&&!m.pending&&deriveLeg(m).open)nextFor()}finally{S.spokenTotal=false}return true}
 // the check card: what was heard, what it will do, a countdown (or wait for "yes"), and ✕ to drop it
 function micOffer(p,said){micClear();MIC.pend=p;$('#vcQ').textContent=`Heard “${said}”`;$('#vcA').textContent=p.say;
   $('#vcHint').textContent=MIC.ask?'Say “yes” or tap ✓':'Say “no” or tap ✕ to stop it';$('#heard').classList.add('hide');
@@ -2047,11 +2076,9 @@ function gameShotDbl(d){return d.n===25?'the bull':(d.m===2?'double ':d.m===3?'t
 function gameshotLine(darts,total){const c=checkoutCall(darts,total);if(c&&!/ checkout!$/.test(c))return c.replace(/!$/,'');const last=darts[darts.length-1];
   return darts.length===1?'One dart, '+gameShotDbl(last):'Out on '+gameShotDbl(last)}
 function tvVisitEvent(m,t){try{if(!t||!t.done)return;const s=turnSum(t),name=m.players[t.p].name;
-  if(t.checkout){const o=legOutcome(m,t.p);tvvReplay(t.darts.slice(-1),'Checkout '+s);tvEvent({type:'gameshot',level:o.matchWon?'match':o.setWon?'set':'leg',name,value:s,darts:t.darts.map(d=>d.label),line:gameshotLine(t.darts,s),heat:o.matchWon?tvHeat(m):null,brk:breaker(m)===t.p,legNo:m.legs.length+1,leg:o.matchWon?null:legCard(m,t.p).map(x=>({name:x.name,win:x.win,nd:x.nd,avg:x.avg,note:x.note,pts:x.pts})),
+  if(t.checkout){const o=legOutcome(m,t.p);tvvReplay(t.darts.slice(-1),'Checkout '+s);tvEvent({type:'gameshot',level:o.matchWon?'match':o.setWon?'set':'leg',name,value:s,three:t.darts.length===3,darts:t.darts.map(d=>d.label),line:gameshotLine(t.darts,s),heat:o.matchWon?tvHeat(m):null,brk:breaker(m)===t.p,legNo:m.legs.length+1,leg:o.matchWon?null:legCard(m,t.p).map(x=>({name:x.name,win:x.win,nd:x.nd,avg:x.avg,note:x.note,pts:x.pts})),
       stats:tvMatchStats(m),title:o.matchWon?'Match statistics':o.setWon?`After set ${m.setNo||1}`:`After leg ${m.legs.length+1}`,sets:SETS(m)})}
-  else if(t.bust){const st=deriveLeg(m);tvEvent({type:'bust',name,rem:st.rem[t.p],darts:t.darts.map(d=>d.label),line:bustLine(t,st.rem[t.p],m)})}
-  else if(s===180){tvEvent({type:'180',name});tvvReplay(t.darts,'180!')}
-  else if(s>=100)tvEvent({type:'ton',name,value:s})}catch{}}
+  else if(t.bust){const st=deriveLeg(m);tvEvent({type:'bust',name,rem:st.rem[t.p],darts:t.darts.map(d=>d.label),line:bustLine(t,st.rem[t.p],m)})}}catch{}}
 function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:false};
   if(!$('#pgame').classList.contains('hidden')&&S.pm)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:pTitle(S.pm,poolDerive(S.pm)).replace(/\s*<small>.*<\/small>/,''),pool:poolTV(S.pm)};
   if(!$('#ko').classList.contains('hidden')&&KO)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:LG(KO)?'League':'Knockout',ko:{html:koHTML(KO,true),champ:KO.champ||'',league:LG(KO)}};
@@ -2275,7 +2302,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='2.23',APP_DATE='21 Dec 2026';
+const APP_VERSION='2.24',APP_DATE='21 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -2293,7 +2320,7 @@ addEventListener('online',checkUpdate);
 /* modals */
 function hideModal(){$('#modal').classList.add('hidden')}
 function legModal(){const m=S.match,p=m.pending.p,st=deriveLeg(m),t=st.last;const o=legOutcome(m,p),win=o.matchWon,L=legCard(m,p);
-  $('#mbox').innerHTML=`<div class="mhead"><small>${win?'Game shot and the match':o.setWon?'Game shot and the set':'Game shot and the leg'}</small><h3 class="ol">${esc(m.players[p].name)}</h3>${breaker(m)===p?'<div class="brk">Break of throw</div>':''}</div>
+  $('#mbox').innerHTML=`<div class="mhead"><small>${win?'Game shot and the match':o.setWon?'Game shot and the set':'Game shot and the leg'}</small><h3 class="ol">${esc(m.players[p].name)}</h3>${breaker(m)===p?'<div class="brk">Break of throw</div>':''}${t.darts.length===3?' <div class="tdf">Three-dart finish</div>':''}</div>
    <div class="mbody">CHECKOUT<div class="co">${turnSum(t)}</div>${t.darts.map(d=>d.label).join(' · ')}
    <div class="hmgrid lgsum" style="--c:${Math.min(L.length,4)}">${L.map((x,i)=>`<div class="hmcell${x.win?' win':''}"><b>${esc(x.name)}</b><canvas class="hmcv" id="lgcv${i}" aria-label="This leg's heat map for ${esc(x.name)}"></canvas><small>${x.nd} darts · avg ${x.avg.toFixed(1)}</small></div>`).join('')}</div></div>
    <div class="mbtns"><button id="mUndo">Undo dart</button><button id="mNext">${win?'Finish':o.setWon?'Next set':'Next leg'}</button></div>`;
