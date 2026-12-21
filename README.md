@@ -150,6 +150,8 @@ One camera watches the board, spots each new dart and scores it.
 - **Moving things:** redo calibration and teach mode if the camera or board moves.
 
 **How detection got better (this version)**
+- **Fix a dart on the picture** (2.20): if the camera read a dart wrong, drag its dot on the camera picture to where the dart really is (or tap the dot, then tap the right spot). The app rescores it and learns from the exact spot. Two darts that land touching are counted as two.
+- **TV replay and double zoom** (2.20): after a 180, a checkout or a dart right on a wire, the board video on the TV plays the last couple of seconds again, slowed down and zoomed in, then marks the darts. When a player is left on a single double (40, 32, 16 or the bull), the TV board video eases in on that double.
 - **Close and overhead cameras:** lens bend correction from the 9-point calibration, and tip finding that knows where the camera sits, so darts pointing away from or towards the lens are traced to the right end.
 - **Fewer missed darts:** an adaptive noise floor and brightness correction cope with webcam flicker and auto-exposure, and the tip trace bridges gaps where the barrel crosses black segments.
 - **Two darts at once:** if two darts land before the camera settles, both are scored.

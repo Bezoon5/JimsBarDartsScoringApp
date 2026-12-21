@@ -789,6 +789,7 @@ html,body{margin:0;height:100%;background:var(--black);overflow:hidden}
 body.cam #tvCam{display:block}body.cam #tv.idle~#tvCam,body.cam #tv.idle #tvCam{display:none}
 body.cam #tvStage.bc .bc-board{display:none!important}body.cam #tvStage.bc{width:760px}
 #tvCam.big{border:0;border-radius:0;top:0;margin-top:0!important;height:100%!important}
+#tvZoom{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-transform-origin:0 0;transform-origin:0 0;-webkit-transition:-webkit-transform 1.4s ease-in-out;transition:transform 1.4s ease-in-out}
 #tvCam video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
 /* 2.29: each dart of the visit marked on the board video; its bed flashes as it lands */
 #tvMarks{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
@@ -802,7 +803,7 @@ body.cam #tvStage.bc .bc-board{display:none!important}body.cam #tvStage.bc{width
 </head>
 <body>
 <section id="tv">
-  <div id="tvCam"><video id="tvCamV" autoplay muted playsinline></video><svg id="tvMarks" viewBox="-215 -215 430 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><b>LIVE</b></div>
+  <div id="tvCam"><div id="tvZoom"><video id="tvCamV" autoplay muted playsinline></video><svg id="tvMarks" viewBox="-215 -215 430 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div><b>LIVE</b></div>
   <div id="tvStage">
     <div class="tvhead"><div class="tvbrand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#B3995D" stroke="#000" stroke-width="2"/><circle cx="20" cy="20" r="13.5" fill="#AA0000" stroke="#000" stroke-width="1.5"/><circle cx="20" cy="20" r="8" fill="#fff8ec"/><circle cx="20" cy="20" r="3.5" fill="#121212"/></svg><span class="ol">@JimsPerfectBar</span></div><div class="tvtitle ol" id="tvTitle"></div></div>
     <div id="tvBoard" class="board"></div>
@@ -932,8 +933,8 @@ S.boot=Date.now();
 function got(d){if(!d||!d.id||S.seen[d.id])return;S.seen[d.id]=1;if(++S.nseen>300){S.seen={};S.nseen=0}
   if(d.k==='call'){if(Date.now()-d.t<8000){if(d.speak)speak(d);if(!d.dart)call(d.text)}return}
   if(d.k==='ev'){if(Date.now()-d.t<10000)fx(d);return}
-  if(d.k!=='snap'||d.t<S.t)return;S.t=d.t;cvWant(d.live&&d.cam);cvMarks(d.live&&d.cam?d.marks:null);if(d.live&&Date.now()-d.t>6*36e5)d={k:'snap',live:false};
-  tv.className=d.live?'':'idle';if(!d.live){$('tvWin').className='hidden';hideStats();hideH2H();return}
+  if(d.k!=='snap'||d.t<S.t)return;S.t=d.t;cvWant(d.live&&d.cam);cvMarks(d.live&&d.cam&&!d.replay?d.marks:null);if(d.live&&Date.now()-d.t>6*36e5)d={k:'snap',live:false};
+  tv.className=d.live?'':'idle';cvZoom(d.live&&d.cam&&!d.replay?d.zoom:null);if(!d.live){$('tvWin').className='hidden';hideStats();hideH2H();return}
   $('tvTitle').innerHTML=d.title;
   if(d.ko){koView(d.ko);return}
   if(d.pool){poolView(d.pool);return}
@@ -1129,7 +1130,7 @@ function cvFit(st,w,h){var b=$('tvCam'),W=window.innerWidth,H=window.innerHeight
   var g=Math.round(W*0.015),s,rx,rw,rh,k;
   if(CV.view==='big'){s=Math.min(H,Math.round(W*0.6));b.style.left='0px';rx=s+g;rw=W-s-g*2;rh=H/2-g;k=Math.min(rw/w,rh/h);st.style.top=Math.round(g+h*k/2)+'px'}
   else{s=Math.round(Math.min(W*0.46,H*0.94));b.style.left=g+'px';rx=s+g*2;rw=W-rx-g;k=Math.min(rw*0.97/w,H*0.96/h)}
-  b.style.width=b.style.height=s+'px';b.style.marginTop=(-s/2)+'px';st.style.left=Math.round(rx+rw/2)+'px';return k}
+  b.style.width=b.style.height=s+'px';b.style.marginTop=(-s/2)+'px';if(ZM.p)setTimeout(function(){cvZoom(ZM.p)},0);st.style.left=Math.round(rx+rw/2)+'px';return k}
 function cvPub(d){d.id=Math.random().toString(36).slice(2);d.t=Date.now();d.tv=CV.tv;var j=JSON.stringify(d);for(var i=0;i<S.relays.length;i++)S.relays[i].pub(TOPIC+code+'/rt',j,false)}
 function cvHi(){CV.hiT=Date.now();cvPub({k:'hi'})}
 function cvWant(on){var vw=on==='big'?'big':'side';if(vw!==CV.view){CV.view=vw;if(CV.ok)fit()}CV.want=!!(on&&RTC);if(!CV.want){if(CV.pc)cvDrop();return}if(!CV.pc&&Date.now()-CV.hiT>4000)cvHi()}
@@ -1164,6 +1165,12 @@ function mkBed(m){var SG=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],r=
   var i=-1;for(var k=0;k<SG.length;k++)if(SG[k]===m.n)i=k;if(i<0)return '';
   if(m.m===3){r0=99;r1=107}else if(m.m===2){r0=162;r1=170}else if(r<99){r0=15.9;r1=99}else{r0=107;r1=162}
   var a0=i*18-9,a1=i*18+9;return 'M'+mkP(r1,a0)+'A'+r1+' '+r1+' 0 0 1 '+mkP(r1,a1)+'L'+mkP(r0,a1)+'A'+r0+' '+r0+' 0 0 0 '+mkP(r0,a0)+'Z'}
+// 2.20: on a single-double finish (40, 32, 16, bull...) the board picture eases in on that double, like the TV coverage
+var ZM={p:null};
+function cvZoom(p){ZM.p=p&&typeof p.x==='number'?p:null;var z=$('tvZoom'),b=$('tvCam');if(!z||!b)return;var s=b.offsetWidth,tf='none';
+  if(ZM.p&&s){var k=1.5,cx=s/2+ZM.p.x/430*s,cy=s/2-ZM.p.y/430*s,tx=Math.min(0,Math.max(s-k*s,s/2-k*cx)),ty=Math.min(0,Math.max(s-k*s,s/2-k*cy));
+    tf='translate('+Math.round(tx)+'px,'+Math.round(ty)+'px) scale('+k+')'}
+  z.style.webkitTransform=z.style.transform=tf}
 function cvMarks(list){var sv=$('tvMarks');if(!sv)return;list=list&&list.length&&list.slice?list.slice(0,3):[];
   var sig=JSON.stringify(list);if(sig===MK.last&&!(list.length&&MK.flashing))return;MK.last=sig;
   while(sv.firstChild)sv.removeChild(sv.firstChild);var now=Date.now(),keep={},fl=false,i,m;
@@ -1219,9 +1226,9 @@ window.addEventListener('storage',function(e){if(e.key===P+'tv'||e.key===P+'tvca
 $('tvFull').onclick=function(){var el=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
 window.addEventListener('mousemove',function(){tv.className=tv.className.replace(/\s*mouse/,'')+' mouse';clearTimeout(S.mouseT);S.mouseT=setTimeout(function(){tv.className=tv.className.replace(/\s*mouse/,'')},2500)});
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
-$('tvUA').textContent='Version 2.19 \u00b7 '+navigator.userAgent;
+$('tvUA').textContent='Version 2.20 \u00b7 '+navigator.userAgent;
 // new version: the TV can't be tapped, so it reloads itself as soon as it's idle (between games)
-var VER='2.19',upd=null;
+var VER='2.20',upd=null;
 function vnum(v){var a=String(v||'').split('.'),o=[];for(var i=0;i<a.length;i++)o.push(parseInt(a[i],10)||0);return o}
 function vnewer(a,b){var x=vnum(a),y=vnum(b),n=Math.max(x.length,y.length);for(var i=0;i<n;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 function updGo(){if(upd&&/\bidle\b/.test(tv.className))location.replace(location.pathname+'?tv='+code+'&v='+encodeURIComponent(upd))}
