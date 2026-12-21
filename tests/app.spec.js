@@ -841,10 +841,14 @@ test.describe('voice fixes', () => {
     await p.evaluate(() => micHandle(['dart three double top']));
     await expect(p.locator('#vcard')).toBeHidden();
     await expect(p.locator('#heard')).toHaveText("There's no dart 3 to change");
-    // undo by voice, confirmed with the ✓
+    // undo by voice, confirmed with the ✓: first the change, then the last dart
+    await p.evaluate(() => micHandle(['undo']));
+    await expect(p.locator('#vcA')).toHaveText('Undo the last change');
+    await p.locator('#vcYes').click();
+    expect(await p.evaluate(() => stripVisit().darts.map((d) => d.label))).toEqual(['20', '5']);
     await p.evaluate(() => micHandle(['undo']));
     await p.locator('#vcYes').click();
-    expect(await p.evaluate(() => stripVisit().darts.map((d) => d.label))).toEqual(['T20']);
+    expect(await p.evaluate(() => stripVisit().darts.map((d) => d.label))).toEqual(['20']);
   });
 });
 
@@ -1248,7 +1252,7 @@ test.describe('close calls near a wire', () => {
     await p.evaluate(() => { from(40); land(0, 161); });
     await p.locator('#ccB button').nth(1).click();
     expect(await p.evaluate(() => !!S.match.pending)).toBe(true);
-    await p.evaluate(() => { undo(); land(0, 163); });
+    await p.evaluate(() => { undo(); undo(); land(0, 163); });
     expect(await p.evaluate(() => !!S.match.pending)).toBe(true);
     await p.locator('#ccB button').nth(1).click(); // still reachable above the game shot box
     await expect(p.locator('#modal')).toBeHidden();
@@ -1329,5 +1333,202 @@ test.describe('close calls near a wire', () => {
     await p.locator('#setClose button[data-v="never"]').click();
     await p.reload();
     expect(await p.evaluate(() => [cam.close, closeMargin(0, 130)])).toEqual(['never', 0]);
+  });
+});
+
+test.describe('3.0: bigger dart boxes and changing darts', () => {
+  const start = (p, o = {}) => p.evaluate((o) => newMatch(null, Object.assign({ players: ['Ann', 'Bob'], start: 501, custom: 501, doubleOut: true, legs: 3, sets: 1, mode: 'x01' }, o)), o);
+  const labels = (p) => p.evaluate(() => S.match.leg.turns.map((t) => t.darts.map((d) => d.label).join(' ')));
+  const pick = (p, i) => p.locator(`#fix .dslot[data-i="${i}"]`).click();
+  const near = (p, n, m) => p.locator(`#fix button[data-n="${n}"][data-m="${m}"]`).click();
+  // what the camera does when it sees a dart
+  const camDart = (p, n, m) => p.evaluate(([n, m]) => { const d = mkDart(n, m); d.det = { x: d.x, y: d.y }; addDart(d); }, [n, m]);
+
+  test('the boxes are big and the finish is spelled out', async ({ page: p }) => {
+    await openApp(p);
+    await start(p, { start: 101 });
+    const land = await p.evaluate(() => matchMedia('(orientation:landscape) and (min-width:700px)').matches);
+    const box = await p.locator('#strip .dslot').first().boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(land ? 66 : 46);
+    await expect(p.locator('#strip .dslot.aim')).toHaveText(await p.evaluate(() => checkout(101, 3, true).route.map(tLabel)));
+    await expect(p.locator('#strip .stripcap')).toHaveText('Requires 101');
+    await tap(p, 20, 1);
+    await expect(p.locator('#strip .stripcap')).toHaveText('Requires 81');
+    await tap(p, 1, 1); await tap(p, 1, 1);
+    await expect(p.locator('#strip .nextup .need')).toContainText('needs 101');
+  });
+
+  test('all three darts can be put right at the end of a visit, and the finish follows', async ({ page: p }) => {
+    await openApp(p);
+    await start(p, { start: 170 });
+    await tap(p, 20, 3); await tap(p, 20, 1); await tap(p, 5, 1);
+    await p.locator('#strip .dslot[data-i="0"]').click();
+    await expect(p.locator('#fix')).toBeVisible();
+    await expect(p.locator('#strip')).toBeHidden();
+    await near(p, 20, 1);
+    await expect(p.locator('#fix .fx-m')).toContainText('Changed');
+    await pick(p, 1); await near(p, 5, 3);
+    await pick(p, 2); await tap(p, 19, 1); // the keypad works too
+    expect(await labels(p)).toEqual(['20 T5 19']);
+    await expect(p.locator('#fix .fx-h')).toContainText('scored 54 · 116 left');
+    await expect(p.locator('#fix .fx-f').first()).toContainText('leaves 116');
+    await expect(p.locator('#fix .fx-f').last()).toContainText('Bob needs 170:T20');
+    await expect(p.locator('#nextBtn')).toHaveText('Done');
+    await p.locator('#nextBtn').click();
+    await expect(p.locator('#fix')).toBeHidden();
+    expect((await x01(p)).cur).toBe(1);
+    expect(await labels(p)).toEqual(['20 T5 19']);
+  });
+
+  test('after a change the keypad goes straight back to scoring', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    await tap(p, 20, 1); await tap(p, 20, 1); await tap(p, 20, 1);
+    await p.locator('#strip .dslot[data-i="0"]').click();
+    await near(p, 1, 1);
+    await tap(p, 19, 1);
+    expect(await labels(p)).toEqual(['1 20 20', '19']);
+    await expect(p.locator('#fix')).toBeHidden();
+  });
+
+  test('a camera dart does not steal a change in progress', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    await tap(p, 20, 1);
+    await p.locator('#strip .dslot[data-i="0"]').click();
+    await camDart(p, 5, 1);
+    await expect(p.locator('#fix')).toBeVisible();
+    await tap(p, 20, 3);
+    expect(await labels(p)).toEqual(['T20 5']);
+    // also when the visit ends and the next player throws while the panel is open
+    await p.locator('#strip .dslot[data-i="1"]').click();
+    await camDart(p, 1, 1); await camDart(p, 19, 1);
+    await tap(p, 12, 1);
+    expect(await labels(p)).toEqual(['T20 12 1', '19']);
+  });
+
+  test('tapping a score by mistake with no dart picked never scores for the next player', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    await tap(p, 20, 1); await tap(p, 20, 1); await tap(p, 20, 1);
+    await p.locator('.pn[data-i="0"] .plast').click();
+    await expect(p.locator('#fix .fx-m')).toContainText('Tap the dart');
+    await tap(p, 5, 1);
+    expect(await labels(p)).toEqual(['20 20 20']);
+  });
+
+  test('Undo takes back a change, not a dart, one change at a time', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    await tap(p, 20, 1); await tap(p, 5, 1); await tap(p, 1, 1);
+    await p.locator('#strip .dslot[data-i="0"]').click();
+    await near(p, 20, 3); await pick(p, 1); await near(p, 5, 3);
+    await expect(p.locator('#undoBtn')).toHaveText('Undo fix');
+    await p.locator('#undoBtn').click();
+    expect(await labels(p)).toEqual(['T20 5 1']);
+    await p.locator('#undoBtn').click();
+    expect(await labels(p)).toEqual(['20 5 1']);
+    await p.locator('#nextBtn').click();
+    await expect(p.locator('#undoBtn')).toHaveText('Undo');
+    await p.locator('#undoBtn').click();
+    expect(await labels(p)).toEqual(['20 5']);
+  });
+
+  test('a wrong change that busts does not lose the darts after it', async ({ page: p }) => {
+    await openApp(p);
+    await start(p, { start: 60 });
+    await tap(p, 5, 1); await tap(p, 5, 1); await tap(p, 5, 1);
+    await p.locator('#strip .dslot[data-i="0"]').click();
+    await tap(p, 20, 3); // 60 on a single-treble finish: bust on dart 1
+    expect(await labels(p)).toEqual(['T20']);
+    expect((await x01(p)).bust).toBe(true);
+    await pick(p, 0); await tap(p, 1, 1);
+    expect(await labels(p)).toEqual(['1 5 5']);
+    expect((await x01(p)).rem).toEqual([49, 60]);
+  });
+
+  test('an older visit can be changed after the next player has thrown', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    for (const n of [20, 20, 20, 19, 19, 19, 18]) await tap(p, n, 1);
+    await p.locator('#strip .fixlast').click();
+    await expect(p.locator('#fix .fx-h')).toContainText('Bob');
+    await p.locator('#fix [data-go="-1"]').click();
+    await expect(p.locator('#fix .fx-h')).toContainText('Ann');
+    await pick(p, 2); await near(p, 20, 3);
+    const s = await x01(p);
+    expect(s.rem).toEqual([501 - 100 - 18, 501 - 57]);
+    expect(s.cur).toBe(0);
+    expect(await labels(p)).toEqual(['20 20 T20', '19 19 19', '18']);
+  });
+
+  test('a phantom dart can be taken out', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    await tap(p, 20, 1); await tap(p, 3, 1); await tap(p, 20, 1);
+    await p.locator('#strip .dslot[data-i="1"]').click();
+    await p.locator('#fix [data-del]').click();
+    expect(await labels(p)).toEqual(['20 20']);
+    expect((await x01(p)).cur).toBe(0);
+    await tap(p, 1, 1);
+    expect(await labels(p)).toEqual(['20 20 1']);
+  });
+
+  test('un-busting a visit has the camera watch for the next dart; a change that ends it waits for the darts out', async ({ page: p }) => {
+    await openApp(p);
+    await start(p, { start: 40 });
+    const r = await p.evaluate(() => {
+      cam.on = true; cam.auto = true; const out = [];
+      const put = (n, m) => { const d = mkDart(n, m); d.det = { x: d.x, y: d.y }; addDart(d); };
+      put(5, 1); put(20, 2);
+      out.push(cam.awaitRemoval);
+      replaceDart(1, mkDart(5, 1)); out.push(cam.awaitRemoval, deriveLeg(S.match).cur);
+      replaceDart(1, mkDart(20, 2)); out.push(cam.awaitRemoval, deriveLeg(S.match).cur);
+      cam.on = false; return out;
+    });
+    expect(r).toEqual([true, false, 0, true, 1]);
+  });
+
+  test('a change that wins the leg shows the game shot, and Undo brings the visit back', async ({ page: p }) => {
+    await openApp(p);
+    await start(p, { start: 40 });
+    await tap(p, 5, 1); await tap(p, 5, 1); await tap(p, 5, 1); await tap(p, 1, 1);
+    await p.locator('#strip .fixlast').click();
+    await pick(p, 0); await tap(p, 20, 2);
+    await expect(p.locator('#modal')).toContainText('Ann');
+    expect(await labels(p)).toEqual(['D20']);
+    await p.locator('#mUndo').click();
+    await expect(p.locator('#modal')).toBeHidden();
+    expect(await labels(p)).toEqual(['5 5 5', '1']);
+    expect((await x01(p)).rem).toEqual([25, 39]);
+  });
+
+  test('changes work in cricket, killer and practice', async ({ page: p }) => {
+    await openApp(p);
+    const r = await p.evaluate(() => {
+      const out = {};
+      newParty('cricket', null, null); [[20, 3], [19, 1], [5, 1], [18, 1]].forEach(([n, m]) => addDart(mkDart(n, m)));
+      openFix({ t: S.party.turns[0], i: 1 }); input(mkDart(19, 3)); out.cricket = pDerive(S.party).marks[0][19]; closeFix(); fixUndo(); out.back = pDerive(S.party).marks[0][19];
+      S.setup.players = ['Ann', 'Bob', 'Cy']; newKiller({ players: ['Ann', 'Bob', 'Cy'] });
+      [20, 19, 18].forEach((n) => addDart(mkDart(n, 1)));
+      const km = S.killer; [[20, 2], [1, 1], [1, 1], [5, 1]].forEach(([n, m]) => addDart(mkDart(n, m)));
+      openFix({ t: km.turns[0], i: 1 }); input(mkDart(20, 1)); out.killer = km.turns[0].darts.map((d) => d.label).join(' '); closeFix();
+      S.practice = { id: 'p1', player: 'Ann', target: 'free', date: Date.now(), darts: [] }; S.mode = 'practice'; openPlay(); [20, 20, 20, 5].forEach((n) => addDart(mkDart(n, 1)));
+      openFix({ base: 0, i: 2 }); input(mkDart(20, 3)); out.practice = S.practice.darts.map((d) => d.label).join(' ');
+      return out;
+    });
+    expect(r).toEqual({ cricket: 3, back: 1, killer: 'D20 20 1', practice: '20 20 T20 5' });
+  });
+
+  test('the TV never shows the panel or its buttons', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    for (const n of [20, 20, 20, 19]) await tap(p, n, 1);
+    await expect(p.locator('#strip .fixlast')).toBeVisible();
+    await p.locator('#strip .dslot[data-i="0"]').click();
+    const strip = await p.evaluate(() => tvSnap().strip);
+    expect(strip).not.toContain('fixlast');
+    expect(strip).toContain('>19<');
+    expect(strip).not.toContain('edit');
   });
 });

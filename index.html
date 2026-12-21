@@ -292,6 +292,51 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 .dslot.m0{background:#444;color:#ddd;border:2px solid #000}
 .dslot.aim{color:var(--goldl);border:2px dashed var(--gold);font-size:22px}
 .dslot.past{opacity:.8}
+/* 3.0: big dart boxes, a clear finish, and the panel that changes a dart */
+#play>.strip{min-height:86px;padding:8px 8px 28px}
+#play>.strip .dslot{height:56px;font-size:36px;max-width:none;border-width:3px}
+#play>.strip .dslot svg.bullo{height:38px}
+#play>.strip .dslot.aim{font-size:34px;background:var(--black);color:var(--goldl);border:3px dashed var(--goldl)}
+#play>.strip .dslot.done{opacity:1}
+#play>.strip .dslot.past{opacity:1}
+#play>.strip .stripcap{font-size:13px;bottom:6px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#play>.strip .stripcap b{font-family:var(--fd);font-weight:400;font-size:19px;line-height:1}
+#play>.strip:has(.fixlast) .stripcap{left:122px}
+.fixlast{position:absolute;left:8px;bottom:3px;height:24px;padding:0 9px;border-radius:8px;border:2px solid var(--gold);background:var(--black);color:var(--gold);font-size:12px;font-weight:700;white-space:nowrap}
+#play>.strip.past{padding:7px 8px 8px}
+#play>.strip.past .dslot{height:52px;font-size:30px;width:21%}
+#play>.strip.past .pwho{max-width:28%}
+#play>.strip .pwho b{font-size:18px}#play>.strip .pwho small{font-size:11px}
+#play>.strip .nextup{flex-wrap:wrap;gap:4px 10px;font-size:17px}#play>.strip .nextup b{font-size:22px}
+.nextup .need{display:inline-flex;align-items:center;gap:5px;font-size:17px}.nextup em{font-style:normal}
+#play>.strip .nextup em{font-family:var(--fd);font-weight:400;font-size:22px;line-height:1.15;padding:1px 8px;border-radius:7px;background:var(--black);color:var(--gold);letter-spacing:0}
+.pn .plast{cursor:pointer}
+.fix{display:none}
+#play.fixing>.strip,#play.fixing>.board{display:none}
+#play.fixing>.fix{display:flex}
+.fix{flex:0 0 auto;flex-direction:column;gap:7px;padding:7px 8px 8px;background:var(--red3);border-bottom:2px solid #000;color:var(--cream);min-width:0;overflow:auto}
+.fx-h{display:flex;align-items:center;gap:8px}.fx-h div{flex:1;min-width:0;text-align:center;line-height:1.15}
+.fx-h b{display:block;font-size:18px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fx-h small{font-size:13px;color:var(--goldl);font-weight:700}
+.fx-h button,.fx-x button{background:var(--black);color:var(--gold);border:2px solid var(--gold);border-radius:10px;padding:7px 10px;font-size:14px;font-weight:700;white-space:nowrap}.fx-h button:disabled{opacity:.3}
+.fx-d{display:flex;gap:3%;justify-content:center;padding:3px 4px}
+.fix .fx-d .dslot{flex:1;width:auto;max-width:230px;height:56px;font-size:36px;border-width:3px}
+.fix .dslot.add{border:3px dashed var(--gold);color:var(--gold)}.fix .dslot svg.bullo{height:38px}
+.fix .dslot.edit{outline-width:4px}
+.fx-m{text-align:center;font-size:16px;font-weight:700;line-height:1.2}.fx-m b{color:var(--goldl)}
+.fx-g{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.fx-g button{height:34px;border-radius:9px;border:2px solid #000;font-family:var(--fd);font-weight:400;font-size:22px;line-height:1}
+.fx-g .m1{background:var(--cream);color:var(--ink)}.fx-g .m2{background:var(--dbl,var(--gold));color:var(--ink)}.fx-g .m3{background:var(--red);color:var(--cream);border-color:var(--gold)}
+.fx-g button:disabled{opacity:.35}
+.fx-x{display:flex;gap:8px;justify-content:center}.fx-x button{flex:1;max-width:260px}
+.fx-f{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:16px;font-weight:700;padding:5px 8px;border-radius:10px;background:var(--gold);color:var(--ink)}
+.fx-f b{font-family:var(--fd);font-weight:400;font-size:1.25em}.fx-f em{font-style:normal;font-family:var(--fd);font-weight:400;font-size:22px;line-height:1.15;padding:1px 9px;border-radius:7px;background:var(--black);color:var(--gold)}
+#play.fixsel .inp>.kp,#play.fixsel .inp>.bpanel{box-shadow:0 0 0 4px var(--gold) inset}
+body:has(#play.fixing) #ccall{display:none}
+/* cricket's scoreboard needs the height on a phone */
+@media (max-width:699px){#play:has(>.crboard)>.strip{min-height:58px;padding:3px 8px 22px}#play:has(>.crboard)>.strip .dslot{height:38px;font-size:27px}#play:has(>.crboard)>.strip .stripcap{bottom:3px}#play:has(>.crboard)>.strip .fixlast{height:20px;padding:0 7px;bottom:2px}#play:has(>.crboard)>.strip.past{padding:3px 8px 4px;gap:3px 2%}#play:has(>.crboard)>.strip.past .dslot{height:38px;font-size:25px}#play:has(>.crboard)>.strip .nextup{padding:2px 8px;font-size:15px}#play:has(>.crboard)>.strip .nextup b{font-size:19px}}
+@media (max-height:740px) and (max-width:699px){#play>.strip{min-height:74px;padding:6px 8px 26px}#play>.strip .dslot{height:46px;font-size:32px}#play>.strip.past{padding:5px 8px 6px;gap:5px 2%}#play>.strip.past .dslot{height:42px;font-size:27px}
+  #play>.strip .nextup{padding:3px 8px;gap:2px 8px;font-size:15px}#play>.strip .nextup b,#play>.strip .nextup em{font-size:19px}
+  .fix{gap:4px;padding:5px 8px 6px}.fx-h button{padding:4px 8px}.fx-x button{padding:4px 8px}.fix .fx-d .dslot{height:46px;font-size:32px}.fx-g{gap:4px}.fx-g button{height:28px;font-size:20px}}
 /* 2.33: a visit that is in: who threw it, then who is up */
 .strip.past{padding:5px 8px 6px;gap:6px 2%;justify-content:center}.strip.past .stripcap{display:none}
 .strip.past .dslot{width:19%;height:36px;font-size:20px;opacity:.9}
@@ -484,6 +529,22 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
   #play>.cambar{grid-column:1;grid-row:2}
   #play>.strip{grid-column:1;grid-row:3}
   #play>.board{grid-column:1;grid-row:4;min-height:0;align-self:stretch;overflow:auto}
+  #play>.strip{min-height:136px;padding:12px 12px 38px;gap:2.5%}
+  #play>.strip .dslot{width:30%;height:clamp(66px,11vh,96px);font-size:clamp(42px,7.4vh,64px);border-radius:14px}
+  #play>.strip .dslot.aim{font-size:clamp(40px,7vh,60px)}#play>.strip .dslot svg.bullo{height:54px}
+  #play>.strip .dslot .tag{font-size:14px}
+  #play>.strip .stripcap{font-size:17px;bottom:8px}#play>.strip .stripcap b{font-size:26px}#play>.strip:has(.fixlast) .stripcap{left:150px}
+  .fixlast{left:12px;bottom:5px;height:29px;font-size:14px}
+  #play>.strip.past{padding:10px 12px;gap:9px 1.6%}
+  #play>.strip.past .dslot{width:23.5%;height:clamp(60px,9.4vh,84px);font-size:clamp(36px,6.2vh,54px)}
+  #play>.strip.past .pwho{width:23%;max-width:23%}#play>.strip .pwho b{font-size:clamp(18px,2.2vw,28px)}#play>.strip .pwho small{font-size:12px}
+  #play>.strip .nextup{font-size:20px;gap:4px 14px}#play>.strip .nextup b{font-size:28px}.nextup .need{font-size:20px;gap:7px}#play>.strip .nextup em{font-size:30px;padding:1px 11px}
+  #play>.fix{grid-column:1;grid-row:3/5;gap:clamp(8px,1.6vh,14px);padding:12px;align-self:stretch;min-height:0;border-bottom:none}
+  .fx-h b{font-size:26px}.fx-h small{font-size:17px}.fx-h button,.fx-x button{padding:12px 16px;font-size:17px}
+  .fix .fx-d .dslot{height:clamp(70px,13vh,110px);font-size:clamp(44px,8.4vh,72px);border-radius:14px}.fix .fx-d .dslot svg.bullo{height:60px}
+  .fx-m{font-size:clamp(21px,3.4vh,28px)}.fx-g{gap:10px;flex:0 1 330px;grid-auto-rows:minmax(44px,1fr)}.fx-g button{height:auto;font-size:clamp(28px,6vh,50px);border-radius:12px}
+  #play>.crboard .crt td.crn,#play>.crboard .crt tr td{height:clamp(28px,5.1vh,74px)}
+  .fx-f{font-size:24px;padding:10px 12px;gap:8px}.fx-f em{font-size:38px}
   #play>.inp{grid-column:2;grid-row:2/5;border-left:3px solid var(--gold)}
   #play>.board:not(.kboard):not(.crboard){flex-wrap:wrap;align-content:stretch}
   #play>.board:not(.kboard):not(.crboard) .pn{flex:1 0 100%;min-width:0;border-right:none;border-bottom:3px solid var(--black)}
@@ -1047,6 +1108,7 @@ html.sp-pool .dartsonly{display:none}
     <button id="cbRec" class="recbtn">● Rec</button><button id="cbExpand">Expand</button><button id="cbRecal">Recal</button>
   </div>
   <div class="strip" id="strip"></div>
+  <div class="fix" id="fix" role="group" aria-label="Change a dart"></div>
   <div class="board" id="board"></div>
   <div class="inp">
     <div class="kp" id="kp"></div>
@@ -1533,9 +1595,9 @@ function afterChange(t){const m=S.match,st=deriveLeg(m);persistGame();
   if(t&&t.done&&cam.on&&cam.auto&&!cam.awaitRemoval&&!cam.showLast){cam.awaitRemoval=true;cam.removalTurn=t}
   renderPlay()}
 function gameAdd(d){const m=S.match;if(m.bull){bullAdd(d);return}if(m.pending||m.over)return;let st=deriveLeg(m);let t=st.open;
-  if(!t){t={p:st.cur,darts:[]};m.leg.turns.push(t)}t.darts.push(d);deriveLeg(m);if(t.done){m.pending=null;const s2=deriveLeg(m);if(s2.winner!=null)m.pending={p:s2.winner};tvVisitEvent(m,t);m.pending=null}callDart(d,t.bust||t.checkout?'':hurrah(m.players[t.p].name,t.darts,t));if(t.done)callGameVisit(t);afterChange(t)}
-function gameUndo(){const m=S.match;if(m.bull){bullUndo();return}if(m.over)return;m.pending=null;hideModal();S.edit=null;const tr=m.leg.turns,last=tr[tr.length-1];if(!last){if(m.bullDone&&!m.legs.length){m.bull=m.bullDone.bull;delete m.bullDone;m.first=0;m.leg.starter=0;bullUndo()}return}
-  last.darts.pop();if(!last.darts.length)tr.pop();cam.awaitRemoval=false;persistGame();renderPlay()}
+  if(!t){t={p:st.cur,darts:[]};m.leg.turns.push(t)}t.darts.push(d);delete t.cut;deriveLeg(m);if(t.done){m.pending=null;const s2=deriveLeg(m);if(s2.winner!=null)m.pending={p:s2.winner};tvVisitEvent(m,t);m.pending=null}callDart(d,t.bust||t.checkout?'':hurrah(m.players[t.p].name,t.darts,t));if(t.done)callGameVisit(t);afterChange(t)}
+function gameUndo(){const m=S.match;if(m.bull){bullUndo();return}if(m.over||fixUndo())return;m.pending=null;hideModal();S.edit=null;const tr=m.leg.turns,last=tr[tr.length-1];if(!last){if(m.bullDone&&!m.legs.length){m.bull=m.bullDone.bull;delete m.bullDone;m.first=0;m.leg.starter=0;bullUndo()}return}
+  last.darts.pop();delete last.cut;if(!last.darts.length)tr.pop();cam.awaitRemoval=false;persistGame();renderPlay()}
 function gameNext(){const m=S.match;if(m.bull){bullAdd(mkDart(0,0));return}if(m.pending||m.over)return;S.edit=null;const st=deriveLeg(m);const have=st.open?st.open.darts.length:0;
   S.padding=true;try{for(let i=have;i<3;i++){const s2=deriveLeg(m);if(i>have&&!s2.open)break;gameAdd(mkDart(0,0))}}finally{S.padding=false}}
 /* ---- match results and head-to-head ---- */
@@ -1549,7 +1611,7 @@ function h2h(a,b){a=SN(a);b=SN(b);const A=String(a).toLowerCase(),B=String(b).to
     const won={};for(const l of L){const k=String(l.player).toLowerCase(),j=k===A?0:k===B?1:-1;if(l.won)won[k]=(won[k]||0)+1;if(j<0)continue;if(l.won)R.legs[j]++;R.sc[j]+=l.scored||0;R.nd[j]+=l.nd||0;R.b180[j]+=(l.b&&l.b[180])||0;if(l.won&&l.co)R.hi[j]=Math.max(R.hi[j],l.co)}
     if(!done.has(id)){const top=Math.max(0,...Object.values(won)),ws=Object.keys(won).filter(k=>won[k]===top);if(top>0&&ws.length===1){R.played++;if(ws[0]===A)R.matches[0]++;else if(ws[0]===B)R.matches[1]++}}}
   R.avg=[0,1].map(j=>R.nd[j]?Math.round(R.sc[j]/R.nd[j]*30)/10:0);return R}
-function nextLeg(){hideCC();const m=S.match;const p=m.pending.p;
+function nextLeg(){hideCC();S.fixes=[];S.edit=null;const m=S.match;const p=m.pending.p;
   m.players.forEach((_,i)=>DATA.legs.push(legRecord(m,m.leg,i,p)));saveData();
   const o=legOutcome(m,p),n=m.players.length;m.setNo=m.setNo||1;m.legInSet=m.legInSet||0;
   m.players[p].legs++;m.players[p].legsTotal=(m.players[p].legsTotal||0)+1;m.legs.push(m.leg);m.pending=null;hideModal();
@@ -1568,7 +1630,7 @@ function pracSave(){const p=S.practice;const s={id:p.id,player:SN(p.player),mode
 function pracAdd(d){const p=S.practice;p.darts.push(d);pracSave();const v=p.darts.slice(-((p.darts.length-1)%3+1));callDart(d,hurrah('',v,{done:v.length===3}));
   if(p.darts.length%3===0){const s=p.darts.slice(-3).reduce((a,x)=>a+x.v,0);callPracVisit(p.darts.slice(-3));if(cam.on&&cam.auto)cam.awaitRemoval=true}
   renderPlay()}
-function pracUndo(){S.edit=null;S.practice.darts.pop();cam.awaitRemoval=false;pracSave();renderPlay()}
+function pracUndo(){if(fixUndo())return;S.edit=null;S.practice.darts.pop();cam.awaitRemoval=false;pracSave();renderPlay()}
 function pracNext(){S.edit=null;const k=S.practice.darts.length%3;if(k===0)return;S.padding=true;try{for(let i=k;i<3;i++)pracAdd(mkDart(0,0))}finally{S.padding=false}}
 
 /* the visit shown in the strip (editable) */
@@ -1583,13 +1645,93 @@ function stripVisit(){
   if(k)return{darts:d.slice(-k),base:d.length-k,past:false};
   if(d.length&&lastShown())return{darts:d.slice(-3),base:d.length-3,past:true};
   return{darts:[],base:d.length,past:false}}
-function replaceDart(i,d,how){hideCC();hurrahHide();const wasPast=stripVisit().past;{const o=stripVisit().darts[i];if(o&&o.det&&how==='tap'&&!d.a&&Math.hypot(d.x-o.x,d.y-o.y)>2)learnFrom(o,d,'tap');else if(o&&o.det&&!(o.n===d.n&&o.m===d.m))learnFrom(o,d,'fix');rlog('fix',{i,how:how||'key',from:o&&o.label,fx:o&&o.x,fy:o&&o.y,to:d.label,x:d.a?null:d.x,y:d.a?null:d.y})}if(S.mode==='killer'){killerReplace(i,d);chgToast(d,wasPast);return}if(S.mode==='party'){partyReplace(i,d);chgToast(d,wasPast);return}const v=stripVisit();if(i>=v.darts.length)return;
-  if(S.mode==='game'){const m=S.match;if(m.pending||m.over)return;const t=v.turn;t.darts[i]=d;
-    // trim darts thrown after a bust or checkout
-    let s=t.before;for(let j=0;j<t.darts.length;j++){s-=t.darts[j].v;if(s<0||(m.doubleOut&&s===1)||s===0){t.darts.length=j+1;break}}
-    deriveLeg(m);afterChange(t.done?t:null)}
-  else{S.practice.darts[v.base+i]=d;pracSave();renderPlay()}
-  chgToast(d,wasPast)}
+/* ================= CHANGING A DART (3.0) =================
+   Tap a dart (or a player's last score) and a panel opens on that visit. It stays on that visit and that dart until the
+   change is made or it is closed, even if the camera scores another dart or the darts come out in the meantime.
+   Any visit of the leg or game can be changed; the rules are then replayed from there. S.edit says what is open:
+   {t the visit, i the dart, or null when none is picked} ({base,i} in practice, which is one long list of darts). */
+S.fixes=[];
+const turnsArr=()=>S.mode==='game'?(S.match&&!S.match.bull?S.match.leg.turns:null):S.mode==='killer'?S.killer.turns:S.mode==='party'?S.party.turns:S.mode==='practice'?S.practice.darts:null;
+const refOf=(v,i)=>v.turn?{t:v.turn,i}:v.base!=null?{base:v.base,i}:null;
+// the dart picked in the panel, if the panel is on the visit the strip shows
+function editIdx(){const e=S.edit;if(!e)return null;const v=stripVisit();return(e.t?v.turn===e.t:v.base===e.base)?e.i:null}
+function editVisit(e){const a=turnsArr();if(!e||!a)return null;
+  if(!e.t){if(S.mode!=='practice'||!(e.base>=0&&e.base<a.length))return null;const last=e.base+3>=a.length,darts=a.slice(e.base,e.base+3);return{darts,base:e.base,k:e.base/3,last,past:!last||darts.length===3,who:S.practice.player}}
+  const k=a.indexOf(e.t);if(k<0)return null;const last=k===a.length-1,P=S.mode==='game'?S.match.players[e.t.p].name:(S.mode==='killer'?S.killer:S.party).players[e.t.p];
+  return{darts:e.t.darts,turn:e.t,k,last,past:!last||!!e.t.done,who:P}}
+function openFix(e){if(!e||!editVisit(e))return;hideCC();hurrahHide();S.edit=e;renderPlay()}
+function closeFix(){S.edit=null;renderPlay();closeCalls()}
+// close calls from this visit that are still waiting for an answer come back once the panel is shut
+function closeCalls(){if(!S.edit&&typeof showCC==='function')showCC()}
+// a dart that ends the visit: a bust, a checkout, the end of the game, or knocking yourself out
+function visitEnds(t){if(S.mode==='game'){deriveLeg(S.match);return t.bust||t.checkout}
+  if(S.mode==='killer'){const s=kDerive(S.killer);return s.winner!=null||s.out[t.p]}return!!pDerive(S.party).winners}
+const gameWon=()=>S.mode==='game'?deriveLeg(S.match).winner!=null:S.mode==='killer'?kDerive(S.killer).winner!=null:S.mode==='party'?!!pDerive(S.party).winners:false;
+/* replay from visit k on. Darts thrown after a visit has ended don't count, but they are kept aside (t.cut), so putting
+   a wrong correction right brings them back. If the change wins the leg or the game, the visits after it never happened. */
+function settle(a,k){for(let q=k;q<a.length;q++){const t=a[q],full=t.darts.concat(t.cut||[]),tail=a.splice(q+1);let n=full.length;
+    for(let j=1;j<=full.length;j++){t.darts=full.slice(0,j);if(visitEnds(t)){n=j;break}}
+    t.darts=full.slice(0,n);if(n<full.length)t.cut=full.slice(n);else delete t.cut;
+    if(gameWon())return;a.push(...tail)}}
+function fixSave(){const a=turnsArr();return{a,list:S.mode==='practice'?a.slice():a.map(t=>[t,t.darts.slice(),t.cut]),learn:LEARN.s.slice(),aw:cam.awaitRemoval,sl:cam.showLast}}
+function fixLoad(b){const a=b.a;a.length=0;if(S.mode==='practice')a.push(...b.list);else for(const[t,d,c]of b.list){t.darts=d;if(c)t.cut=c;else delete t.cut;a.push(t)}
+  if(LEARN.s.length!==b.learn.length){LEARN.s=b.learn;learnSave();learnCheck()}}
+// Undo straight after a change takes the change back, not a dart
+function fixUndo(){const b=S.fixes.pop();if(!b)return false;if(b.a!==turnsArr()){S.fixes=[];return false}
+  if(S.mode==='game')S.match.pending=null;
+  else if(S.mode==='killer'){const km=S.killer;if(km.over)gamesDrop(km.id);km.over=false;km.winner=null}
+  else if(S.mode==='party'){const pm=S.party;if(pm.over)partyUnend(pm);pm.over=false;pm.winner=null}
+  hideModal();fixLoad(b);cam.awaitRemoval=b.aw;cam.showLast=b.sl;if(cam.on&&!b.aw&&cam.prev)cam.ref=cam.prev;rlog('fixundo');fixShow(null);toast('Change undone');return true}
+// save, and show the game (or the win) as it now stands
+function fixShow(t){if(S.mode==='game'){deriveLeg(S.match);afterChange(t);return}
+  if(S.mode==='practice'){pracSave();renderPlay();return}
+  if(S.mode==='killer'){const km=S.killer,w=kDerive(km).winner;if(w!=null){km.over=true;km.winner=w;S.edit=null;try{killerRecord(km)}catch{}renderPlay();killerModal();return}renderPlay();return}
+  const s=pDerive(S.party);if(s.winners){S.edit=null;partyEnd(s);return}renderPlay()}
+// change dart i of the open visit (the panel's, or else the one in the strip); d null takes the dart out
+function replaceDart(i,d,how){hideCC();hurrahHide();const e=S.edit,v=e?editVisit(e):stripVisit();S.edit=null;const a=turnsArr();
+  if(!v||!a||i==null||i<0||i>=3||(S.mode==='game'&&(S.match.pending||S.match.over)))return;
+  const o=v.darts[i],t=v.turn;if(!o&&(!d||!e||v.last||i!==v.darts.length))return;if(!d&&!v.last)return;
+  const b=fixSave(),L=a[a.length-1],was=S.mode==='practice'?v.darts.length===3:!!L.done,outs=S.mode==='killer'?JSON.stringify(kDerive(S.killer).out):'';
+  rlog('fix',{i,how:how||'key',from:o&&o.label,fx:o&&o.x,fy:o&&o.y,to:d?d.label:'none',x:!d||d.a?null:d.x,y:!d||d.a?null:d.y});
+  let gone=false;
+  if(S.mode==='practice'){if(d)a[v.base+i]=d;else{a.splice(v.base+i,1);gone=v.darts.length===1}}
+  else{if(d)t.darts[i]=d;else{t.darts.splice(i,1);delete t.cut}
+    if(!t.darts.length){a.splice(v.k!=null?v.k:a.indexOf(t),1);gone=true}else{settle(a,a.indexOf(t));
+      if(S.mode==='killer'&&a[a.length-1]!==t&&JSON.stringify(kDerive(S.killer).out)!==outs){fixLoad(b);S.edit=e;renderPlay();toast('That would change who was knocked out. Use Undo to go back to it','bust',3500);return}}}
+  if(d&&o&&o.det){if(how==='tap'&&!d.a&&Math.hypot(d.x-o.x,d.y-o.y)>2)learnFrom(o,d,'tap');else if(!(o.n===d.n&&o.m===d.m))learnFrom(o,d,'fix')}
+  S.fixes.push(b);if(S.fixes.length>20)S.fixes.shift();
+  // the change can end the visit or open it again (a bust that wasn't): the camera waits for the darts to come out, or for the next dart
+  const N=a[a.length-1],now=S.mode==='practice'?a.length>0&&a.length%3===0:!!(N&&(deriveNow(),N.done));
+  if(!d&&cam.before){if(cam.before.length===v.darts.length+(t?1:0)){cam.before.splice(i,1);if(cam.foot)cam.foot.splice(i,1)}}
+  if(cam.on&&cam.auto&&(gone||now!==was||N!==L)){cam.awaitRemoval=!gone&&now&&!gameWon()&&!cam.showLast;if(!cam.awaitRemoval&&cam.prev)cam.ref=cam.prev}
+  // at the end of a visit the panel stays open, so the other darts can be put right too
+  if(e&&how!=='tap'&&!gameWon()){const w=editVisit(e);if(w&&w.past)S.edit=Object.assign({},e,{i:null,fixed:true,to:d?d.label:''})}
+  fixShow(t&&t===N&&t.done?t:null);if(!S.edit){if(d)chgToast(d,v.past);else toast('Dart removed')}closeCalls()}
+function deriveNow(){if(S.mode==='game')deriveLeg(S.match);else if(S.mode==='killer')kDerive(S.killer);else if(S.mode==='party')pDerive(S.party)}
+// the beds around a dart, laid out as they sit on the board: its number in the middle and its neighbours either side
+function fixCols(d){let n=d.n;if(!n){if(d.x==null||d.a)return null;const k=130/(Math.hypot(d.x,d.y)||1);n=scoreAt(d.x*k,d.y*k)[0]}
+  const q=SEG.indexOf(n);if(q<0)return null;const c=[SEG[(q+19)%20],n,SEG[(q+1)%20]];return q>5&&q<15?c.reverse():c}
+function renderFix(){const e=S.edit,v=e&&editVisit(e),pl=$('#play');if(e&&!v)S.edit=null;if(v&&e.i!=null&&e.i>v.darts.length)e.i=null;
+  pl.classList.toggle('fixing',!!v);pl.classList.toggle('fixsel',!!v&&e.i!=null);if(!v){$('#fix').innerHTML='';return}
+  const t=v.turn,X=S.mode==='game',sum=v.darts.reduce((x,d)=>x+d.v,0),d=e.i!=null?v.darts[e.i]:null,L=[];
+  let sub=`Visit ${X?turnsArr().filter(x=>x.p===t.p).indexOf(t)+1:S.mode==='practice'?v.k+1:Math.floor(v.k/(S.mode==='party'?S.party:S.killer).players.length)+1}`;
+  if(X){deriveLeg(S.match);sub+=t.bust?` · bust · ${t.before} left`:` · scored ${sum} · ${t.before-sum} left`}else if(S.mode==='practice'||S.party&&S.mode==='party'&&S.party.type==='countup')sub+=` · scored ${sum}`;
+  L.push(`<div class="fx-h"><button data-go="-1" ${v.k>0?'':'disabled'}>‹ Earlier</button><div><b>${esc(v.who||'')}</b><small>${sub}</small></div><button data-go="1" ${v.last?'disabled':''}>Later ›</button></div>`);
+  let h='';for(let i=0;i<3;i++){const x=v.darts[i],on=e.i===i?' edit':'';h+=x?`<div class="dslot m${x.m||0}${on}" role="button" data-i="${i}">${x.label}</div>`:i===v.darts.length&&!v.last&&!(t&&(t.bust||t.checkout))?`<div class="dslot add${on}" role="button" aria-label="Add a missed dart" data-i="${i}">+</div>`:`<div class="dslot">${DART_SVG}</div>`}
+  L.push(`<div class="fx-d">${h}</div>`);
+  L.push(`<div class="fx-m" role="status">${d?`Dart ${e.i+1} was <b>${d.label}</b>. What should it be?`:e.i!=null?`What did dart ${e.i+1} score? Use the keypad`:e.fixed?`Changed${e.to?` to <b>${e.to}</b>`:''} ✓ Tap another dart, or Done`:'Tap the dart that’s wrong'}</div>`);
+  if(d){const c=d.n===25?null:fixCols(d),B=(n,m)=>`<button class="m${m}" data-n="${n}" data-m="${m}" ${d.n===n&&d.m===m?'disabled':''}>${mkDart(n,m).label}</button>`;
+    if(c)L.push(`<div class="fx-g">${[1,2,3].map(m=>c.map(n=>B(n,m)).join('')).join('')}</div>`);else if(d.n===25)L.push(`<div class="fx-g">${B(25,1)}${B(25,2)}</div>`);
+    L.push(`<div class="fx-x">${d.m?'<button data-n="0" data-m="0">Miss</button>':''}${v.last?'<button data-del="1">Not a dart: remove</button>':''}</div>`)}
+  else if(X&&v.last&&!t.checkout){const rem=t.bust?t.before:t.before-sum,F=(w,verb,n,left)=>{const r=n<=170?checkout(n,left,S.match.doubleOut):null;L.push(`<div class="fx-f"><span>${esc(w)} ${verb} <b>${n}</b>${r?':':''}</span>${r?r.route.map(x=>`<em>${tLabel(x)}</em>`).join(' '):''}</div>`)};
+    F(v.who,v.past?'leaves':'needs',rem,v.past?3:3-v.darts.length);
+    if(v.past){const st=deriveLeg(S.match);if(st.cur!==t.p)F(S.match.players[st.cur].name,'needs',st.rem[st.cur],3)}}
+  $('#fix').innerHTML=L.join('')}
+$('#fix').onclick=e=>{const b=e.target.closest('button,.dslot[data-i]'),E=S.edit;if(!b||!E)return;const q=b.dataset;
+  if(q.go){const v=editVisit(E),a=turnsArr(),k=v.k+ +q.go;S.edit=E.t?{t:a[k],i:null}:{base:k*3,i:null};renderPlay()}
+  else if(q.i!=null){S.edit=Object.assign({},E,{i:E.i===+q.i?null:+q.i});renderPlay()}
+  else if(q.del)replaceDart(E.i,null);
+  else if(q.n!=null)replaceDart(E.i,mkDart(+q.n,+q.m),'near')};
 
 /* ================= KILLER ================= */
 // Event-sourced like X01: we store every dart and replay the rules, so undo and corrections always stay consistent.
@@ -1628,7 +1770,7 @@ function killerAdd(d){const km=S.killer;if(km.over)return;let st=kDerive(km);
       if(!s2.assigning)say(`${km.players[s2.cur]} to throw first. Game on!`)}
     else{say(r.why==='taken'?'Taken. Throw again.':'Throw again.');toast(r.why==='taken'?`${d.n} is taken — throw again`:'Throw again','bust')}
     renderPlay();return}
-  let t=st.open;if(!t){t={p:st.cur,darts:[]};km.turns.push(t)}t.darts.push(d);
+  let t=st.open;if(!t){t={p:st.cur,darts:[]};km.turns.push(t)}t.darts.push(d);delete t.cut;
   const before=st;st=kDerive(km);callDart(d);
   const fx=t.fx[t.darts.length-1];if(fx){const p=t.p;
     if(fx==='KILLER'){say(`${km.players[p]} is a killer!`,{rate:.95});toast(km.players[p]+' is a KILLER','ton')}
@@ -1640,8 +1782,8 @@ function killerAdd(d){const km=S.killer;if(km.over)return;let st=kDerive(km);
   if(t.done&&cam.on&&cam.auto&&!cam.showLast)cam.awaitRemoval=true;
   if(t.done){const q=st.cur;say(`${km.players[q]}${st.killer[q]?', killer':''}.`)}
   renderPlay()}
-function killerUndo(){const km=S.killer;S.edit=null;if(km.over)gamesDrop(km.id);km.over=false;km.winner=null;hideModal();
-  const tr=km.turns,last=tr[tr.length-1];if(last){last.darts.pop();if(!last.darts.length)tr.pop()}else if(km.assign.length)km.assign.pop();
+function killerUndo(){if(fixUndo())return;const km=S.killer;S.edit=null;if(km.over)gamesDrop(km.id);km.over=false;km.winner=null;hideModal();
+  const tr=km.turns,last=tr[tr.length-1];if(last){last.darts.pop();delete last.cut;if(!last.darts.length)tr.pop()}else if(km.assign.length)km.assign.pop();
   cam.awaitRemoval=false;renderPlay()}
 function killerNext(){const km=S.killer;if(km.over)return;S.edit=null;const st=kDerive(km);if(st.assigning)return;const have=st.open?st.open.darts.length:0;
   S.padding=true;try{for(let i=have;i<3;i++){const s2=kDerive(km);if(i>have&&!s2.open)break;killerAdd(mkDart(0,0));if(S.killer.over)break}}finally{S.padding=false}}
@@ -1649,11 +1791,6 @@ function killerVisit(){const km=S.killer,st=kDerive(km);if(st.assigning)return{d
   if(st.open)return{darts:st.open.darts,turn:st.open,past:false};
   if(st.last&&lastShown()&&!km.over)return{darts:st.last.darts,turn:st.last,past:true,who:km.players[st.last.p]};
   return{darts:[],turn:null,past:false}}
-function killerReplace(i,d){const km=S.killer,v=killerVisit();if(!v.turn||i>=v.darts.length)return;const t=v.turn;t.darts[i]=d;
-  // drop any darts thrown after the game ended or the thrower knocked themselves out
-  const full=t.darts.slice();let keep=full.length;for(let j=0;j<full.length-1;j++){t.darts=full.slice(0,j+1);const s=kDerive(km);if(s.winner!=null||s.out[t.p]){keep=j+1;break}}
-  t.darts=full.slice(0,keep);if(km.over)gamesDrop(km.id);km.over=false;km.winner=null;const st=kDerive(km);
-  if(st.winner!=null){km.over=true;km.winner=st.winner;try{killerRecord(km)}catch{}renderPlay();killerModal();return}renderPlay()}
 function renderKiller(){const km=S.killer,st=kDerive(km),n=km.players.length,board=$('#board');
   $('#playTitle').innerHTML=`Killer<small>${km.lives} LIVES · ${km.pts} TO KILL</small>`;
   board.className='board kboard'+(n>4?' kmany':'');
@@ -1665,8 +1802,8 @@ function renderKiller(){const km=S.killer,st=kDerive(km),n=km.players.length,boa
   const v=killerVisit();
   if(st.assigning){const last=st.aLog[st.aLog.length-1];
     $('#strip').innerHTML=`<div class="kassign"><b>${esc(km.players[st.assignP])}</b>, throw one dart with your other hand for your number${last&&!last.ok?` · <span>${last.d.label} ${last.why} — throw again</span>`:''}</div>`}
-  else{let h='';for(let i=0;i<3;i++){const d=v.darts[i];if(d){const fx=v.turn.fx[i]||'';h+=`<div class="dslot m${d.m||0} ${v.past?'past':''} ${S.edit===i?'edit':''}" data-i="${i}">${d.label}${fx?`<span class="tag">${esc(fx)}</span>`:''}</div>`}else h+=`<div class="dslot">${DART_SVG}</div>`}
-    const p=v.turn?v.turn.p:st.cur,cap=S.edit!=null?'Tap the correct score below':st.killer[p]?`Killer — aim at ${st.nums.map((x,i)=>i!==p&&!st.out[i]?x:null).filter(x=>x).join(', ')}`:`Hit your ${st.nums[p]} to become a killer (${st.pts[p]}/${km.pts})`;
+  else{let h='';for(let i=0;i<3;i++){const d=v.darts[i];if(d){const fx=v.turn.fx[i]||'';h+=`<div class="dslot m${d.m||0} ${v.past?'past':''}" data-i="${i}">${d.label}${fx?`<span class="tag">${esc(fx)}</span>`:''}</div>`}else h+=`<div class="dslot">${DART_SVG}</div>`}
+    const p=v.turn?v.turn.p:st.cur,cap=st.killer[p]?`Killer — aim at ${st.nums.map((x,i)=>i!==p&&!st.out[i]?x:null).filter(x=>x).join(', ')}`:`Hit your ${st.nums[p]} to become a killer (${st.pts[p]}/${km.pts})`;
     $('#strip').innerHTML=h+`<div class="stripcap">${esc(cap)}</div>`;stripDress(v,null)}
   // keypad hints: gold ring on your own number, red dot on targets once you're a killer
   const p=st.assigning?-1:(v.turn?v.turn.p:st.cur);
@@ -1733,7 +1870,7 @@ function pDerive(pm){const n=pm.players.length,o=pm.o,T=pm.type,R={n,cur:0,open:
   if(win!=null)R.winners=[win];
   else if(ROUNDED.includes(T)&&R.round>R.rounds&&!R.open){const top=Math.max(...score);R.winners=score.map((s,i)=>s===top?i:-1).filter(i=>i>=0)}
   return R}
-function partyAdd(d){const pm=S.party;if(pm.over)return;let s=pDerive(pm);let t=s.open;if(!t){t={p:s.cur,darts:[]};pm.turns.push(t)}t.darts.push(d);
+function partyAdd(d){const pm=S.party;if(pm.over)return;let s=pDerive(pm);let t=s.open;if(!t){t={p:s.cur,darts:[]};pm.turns.push(t)}t.darts.push(d);delete t.cut;
   s=pDerive(pm);const cu=pm.type==='countup';callDart(d,!s.winners&&(cu||pm.type==='cricket')?hurrah(pm.players[t.p],t.darts,{done:t.done,ton:cu}):'');const fx=t.fx[t.darts.length-1],nm=pm.players[t.p];
   if(fx==='SHANGHAI'){say('Shanghai!',{rate:.9});toast('SHANGHAI!','ton')}
   else if(fx==='CLOSED'&&!S.padding){say(`${d.n===25?'Bull':words(d.n)} closed.`);toast(`${d.n===25?'Bull':d.n} closed`)}
@@ -1752,16 +1889,13 @@ function partyAdd(d){const pm=S.party;if(pm.over)return;let s=pDerive(pm);let t=
   renderPlay()}
 function partyEnd(s){const pm=S.party;pm.over=true;pm.winner=s.winners;const w=s.winners;try{partyRecord(pm)}catch{}if(pm.ko&&w.length===1)koResult(pm.ko,pm.players[w[0]],pm.players.map((_,i)=>pm.type==='cricket'&&pm.o.score==='none'?CRK.filter(x=>(s.marks[i][x]||0)>=3).length:s.score[i]));
   say(w.length>1?`It's a tie between ${w.map(i=>pm.players[i]).join(' and ')}!`:pm.players.length===1?`Well done ${pm.players[w[0]]}!`:`Game shot! ${pm.players[w[0]]} wins!`,{rate:.95});renderPlay();partyModal()}
-function partyUndo(){const pm=S.party;S.edit=null;if(pm.over)partyUnend(pm);pm.over=false;pm.winner=null;hideModal();const tr=pm.turns,last=tr[tr.length-1];
-  if(last){last.darts.pop();if(!last.darts.length)tr.pop()}cam.awaitRemoval=false;renderPlay()}
+function partyUndo(){if(fixUndo())return;const pm=S.party;S.edit=null;if(pm.over)partyUnend(pm);pm.over=false;pm.winner=null;hideModal();const tr=pm.turns,last=tr[tr.length-1];
+  if(last){last.darts.pop();delete last.cut;if(!last.darts.length)tr.pop()}cam.awaitRemoval=false;renderPlay()}
 function partyNext(){const pm=S.party;if(pm.over)return;S.edit=null;const s=pDerive(pm),have=s.open?s.open.darts.length:0;
   S.padding=true;try{for(let i=have;i<3;i++){const s2=pDerive(pm);if(i>have&&!s2.open)break;partyAdd(mkDart(0,0));if(S.party.over)break}}finally{S.padding=false}}
 function partyVisit(){const pm=S.party,s=pDerive(pm);if(s.open)return{darts:s.open.darts,turn:s.open,past:false};
   if(s.last&&lastShown()&&!pm.over)return{darts:s.last.darts,turn:s.last,past:true,who:pm.players[s.last.p]};
   return{darts:[],turn:null,past:false}}
-function partyReplace(i,d){const pm=S.party,v=partyVisit();if(!v.turn||i>=v.darts.length)return;const t=v.turn;t.darts[i]=d;
-  const full=t.darts.slice();let keep=full.length;for(let j=0;j<full.length-1;j++){t.darts=full.slice(0,j+1);if(pDerive(pm).winners){keep=j+1;break}}
-  t.darts=full.slice(0,keep);if(pm.over)partyUnend(pm);pm.over=false;pm.winner=null;const s=pDerive(pm);if(s.winners){partyEnd(s);return}renderPlay()}
 // cricket marks drawn as little pictures, not characters: TV browsers (e.g. Hisense VIDAA) lack the Ⓧ and ✕ glyphs
 const CR_SVG=inner=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">${inner}</svg>`;
 const CR_ONE=CR_SVG('<path d="M6 18L18 6"/>'),CR_TWO=CR_SVG('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),CR_THREE=CR_SVG('<circle cx="12" cy="12" r="10"/><path d="M8 8l8 8M16 8l-8 8"/>');
@@ -1781,9 +1915,9 @@ function renderParty(){const pm=S.party,s=pDerive(pm),n=pm.players.length,board=
       if(T==='atc'){big=s.pos[i]>=s.len?TICK_SVG:s.target[i]===25?'B':s.target[i];info=`<div class="aprog"><i style="width:${Math.round(s.pos[i]/s.len*100)}%"></i></div><div class="asub">${s.pos[i]}/${s.len} · ${s.darts[i]} darts</div>`}
       else{big=s.score[i];info=`<div class="asub">${pm.turns.filter(t=>t.p===i&&t.done).length} of ${s.rounds} rounds</div>`}
       return`<div class="kcard ${on?'on':''} ${isW(i)?'win':''}"><div class="knum ol">${big}</div><div class="kinfo"><div class="kname">${esc(nm)}</div>${info}</div></div>`}).join('')}
-  let h='';for(let i=0;i<3;i++){const d=v.darts[i];if(d){const fx=v.turn.fx[i]||'';h+=`<div class="dslot m${d.m||0} ${v.past?'past':''} ${S.edit===i?'edit':''}" data-i="${i}">${d.label}${fx?`<span class="tag">${esc(fx)}</span>`:''}</div>`}else h+=`<div class="dslot">${DART_SVG}</div>`}
+  let h='';for(let i=0;i<3;i++){const d=v.darts[i];if(d){const fx=v.turn.fx[i]||'';h+=`<div class="dslot m${d.m||0} ${v.past?'past':''}" data-i="${i}">${d.label}${fx?`<span class="tag">${esc(fx)}</span>`:''}</div>`}else h+=`<div class="dslot">${DART_SVG}</div>`}
   const openNums=CRK.filter(x=>(s.marks[p][x]||0)<3),scoring=CRK.filter(x=>(s.marks[p][x]||0)>=3&&pm.players.some((_,q)=>q!==p&&(s.marks[q][x]||0)<3));
-  const cap=S.edit!=null?'Tap the correct score below':v.past?`${v.who}'s last visit · tap a dart to correct`:
+  const cap=v.past?`${v.who}'s last visit · tap a dart to correct`:
     T==='atc'?`${pm.players[p]}: aim for ${s.target[p]===25?'the bull':s.target[p]}${pm.o.jump&&s.target[p]!==25?' (double skips 2, treble 3)':''}`:
     T==='shanghai'?`${pm.players[p]}: round ${Math.min(s.round,s.rounds)} of ${s.rounds} — aim for ${Math.min(s.round,s.rounds)}s`:
     T==='bobs'?`${pm.players[p]}: round ${Math.min(s.round,s.rounds)} of ${s.rounds} — aim for ${s.tgt===25?'the bull':'double '+s.tgt}`:
@@ -1807,13 +1941,14 @@ function partyModal(){const pm=S.party,s=pDerive(pm),w=pm.winner||[],T=pm.type;
 
 /* input routing */
 function input(d,src){hideCC();
-  if(S.edit!=null){const i=S.edit;S.edit=null;replaceDart(i,d);return}
+  // with the panel open a score goes to the dart picked there, never to the next player by accident
+  if(S.edit){if(S.edit.i!=null){replaceDart(S.edit.i,d,src==='tap'?'tap':'');return}if(!S.edit.fixed){toast('Tap the dart to change first');return}S.edit=null}
   rlog('input',{src:src||'key',label:d.label,x:d.a?null:d.x,y:d.a?null:d.y});
   if(src!=='cam'&&cam.on){cam.awaitRemoval=false;if(cam.prev)cam.ref=cam.prev}
   addDart(d);try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
-function addDart(d){hurrahHide();cam.showLast=false;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
-const nextFor=()=>S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext();
-const undo=()=>{hideCC();hurrahHide();rlog('undo');try{const v=stripVisit(),ld=v.darts[v.darts.length-1];if(!v.past&&ld&&(ld.det||ld.cc)&&cam.before&&cam.before.length){cam.before.pop();if(cam.foot)cam.foot.pop();if(!cam.before.length)cam.visitEmpty=null}}catch{}S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
+function addDart(d){hurrahHide();cam.showLast=false;S.fixes=[];if(S.edit&&S.edit.i==null)S.edit=null;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
+const nextFor=()=>(S.fixes=[],S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext());
+const undo=()=>{hideCC();hurrahHide();if(S.edit&&!(S.edit.i==null&&S.fixes.length)){closeFix();return}if(S.fixes.length&&!(S.mode==='game'&&S.match.over)&&fixUndo())return;rlog('undo');try{const v=stripVisit(),ld=v.darts[v.darts.length-1];if(!v.past&&ld&&(ld.det||ld.cc)&&cam.before&&cam.before.length){cam.before.pop();if(cam.foot)cam.foot.pop();if(!cam.before.length)cam.visitEmpty=null}}catch{}S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
 $('#undoBtn').onclick=undo;
 $('#nextBtn').onclick=nextTap;
 /* 2.33: once a visit is in (three darts, a bust, a checkout, or the darts pulled) the strip shows it as done and says
@@ -1822,17 +1957,18 @@ $('#nextBtn').onclick=nextTap;
 function lastShown(){return cam.on?!!(cam.awaitRemoval||cam.showLast):true}
 function upNext(){try{
   if(S.mode==='game'){const m=S.match;if(!m||m.over||m.pending||m.bull)return null;const st=deriveLeg(m),rem=st.rem[st.cur],r=rem<=170?checkout(rem,3,m.doubleOut):null;
-    return{name:m.players[st.cur].name,x:r?`requires ${rem}: ${r.route.map(tLabel).join(' · ')}`:`${rem} left`}}
+    return{name:m.players[st.cur].name,x:r?'':`${rem} left`,need:r?rem:0,route:r?r.route.map(tLabel):[]}}
   if(S.mode==='killer'){const km=S.killer;if(km.over)return null;return{name:km.players[kDerive(km).cur],x:''}}
   if(S.mode==='party'){const pm=S.party;if(pm.over)return null;return{name:pm.players.length>1?pm.players[pDerive(pm).cur]:'',x:''}}
   return{name:'',x:''}}catch{return null}}
-function stripDress(v,total){const sp=$('#strip');sp.classList.toggle('past',!!v.past);if(!v.past){S.pastTurn=null;return}
+function stripDress(v,total){const sp=$('#strip');sp.classList.toggle('past',!!v.past);if(!v.past){S.pastTurn=null;const a=turnsArr();
+    if(a&&!v.assign&&(S.mode==='practice'?v.base>=3:a.length>(v.turn?1:0)))sp.insertAdjacentHTML('beforeend','<button class="fixlast">‹ Fix last visit</button>');return}
   const key=v.turn||('p'+v.base),fresh=S.pastTurn!==key,u=upNext();S.pastTurn=key;
-  sp.insertAdjacentHTML('afterbegin',`<div class="pwho"><b>${v.who?esc(v.who):'Last visit'}${total!=null?` <i>${total}</i>`:''}</b><small>${S.edit!=null?'Pick the right score':'In ✓ · tap to fix'}</small></div>`);
-  if(u)sp.insertAdjacentHTML('beforeend',`<div class="nextup${fresh?' fresh':''}"><i class="nxa" aria-hidden="true"></i>${u.name?`<b>${esc(u.name)}</b> to throw`:'Ready for the next visit'}${u.x?`<span> · ${esc(u.x)}</span>`:''}</div>`)}
+  sp.insertAdjacentHTML('afterbegin',`<div class="pwho"><b>${v.who?esc(v.who):'Last visit'}${total!=null?` <i>${total}</i>`:''}</b><small>Tap to fix</small></div>`);
+  if(u)sp.insertAdjacentHTML('beforeend',`<div class="nextup${fresh?' fresh':''}"><i class="nxa" aria-hidden="true"></i>${u.name?`<b>${esc(u.name)}</b> to throw`:'Ready for the next visit'}${u.need?`<span class="need">needs ${u.need}: ${u.route.map(x=>`<em>${x}</em>`).join(' ')}</span>`:u.x?`<span> · ${esc(u.x)}</span>`:''}</div>`)}
 function chgToast(d,wasPast){const u=wasPast?upNext():null;toast('Changed to '+d.label+(u&&u.name?' · '+u.name+' to throw':''),'',u&&u.name?2400:1500)}
 // with the camera waiting for the darts to come out, Next means "the darts are out", never three misses for the next player
-function nextTap(){hideCC();if(cam.on&&cam.awaitRemoval&&S.mode&&stripVisit().past){cleared();return}nextFor()}
+function nextTap(){hideCC();if(S.edit){closeFix();return}if(cam.on&&cam.awaitRemoval&&S.mode&&stripVisit().past){cleared();return}nextFor()}
 
 /* ================= VOICE SCORING =================
    Optional. Tap the microphone to keep listening (hands-free), or hold it down, speak, and let go (push to talk).
@@ -1908,19 +2044,19 @@ function micRead(text){const t=String(text).toLowerCase().replace(/[’']/g,'').
   if(r.cmd==='next')return{kind:'next'};
   return{kind:'bad'}}
 // turn it into a concrete step on the game as it stands, with the words for the card
-function micPlan(r){const v=stripVisit(),n=v.darts.length;
+function micPlan(r){const v=S.edit&&editVisit(S.edit)||stripVisit(),n=v.darts.length;
   if(r.kind==='no+'){const p=MIC.pend;return micPlan(p&&p.kind==='fix'?{kind:'fix',i:p.i,d:r.d}:p&&p.kind!=='fix'?{kind:'add',darts:[r.d],force:true}:{kind:'fix',i:'last',d:r.d})}
   if(r.kind==='add'&&!r.force&&r.darts.length===1&&!r.next){
-    if(S.edit!=null)return micPlan({kind:'fix',i:S.edit,d:r.darts[0]});            // a dart was tapped: that's the one
+    if(S.edit&&S.edit.i!=null)return micPlan({kind:'fix',i:S.edit.i,d:r.darts[0]});            // a dart was tapped: that's the one
     if(cam.on&&n)return micPlan({kind:'fix',i:'last',d:r.darts[0]})}               // camera scored it: one score fixes the last dart ("add …" adds)
   if(r.kind==='fix'){const i=r.i==='last'?n-1:r.i,o=v.darts[i];
     if(!o)return{err:n?`There's no dart ${i+1} to change`:'No darts to change yet'};
     if(o.n===r.d.n&&o.m===r.d.m)return{err:`Dart ${i+1} is already ${o.label}`};
-    return{kind:'fix',i,d:r.d,old:o,say:`Dart ${i+1}: ${o.label} → ${r.d.label}`}}
+    return{kind:'fix',i,d:r.d,old:o,ref:S.edit,say:`Dart ${i+1}: ${o.label} → ${r.d.label}`}}
   if(r.kind==='add'){if(!v.past&&n+r.darts.length>3)return{err:`Only ${3-n} dart${3-n===1?'':'s'} left this visit`};
     return{kind:'add',darts:r.darts,next:r.next,say:r.darts.map(d=>d.label).join(' · ')+(r.next?' · next':'')}}
   if(r.kind==='total'){const p=micTotalPlan(r.total);return p.err?{err:p.err}:{kind:'total',total:r.total,say:`${r.total}: ${p.darts.map(d=>d.label).join(' · ')}`}}
-  if(r.kind==='undo')return{kind:'undo',say:'Undo the last dart'};
+  if(r.kind==='undo')return{kind:'undo',say:S.fixes.length?'Undo the last change':'Undo the last dart'};
   if(r.kind==='next')return{kind:'next',say:'Next'};
   return{err:"Didn't catch that"}}
 function heard(msg,bad,ms){const h=$('#heard');h.textContent=msg;h.classList.toggle('bad',!!bad);h.classList.remove('hide');clearTimeout(MIC.hT);MIC.hT=setTimeout(()=>h.classList.add('hide'),ms||2600)}
@@ -1939,15 +2075,15 @@ function micOffer(p,said){micClear();MIC.pend=p;$('#vcQ').textContent=`Heard “
   void bar.offsetWidth;bar.style.transition=`width ${MIC.wait}ms linear`;bar.style.width='0%';MIC.pT=setTimeout(micApply,MIC.wait)}
 function micClear(){clearTimeout(MIC.pT);MIC.pend=null;const c=$('#vcard');if(c)c.classList.add('hidden')}
 function micApply(){const p=MIC.pend;micClear();if(!p||$('#play').classList.contains('hidden'))return;rlog('voiceApply',{kind:p.kind,say:p.say});
-  if(p.kind==='fix'){if(stripVisit().darts[p.i]!==p.old){heard('The darts changed, please say it again',1);return}
-    S.edit=null;replaceDart(p.i,p.d,'voice');try{if(cam.view==='full')renderCFVisit()}catch{}renderPlay()}
+  if(p.kind==='fix'){if(((p.ref?editVisit(p.ref):stripVisit())||{darts:[]}).darts[p.i]!==p.old){heard('The darts changed, please say it again',1);return}
+    S.edit=p.ref;replaceDart(p.i,p.d,'voice');try{if(cam.view==='full')renderCFVisit()}catch{}}
   else if(p.kind==='add'){S.edit=null;for(const d of p.darts)input(d,'voice');if(p.next)nextFor()}
   else if(p.kind==='total'){if(!micTotal(p.total))return}
   else if(p.kind==='undo')undo();
   else if(p.kind==='next'){hideCC();nextFor()}
   heard('✓ '+p.say)}
 function micHandle(alts){let r=null,said=alts[0];
-  if(CC&&!MIC.pend&&S.edit==null)for(const a of alts){const k=ccHeard(a);if(k!=null){rlog('voice',{heard:a,kind:'close'});heard('✓ '+CC.o[k].label);ccAnswer(k,'voice');return}}
+  if(CC&&!MIC.pend&&!S.edit)for(const a of alts){const k=ccHeard(a);if(k!=null){rlog('voice',{heard:a,kind:'close'});heard('✓ '+CC.o[k].label);ccAnswer(k,'voice');return}}
   for(const a of alts){const x=micRead(a);if(x&&x.kind!=='bad'){r=x;said=a;break}}   // the first reading made only of dart words
   said=said.trim();rlog('voice',{heard:alts[0],kind:r?r.kind:'bad'});
   if(!r){heard(`Didn't catch that: “${alts[0].trim()}”`,1);return}
@@ -1985,18 +2121,23 @@ $('#vcYes').onclick=micApply;$('#vcNo').onclick=()=>{micClear();heard('Cancelled
 micUI();
 
 /* ================= PLAY SCREEN ================= */
-function openPlay(){musicStop();show('play');S.vb=null;S.edit=null;setInput(S.input);renderPlay();renderVoice()}
+function openPlay(){musicStop();show('play');S.vb=null;S.edit=null;S.fixes=[];setInput(S.input);renderPlay();renderVoice()}
 function currentTurnDarts(){return stripVisit().darts}
-function slotHTML(d,i,past){const cls='m'+(d.m===0?0:d.m);return`<div class="dslot ${cls} ${past?'past':''} ${S.edit===i?'edit':''}" data-i="${i}">${d.label}</div>`}
+function slotHTML(d,i,past,edit){const cls='m'+(d.m===0?0:d.m);return`<div class="dslot ${cls} ${past?'past':''} ${edit?'edit':''}" data-i="${i}">${d.label}</div>`}
 function renderStrip(rem,dbl,showHint){const v=stripVisit(),darts=v.darts,left=3-darts.length;let aim=[];
   if(showHint&&!v.past&&left>0&&rem<=170){const r=checkout(rem,left,dbl);if(r)aim=r.route.map(tLabel);else{const s=setupHint(rem,left,dbl);if(s)aim=[tLabel(s.t)]}}
   let h='';for(let i=0;i<3;i++){if(darts[i])h+=slotHTML(darts[i],i,v.past);
     else{const a=aim[i-darts.length];h+=a?`<div class="dslot aim">${a}</div>`:`<div class="dslot">${DART_SVG}</div>`}}
-  const cap=S.edit!=null?'Tap the correct score below':v.past?'':darts.length?'Tap a dart to correct it':aim.length?'Requires '+rem:'';
+  const go=aim.length&&rem<=170&&checkout(rem,left,dbl),cap=v.past?'':go?`Requires <b>${rem}</b>`:darts.length?'Tap a dart to correct it':'';
   $('#strip').innerHTML=h+(cap?`<div class="stripcap">${cap}</div>`:'');
   stripDress(v,v.past?(S.mode==='game'?(v.turn.bust?'BUST':turnSum(v.turn)):darts.reduce((a,x)=>a+x.v,0)):null)}
-$('#strip').onclick=e=>{const s=e.target.closest('.dslot[data-i]');if(!s)return;const i=+s.dataset.i;S.edit=S.edit===i?null:i;if(S.edit!=null)toast('Pick the correct score');renderPlay()};
-function renderPlay(){const board=$('#board');{const cr=S.mode==='party'&&S.party&&S.party.type==='cricket';$('#kp').classList.toggle('cr',cr);$('#play').classList.toggle('crmode',cr)}$('#playTitle').style.fontSize='';$$('#kp .k').forEach(k=>k.classList.remove('kmine','ktarget'));
+$('#strip').onclick=e=>{if(e.target.closest('.fixlast')){const a=turnsArr(),v=stripVisit();if(a)openFix(S.mode==='practice'?{base:v.base-3,i:null}:{t:a[a.length-(v.turn?2:1)],i:null});return}
+  const s=e.target.closest('.dslot[data-i]');if(s)openFix(refOf(stripVisit(),+s.dataset.i))};
+// tapping a player's last score opens that visit
+$('#board').onclick=e=>{const b=e.target.closest('.plast'),pn=b&&b.closest('.pn'),a=turnsArr();if(!pn||!a||!a.length)return;
+  if(S.mode==='practice'){const n=a.length;if(n>=3)openFix({base:n-n%3-3,i:null});return}
+  if(S.mode==='game'){const p=+pn.dataset.i,t=[...a].reverse().find(t=>t.p===p&&t.done);if(t)openFix({t,i:null})}};
+function renderPlay(){renderFix();const board=$('#board');{const cr=S.mode==='party'&&S.party&&S.party.type==='cricket';$('#kp').classList.toggle('cr',cr);$('#play').classList.toggle('crmode',cr)}$('#playTitle').style.fontSize='';$$('#kp .k').forEach(k=>k.classList.remove('kmine','ktarget'));
   if(S.mode==='killer'){renderKiller();if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'));return}
   if(S.mode==='party'){renderParty();if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'));return}
   if(S.mode==='game'&&S.match.bull){renderBull(S.match);if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'));return}
@@ -2101,7 +2242,7 @@ function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Dat
   let title=$('#playTitle').innerHTML;if(S.mode==='party'&&S.party)title=PNAME[S.party.type];
   let win='',sub='';if(!$('#modal').classList.contains('hidden')){const sm=$('#mbox .mhead small'),h=$('#mbox .mhead h3');
     if(sm&&h&&/winner|tie|game shot|match over/i.test(sm.textContent)){win=h.textContent.replace('🏆','').trim();sub=sm.textContent}}
-  return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title,bcls:$('#board').className,board:$('#board').innerHTML,strip:$('#strip').innerHTML,win,sub,x:S.mode==='game'&&S.match?tvX01(S.match):null}}
+  return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title,bcls:$('#board').className,board:$('#board').innerHTML,strip:$('#strip').innerHTML.replace(/<button class="fixlast">.*?<\/button>/,''),win,sub,x:S.mode==='game'&&S.match?tvX01(S.match):null}}
 function tvPost(){tvTimer=0;if(TVM)return;const d=tvSnap();d.cam=tvvReady()?TVV.view:0;if(d.cam){d.marks=tvvMarks();if(TVR.on)d.replay=1;else d.zoom=tvvZoom()}tvNetSend(d);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tv',JSON.stringify(d))}catch{}}
 function tvSoon(){if(!TVM&&!tvTimer)tvTimer=setTimeout(tvPost,60)}
 function tvCallPost(text,o={},speak=false){if(!tvLive()||!text)return;const d={k:'call',id:Date.now()+Math.random(),t:Date.now(),text:String(text),dart:!!o.dart,rate:o.rate||0,pitch:o.pitch||0,speak:!!speak,vol:VOICE.vol};tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tvcall',JSON.stringify(d))}catch{}}
@@ -2318,7 +2459,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='2.26',APP_DATE='21 Dec 2026';
+const APP_VERSION='3.0',APP_DATE='21 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3479,8 +3620,8 @@ function renderCF(){const st=cam.stage;$('#cfCal').classList.toggle('hidden',!(s
     LEARN.on?`On · ${st.n} correction${st.n>1?'s':''} · would have fixed ${st.neu-st.raw} of them`:`${st.n} correction${st.n>1?'s':''} so far · waiting for a clear pattern before adjusting`}
   $('#offTxt').textContent=cam.corr?`Learned correction active (shift ${Math.hypot(cam.corr.tx,cam.corr.ty).toFixed(1)} mm, scale ${cam.corr.a.toFixed(3)})`:'Not taught yet — tap Teach accuracy';}
 function renderCFVisit(){if(cam.stage!=='live'||!S.mode)return;const v=stripVisit();
-  $('#cfVisit').innerHTML=`<span>${v.past?'LAST VISIT':'THIS VISIT'}</span>`+(v.darts.length?v.darts.map((d,i)=>slotHTML(d,i,v.past)).join(''):'<span style="color:#888">no darts yet</span>')+(S.edit!=null?'<span>· tap the correct spot on the video</span>':v.darts.some(d=>d.det)?'<span style="color:#888">· wrong? drag its dot to the right spot</span>':'')}
-$('#cfVisit').onclick=e=>{const s=e.target.closest('.dslot[data-i]');if(!s)return;const i=+s.dataset.i;S.edit=S.edit===i?null:i;renderCFVisit();renderPlay()};
+  $('#cfVisit').innerHTML=`<span>${v.past?'LAST VISIT':'THIS VISIT'}</span>`+(v.darts.length?v.darts.map((d,i)=>slotHTML(d,i,v.past,editIdx()===i)).join(''):'<span style="color:#888">no darts yet</span>')+(editIdx()!=null?'<span>· tap the correct spot on the video</span>':v.darts.some(d=>d.det)?'<span style="color:#888">· wrong? drag its dot to the right spot</span>':'')}
+$('#cfVisit').onclick=e=>{const s=e.target.closest('.dslot[data-i]');if(!s)return;const i=+s.dataset.i;S.edit=editIdx()===i?null:refOf(stripVisit(),i);renderCFVisit();renderPlay()};
 
 /* --- upgrade 3: teach mode learns this camera's typical error --- */
 function startTeach(){cam.teach={i:0,samples:[],waiting:false,started:false};cam.stage='teach';renderCF()}
@@ -3533,7 +3674,7 @@ function finishTeach(){const t=cam.teach;if(t.reading&&TEACH[t.i]){const q=t.rea
 
 function updateCamUI(){const on=cam.on&&cam.view==='mini';$('#camBar').classList.toggle('hidden',!on);$('#camBtn').classList.toggle('live',cam.on);
   if(on){$('#cstatT').textContent=cam.auto?'CAMERA · AUTO':'CAMERA · MANUAL';$('#cstat').textContent=cam.awaitRemoval?'Pull your darts':cam.auto?'Watching for darts':'Tap Expand to score on video'}
-  const b=cam.on&&cam.awaitRemoval&&S.mode;$('#banner').classList.toggle('hidden',!b);if(b&&stripVisit().past)$('#nextBtn').textContent='Darts out';$('#banner').classList.remove('nudge');cam.nudged=false;if(!cam.awaitRemoval)cam.waitMoved=false;
+  const b=cam.on&&cam.awaitRemoval&&S.mode;$('#banner').classList.toggle('hidden',!b);if(b&&stripVisit().past)$('#nextBtn').textContent='Darts out';if(S.edit)$('#nextBtn').textContent='Done';$('#undoBtn').lastChild.textContent=S.edit&&S.edit.i!=null?'Cancel':S.fixes.length?'Undo fix':'Undo';$('#banner').classList.remove('nudge');cam.nudged=false;if(!cam.awaitRemoval)cam.waitMoved=false;
   if(b){let next='';if(S.mode==='game'){const m=S.match,st=deriveLeg(m);next=' — '+m.players[st.cur].name+' next'}else if(S.mode==='party'&&S.party.players.length>1){next=' — '+S.party.players[pDerive(S.party).cur]+' next'}else if(S.mode==='killer'){const st=kDerive(S.killer);next=' — '+S.killer.players[st.cur]+' next'}$('#bannerTxt').textContent='Pull your darts'+next}
   if(cam.view==='full')renderCFVisit();requestAnimationFrame(fitVideo)}
 function lockExposure(){try{const tr=cam.stream&&cam.stream.getVideoTracks()[0];if(!tr||!tr.getCapabilities)return;const c=tr.getCapabilities(),adv={};
@@ -3609,7 +3750,7 @@ function draw(){if(!cam.on)return;cam.raf=requestAnimationFrame(draw);fitVideo()
       octx.fillStyle='#d8bf87';octx.font=`16px ${FONTD}`;octx.textAlign='center';SEG.forEach((n,i)=>{const[tx,ty]=toScreen(Hi,...pol(186,i*18),w,h);octx.fillText(n,tx,ty+5)})}
     if(cam.stage==='teach'&&cam.teach&&TEACH[cam.teach.i]&&!mini){const[sx,sy]=toScreen(Hi,...TEACH[cam.teach.i].p,w,h);octx.strokeStyle='#fff';octx.lineWidth=3;octx.beginPath();octx.arc(sx,sy,12,0,7);octx.stroke()}
     if(cam.stage==='live'||mini)for(const d of currentTurnDarts()){if(d.x==null||d.a)continue;const[sx,sy]=toScreen(Hi,d.x,d.y,w,h);octx.fillStyle='#fff';octx.strokeStyle='#000';octx.lineWidth=2;octx.beginPath();octx.arc(sx,sy,mini?3:6,0,7);octx.fill();octx.stroke();
-      if(!mini&&S.edit===currentTurnDarts().indexOf(d)){octx.strokeStyle=TC('gold');octx.lineWidth=3;octx.beginPath();octx.arc(sx,sy,13,0,7);octx.stroke()}
+      if(!mini&&editIdx()===currentTurnDarts().indexOf(d)){octx.strokeStyle=TC('gold');octx.lineWidth=3;octx.beginPath();octx.arc(sx,sy,13,0,7);octx.stroke()}
       if(!mini){octx.fillStyle='#fff';octx.font=`16px ${FONTD}`;octx.fillText(d.label,sx,sy-11)}}}
   if((cam.stage==='points'||cam.stage==='adjust')&&!mini)cam.calib.forEach((p,k)=>{const x=p.u*w,y=p.v*h;octx.fillStyle=cam.drag===k?'#fff':'#B3995D';octx.strokeStyle='#000';octx.lineWidth=2;octx.beginPath();octx.arc(x,y,cam.stage==='adjust'?13:9,0,7);octx.fill();octx.stroke();
     octx.fillStyle='#000';octx.font=`11px ${FONTD}`;octx.textAlign='center';octx.fillText(CALPTS[p.i].lab,x,y+4)});
@@ -3638,9 +3779,9 @@ ov.addEventListener('pointerup',e=>{if(cam.view==='mini'){openFull('live');retur
     else if(cam.calib.length>=CALPTS.length)cam.stage='adjust';renderCF();return}
   if(cam.stage==='live'){if(!cam.H||!S.mode)return;const g=cam.grab;cam.grab=null;const[x,y]=toB(u,v),[n,m]=scoreAt(x,y);const d=mkDart(n,m,x,y,false);
     // tap a dart's dot to pick it, then tap where it really is (or drag the dot there): the app rescores it and learns from the spot
-    if(g&&Math.hypot(x-g.x,y-g.y)<4){S.edit=S.edit===g.i?null:g.i;if(S.edit!=null)toast('Now tap where that dart really is','',2500);renderCFVisit();renderPlay();return}
-    if(g){replaceDart(g.i,d,'tap');renderCFVisit();renderPlay();return}
-    if(S.edit!=null){const i=S.edit;S.edit=null;replaceDart(i,d,'tap');renderCFVisit();renderPlay();return}
+    if(g&&Math.hypot(x-g.x,y-g.y)<4){S.edit=editIdx()===g.i?null:refOf(stripVisit(),g.i);if(S.edit)toast('Now tap where that dart really is','',2500);renderCFVisit();renderPlay();return}
+    if(g){S.edit=null;replaceDart(g.i,d,'tap');renderCFVisit();return}
+    if(S.edit&&S.edit.i!=null){replaceDart(S.edit.i,d,'tap');renderCFVisit();return}
     input(d,'tap');toast(longName(d));renderCFVisit()}});
 
 /* --- detection loop --- */
@@ -3712,7 +3853,7 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
   if(!(cam.before&&cam.before.length))cam.visitEmpty=cam.empty;cam.foot=(cam.foot||[]).concat(found.map(o=>o.foot));cam.before=(cam.before||[]).concat(found.map(o=>({P:o.foot,f:prevRef})));
   for(const o of found){let{x,y}=o;if(cam.corr){x=(x-cam.corr.tx)/cam.corr.a;y=(y-cam.corr.ty)/cam.corr.a}
     const det={x,y};if(LEARN.on){const[dx,dy]=learnShift(x,y);x+=dx;y+=dy}
-    const[num,mu]=scoreAt(x,y),d=mkDart(num,mu,x,y,false);d.det=det;cam.lastDet={x,y,t:Date.now()};cam.waitMoved=false;cam.nudged=false;S.edit=null;if(o===found[0])hideCC();
+    const[num,mu]=scoreAt(x,y),d=mkDart(num,mu,x,y,false);d.det=det;cam.lastDet={x,y,t:Date.now()};cam.waitMoved=false;cam.nudged=false;if(o===found[0])hideCC();
     rlog('det',{label:d.label,x:+x.toFixed(1),y:+y.toFixed(1),u:+o.u.toFixed(4),v:+o.v.toFixed(4),px:o.n,of:found.length});
     addDart(d);offerCloseCall(d,x,y);if(!CC||CC.d!==d)toast('📷 '+d.label+' — tap it to correct','',4000);
     {const alt=nearestAlt(x,y,1.5);if(alt){const[n2,m2]=scoreAt(alt[0],alt[1]);if(n2!==d.n||m2!==d.m)tvvReplay([d],'Close call: '+d.label)}}}}
