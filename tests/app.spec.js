@@ -868,3 +868,139 @@ test('voice: hold the mic to talk, let go, and the heard darts show for checking
   await p.locator('#vcYes').click();
   expect((await x01(p)).rem[0]).toBe(444);
 });
+
+test.describe('2.33: clear next player, live stats, Requires banner, leg graphic, auto re-calibrate', () => {
+  const tvSend = async (p, d) => p.evaluate((d) => new BroadcastChannel('jimsbar-tv').postMessage(Object.assign({ id: 'x' + Math.random(), t: Date.now() }, d)), d);
+  const start = (p) => p.evaluate(() => newMatch(null, { players: ['Ann', 'Bob'], start: 501, custom: 501, doubleOut: true, legs: 3, sets: 1, mode: 'x01' }));
+
+  test('after three keypad darts the visit shows as in, says who is next, and can still be fixed', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    await tap(p, 20, 3); await tap(p, 20, 1); await tap(p, 5, 1);
+    await expect(p.locator('#strip')).toHaveClass(/past/);
+    await expect(p.locator('#strip .pwho')).toContainText('Ann');
+    await expect(p.locator('#strip .pwho')).toContainText('85');
+    await expect(p.locator('#strip .nextup')).toContainText('Bob');
+    await expect(p.locator('#strip .nextup')).toContainText('to throw');
+    // fix the last dart of Ann's visit: 5 was really a 1
+    await p.locator('#strip .dslot[data-i="2"]').click();
+    await tap(p, 1, 1);
+    let s = await x01(p);
+    expect(s.rem).toEqual([420, 501]);
+    expect(s.cur).toBe(1);
+    await expect(p.locator('#strip .pwho')).toContainText('81');
+    await expect(p.locator('#strip .nextup')).toContainText('Bob');
+    // Bob's first dart starts his visit and the strip goes back to normal
+    await tap(p, 19, 1);
+    await expect(p.locator('#strip')).not.toHaveClass(/past/);
+    s = await x01(p);
+    expect(s.rem).toEqual([420, 482]);
+  });
+
+  test('while the camera waits for the darts to come out, Next means darts out, not three misses', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    const r = await p.evaluate(() => {
+      cam.on = true; cam.auto = true;
+      for (const [n, m] of [[20, 3], [20, 1], [5, 1]]) addDart(mkDart(n, m));
+      const before = { await: cam.awaitRemoval, label: $('#nextBtn').textContent };
+      $('#nextBtn').click();
+      const s = deriveLeg(S.match);
+      const after = { await: cam.awaitRemoval, showLast: cam.showLast, turns: S.match.leg.turns.length, cur: s.cur, past: stripVisit().past };
+      cam.on = false; cam.showLast = false;
+      return { before, after };
+    });
+    expect(r.before).toEqual({ await: true, label: 'Darts out' });
+    expect(r.after).toEqual({ await: false, showLast: true, turns: 1, cur: 1, past: true });
+  });
+
+  test('the stats bar shows average, best visit and checkout %', async ({ page: p }) => {
+    await openApp(p);
+    const r = await p.evaluate(() => {
+      newMatch(null, { players: ['Ann', 'Bob'], start: 101, custom: 101, doubleOut: true, legs: 3, sets: 1, mode: 'x01' });
+      // Ann: T20 1 miss (61, a miss at 40), Bob misses, Ann: 20 then D10 (two more darts on a finish, one hit)
+      for (const [n, m] of [[20, 3], [1, 1], [0, 0], [0, 0], [0, 0], [0, 0], [20, 1], [10, 2]]) addDart(mkDart(n, m));
+      return { co: coStats(S.match, 0), bar: document.querySelector('#board .pn .pppr').textContent, tv: tvX01(S.match).players[0] };
+    });
+    expect(r.co).toEqual({ a: 3, h: 1, pct: 33 });
+    expect(r.bar).toContain('PPR 60.6');
+    expect(r.bar).toContain('BEST 61');
+    expect(r.bar).toContain('CO 33%');
+    expect(r.tv).toMatchObject({ best: 61, coA: 3, coH: 1, co: 33 });
+  });
+
+  test('the TV shows the stats bar, flashes a change, and slides in the Requires banner', async ({ page: p }) => {
+    await p.goto(page('tv.html'));
+    const pl = (avg, best, rem) => [{ name: 'Dave', rem, sets: 0, legs: 0, avg, last: 60, from: 0, best, coA: 0, coH: 0, co: null }, { name: 'Sue', rem: 501, sets: 0, legs: 0, avg: 0, last: null, from: 0, best: 0, coA: 0, coH: 0, co: null }];
+    const base = { start: 501, dbl: true, sets: 0, setsToWin: 1, legsToWin: 1, setNo: 1, legNo: 1, leg: 0, cur: 0, over: false, done: false, starter: 0, thrown: 0, visit: null };
+    await tvSend(p, { k: 'snap', live: true, title: 'X01', board: '', strip: '', x: Object.assign({}, base, { players: pl(60, 60, 441) }) });
+    await expect(p.locator('#bcRight .sbar').first()).toContainText('AVG60.0');
+    await expect(p.locator('#bcRight .sbar').first()).toContainText('CHECKOUT');
+    await expect(p.locator('#bcRight .sbar .chg')).toHaveCount(0);
+    await tvSend(p, { k: 'snap', live: true, title: 'X01', board: '', strip: '', x: Object.assign({}, base, { players: pl(87.5, 140, 87), route: ['T17', 'D18'], plan: ['T17', 'D18'], vrem: 87, pdone: [] }) });
+    await expect(p.locator('#bcRight .sbar').first().locator('.chg')).toHaveCount(2);
+    await expect(p.locator('.bc-route.req .rq b')).toHaveText('87');
+    await expect(p.locator('.bc-route.req')).toHaveClass(/\bin\b/);
+    await expect(p.locator('.bc-route.req .rc b')).toHaveText(['T17', 'D18']);
+  });
+
+  test('the game shot box shows each player\'s heat map for the leg', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    await p.evaluate(() => {
+      const v = [[20, 3], [20, 3], [20, 3], [19, 1], [19, 1], [19, 1], [20, 3], [20, 3], [20, 3], [19, 1], [19, 1], [19, 1], [20, 3], [19, 3], [12, 2]];
+      for (const [n, m] of v) addDart(mkDart(n, m));
+    });
+    await expect(p.locator('#mbox .lgsum .hmcv')).toHaveCount(2);
+    await expect(p.locator('#mbox .lgsum .hmcell.win')).toContainText('Ann');
+    await expect(p.locator('#mbox .lgsum .hmcell').first()).toContainText('9 darts · avg 167.0');
+    await expect(p.locator('#mbox .lgsum .hmcell').nth(1)).toContainText('6 darts · avg 57.0');
+  });
+
+  test('the TV shows the leg graphic with heat maps after the game shot, then the stats', async ({ page: p }) => {
+    await p.goto(page('tv.html'));
+    const stats = [{ name: 'Ann', avg: 100, legAvg: 100, b180: 0, b140: 1, b100: 1, co: 50, hi: 40, legs: 1, sets: 0 }, { name: 'Bob', avg: 50, legAvg: 50, b180: 0, b140: 0, b100: 0, co: null, hi: 0, legs: 0, sets: 0 }];
+    const leg = [{ name: 'Ann', win: true, nd: 15, avg: 100.2, note: '15 darts', pts: [[0, 103], [2, 100]] }, { name: 'Bob', win: false, nd: 12, avg: 50, note: '12 darts', pts: [] }];
+    await tvSend(p, { k: 'ev', type: 'gameshot', level: 'leg', name: 'Ann', value: 40, darts: ['D20'], line: 'Double tops', stats, title: 'After leg 1', sets: false, legNo: 1, leg });
+    await expect(p.locator('#stats .stc.lg')).toBeVisible({ timeout: 8000 });
+    await expect(p.locator('#stats .sth b')).toHaveText('LEG TO ANN');
+    await expect(p.locator('#stats .sth small')).toContainText('15 DARTS');
+    await expect(p.locator('#stats .lg canvas')).toHaveCount(2);
+    await expect(p.locator('#stats .stc:not(.lg)')).toBeVisible({ timeout: 12000 });
+    await expect(p.locator('#stats .sth small')).toHaveText('After leg 1');
+  });
+
+  test('a knocked camera re-lines itself up after a second look, and asks when it cannot be sure', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    const r = await p.evaluate(() => {
+      Object.defineProperty(vid, 'videoWidth', { value: 1280, configurable: true }); Object.defineProperty(vid, 'videoHeight', { value: 720, configurable: true });
+      const I = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+      Object.assign(cam, { on: true, stage: 'live', H: I, W: 320, Hh: 180, roi: { sx: 0, sy: 0, sw: 1280, sh: 720 }, calRef: { w: 80, h: 45, d: new Uint8Array(3600) } });
+      window.calThumb = () => ({ w: 80, h: 45, d: new Uint8Array(3600) });
+      window.thumbShift = () => ({ dx: 8, dy: -4, err: 0.1, edge: false });
+      window.fitCal = () => ({ H: I, k: 0 });
+      window.setH = (H) => { cam.H = H; };
+      let better = true;
+      // the rings line up far better once the dots have moved with the picture (or, in the second run, no better)
+      window.snapToBoard = (costOnly) => { const c = cam.calib[0].u > 0.5 && better ? 2 : 20; return costOnly ? { ok: false, c0: c, n: 5000 } : { ok: false, c0: c }; };
+      const out = {};
+      cam.pts = [{ u: 0.5, v: 0.5, i: 0 }, { u: 0.3, v: 0.4, i: 1 }, { u: 0.7, v: 0.4, i: 2 }, { u: 0.5, v: 0.2, i: 3 }];
+      calWatch({}, true);
+      out.first = { pts: cam.pts[0].u, asked: !$('#camMoved').classList.contains('hidden'), again: cam.calWant };
+      calWatch({}, true);
+      out.fixed = { u: cam.pts[0].u, v: cam.pts[0].v, asked: !$('#camMoved').classList.contains('hidden'), toast: $('#toast').textContent };
+      better = false; cam.calRef = { w: 80, h: 45, d: new Uint8Array(3600) }; cam.pts = [{ u: 0.5, v: 0.5, i: 0 }, { u: 0.3, v: 0.4, i: 1 }, { u: 0.7, v: 0.4, i: 2 }, { u: 0.5, v: 0.2, i: 3 }];
+      calWatch({}, true); calWatch({}, true);
+      out.unsure = { u: cam.pts[0].u, asked: !$('#camMoved').classList.contains('hidden') };
+      cam.on = false;
+      return out;
+    });
+    expect(r.first).toEqual({ pts: 0.5, asked: false, again: true });
+    expect(r.fixed.u).toBeCloseTo(0.5 + 8 / 320, 6);
+    expect(r.fixed.v).toBeCloseTo(0.5 - 4 / 180, 6);
+    expect(r.fixed.asked).toBe(false);
+    expect(r.fixed.toast).toContain('lined itself up again');
+    expect(r.unsure).toEqual({ u: 0.5, asked: true });
+  });
+});

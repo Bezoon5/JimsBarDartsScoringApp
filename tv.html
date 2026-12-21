@@ -161,6 +161,11 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 #tv .dslot.aim{font-size:48px;border-width:3px}
 #tv .stripcap{font-size:22px;bottom:10px}
 #tv .nextco{font-size:32px;padding:10px 14px;border-width:3px;margin-top:12px}
+/* 2.33: a visit that is in, and who is up next */
+.strip.past .stripcap{display:none}.strip.past{gap:10px 2%;padding:12px 24px 14px}#tv .strip.past .dslot{height:80px;font-size:46px;width:19%;opacity:.9}
+.pwho{flex:0 1 auto;max-width:30%;display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;color:var(--cream);overflow:hidden}.pwho b{font-size:34px;text-transform:uppercase;white-space:nowrap}.pwho b i{font-style:normal;color:var(--gold)}.pwho small{font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:var(--goldl)}
+.nextup{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;border-radius:14px;background:var(--gold);color:var(--ink);font-size:32px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;border:3px solid #000}.nextup b{font-family:var(--fd);font-size:40px;font-weight:400}.nextup span{font-size:28px}
+.nextup .nxa{width:0;height:0;border-style:solid;border-width:14px 0 14px 22px;border-color:transparent transparent transparent var(--ink)}
 #tv .kassign{font-size:32px}
 #tvIdle{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;color:var(--cream);text-align:center;padding:4vw}
 #tv.idle #tvIdle{display:flex}
@@ -633,6 +638,8 @@ html,body{margin:0;height:100%;background:var(--black);overflow:hidden}
 .sb .meta{font-size:17px;font-weight:700;letter-spacing:.06em;color:var(--goldl);margin-top:4px;white-space:nowrap}
 .sb tr.pl:not(.on) .meta{color:#a39a88}
 .sb .pips{margin-left:12px}
+.sb .sbar{display:inline-flex;gap:0 8px;margin-top:6px;font-size:17px;font-weight:700;letter-spacing:.06em;white-space:nowrap;color:var(--cream)}.sb .sbar .sbi{padding:2px 9px;border-radius:6px;background:rgba(0,0,0,.35)}.sb tr.pl:not(.on) .sbar{color:#cfc6b4}.sb.mid .sbar{font-size:14px;margin-top:3px}.sb.many .sbar{font-size:11px;margin-top:1px}.sb.many .sbar .sbi{padding:0 5px}.sbi{display:inline-block;white-space:nowrap}.sbi i{font-style:normal;opacity:.7;margin-right:6px;font-size:.8em}
+.sbi.chg{-webkit-animation:sbchg 1.6s ease-out;animation:sbchg 1.6s ease-out;border-radius:6px}@-webkit-keyframes sbchg{0%,40%{background:var(--gold);color:var(--ink)}}@keyframes sbchg{0%,40%{background:var(--gold);color:var(--ink)}}
 .sb .pip{display:inline-block;width:12px;height:22px;margin-right:5px;border-radius:3px;background:var(--cream);vertical-align:middle;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
 .sb .pip.used{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .sb td.sl{width:70px;text-align:center;font-family:var(--fd);font-size:40px;color:var(--cream);border-left:2px solid rgba(0,0,0,.35)}
@@ -664,6 +671,10 @@ html,body{margin:0;height:100%;background:var(--black);overflow:hidden}
 .bc-route.co .rc b.no{font-family:inherit;font-weight:700;font-size:20px;letter-spacing:.1em;background:transparent;color:#a39a88;box-shadow:inset 0 0 0 2px var(--char2);padding:10px 14px}
 .bc-route.co .rc b i{position:absolute;right:-6px;top:-8px;width:24px;height:24px;border-radius:50%;background:#fff;color:#1f8f55;font-family:Arial,sans-serif;font-style:normal;font-size:17px;font-weight:900;line-height:24px;text-align:center;letter-spacing:0}
 .bc-route.co .rc b.off i{display:none}
+/* 2.33: the Requires banner */.bc-route.req{padding:0 14px 0 0;overflow:hidden;gap:18px}.bc-route.req .rq{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:stretch;padding:8px 20px;background:var(--gold);color:var(--ink);line-height:1}
+.bc-route.req .rq small{font-size:15px;font-weight:700;letter-spacing:.16em}.bc-route.req .rq b{font-family:var(--fd);font-weight:400;font-size:54px;margin-top:2px}.bc-route.req .rl{font-size:24px;padding:10px 0}.bc-route.req .rc{padding:10px 0}
+.bc-route.req.in{-webkit-animation:reqin .6s cubic-bezier(.2,1.3,.4,1) both;animation:reqin .6s cubic-bezier(.2,1.3,.4,1) both}.bc-route.req.in .rq b{-webkit-animation:reqpop .5s .35s ease-out both;animation:reqpop .5s .35s ease-out both}
+@-webkit-keyframes reqin{from{-webkit-transform:translateX(-60px);opacity:0}}@keyframes reqin{from{transform:translateX(-60px);opacity:0}}@-webkit-keyframes reqpop{0%{-webkit-transform:scale(.6)}60%{-webkit-transform:scale(1.15)}}@keyframes reqpop{0%{transform:scale(.6)}60%{transform:scale(1.15)}}
 @-webkit-keyframes conx{50%{box-shadow:0 0 0 5px rgba(var(--gold-rgb),.55)}}@keyframes conx{50%{box-shadow:0 0 0 5px rgba(var(--gold-rgb),.55)}}
 #bcTgt .tgt{fill:rgba(255,229,0,.35);stroke:#ffe500;stroke-width:3;-webkit-animation:tgtp 1.1s ease-in-out infinite;animation:tgtp 1.1s ease-in-out infinite}
 @-webkit-keyframes tgtp{50%{opacity:.35}}@keyframes tgtp{50%{opacity:.35}}
@@ -711,6 +722,7 @@ html,body{margin:0;height:100%;background:var(--black);overflow:hidden}
 .stc.hm .hmc b{font-family:var(--fd);font-weight:400;font-size:4.6vh;color:var(--cream);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .stc.hm .hmc canvas{width:100%;max-width:50vh;aspect-ratio:1;display:block}
 .stc.hm .hmrow.n3 .hmc canvas,.stc.hm .hmrow.n4 .hmc canvas{max-width:34vh}
+.stc.lg .lgn{display:flex;gap:3vh;font-size:3.6vh;font-weight:700;color:var(--cream);white-space:nowrap}.stc.lg .lgn i{font-style:normal;font-size:.7em;letter-spacing:.14em;color:var(--gold);margin-right:1vh}.stc.lg .hmc.win b{color:var(--gold)}.stc.lg .hmc canvas{max-width:44vh}.stc.lg .hmrow.n3 .hmc canvas,.stc.lg .hmrow.n4 .hmc canvas{max-width:32vh}
 .stc.hm .hmc small{font-size:2.6vh;letter-spacing:.08em;color:var(--gold);text-transform:uppercase;text-align:center}
 .fbust .bb{font-family:var(--fd);font-size:30vh;color:#fff;background:#c8342d;border:1vh solid #fff;border-radius:4vh;padding:0 6vh;line-height:1.1}
 .fbust .bn{margin-top:2vh;font-size:5vh;font-weight:700;letter-spacing:.15em;color:#fff;text-shadow:0 .4vh 1vh #000}
@@ -857,7 +869,7 @@ Relay.prototype.pkt=function(type,flags,b){var me=this;
   else if(type===3){var tl=(b[0]<<8)|b[1],p=2+tl;if((flags>>1)&3)p+=2;try{me.onMsg(dec(b.subarray(2,2+tl)),dec(b.subarray(p)))}catch(e){diag('Bad message: '+e.message)}}};
 
 // ---------- TV ----------
-var S={t:0,seen:{},nseen:0,calls:[],callT:0,relays:[],mouseT:0,animUntil:0,statsT:0,statsT2:0,lastLeg:-1,lastN:0};
+var S={t:0,seen:{},nseen:0,calls:[],callT:0,relays:[],mouseT:0,animUntil:0,statsT:0,statsT2:0,lastLeg:-1,lastN:0,sb:{},reqKey:''};
 var q=/[?&](?:tv|code)=(\d{6})/.exec(location.search);
 var code=q?q[1]:lsGet('tvmycode','');if(!/^\d{6}$/.test(code))code=String(Math.floor(100000+Math.random()*900000));
 if(!q)lsSet('tvmycode',code);
@@ -950,6 +962,7 @@ function got(d){if(!d||!d.id||S.seen[d.id])return;S.seen[d.id]=1;if(++S.nseen>30
   else{b.style.gridTemplateColumns='repeat('+cols+',1fr)'}
   var sp=$('tvStrip');sp.innerHTML=d.strip;var caps=sp.querySelectorAll('.stripcap');
   for(i=0;i<caps.length;i++){var t=caps[i].textContent.replace(/\s*·\s*tap a dart to correct/i,'');if(/^tap /i.test(t))caps[i].parentNode.removeChild(caps[i]);else caps[i].textContent=t}
+  var pw=sp.querySelectorAll('.pwho small');for(i=0;i<pw.length;i++)pw[i].textContent=pw[i].textContent.replace(/\s*·\s*tap to fix/i,'');
   var nms=b.querySelectorAll('.pmain>.pname');for(i=0;i<nms.length;i++){var nn=nms[i];nn.style.fontSize='';var f=parseFloat(window.getComputedStyle(nn).fontSize)||40;while(nn.scrollWidth>nn.clientWidth+1&&f>18){f-=2;nn.style.fontSize=f+'px'}}
   var prs=b.querySelectorAll('.pmain>.prem');for(i=0;i<prs.length;i++){var pr=prs[i];pr.style.fontSize='';var g=parseFloat(window.getComputedStyle(pr).fontSize)||100;while(pr.offsetWidth>pr.parentNode.clientWidth-20&&g>40){g-=6;pr.style.fontSize=g+'px'}}
   if(d.win){$('tvWin').className='';$('tvWinSub').textContent=d.sub;$('tvWinName').textContent=d.win}else $('tvWin').className='hidden';
@@ -992,7 +1005,7 @@ function bcast(x){var st=$('tvStage');st.className='wide bc';$('tvWin').classNam
   h+='<table class="sb'+(n>4?' many':n>2?' mid':'')+'"><tr class="hd"><td></td><td></td>'+(x.sets?'<td>SETS</td>':'')+'<td>'+(x.sets?'LEGS':(x.legsToWin>1?'LEGS':''))+'</td><td></td></tr>';
   for(i=0;i<n;i++){p=x.players[i];var on=i===x.cur&&!x.over&&!x.done,pips='';
     if(on){for(var k=0;k<3;k++)pips+='<i class="pip'+(k<x.thrown?' used':'')+'"></i>'}
-    h+='<tr class="pl'+(on?' on':'')+'"><td class="ar">'+(on?'<i class="tri"></i>':'')+'</td><td class="nm"><div class="nmt">'+esc(p.name)+(i===x.starter?'<span class="thr"></span>':'')+'</div><div class="meta">'+(p.from?'FROM '+p.from+' \u00b7 ':'')+'AVG '+p.avg.toFixed(1)+(p.last!=null?' · LAST '+p.last:'')+(pips?'<span class="pips">'+pips+'</span>':'')+'</div></td>'
+    h+='<tr class="pl'+(on?' on':'')+'"><td class="ar">'+(on?'<i class="tri"></i>':'')+'</td><td class="nm"><div class="nmt">'+esc(p.name)+(i===x.starter?'<span class="thr"></span>':'')+'</div><div class="meta">'+(p.from?'FROM '+p.from+(p.last!=null?' \u00b7 ':''):'')+(p.last!=null?'LAST '+p.last:'')+(pips?'<span class="pips">'+pips+'</span>':'')+'</div><div class="sbar">'+sbar(p,x)+'</div></td>'
       +(x.sets?'<td class="sl">'+p.sets+'</td>':'')+'<td class="sl">'+(x.sets||x.legsToWin>1?p.legs:'')+'</td><td class="sc">'+p.rem+'</td></tr>'}
   h+='</table>';
   var v=x.visit,vh='';
@@ -1011,6 +1024,12 @@ function bcast(x){var st=$('tvStage');st.className='wide bc';$('tvWin').classNam
   var nmt=document.querySelectorAll('#bcRight .nmt');for(i=0;i<nmt.length;i++){var e=nmt[i];e.style.fontSize='';var f=parseFloat(window.getComputedStyle(e).fontSize)||40;while(e.scrollWidth>e.clientWidth+1&&f>16){f-=2;e.style.fontSize=f+'px'}}
   if(v&&v.open&&x.thrown>0)hideStats();
   fit()}
+// ---------- 2.33: live stats bar: average, best visit, checkout %, last visit. A number that just changed flashes. ----------
+function sbar(p,x){var c=[],k,i,h='',prev=S.sb[p.name]||{},now={};
+  c.push(['avg','AVG',p.avg.toFixed(1)]);if(p.best!=null)c.push(['best','BEST',p.best||'\u2013']);
+  if(x.dbl&&p.coA!=null)c.push(['co','CHECKOUT',p.co==null?'\u2013':p.co+'%']);
+  for(i=0;i<c.length;i++){k=c[i][0];now[k]=String(c[i][2]);h+='<span class="sbi'+(prev[k]!=null&&prev[k]!==now[k]?' chg':'')+'"><i>'+c[i][1]+'</i>'+esc(c[i][2])+'</span>'}
+  S.sb[p.name]=now;return h}
 // ---------- checkout help ----------
 // The finish as it stood at the start of the visit (for example T20 T20 D20 on 140), with each dart thrown so far
 // ticked when it hit the plan, then the best route from what's left. The next target glows on the board.
@@ -1020,7 +1039,9 @@ function coHelp(x){var p=x.players[x.cur],i,h='',k,thrown=x.thrown||0,pd=x.pdone
   for(k=0;k<3;k++){
     if(k<thrown){var hit=plan&&still&&plan[k]===pd[k];if(!hit)still=false;cells+='<b class="'+(hit?'hit':'off')+'">'+esc(pd[k])+'<i>'+(hit?'\u2713':'')+'</i></b>'}
     else{var j=k-thrown;if(route&&j<route.length)cells+='<b class="'+(j===0?'nx':'td')+'">'+esc(route[j])+'</b>';else if(!route&&k===thrown)cells+='<b class="no">NO OUT</b>'}}
-  h='<div class="bc-route co'+(thrown?' going':'')+'"><span class="rl">'+esc(p.name)+'<small>'+(thrown?'NEEDS '+p.rem+' \u00b7 STARTED ON '+x.vrem:'REQUIRES '+p.rem)+'</small></span><span class="rc">'+cells+'</span></div>';
+  // 2.33: a slim "Requires" banner, like the TV coverage. It slides in when a player first stands on a finish.
+  var key=x.leg+'|'+x.cur+'|'+x.vrem,fresh=S.reqKey!==key;S.reqKey=key;
+  h='<div class="bc-route co req'+(thrown?' going':'')+(fresh?' in':'')+'"><span class="rq"><small>REQUIRES</small><b>'+p.rem+'</b></span><span class="rl">'+esc(p.name)+(thrown?'<small>STARTED ON '+x.vrem+'</small>':'')+'</span><span class="rc">'+cells+'</span></div>';
   return h}
 // the outline of one bed of the board, for the glowing next target
 function bedPath(lab){var SG=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],m=1,n,c='<g class="tgt">';
@@ -1061,7 +1082,7 @@ function fx(d){var box=$('fx'),el=document.createElement('div'),dur=2500,nm=esc(
     el.className='fx fgs'+(hi?' hi':'')+' l-'+lvl;
     el.innerHTML='<div class="band"></div><div class="gsin"><small>'+(lvl==='match'?'GAME SHOT AND THE MATCH':lvl==='set'?'GAME SHOT AND THE SET':'GAME SHOT')+'</small><b class="ol">'+nm+'</b><div class="co">'+(hi?'<span class="tonco">'+d.value+'</span> CHECKOUT':'CHECKOUT '+d.value)+'</div><div class="gsd">'+gsDarts(d.darts||[])+'</div>'+(d.line?'<div class="fline">'+esc(d.line).toUpperCase()+'</div>':'')+'</div>';
     if(lvl!=='leg'||hi)confetti(el,lvl==='match'?110:60);dur=lvl==='match'?5200:4300;
-    var sd=d;clearTimeout(S.statsT);S.statsT=setTimeout(function(){showStats(sd)},dur-200)}
+    var sd=d;clearTimeout(S.statsT);S.statsT=setTimeout(function(){if(sd.leg&&sd.leg.length)showLegTV(sd);else showStats(sd)},dur-200)}
    else if(d.type==='pframe'){var lv=d.level;el.className='fx fgs l-'+(lv==='frame'?'leg':lv);
      el.innerHTML='<div class="band"></div><div class="gsin"><small>'+(d.dish?'BREAK AND DISH':lv==='match'?'FRAME AND THE MATCH':lv==='set'?'FRAME AND THE SET':'FRAME')+'</small><b class="ol">'+nm+'</b><div class="co">'+esc(d.score||'')+(d.sweep?'<em>CLEAN SWEEP</em>':'')+'</div></div>';
      if(lv!=='frame'||d.dish)confetti(el,lv==='match'?110:60);dur=lv==='match'?5200:lv==='set'?4300:3200}
@@ -1093,6 +1114,13 @@ function heatCanvas(cv,pts){var sz=Math.round((cv.clientWidth||300)*(window.devi
   c.fillStyle='#fff8ec';c.font='19px '+fd;c.textAlign='center';c.textBaseline='middle';
   for(i=0;i<20;i++){var b=(i*18-90)*Math.PI/180;c.save();c.translate(187*Math.cos(b),187*Math.sin(b));c.rotate(b+Math.PI/2);c.fillText(SG[i],0,1);c.restore()}
   if(!pts.length){c.fillStyle='#B3995D';c.font='22px '+fd;c.fillText('NO BOARD HITS',0,0)}}
+// ---------- 2.33: leg and set graphic: who won it, each player's darts and average for that leg, and the leg's heat map ----------
+function showLegTV(d){var L=(d.leg||[]).slice(),el=$('stats'),i,w=null;if(!L.length||S.pre)return;
+  for(i=0;i<L.length;i++)if(L[i].win){w=L[i];if(i>3){L.splice(i,1);L.unshift(w)}}
+  var n=Math.min(L.length,4),set=d.level==='set',h='<div class="stc hm lg"><div class="sth"><small>'+(set?'GAME SHOT AND THE SET':'LEG '+(d.legNo||''))+(w?' \u00b7 '+w.nd+' DARTS \u00b7 CHECKOUT '+d.value:'')+'</small><b class="ol">'+(set?'SET':'LEG')+' TO '+esc(d.name).toUpperCase()+'</b></div><div class="hmrow n'+n+'">';
+  for(i=0;i<n;i++){var q=L[i];h+='<div class="hmc'+(q.win?' win':'')+'"><b>'+esc(q.name)+'</b><div class="lgn"><span><i>DARTS</i>'+q.nd+'</span><span><i>AVERAGE</i>'+(+q.avg).toFixed(1)+'</span></div><canvas id="lgTv'+i+'"></canvas><small>'+esc(q.note||'')+'</small></div>'}
+  el.innerHTML=h+'</div></div>';el.className='';for(i=0;i<n;i++)heatCanvas($('lgTv'+i),L[i].pts||[]);
+  clearTimeout(S.statsT2);clearTimeout(S.heatT);S.statsT2=setTimeout(hideStats,30000);S.heatT=setTimeout(function(){showStats(d)},9000)}
 // ---------- stats between legs ----------
 function showStats(d){var P=d.stats||[];if(!P.length||S.pre)return;var n=P.length,el=$('stats'),i,j;
   var rows=[['avg','THREE-DART AVERAGE',1],['legAvg','AVERAGE THIS LEG',1],['b180','180s',0],['b140','140+',0],['b100','100+',0],['co','CHECKOUT %',0],['hi','HIGHEST CHECKOUT',0]];
@@ -1226,9 +1254,9 @@ window.addEventListener('storage',function(e){if(e.key===P+'tv'||e.key===P+'tvca
 $('tvFull').onclick=function(){var el=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
 window.addEventListener('mousemove',function(){tv.className=tv.className.replace(/\s*mouse/,'')+' mouse';clearTimeout(S.mouseT);S.mouseT=setTimeout(function(){tv.className=tv.className.replace(/\s*mouse/,'')},2500)});
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
-$('tvUA').textContent='Version 2.21 \u00b7 '+navigator.userAgent;
+$('tvUA').textContent='Version 2.23 \u00b7 '+navigator.userAgent;
 // new version: the TV can't be tapped, so it reloads itself as soon as it's idle (between games)
-var VER='2.21',upd=null;
+var VER='2.23',upd=null;
 function vnum(v){var a=String(v||'').split('.'),o=[];for(var i=0;i<a.length;i++)o.push(parseInt(a[i],10)||0);return o}
 function vnewer(a,b){var x=vnum(a),y=vnum(b),n=Math.max(x.length,y.length);for(var i=0;i<n;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 function updGo(){if(upd&&/\bidle\b/.test(tv.className))location.replace(location.pathname+'?tv='+code+'&v='+encodeURIComponent(upd))}
