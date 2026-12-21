@@ -695,3 +695,92 @@ test.describe('2.19: following the dart point past the barrel', () => {
     expect(r.none).toEqual([20, 60]);
   });
 });
+
+test.describe('2.20: fixing a dart on the picture, touching darts, TV replay and double zoom', () => {
+  test('dragging a dart dot to the right spot rescores it and learns that exact spot', async ({ page: p }) => {
+    await startGame(p);
+    const r = await p.evaluate(() => {
+      cam.H = [1, 0, 0, 0, 1, 0, 0, 0, 1]; cam.k = 0; LEARN.s = [];
+      const d = mkDart(20, 1, 0, 112, false); d.det = { x: 0, y: 112 }; addDart(d);
+      const hit = dotAt(3, 116), missHit = dotAt(80, 0);
+      const [n, m] = scoreAt(2, 103); replaceDart(hit.i, mkDart(n, m, 2, 103, false), 'tap');
+      const q = LEARN.s[LEARN.s.length - 1];
+      return { hit, missHit, label: stripVisit().darts[0].label, q };
+    });
+    expect(r.hit).toMatchObject({ i: 0 });
+    expect(r.missHit).toBeNull();
+    expect(r.label).toBe('T20');
+    expect(r.q).toMatchObject({ x: 0, y: 112, tx: 2, ty: 103, w: 1.3 });
+  });
+
+  test('two darts whose flights touch are split; one fat dart is not', async ({ page: p }) => {
+    await openApp(p);
+    const r = await p.evaluate(() => {
+      // a 400x400 work picture where pixels are board mm and darts point straight down the picture
+      cam.W = 400; cam.Hh = 400; cam.N = 160000; cam.pose = {}; cam.tip = 'auto'; cam.roi = {}; cam.tipCtx = null;
+      window.uvOf = (x, y) => [x, y]; window.dartDir = () => [0, 1]; cam.H = [1, 0, 0, 0, 1, 0, 0, 0, 1]; cam.k = 0;
+      const dart = (P, x, w, y0, y1, fr) => { for (let y = y0; y <= y1; y++) for (let i = 0; i < w; i++) P.push([x + i, y]);
+        for (let y = -fr; y <= fr; y++) for (let x2 = -fr; x2 <= fr; x2++) if (x2 * x2 + y * y <= fr * fr) P.push([x + x2, y0 - fr + y]); };
+      const uniq = (P) => { const s = new Set(), o = []; for (const q of P) { const k = q[1] * 400 + q[0]; if (!s.has(k)) { s.add(k); o.push(q); } } return o; };
+      const two = []; dart(two, 100, 4, 150, 230, 18); dart(two, 132, 4, 147, 228, 18);
+      const one = []; dart(one, 100, 9, 150, 230, 24);
+      const P2 = uniq(two), P1 = uniq(one), t2 = tipFromBlob(P2), t1 = tipFromBlob(P1);
+      return { pair: splitPair(P2, t2), single: splitPair(P1, t1), t2 };
+    });
+    expect(r.pair).not.toBeNull();
+    expect(Math.abs(r.pair.t[0] - r.t2[0])).toBeGreaterThan(20); // the other dart
+    expect(r.single).toBeNull();
+  });
+
+  test('the TV replay plays the kept frames zoomed in, marks the dart, then goes back to live', async ({ page: p }) => {
+    await startGame(p);
+    const r = await p.evaluate(() => {
+      const out = document.createElement('canvas'); out.width = out.height = 540; TVV.out = out; TVV.pcs = new Map([['tv', {}]]);
+      const now = performance.now(); TVR.ring = [];
+      for (let i = 0; i < 10; i++) { const c = document.createElement('canvas'); c.width = c.height = 540; TVR.ring.push({ c, t: now - 2000 + i * 200 }); }
+      const d = mkDart(20, 3, 2, 103, false); addDart(d);
+      const started = tvvReplay([d], '180!'), again = tvvReplay([d], 'x'), box = TVR.on.box.slice();
+      const o = out.getContext('2d'), drew = tvrDraw(o);
+      TVR.on.t0 -= 60000; const after = tvrDraw(o);
+      return { started, again, box, drew, after, on: TVR.on, pool: TVR.pool.length };
+    });
+    expect(r.started).toBe(true);
+    expect(r.again).toBe(false); // one at a time
+    expect(r.box[2]).toBeLessThan(540); // zoomed in
+    expect(r.drew).toBe(true);
+    expect(r.after).toBe(false);
+    expect(r.on).toBeNull();
+    expect(r.pool).toBe(10);
+  });
+
+  test('a single-double finish tells the TV which double to ease in on', async ({ page: p }) => {
+    await startGame(p);
+    const z = await p.evaluate(() => {
+      const real = window.deriveLeg, at = (rem) => { window.deriveLeg = () => ({ rem: [rem], cur: 0 }); const o = tvvZoom(); window.deriveLeg = real; return o; };
+      S.match.doubleOut = true;
+      const o = { d20: at(40), d16: at(32), bull: at(50), odd: at(41), big: at(60), d1: at(2) };
+      S.match.doubleOut = false; o.single = at(40); return o;
+    });
+    expect(z.d20).toEqual({ x: 0, y: 166, n: 20 });
+    expect(z.d16.n).toBe(16);
+    expect(z.d16.x).toBeCloseTo(-134.3, 0);
+    expect(z.bull).toEqual({ x: 0, y: 0, n: 25 });
+    expect(z.odd).toBeNull();
+    expect(z.big).toBeNull();
+    expect(z.d1.n).toBe(1);
+    expect(z.single).toBeNull();
+  });
+
+  test('the TV eases the board video in on the double, and not during a replay', async ({ page: p }) => {
+    await p.goto(page('tv.html'));
+    const send = (extra) => p.evaluate((extra) => {
+      document.body.classList.add('cam'); if (!document.getElementById('zst')) { const st = document.createElement('style'); st.id = 'zst'; st.textContent = '#tvCam{width:400px!important;height:400px!important}'; document.head.appendChild(st); }
+      const bc = new BroadcastChannel('jimsbar-tv');
+      bc.postMessage(Object.assign({ k: 'snap', id: 'z' + Math.random(), t: Date.now(), live: true, title: '501', bcls: 'board', board: '', strip: '', cam: 'side', marks: [] }, extra));
+    }, extra);
+    await send({ zoom: { x: 0, y: 166, n: 20 } });
+    await expect.poll(() => p.evaluate(() => document.getElementById('tvZoom').style.transform)).toContain('scale(1.5)');
+    await send({ zoom: { x: 0, y: 166, n: 20 }, replay: 1 });
+    await expect.poll(() => p.evaluate(() => document.getElementById('tvZoom').style.transform)).toBe('none');
+  });
+});

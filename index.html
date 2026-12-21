@@ -1512,7 +1512,7 @@ function stripVisit(){
   if(k)return{darts:d.slice(-k),base:d.length-k,past:false};
   if(d.length&&cam.on&&(cam.awaitRemoval||cam.showLast))return{darts:d.slice(-3),base:d.length-3,past:true};
   return{darts:[],base:d.length,past:false}}
-function replaceDart(i,d){{const o=stripVisit().darts[i];if(o&&o.det&&!(o.n===d.n&&o.m===d.m))learnFrom(o,d,'fix');rlog('fix',{i,from:o&&o.label,fx:o&&o.x,fy:o&&o.y,to:d.label,x:d.a?null:d.x,y:d.a?null:d.y})}if(S.mode==='killer'){killerReplace(i,d);toast('Changed to '+d.label);return}if(S.mode==='party'){partyReplace(i,d);toast('Changed to '+d.label);return}const v=stripVisit();if(i>=v.darts.length)return;
+function replaceDart(i,d,how){{const o=stripVisit().darts[i];if(o&&o.det&&how==='tap'&&!d.a&&Math.hypot(d.x-o.x,d.y-o.y)>2)learnFrom(o,d,'tap');else if(o&&o.det&&!(o.n===d.n&&o.m===d.m))learnFrom(o,d,'fix');rlog('fix',{i,how:how||'key',from:o&&o.label,fx:o&&o.x,fy:o&&o.y,to:d.label,x:d.a?null:d.x,y:d.a?null:d.y})}if(S.mode==='killer'){killerReplace(i,d);toast('Changed to '+d.label);return}if(S.mode==='party'){partyReplace(i,d);toast('Changed to '+d.label);return}const v=stripVisit();if(i>=v.darts.length)return;
   if(S.mode==='game'){const m=S.match;if(m.pending||m.over)return;const t=v.turn;t.darts[i]=d;
     // trim darts thrown after a bust or checkout
     let s=t.before;for(let j=0;j<t.darts.length;j++){s-=t.darts[j].v;if(s<0||(m.doubleOut&&s===1)||s===0){t.darts.length=j+1;break}}
@@ -1923,10 +1923,10 @@ function gameShotDbl(d){return d.n===25?'the bull':(d.m===2?'double ':d.m===3?'t
 function gameshotLine(darts,total){const c=checkoutCall(darts,total);if(c&&!/ checkout!$/.test(c))return c.replace(/!$/,'');const last=darts[darts.length-1];
   return darts.length===1?'One dart, '+gameShotDbl(last):'Out on '+gameShotDbl(last)}
 function tvVisitEvent(m,t){try{if(!t||!t.done)return;const s=turnSum(t),name=m.players[t.p].name;
-  if(t.checkout){const o=legOutcome(m,t.p);tvEvent({type:'gameshot',level:o.matchWon?'match':o.setWon?'set':'leg',name,value:s,darts:t.darts.map(d=>d.label),line:gameshotLine(t.darts,s),heat:o.matchWon?tvHeat(m):null,
+  if(t.checkout){const o=legOutcome(m,t.p);tvvReplay(t.darts.slice(-1),'Checkout '+s);tvEvent({type:'gameshot',level:o.matchWon?'match':o.setWon?'set':'leg',name,value:s,darts:t.darts.map(d=>d.label),line:gameshotLine(t.darts,s),heat:o.matchWon?tvHeat(m):null,
       stats:tvMatchStats(m),title:o.matchWon?'Match statistics':o.setWon?`After set ${m.setNo||1}`:`After leg ${m.legs.length+1}`,sets:SETS(m)})}
   else if(t.bust){const st=deriveLeg(m);tvEvent({type:'bust',name,rem:st.rem[t.p],darts:t.darts.map(d=>d.label),line:bustLine(t,st.rem[t.p],m)})}
-  else if(s===180)tvEvent({type:'180',name});
+  else if(s===180){tvEvent({type:'180',name});tvvReplay(t.darts,'180!')}
   else if(s>=100)tvEvent({type:'ton',name,value:s})}catch{}}
 function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:false};
   if(!$('#pgame').classList.contains('hidden')&&S.pm)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:pTitle(S.pm,poolDerive(S.pm)).replace(/\s*<small>.*<\/small>/,''),pool:poolTV(S.pm)};
@@ -1935,7 +1935,7 @@ function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Dat
   let win='',sub='';if(!$('#modal').classList.contains('hidden')){const sm=$('#mbox .mhead small'),h=$('#mbox .mhead h3');
     if(sm&&h&&/winner|tie|game shot|match over/i.test(sm.textContent)){win=h.textContent.replace('🏆','').trim();sub=sm.textContent}}
   return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title,bcls:$('#board').className,board:$('#board').innerHTML,strip:$('#strip').innerHTML,win,sub,x:S.mode==='game'&&S.match?tvX01(S.match):null}}
-function tvPost(){tvTimer=0;if(TVM)return;const d=tvSnap();d.cam=tvvReady()?TVV.view:0;if(d.cam)d.marks=tvvMarks();tvNetSend(d);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tv',JSON.stringify(d))}catch{}}
+function tvPost(){tvTimer=0;if(TVM)return;const d=tvSnap();d.cam=tvvReady()?TVV.view:0;if(d.cam){d.marks=tvvMarks();if(TVR.on)d.replay=1;else d.zoom=tvvZoom()}tvNetSend(d);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tv',JSON.stringify(d))}catch{}}
 function tvSoon(){if(!TVM&&!tvTimer)tvTimer=setTimeout(tvPost,60)}
 function tvCallPost(text,o={},speak=false){if(!tvLive()||!text)return;const d={k:'call',id:Date.now()+Math.random(),t:Date.now(),text:String(text),dart:!!o.dart,rate:o.rate||0,pitch:o.pitch||0,speak:!!speak,vol:VOICE.vol};tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tvcall',JSON.stringify(d))}catch{}}
 if(!TVM){const mo=new MutationObserver(tvSoon);['#board','#strip','#playTitle','#mbox'].forEach(q=>mo.observe($(q),{childList:true,subtree:true,characterData:true,attributes:true}));
@@ -1997,6 +1997,9 @@ const TVV_PX=540,TVV_MM=215,TVV_GRID=24;// picture size in pixels; board millime
 function tvvReady(){return!!(TVV.view!=='off'&&TVNET.code&&cam.on&&cam.Hinv&&vid.videoWidth&&window.RTCPeerConnection&&HTMLCanvasElement.prototype.captureStream)}
 // 2.29: where this visit's darts are on the board (board millimetres, y towards 20), so the TV can mark them on the video.
 // Only darts the camera placed, and only while they are still in the board.
+// 2.20: the double the player at the oche is left on, when one dart can finish (40 = D20, 32 = D16, 50 = bull): the TV eases in on it
+function tvvZoom(){try{if(S.mode!=='game'||!S.match)return null;const m=S.match;if(m.over||m.pending||m.bull||!m.doubleOut)return null;const st=deriveLeg(m),r=st.rem[st.cur];
+  if(r===50)return{x:0,y:0,n:25};if(r<2||r>40||r%2)return null;const n=r/2,a=SEG.indexOf(n)*18*Math.PI/180,rr=(R.dIn+R.dOut)/2;return{x:+(rr*Math.sin(a)).toFixed(1),y:+(rr*Math.cos(a)).toFixed(1),n}}catch{return null}}
 function tvvMarks(){try{const v=stripVisit();if(v.past&&!cam.awaitRemoval)return[];return v.darts.map((d,i)=>d&&d.x!=null&&!d.a?{x:d.x,y:d.y,n:d.n,m:d.m,l:d.label,i}:null).filter(Boolean)}catch{return[]}}
 function tvvSend(d){if(!TVNET.code)return;d.id=Math.random().toString(36).slice(2);d.t=Date.now();const j=JSON.stringify(d);TVNET.relays.forEach(r=>r.pub(TV_TOPIC+TVNET.code+'/rp',j,false,false))}
 function tvvMsg(p){let d;try{d=JSON.parse(p)}catch{return}if(!d||!d.id||!d.tv||TVV.seen.has(d.id))return;TVV.seen.add(d.id);if(TVV.seen.size>300)TVV.seen=new Set([d.id]);
@@ -2028,8 +2031,9 @@ function tvvStream(){if(!TVV.stream){const cv=document.createElement('canvas');c
     TVV.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,TVV.buf);
     const ap=gl.getAttribLocation(pg,'p'),aq=gl.getAttribLocation(pg,'q');gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(aq);
     gl.vertexAttribPointer(ap,2,gl.FLOAT,false,16,0);gl.vertexAttribPointer(aq,2,gl.FLOAT,false,16,8);
-    document.body.appendChild(cv);TVV.cv=cv;TVV.gl=gl;TVV.key='';
-    try{TVV.stream=cv.captureStream(15)}catch{return null}}
+    const out=document.createElement('canvas');out.width=out.height=TVV_PX;out.className='tvvcv';out.setAttribute('aria-hidden','true');TVV.octx=out.getContext('2d');
+    document.body.appendChild(cv);document.body.appendChild(out);TVV.cv=cv;TVV.out=out;TVV.gl=gl;TVV.key='';
+    try{TVV.stream=out.captureStream(15)}catch{return null}}
   if(!TVV.timer){TVV.timer=setInterval(tvvDraw,66);tvvDraw()}
   return TVV.stream}
 // mesh of the output square: each corner's board position (x right, y towards 20) mapped back into the camera picture
@@ -2041,7 +2045,33 @@ function tvvDraw(){const gl=TVV.gl;if(!gl||!cam.on||!cam.Hinv||vid.readyState<2|
   const key=cam.Hinv.join(',')+'|'+cam.k+'|'+vid.videoWidth+'x'+vid.videoHeight;
   if(key!==TVV.key){TVV.key=key;const m=tvvMesh();TVV.n=m.length/4;gl.bindBuffer(gl.ARRAY_BUFFER,TVV.buf);gl.bufferData(gl.ARRAY_BUFFER,m,gl.STATIC_DRAW)}
   try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,vid)}catch{return}
-  gl.viewport(0,0,TVV_PX,TVV_PX);gl.drawArrays(gl.TRIANGLES,0,TVV.n)}
+  gl.viewport(0,0,TVV_PX,TVV_PX);gl.drawArrays(gl.TRIANGLES,0,TVV.n);
+  const o=TVV.octx;if(!o)return;if(TVR.on&&tvrDraw(o))return;o.drawImage(TVV.cv,0,0);tvrKeep()}
+/* 2.20: live replay. The phone keeps the last couple of seconds of the straightened board picture. After a 180, a checkout or a
+   dart right on a wire, it plays them again on the TV, slowed down and zoomed in on the dart, then holds with the darts marked. */
+const TVR={ring:[],pool:[],on:null,odd:0,KEEP:2600,SLOW:.55,HOLD:1700};
+function tvrKeep(){if(!TVV.pcs.size){while(TVR.ring.length)TVR.pool.push(TVR.ring.shift().c);return}if((TVR.odd^=1))return;// about 7 pictures a second is plenty
+  const c=TVR.pool.pop()||document.createElement('canvas');c.width=c.height=TVV_PX;c.getContext('2d').drawImage(TVV.out,0,0);const now=performance.now();TVR.ring.push({c,t:now});
+  while(TVR.ring.length>2&&now-TVR.ring[0].t>TVR.KEEP)TVR.pool.push(TVR.ring.shift().c)}
+const tvrPx=(x,y)=>[(x+TVV_MM)/(2*TVV_MM)*TVV_PX,(TVV_MM-y)/(2*TVV_MM)*TVV_PX];
+function tvvReplay(darts,cap){try{if(TVR.on||!TVV.out||!TVV.pcs.size||TVR.ring.length<4)return false;const ds=(darts||[]).filter(d=>d&&d.x!=null&&!d.a);if(!ds.length)return false;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const d of ds){const[px,py]=tvrPx(d.x,d.y);x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
+  const side=Math.min(TVV_PX,Math.max(x1-x0,y1-y0)+TVV_PX*.2,TVV_PX*.4),cx=Math.min(TVV_PX-side/2,Math.max(side/2,(x0+x1)/2)),cy=Math.min(TVV_PX-side/2,Math.max(side/2,(y0+y1)/2));
+  const fr=TVR.ring.splice(0),vis=stripVisit().darts;
+  TVR.on={fr,t0:performance.now(),box:[cx-side/2,cy-side/2,side],cap:cap||'',marks:ds.map(d=>({x:d.x,y:d.y,l:d.label,i:Math.max(0,vis.indexOf(d))}))};
+  rlog('replay',{cap,n:fr.length});tvSoon();return true}catch{return false}}
+function tvrDraw(o){const R0=TVR.on,now=performance.now(),el=now-R0.t0,fr=R0.fr,span=fr[fr.length-1].t-fr[0].t,play=span/TVR.SLOW;
+  if(el>play+TVR.HOLD){TVR.on=null;fr.forEach(f=>TVR.pool.push(f.c));tvSoon();return false}
+  const at=fr[0].t+Math.min(span,el*TVR.SLOW);let f=fr[0];for(const g of fr)if(g.t<=at)f=g;
+  const z=Math.min(1,el/700),e=z*z*(3-2*z),[bx,by,bs]=R0.box,sx=bx*e,sy=by*e,ss=TVV_PX+(bs-TVV_PX)*e,P=TVV_PX;
+  o.drawImage(f.c,sx,sy,ss,ss,0,0,P,P);o.save();o.textAlign='center';o.lineJoin='round';
+  if(el>play){const k=P/ss,col=['#19e3ff','#ff4fd8','#ffe600'];R0.marks.forEach(m=>{const[px,py]=tvrPx(m.x,m.y),X=(px-sx)*k,Y=(py-sy)*k;
+      o.lineWidth=4;o.strokeStyle='#000';o.fillStyle=col[m.i%3];o.beginPath();o.arc(X,Y,11,0,7);o.fill();o.stroke();
+      o.font='bold 30px sans-serif';o.lineWidth=6;o.strokeText(m.l,X,Y-20);o.fillStyle='#fff';o.fillText(m.l,X,Y-20)})}
+  o.font='bold 26px sans-serif';const t='REPLAY',w=o.measureText(t).width+50,ty=P*.17;o.fillStyle='rgba(0,0,0,.6)';o.fillRect(P/2-w/2,ty-24,w,36);
+  o.fillStyle=(el/400|0)%2?'#ff2b2b':'#7a0000';o.beginPath();o.arc(P/2-w/2+18,ty-6,7,0,7);o.fill();o.fillStyle='#fff';o.fillText(t,P/2+10,ty+4);
+  if(R0.cap){o.font='bold 30px sans-serif';const cw=o.measureText(R0.cap).width+30;o.fillStyle='rgba(0,0,0,.6)';o.fillRect(P/2-cw/2,P*.83-28,cw,40);o.fillStyle='#fff';o.fillText(R0.cap,P/2,P*.83+2)}
+  o.restore();return true}
 // tell the TV straight away when the board video becomes available or goes away
 setInterval(()=>{const r=tvvReady();if(r!==TVV.was){TVV.was=r;if(!r)tvvStopAll();tvSoon()}},1500);
 function tvLink(code){TVNET.code=code;store.set('oche.tvcode',code);tvNetStart()}
@@ -2121,7 +2151,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='2.19',APP_DATE='21 Dec 2026';
+const APP_VERSION='2.20',APP_DATE='21 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -2817,10 +2847,10 @@ function nearestInBed(x,y,n,m){if(m===0)return null;const r=Math.hypot(x,y);
   let best=null;for(const[lo,hi]of bands){const rr=Math.min(hi,Math.max(lo,r));if(!best||Math.abs(rr-r)<Math.abs(best-r))best=rr}
   const t=(mid+da)*Math.PI/180;return[best*Math.sin(t),best*Math.cos(t)]}
 function learnFrom(old,d,how){if(!old||!old.det||!cam.H)return;const{x,y}=old.det;let t;
-  if(how==='confirm')t=[x,y];else{if(d.m===0){rlog('learn',{skip:'miss'});return}t=nearestInBed(x,y,d.n,d.m);if(!t)return;
+  if(how==='confirm')t=[x,y];else if(how==='tap'){t=[d.x,d.y];if(Math.hypot(t[0]-x,t[1]-y)>15){rlog('learn',{skip:'far',how,from:old.label,to:d.label});return}}else{if(d.m===0){rlog('learn',{skip:'miss'});return}t=nearestInBed(x,y,d.n,d.m);if(!t)return;
     // a big jump means the camera saw the wrong thing (a shadow, another dart), not a small aiming error: don't learn from it
     if(Math.hypot(t[0]-x,t[1]-y)>15){rlog('learn',{skip:'far',from:old.label,to:d.label});return}}
-  LEARN.s.push({x:+x.toFixed(1),y:+y.toFixed(1),tx:+t[0].toFixed(1),ty:+t[1].toFixed(1),w:how==='confirm'?.7:1,d:Date.now()});learnSave();learnCheck(true);
+  LEARN.s.push({x:+x.toFixed(1),y:+y.toFixed(1),tx:+t[0].toFixed(1),ty:+t[1].toFixed(1),w:how==='confirm'?.7:how==='tap'?1.3:1,d:Date.now()});learnSave();learnCheck(true);
   rlog('learn',{how,from:old.label,to:d&&d.label,x,y,tx:t[0],ty:t[1],n:LEARN.s.length,on:LEARN.on})}
 // self-check: leave each correction out, and see if the others would have fixed it (without breaking confirmed darts)
 function learnCheck(tell){const S=LEARN.s,n=S.length;let raw=0,neu=0;
@@ -3028,6 +3058,25 @@ function barrelLike(P){const ln=dartLine(P);if(!ln)return false;const pe=P.map((
 function crossLine(P){if(!(cam.pose&&cam.tip==='auto')||P.length<12)return false;const n=P.length;let mx=0,my=0;for(const[x,y]of P){mx+=x;my+=y}mx/=n;my/=n;
   let a=0,b=0,c=0;for(const[x,y]of P){const dx=x-mx,dy=y-my;a+=dx*dx;b+=dy*dy;c+=dx*dy}const th=.5*Math.atan2(2*c,a-b),tr=(a+b)/2,dt=Math.sqrt(Math.max(0,((a-b)/2)**2+c*c)),el=(tr+dt)/Math.max(.01,tr-dt);
   if(el<9)return false;const[u0,v0]=uvOf(mx,my),[bx,by]=toB(u0,v0),d=dartDir(bx,by);if(!d)return false;return Math.abs(Math.cos(th)*d[0]+Math.sin(th)*d[1])<.5}
+// 2.20: two darts that land touching (flights or barrels) make one joined change. After taking the main dart's line out,
+// a second dart leaves its own straight barrel, as long as the first and ending at the board at about the same depth.
+// A flight's edge left over from the first dart is wide and ends well back from the board, so it doesn't pass.
+function lineSpan(P,Ln){const d=Ln.d,al=[];for(const[x,y]of P){if(Math.abs(-x*d[1]+y*d[0]-Ln.off)<=3)al.push(x*d[0]+y*d[1])}
+  if(al.length<8)return{c:al.length,len:0};al.sort((a,b)=>a-b);const q=f=>al[Math.min(al.length-1,Math.floor(al.length*f))];return{c:al.length,len:q(.97)-q(.03)}}
+function splitPair(P,t1){const L1=dartLine(P);if(!L1)return null;const d=L1.d,band=Math.max(5,cam.W*.008),Q=P.filter(([x,y])=>Math.abs(-x*d[1]+y*d[0]-L1.off)>band);
+  if(Q.length<P.length*.25||Q.length<Math.max(6,cam.N*.0004)*4)return null;const L2=dartLine(Q);if(!L2)return null;
+  const s1=lineSpan(P,L1),s2=lineSpan(Q,L2);if(s1.len<20||s2.c<s1.c*.45||s2.len<s1.len*.55)return null;
+  const t2=tipOnLine(Q,L2);if(!t2)return null;
+  // its front end is a thin barrel (not the side of a flight): near the point nearly everything sits close to the line
+  {const e=L2.d,a2=t2[0]*e[0]+t2[1]*e[1];let thin=0,wide=0;for(const[x,y]of Q){const a=x*e[0]+y*e[1];if(a>a2+2||a<a2-s1.len*.35)continue;const o=Math.abs(-x*e[1]+y*e[0]-L2.off);if(o<=4)thin++;if(o<=14)wide++}
+    if(thin<12||thin<wide*.75)return null}const al=t=>t[0]*d[0]+t[1]*d[1],pe=t=>-t[0]*d[1]+t[1]*d[0];
+  const sep=pe(t2)-L1.off;if(Math.abs(al(t2)-al(t1))>s1.len*.3||Math.abs(sep)<Math.max(12,band*2.2))return null;
+  // between the two barrels, just back from the points, the picture must be clear: one fat barrel or a flight's edge isn't two darts
+  const W=cam.W,has=new Set();for(const[x,y]of P)has.add(y*W+x);let gap=0,n=0;
+  for(let k=4;k<=24;k+=2){const a0=al(t2)-k,m=L1.off+sep/2,px=Math.round(a0*d[0]-m*d[1]),py=Math.round(a0*d[1]+m*d[0]);n++;if(!has.has(py*W+px)&&!has.has(py*W+px+1)&&!has.has(py*W+px-1))gap++}
+  if(gap<n*.7)return null;
+  const[ua,va]=uvOf(...t1),[ub,vb]=uvOf(...t2),a=toB(ua,va),b=toB(ub,vb),mm=Math.hypot(a[0]-b[0],a[1]-b[1]);if(mm<5||mm>70)return null;
+  return{t:t2,Q,mm}}
 /* --- upgrade 2: follow the line of the dart to the end that went into the board --- */
 function tipFromBlob(P){const Ln=dartLine(P);if(Ln){const t=tipOnLine(P,Ln);if(t)return t}
   const n=P.length;let mx=0,my=0;for(const[x,y]of P){mx+=x;my+=y}mx/=n;my/=n;
@@ -3181,7 +3230,7 @@ function renderCF(){const st=cam.stage;$('#cfCal').classList.toggle('hidden',!(s
     LEARN.on?`On · ${st.n} correction${st.n>1?'s':''} · would have fixed ${st.neu-st.raw} of them`:`${st.n} correction${st.n>1?'s':''} so far · waiting for a clear pattern before adjusting`}
   $('#offTxt').textContent=cam.corr?`Learned correction active (shift ${Math.hypot(cam.corr.tx,cam.corr.ty).toFixed(1)} mm, scale ${cam.corr.a.toFixed(3)})`:'Not taught yet — tap Teach accuracy';}
 function renderCFVisit(){if(cam.stage!=='live'||!S.mode)return;const v=stripVisit();
-  $('#cfVisit').innerHTML=`<span>${v.past?'LAST VISIT':'THIS VISIT'}</span>`+(v.darts.length?v.darts.map((d,i)=>slotHTML(d,i,v.past)).join(''):'<span style="color:#888">no darts yet</span>')+(S.edit!=null?'<span>· tap the correct spot on the video</span>':'')}
+  $('#cfVisit').innerHTML=`<span>${v.past?'LAST VISIT':'THIS VISIT'}</span>`+(v.darts.length?v.darts.map((d,i)=>slotHTML(d,i,v.past)).join(''):'<span style="color:#888">no darts yet</span>')+(S.edit!=null?'<span>· tap the correct spot on the video</span>':v.darts.some(d=>d.det)?'<span style="color:#888">· wrong? drag its dot to the right spot</span>':'')}
 $('#cfVisit').onclick=e=>{const s=e.target.closest('.dslot[data-i]');if(!s)return;const i=+s.dataset.i;S.edit=S.edit===i?null:i;renderCFVisit();renderPlay()};
 
 /* --- upgrade 3: teach mode learns this camera's typical error --- */
@@ -3311,6 +3360,7 @@ function draw(){if(!cam.on)return;cam.raf=requestAnimationFrame(draw);fitVideo()
       octx.fillStyle='#d8bf87';octx.font=`16px ${FONTD}`;octx.textAlign='center';SEG.forEach((n,i)=>{const[tx,ty]=toScreen(Hi,...pol(186,i*18),w,h);octx.fillText(n,tx,ty+5)})}
     if(cam.stage==='teach'&&cam.teach&&TEACH[cam.teach.i]&&!mini){const[sx,sy]=toScreen(Hi,...TEACH[cam.teach.i].p,w,h);octx.strokeStyle='#fff';octx.lineWidth=3;octx.beginPath();octx.arc(sx,sy,12,0,7);octx.stroke()}
     if(cam.stage==='live'||mini)for(const d of currentTurnDarts()){if(d.x==null||d.a)continue;const[sx,sy]=toScreen(Hi,d.x,d.y,w,h);octx.fillStyle='#fff';octx.strokeStyle='#000';octx.lineWidth=2;octx.beginPath();octx.arc(sx,sy,mini?3:6,0,7);octx.fill();octx.stroke();
+      if(!mini&&S.edit===currentTurnDarts().indexOf(d)){octx.strokeStyle=TC('gold');octx.lineWidth=3;octx.beginPath();octx.arc(sx,sy,13,0,7);octx.stroke()}
       if(!mini){octx.fillStyle='#fff';octx.font=`16px ${FONTD}`;octx.fillText(d.label,sx,sy-11)}}}
   if((cam.stage==='points'||cam.stage==='adjust')&&!mini)cam.calib.forEach((p,k)=>{const x=p.u*w,y=p.v*h;octx.fillStyle=cam.drag===k?'#fff':'#B3995D';octx.strokeStyle='#000';octx.lineWidth=2;octx.beginPath();octx.arc(x,y,cam.stage==='adjust'?13:9,0,7);octx.fill();octx.stroke();
     octx.fillStyle='#000';octx.font=`11px ${FONTD}`;octx.textAlign='center';octx.fillText(CALPTS[p.i].lab,x,y+4)});
@@ -3318,20 +3368,31 @@ function draw(){if(!cam.on)return;cam.raf=requestAnimationFrame(draw);fitVideo()
     const bx=u>.5?10:w-size-10,by=10;octx.save();octx.beginPath();octx.arc(bx+size/2,by+size/2,size/2,0,7);octx.clip();octx.drawImage(vid,u*vw-sw/2,v*vh-sh/2,sw,sh,bx,by,size,size);octx.restore();
     octx.strokeStyle='#B3995D';octx.lineWidth=3;octx.beginPath();octx.arc(bx+size/2,by+size/2,size/2,0,7);octx.stroke();octx.strokeStyle='#ff2b2b';octx.lineWidth=1.5;octx.beginPath();
     octx.moveTo(bx+size/2-14,by+size/2);octx.lineTo(bx+size/2+14,by+size/2);octx.moveTo(bx+size/2,by+size/2-14);octx.lineTo(bx+size/2,by+size/2+14);octx.stroke()}
+  if(Hi&&cam.grab&&cam.ptr&&!mini&&cam.stage==='live'){const{u,v}=cam.ptr,[x,y]=toB(u,v);if(Math.hypot(x-cam.grab.x,y-cam.grab.y)>=4){const[n,m]=scoreAt(x,y),sx=u*w,sy=v*h;
+    octx.strokeStyle=TC('gold');octx.lineWidth=2;octx.setLineDash([5,4]);octx.beginPath();const[ox,oy]=toScreen(Hi,cam.grab.x,cam.grab.y,w,h);octx.moveTo(ox,oy);octx.lineTo(sx,sy);octx.stroke();octx.setLineDash([]);
+    octx.fillStyle=TC('gold');octx.beginPath();octx.arc(sx,sy,6,0,7);octx.fill();octx.font=`16px ${FONTD}`;octx.textAlign='center';octx.fillText(mkDart(n,m).label,sx,sy-12)}}
   if(cam.lastDet&&Date.now()-cam.lastDet.t<1500&&cam.Hinv){drawK=cam.k||0;const[sx,sy]=toScreen(cam.Hinv,cam.lastDet.x,cam.lastDet.y,w,h);octx.strokeStyle='#B3995D';octx.lineWidth=3;octx.beginPath();octx.arc(sx,sy,mini?6:15,0,7);octx.stroke()}}
 /* touch on the video */
 function ptrUV(e){const r=ov.getBoundingClientRect();return{u:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),v:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}}
 ov.addEventListener('pointerdown',e=>{if(!cam.on)return;e.preventDefault();if(cam.view==='mini')return;ov.setPointerCapture(e.pointerId);const p=ptrUV(e);
   if(cam.stage==='adjust'){const r=ov.getBoundingClientRect();let best=-1,bd=44;cam.calib.forEach((q,i)=>{const d=Math.hypot((q.u-p.u)*r.width,(q.v-p.v)*r.height);if(d<bd){bd=d;best=i}});cam.drag=best;if(best<0)return;cam.dragOff=[cam.calib[best].u-p.u,cam.calib[best].v-p.v]}
+  cam.grab=null;if(cam.stage==='live'&&cam.H&&S.mode)cam.grab=dotAt(p.u,p.v);
   cam.ptr=p});
+// the dart dot under your finger (within about 18 mm on the board)
+function dotAt(u,v){const[x,y]=toB(u,v),ds=stripVisit().darts;let best=null,bd=18;ds.forEach((d,i)=>{if(d.x==null||d.a)return;const e=Math.hypot(d.x-x,d.y-y);if(e<bd){bd=e;best={i,x:d.x,y:d.y}}});return best}
 ov.addEventListener('pointermove',e=>{if(!cam.ptr)return;const p=ptrUV(e);if(cam.stage==='adjust'&&cam.drag>=0){const q=cam.calib[cam.drag];q.u=p.u+cam.dragOff[0];q.v=p.v+cam.dragOff[1];cam.ptr={u:q.u,v:q.v};return}cam.ptr=p});
-ov.addEventListener('pointercancel',()=>{cam.ptr=null;cam.drag=-1});
+ov.addEventListener('pointercancel',()=>{cam.ptr=null;cam.drag=-1;cam.grab=null});
 ov.addEventListener('pointerup',e=>{if(cam.view==='mini'){openFull('live');return}if(!cam.ptr)return;const{u,v}=cam.ptr;cam.ptr=null;
   if(cam.stage==='adjust'){cam.drag=-1;renderCF();return}
   if(cam.stage==='points'){cam.calib.push({u,v,i:cam.calib.length});
     if(cam.calib.length===4&&!solveHN(cam.calib)){toast('Those points look wrong — try again','bust');cam.calib=[]}
     else if(cam.calib.length>=CALPTS.length)cam.stage='adjust';renderCF();return}
-  if(cam.stage==='live'){if(!cam.H||!S.mode)return;const[x,y]=toB(u,v),[n,m]=scoreAt(x,y);const d=mkDart(n,m,x,y,false);input(d,'tap');toast(longName(d));renderCFVisit()}});
+  if(cam.stage==='live'){if(!cam.H||!S.mode)return;const g=cam.grab;cam.grab=null;const[x,y]=toB(u,v),[n,m]=scoreAt(x,y);const d=mkDart(n,m,x,y,false);
+    // tap a dart's dot to pick it, then tap where it really is (or drag the dot there): the app rescores it and learns from the spot
+    if(g&&Math.hypot(x-g.x,y-g.y)<4){S.edit=S.edit===g.i?null:g.i;if(S.edit!=null)toast('Now tap where that dart really is','',2500);renderCFVisit();renderPlay();return}
+    if(g){replaceDart(g.i,d,'tap');renderCFVisit();renderPlay();return}
+    if(S.edit!=null){const i=S.edit;S.edit=null;replaceDart(i,d,'tap');renderCFVisit();renderPlay();return}
+    input(d,'tap');toast(longName(d));renderCFVisit()}});
 
 /* --- detection loop --- */
 function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)return;const teaching=cam.stage==='teach'&&cam.teach&&cam.teach.started;
@@ -3389,7 +3450,14 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
     // a hand reaching in from the edge of the picture, not a dart
     if(Math.hypot(x,y)>R.dOut+2&&blob.some(([a,b])=>a<=1||b<=1||a>=cam.W-2||b>=cam.Hh-2)&&(blob.length>minDart*6||tx<=3||ty<=3||tx>=cam.W-4||ty>=cam.Hh-4||Math.hypot(x,y)>REACH-8)){rlog('skip',{why:'edge',px:blob.length});if(!k&&!found.length)return;break}
     let bx0=1e9,by0=1e9,bx1=-1,by1=-1;for(const[a,b]of blob){if(a<bx0)bx0=a;if(a>bx1)bx1=a;if(b<by0)by0=b;if(b>by1)by1=b}
-    found.push({x,y,u,v,n:blob.length,box:[bx0,by0,bx1,by1],foot:blob.filter((_,i)=>i%4===0)});if(k<2){const c2=ch.slice();for(const[a,b]of blob)c2[b*cam.W+a]=0;ch=c2}}
+    found.push({x,y,u,v,n:blob.length,box:[bx0,by0,bx1,by1],foot:blob.filter((_,i)=>i%4===0)});
+    if(!teaching&&found.length<3&&blob.length>=minDart*1.5&&cam.pose&&cam.tip==='auto'){const sp=splitPair(blob,[tx,ty]);if(sp){const[u2,v2]=uvOf(...sp.t),[x2,y2]=toB(u2,v2);
+      // the same dart already counted this visit (the reference picture missed it) is not a second dart
+      const seen=currentTurnDarts().some(o=>o.det&&Math.hypot(o.x-x2,o.y-y2)<12)||found.some(o=>Math.hypot(o.x-x2,o.y-y2)<5);
+      rlog('pair',{px:sp.Q.length,mm:+sp.mm.toFixed(1),x:+x2.toFixed(1),y:+y2.toFixed(1),seen});
+      if(!seen){const f=found[found.length-1];const inQ=new Set(sp.Q);f.foot=blob.filter((q,i)=>i%4===0&&!inQ.has(q));f.n=blob.length-sp.Q.length;
+        found.push({x:x2,y:y2,u:u2,v:v2,n:sp.Q.length,box:f.box,foot:sp.Q.filter((_,i)=>i%4===0),pair:1})}}}
+    if(k<2){const c2=ch.slice();for(const[a,b]of blob)c2[b*cam.W+a]=0;ch=c2}}
   if(!found.length)return;
   if(teaching){teachMeasure(false);return}
   if(!(cam.before&&cam.before.length))cam.visitEmpty=cam.empty;cam.foot=(cam.foot||[]).concat(found.map(o=>o.foot));cam.before=(cam.before||[]).concat(found.map(o=>({P:o.foot,f:prevRef})));
@@ -3397,7 +3465,8 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
     const det={x,y};if(LEARN.on){const[dx,dy]=learnShift(x,y);x+=dx;y+=dy}
     const[num,mu]=scoreAt(x,y),d=mkDart(num,mu,x,y,false);d.det=det;cam.lastDet={x,y,t:Date.now()};cam.waitMoved=false;cam.nudged=false;S.edit=null;hideCC();
     rlog('det',{label:d.label,x:+x.toFixed(1),y:+y.toFixed(1),u:+o.u.toFixed(4),v:+o.v.toFixed(4),px:o.n,of:found.length});
-    addDart(d);toast('📷 '+d.label+' — tap it to correct','',4000);offerCloseCall(d,x,y)}}
+    addDart(d);toast('📷 '+d.label+' — tap it to correct','',4000);offerCloseCall(d,x,y);
+    {const alt=nearestAlt(x,y,1.5);if(alt){const[n2,m2]=scoreAt(alt[0],alt[1]);if(n2!==d.n||m2!==d.m)tvvReplay([d],'Close call: '+d.label)}}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam.on)camStop()});
 addEventListener('resize',()=>requestAnimationFrame(fitVideo));
 
