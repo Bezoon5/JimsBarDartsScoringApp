@@ -519,6 +519,52 @@ test.describe('board video on the TV', () => {
   });
 });
 
+test.describe('2.29: dart marks, phantom darts and Link a TV on a sideways iPad', () => {
+  test('the TV marks each dart on the board video and lights up its bed', async ({ page: p }) => {
+    await p.goto(page('tv.html'));
+    await p.evaluate(() => {
+      const bc = new BroadcastChannel('jimsbar-tv');
+      bc.postMessage({ k: 'snap', id: 'm' + Math.random(), t: Date.now(), live: true, title: '501', bcls: 'board', board: '', strip: '', cam: 'side',
+        marks: [{ x: 2, y: 103, n: 20, m: 3, l: 'T20', i: 0 }, { x: -60, y: -150, n: 3, m: 1, l: '3', i: 1 }, { x: 150, y: 150, n: 0, m: 0, l: 'Miss', i: 2 }] });
+    });
+    await expect(p.locator('#tvMarks circle')).toHaveCount(2);
+    await expect(p.locator('#tvMarks path.mkseg')).toHaveCount(2);
+    await expect(p.locator('#tvMarks path.mkseg.fl')).toHaveCount(2); // just landed: flashing
+    await expect(p.locator('#tvMarks path.mkx')).toHaveCount(1); // a miss is an X with no bed
+    await expect(p.locator('#tvMarks .mkl')).toHaveText(['T20', '3', 'Miss']);
+    // the darts come out: the marks go
+    await p.evaluate(() => new BroadcastChannel('jimsbar-tv').postMessage({ k: 'snap', id: 'n' + Math.random(), t: Date.now() + 5, live: true, title: '501', bcls: 'board', board: '', strip: '', cam: 'side', marks: [] }));
+    await expect(p.locator('#tvMarks *')).toHaveCount(0);
+  });
+
+  test('undoing a dart the camera saw forgets where it was', async ({ page: p }) => {
+    await startGame(p);
+    const n = await p.evaluate(() => {
+      const d = mkDart(20, 1, 0, 120, false); d.det = { x: 0, y: 120 };
+      cam.before = [{ P: [[1, 1]], f: null }]; cam.foot = [[[1, 1]]]; addDart(d);
+      const before = cam.before.length; undo(); return [before, cam.before.length, cam.foot.length];
+    });
+    expect(n).toEqual([1, 0, 0]);
+  });
+
+  test('only darts placed by the camera are marked on the TV', async ({ page: p }) => {
+    await startGame(p);
+    const m = await p.evaluate(() => { const d = mkDart(20, 3, 1, 103, false); d.det = { x: 1, y: 103 }; addDart(d); addDart(mkDart(5, 1, null, null, true)); return tvvMarks(); });
+    expect(m).toEqual([{ x: 1, y: 103, n: 20, m: 3, l: 'T20', i: 0 }]);
+  });
+
+  test('Link a TV fits an iPad held sideways, title and Done on screen', async ({ browser }) => {
+    const c = await browser.newContext({ viewport: { width: 1180, height: 820 } });
+    const p = await c.newPage();
+    await openApp(p);
+    await p.evaluate(() => tvPair());
+    const top = await p.locator('#mbox .mhead').boundingBox(), done = await p.locator('#tvDone').boundingBox();
+    expect(top.y).toBeGreaterThanOrEqual(0);
+    expect(done.y + done.height).toBeLessThanOrEqual(820);
+    await c.close();
+  });
+});
+
 test.describe('checkout help, bust and game shot moments, heat map, league night (2.18)', () => {
   const tvSend = async (p, d) => p.evaluate((d) => new BroadcastChannel('jimsbar-tv').postMessage(Object.assign({ id: 'x' + Math.random(), t: Date.now() }, d)), d);
 

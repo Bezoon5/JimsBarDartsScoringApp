@@ -500,6 +500,10 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 .mbody{padding:14px 16px;font-size:20px}
 .mbody .co{font-size:44px;color:var(--red);font-family:var(--fd)}
 .mbtns{display:flex;border-top:3px solid var(--black)}
+/* 2.29: a box taller than the screen (an iPad held sideways) scrolls in the middle, keeping its title and buttons on screen */
+.mbox{display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px)}.mbox>.mhead,.mbox>.mbtns{flex:none}.mbox>.mbody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tvcols{display:block}
+@media (min-width:700px) and (orientation:landscape){.mbox:has(.tvpair){max-width:880px}.tvcols{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.tvcols .tvcol>.tvwhere:first-child{margin-top:0}.tvpair .tvcol .tvalt{border-top:1px solid var(--rule)}.mbox:has(.tvpair) .mhead{padding:8px 16px 6px}.mbox:has(.tvpair) .mhead h3{font-size:30px}}
 .mbtns button{flex:1;padding:16px 4px;font-size:20px;border-right:2px solid var(--black);background:var(--cream2)}
 .mbtns button:last-child{border-right:none;background:var(--gold)}
 .mt{width:100%;border-collapse:collapse;font-size:18px;margin-top:4px}
@@ -1738,7 +1742,7 @@ function input(d,src){hideCC();
   addDart(d);try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
 function addDart(d){cam.showLast=false;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
 const nextFor=()=>S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext();
-const undo=()=>{hideCC();rlog('undo');S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
+const undo=()=>{hideCC();rlog('undo');try{const v=stripVisit(),ld=v.darts[v.darts.length-1];if(!v.past&&ld&&ld.det&&cam.before&&cam.before.length){cam.before.pop();if(cam.foot)cam.foot.pop();if(!cam.before.length)cam.visitEmpty=null}}catch{}S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
 $('#undoBtn').onclick=undo;
 $('#nextBtn').onclick=()=>{hideCC();nextFor()};
 
@@ -1931,7 +1935,7 @@ function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Dat
   let win='',sub='';if(!$('#modal').classList.contains('hidden')){const sm=$('#mbox .mhead small'),h=$('#mbox .mhead h3');
     if(sm&&h&&/winner|tie|game shot|match over/i.test(sm.textContent)){win=h.textContent.replace('🏆','').trim();sub=sm.textContent}}
   return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title,bcls:$('#board').className,board:$('#board').innerHTML,strip:$('#strip').innerHTML,win,sub,x:S.mode==='game'&&S.match?tvX01(S.match):null}}
-function tvPost(){tvTimer=0;if(TVM)return;const d=tvSnap();d.cam=tvvReady()?TVV.view:0;tvNetSend(d);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tv',JSON.stringify(d))}catch{}}
+function tvPost(){tvTimer=0;if(TVM)return;const d=tvSnap();d.cam=tvvReady()?TVV.view:0;if(d.cam)d.marks=tvvMarks();tvNetSend(d);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tv',JSON.stringify(d))}catch{}}
 function tvSoon(){if(!TVM&&!tvTimer)tvTimer=setTimeout(tvPost,60)}
 function tvCallPost(text,o={},speak=false){if(!tvLive()||!text)return;const d={k:'call',id:Date.now()+Math.random(),t:Date.now(),text:String(text),dart:!!o.dart,rate:o.rate||0,pitch:o.pitch||0,speak:!!speak,vol:VOICE.vol};tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tvcall',JSON.stringify(d))}catch{}}
 if(!TVM){const mo=new MutationObserver(tvSoon);['#board','#strip','#playTitle','#mbox'].forEach(q=>mo.observe($(q),{childList:true,subtree:true,characterData:true,attributes:true}));
@@ -1991,6 +1995,9 @@ function tvNetState(){const dot=$('#tvDot');if(dot){dot.className='tvdot'+(TVNET
 const TVV={view:store.get('oche.tvview','side'),pcs:new Map(),cv:null,gl:null,stream:null,timer:0,seen:new Set(),key:'',n:0,was:false};
 const TVV_PX=540,TVV_MM=215,TVV_GRID=24;// picture size in pixels; board millimetres from the bull to the picture's edge
 function tvvReady(){return!!(TVV.view!=='off'&&TVNET.code&&cam.on&&cam.Hinv&&vid.videoWidth&&window.RTCPeerConnection&&HTMLCanvasElement.prototype.captureStream)}
+// 2.29: where this visit's darts are on the board (board millimetres, y towards 20), so the TV can mark them on the video.
+// Only darts the camera placed, and only while they are still in the board.
+function tvvMarks(){try{const v=stripVisit();if(v.past&&!cam.awaitRemoval)return[];return v.darts.map((d,i)=>d&&d.x!=null&&!d.a?{x:d.x,y:d.y,n:d.n,m:d.m,l:d.label,i}:null).filter(Boolean)}catch{return[]}}
 function tvvSend(d){if(!TVNET.code)return;d.id=Math.random().toString(36).slice(2);d.t=Date.now();const j=JSON.stringify(d);TVNET.relays.forEach(r=>r.pub(TV_TOPIC+TVNET.code+'/rp',j,false,false))}
 function tvvMsg(p){let d;try{d=JSON.parse(p)}catch{return}if(!d||!d.id||!d.tv||TVV.seen.has(d.id))return;TVV.seen.add(d.id);if(TVV.seen.size>300)TVV.seen=new Set([d.id]);
   if(d.k==='hi')tvvOffer(d.tv);
@@ -2044,13 +2051,13 @@ function tvUrl(code){return location.origin+location.pathname.replace(/[^\/]*$/,
 function tvPair(){const mb=$('#mbox');
   mb.innerHTML=`<div class="mhead"><small>TV scoreboard</small><h3 class="ol">Link a TV</h3></div>
   <div class="mbody tvpair"><div class="tvstate" id="tvState"></div>
-   <ol><li>On the TV's web browser, a laptop or a tablet, open:<span class="tvurl">${esc(tvUrl())}</span></li>
+   <div class="tvcols"><div class="tvcol"><ol><li>On the TV's web browser, a laptop or a tablet, open:<span class="tvurl">${esc(tvUrl())}</span></li>
    <li>Type the code it shows:<div class="tvcode"><input id="tvCodeIn" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="000000" value="${esc(TVNET.code)}"><button class="tvgo" id="tvGo">Link</button></div></li></ol>
-   <small>Both need internet. Names and scores are sent through free public relays (HiveMQ, EMQX, Eclipse), under the code. The code is remembered, so next time the TV just needs that page open.</small>
-   <div class="tvwhere tvvrow"><b>TV view while the scoring camera is on</b><div class="seg2 tvvseg" id="tvvSeg" role="radiogroup" aria-label="TV view">${[['side','Side by side'],['big','Big board'],['off','Scores only']].map(([v,l])=>`<button role="radio" data-v="${v}" aria-checked="${TVV.view===v}" class="${TVV.view===v?'on':''}">${l}</button>`).join('')}</div><small>Side by side: the board on the left, straightened with 20 at the top, and the scores on the right. Big board: the board fills the TV with the scores in the top right corner. The video goes straight from this device to the TV, not through the relays, and works best with both on the same Wi-Fi.</small></div>
+   <small>Both need internet. Names and scores are sent through free public relays (HiveMQ, EMQX, Eclipse), under the code. The code is remembered, so next time the TV just needs that page open.</small></div>
+   <div class="tvcol"><div class="tvwhere tvvrow"><b>TV view while the scoring camera is on</b><div class="seg2 tvvseg" id="tvvSeg" role="radiogroup" aria-label="TV view">${[['side','Side by side'],['big','Big board'],['off','Scores only']].map(([v,l])=>`<button role="radio" data-v="${v}" aria-checked="${TVV.view===v}" class="${TVV.view===v?'on':''}">${l}</button>`).join('')}</div><small>Side by side: the board on the left, straightened with 20 at the top, and the scores on the right. Big board: the board fills the TV with the scores in the top right corner. The video goes straight from this device to the TV, not through the relays, and works best with both on the same Wi-Fi.</small></div>
    <div class="tvalt">${IS_IPHONE?'':`<b>Same device</b> (laptop on HDMI, or iPad with Stage Manager or Split View):<button id="tvHere">Open TV window here</button>`}
    <div class="tvwhere"><b>Caller voice plays on</b><div class="seg2 whereSeg"><button data-v="here">This device</button><button data-v="tv">TV</button><button data-v="both">Both</button></div><div class="tvvoice" id="tvVoice"></div></div>
-   <b>AirPlay or a cable</b> just mirrors this screen: turn the ${IS_IPHONE?'iPhone':'device'} sideways for a big scoreboard with the keypad beside it.</div></div>
+   <b>AirPlay or a cable</b> just mirrors this screen: turn the ${IS_IPHONE?'iPhone':'device'} sideways for a big scoreboard with the keypad beside it.</div></div></div></div>
   <div class="mbtns">${TVNET.code?'<button id="tvOff">Unlink TV</button>':''}<button id="tvDone">Done</button></div>`;
   $('#modal').classList.remove('hidden');tvNetState();renderWhere();
   const inp=$('#tvCodeIn');inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,6)};
@@ -2971,15 +2978,19 @@ function onGoneDart(P,f,thr){for(const o of cam.before||[]){if(!o.f||!o.P.length
     let inside=0;for(const[x,y]of P)if(g[((y>>2)+2)*W4+(x>>2)+2])inside++;if(inside<P.length*.4)continue;
     const a=alignTo(o.f,f);let same=0;for(const[x,y]of o.P){const q=(y*cam.W+x)*4;if(Math.abs(lum(f,q)-lum(a,q))<thr*.8)same++}if(same>=o.P.length*.7)return true}return false}
 // every dart the camera saw this visit has been pulled before the visit was full: the rest missed the board
-function takeout(f){const v=stripVisit(),n=v.past?0:v.darts.length;rlog('takeout',{seen:n});
+function takeout(f){const v=stripVisit(),n=v.past?0:v.darts.length;rlog('takeout',{seen:n});keepEmpty();
   if(n>0&&n<3&&S.mode){nextFor();toast(`Darts pulled · ${3-n} not seen, counted as Miss — tap to fix`,'',4000)}
   cam.awaitRemoval=false;cam.showLast=true;cam.foot=[];cam.before=[];cam.ref=cam.empty=f;cam.quiet=4;cam.clearedAt=performance.now();cam.emptyNew=0;calWatch(f);updateCamUI();renderPlay()}
 // the picture of the empty board is taken the moment the darts come out, often with the thrower's arm or shadow still in it:
 // for a few seconds after, while nothing has landed and the picture is steady, keep it up to date
+// 2.29: the empty board as it was before the visit just cleared. Right after darts come out the board can still sway, or the last
+// dart can be pulled after Done was tapped: a change that only puts the board back the way it was then is not a new dart.
+function keepEmpty(){if(cam.visitEmpty){cam.prevEmpty=cam.visitEmpty;cam.prevEmptyT=performance.now()}cam.visitEmpty=null;try{tvSoon()}catch{}}
+function wasEmpty(P,f,thr){return!!(cam.prevEmpty&&performance.now()-(cam.prevEmptyT||0)<300000&&looksEmpty(P,f,thr,alignTo(cam.prevEmpty,f)))}
 function emptyRefresh(f){if(cam.before&&cam.before.length||cam.awaitRemoval||performance.now()-(cam.clearedAt||0)>9000)return;cam.empty=f;if(!cam.emptyNew){cam.emptyNew=1;rlog('empty',{})}}
 function boardLooksClear(e,f,thr,minDart){const b=bestBlob(e.ch);if(b&&b.length>=minDart)return false;
   for(const P of cam.foot||[])if(P.length&&!looksEmpty(P,f,thr))return false;return true}
-function looksEmpty(P,f,thr){let same=0;const e=cam.emptyA||cam.empty;for(const[x,y]of P){const q=(y*cam.W+x)*4;if(Math.abs(lum(f,q)-lum(e,q))<thr*.8)same++}return same/P.length>.65}
+function looksEmpty(P,f,thr,e0){let same=0;const e=e0||cam.emptyA||cam.empty;for(const[x,y]of P){const q=(y*cam.W+x)*4;if(Math.abs(lum(f,q)-lum(e,q))<thr*.8)same++}return same/P.length>.65}
 // Find the straight line a dart makes: try directions close to the one this camera must see,
 // and keep the one that lines up the most changed pixels (a Hough search). Works when the dart shows up in pieces.
 function dartLine(P){if(!(cam.pose&&cam.tip==='auto'&&cam.roi)||P.length<8)return null;let mx=0,my=0;for(const[x,y]of P){mx+=x;my+=y}mx/=P.length;my/=P.length;
@@ -3270,7 +3281,7 @@ $('#camTip').onchange=e=>{cam.tip=e.target.value;store.set('oche.tip',cam.tip)};
 $('#camClose').onchange=e=>{cam.close=e.target.checked;store.set('oche.close',cam.close)};
 $('#learnReset').onclick=()=>{LEARN.s=[];learnSave();learnCheck(false);renderCF();toast('Learning cleared')};
 $('#offReset').onclick=()=>{cam.corr=null;store.del(kk('oche.corr'));renderCF();toast('Correction cleared')};
-function cleared(){rlog('cleared',{auto:false});cam.awaitRemoval=false;cam.showLast=true;cam.foot=[];cam.before=[];cam.clearedAt=performance.now();cam.emptyNew=0;if(cam.prev){cam.ref=cam.empty=cam.prev}updateCamUI();renderPlay()}
+function cleared(){rlog('cleared',{auto:false});keepEmpty();cam.awaitRemoval=false;cam.showLast=true;cam.foot=[];cam.before=[];cam.clearedAt=performance.now();cam.emptyNew=0;if(cam.prev){cam.ref=cam.empty=cam.prev}updateCamUI();renderPlay()}
 $('#bannerBtn').onclick=cleared;
 
 /* overlay drawing */
@@ -3322,7 +3333,7 @@ function tick(){if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)return;const tea
   if(cam.still>=8&&!waiting&&!(cam.before&&cam.before.length)&&cam.quiet<=0&&(cam.calWant||cam.calRef===undefined)){cam.calWant=false;calWatch(f,true)}
   const minDart=Math.max(cam.N*.0015,Math.max(6,cam.N*.0004)*2);if(cam.quiet>0){cam.ref=f;return}// just cleared: let the hand get away first
   cam.emptyA=cam.empty?alignTo(cam.empty,f):null;
-  if(waiting){const e=changeMask(f,cam.emptyA,thr);const how=e.c<Math.max(8,cam.N*.002)?'still':boardLooksClear(e,f,thr,minDart)?'board':(!teaching&&dartsGone(f,thr))?'spots':'';if(how){cam.foot=[];cam.before=[];cam.quiet=4;cam.ref=cam.empty=f;cam.clearedAt=performance.now();cam.emptyNew=0;rlog('cleared',{auto:true,how});calWatch(f);
+  if(waiting){const e=changeMask(f,cam.emptyA,thr);const how=e.c<Math.max(8,cam.N*.002)?'still':boardLooksClear(e,f,thr,minDart)?'board':(!teaching&&dartsGone(f,thr))?'spots':(!teaching&&cam.prevEmpty&&changeMask(f,alignTo(cam.prevEmpty,f),thr).c<Math.max(8,cam.N*.002))?'before':'';if(how){if(!teaching)keepEmpty();cam.foot=[];cam.before=[];cam.quiet=4;cam.ref=cam.empty=f;cam.clearedAt=performance.now();cam.emptyNew=0;rlog('cleared',{auto:true,how});calWatch(f);
       if(teaching){cam.teach.waiting=false;renderTeach()}else{cam.awaitRemoval=false;cam.showLast=true;updateCamUI();renderPlay();toast('Darts cleared · you can still fix the last visit until the next dart',"",3500)}}
     else{if(REC.on&&performance.now()-(cam.waitLog||0)>3000){cam.waitLog=performance.now();const b=bestBlob(e.ch);rlog('wait',{c:e.c,blob:b?b.length:0,minDart:Math.round(minDart),feet:(cam.foot||[]).filter(P=>P.length&&!looksEmpty(P,f,thr)).length,of:(cam.foot||[]).length})}
       if(!teaching&&cam.waitMoved&&cam.still>=17&&!cam.nudged){cam.nudged=true;rlog('nudge');$('#bannerTxt').textContent='Darts out? Tap Done';$('#banner').classList.add('nudge')}
@@ -3353,7 +3364,13 @@ function tick(){if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)return;const tea
     if(k&&blob.length<minDart&&blob.some(([a,b])=>b<=2||a<=2||a>=cam.W-3||b>=cam.Hh-3)){rlog('skip',{why:'edge2',px:blob.length});break}
     if(cam.empty&&cam.empty!==prevRef&&looksEmpty(blob,f,thr)){rlog('skip',{why:'pulled'});break}// a dart was pulled out, not thrown in
     if(onGoneDart(blob,f,thr)){rlog('skip',{why:'pulled2',px:blob.length});break}
+    if(!teaching&&wasEmpty(blob,f,thr)){rlog('skip',{why:'pulled3',px:blob.length});if(!k)emptyRefresh(f);break}
+    // 2.29: for a moment after the darts come out the board is still swaying on its bracket: a small change then is the board
+    // settling, not a dart (nobody can walk back and throw that quickly). A full-size dart still counts.
+    if(!teaching&&blob.length<minDart*3&&performance.now()-(cam.clearedAt||0)<2800){rlog('skip',{why:'afterclear',px:blob.length});if(!k)emptyRefresh(f);break}
     const[tx,ty]=tipFromBlob(blob),[u,v]=uvOf(tx,ty);let[x,y]=toB(u,v);
+    // 2.29: a small extra change off the board in the same moment as a dart is its flight's shadow or a reflection, not a second dart
+    if(k&&blob.length<minDart&&Math.hypot(x,y)>R.dOut+4){rlog('skip',{why:'offboard2',px:blob.length});break}
     if(k&&found.some(o=>Math.hypot(o.x-x,o.y-y)<30))break;// a second piece of the same dart
     // a hand reaching in from the edge of the picture, not a dart
     if(Math.hypot(x,y)>R.dOut+2&&blob.some(([a,b])=>a<=1||b<=1||a>=cam.W-2||b>=cam.Hh-2)&&(blob.length>minDart*6||tx<=3||ty<=3||tx>=cam.W-4||ty>=cam.Hh-4||Math.hypot(x,y)>REACH-8)){rlog('skip',{why:'edge',px:blob.length});if(!k&&!found.length)return;break}
@@ -3361,7 +3378,7 @@ function tick(){if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)return;const tea
     found.push({x,y,u,v,n:blob.length,box:[bx0,by0,bx1,by1],foot:blob.filter((_,i)=>i%4===0)});if(k<2){const c2=ch.slice();for(const[a,b]of blob)c2[b*cam.W+a]=0;ch=c2}}
   if(!found.length)return;
   if(teaching){teachMeasure(false);return}
-  cam.foot=(cam.foot||[]).concat(found.map(o=>o.foot));cam.before=(cam.before||[]).concat(found.map(o=>({P:o.foot,f:prevRef})));
+  if(!(cam.before&&cam.before.length))cam.visitEmpty=cam.empty;cam.foot=(cam.foot||[]).concat(found.map(o=>o.foot));cam.before=(cam.before||[]).concat(found.map(o=>({P:o.foot,f:prevRef})));
   for(const o of found){let{x,y}=o;if(cam.corr){x=(x-cam.corr.tx)/cam.corr.a;y=(y-cam.corr.ty)/cam.corr.a}
     const det={x,y};if(LEARN.on){const[dx,dy]=learnShift(x,y);x+=dx;y+=dy}
     const[num,mu]=scoreAt(x,y),d=mkDart(num,mu,x,y,false);d.det=det;cam.lastDet={x,y,t:Date.now()};cam.waitMoved=false;cam.nudged=false;S.edit=null;hideCC();
