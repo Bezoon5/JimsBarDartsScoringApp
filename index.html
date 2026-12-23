@@ -1708,7 +1708,7 @@ function replaceDart(i,d,how){hideCC();hurrahHide();const e=S.edit,v=e?editVisit
   if(!d&&cam.before){if(cam.before.length===v.darts.length+(t?1:0)){cam.before.splice(i,1);if(cam.foot)cam.foot.splice(i,1)}}
   if(cam.on&&cam.auto&&(gone||now!==was||N!==L)){cam.awaitRemoval=!gone&&now&&!gameWon()&&!cam.showLast;if(!cam.awaitRemoval&&cam.prev)cam.ref=cam.prev}
   // at the end of a visit the panel stays open, so the other darts can be put right too
-  if(e&&how!=='tap'&&!gameWon()){const w=editVisit(e);if(w&&w.past)S.edit=Object.assign({},e,{i:null,fixed:true,to:d?d.label:''})}
+  if(e&&how!=='tap'&&how!=='ghost'&&!gameWon()){const w=editVisit(e);if(w&&w.past)S.edit=Object.assign({},e,{i:null,fixed:true,to:d?d.label:''})}
   fixShow(t&&t===N&&t.done?t:null);if(!S.edit){if(d)chgToast(d,v.past);else toast('Dart removed')}closeCalls()}
 function deriveNow(){if(S.mode==='game')deriveLeg(S.match);else if(S.mode==='killer')kDerive(S.killer);else if(S.mode==='party')pDerive(S.party)}
 // the beds around a dart, laid out as they sit on the board: its number in the middle and its neighbours either side
@@ -2124,7 +2124,7 @@ $('#vcYes').onclick=micApply;$('#vcNo').onclick=()=>{micClear();heard('Cancelled
 micUI();
 
 /* ================= PLAY SCREEN ================= */
-function openPlay(){musicStop();show('play');S.vb=null;S.edit=null;S.fixes=[];setInput(S.input);renderPlay();renderVoice()}
+function openPlay(){musicStop();show('play');S.vb=null;S.edit=null;S.fixes=[];setInput(S.input);renderPlay();renderVoice();camResume()}
 function currentTurnDarts(){return stripVisit().darts}
 function slotHTML(d,i,past,edit){const cls='m'+(d.m===0?0:d.m);return`<div class="dslot ${cls} ${past?'past':''} ${edit?'edit':''}" data-i="${i}">${d.label}</div>`}
 function renderStrip(rem,dbl,showHint){const v=stripVisit(),darts=v.darts,left=3-darts.length;let aim=[];
@@ -2462,7 +2462,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='3.0.2',APP_DATE='23 Dec 2026';
+const APP_VERSION='3.1',APP_DATE='23 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3261,21 +3261,38 @@ const b64u8=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.a
 const u8b64=t=>{const s=atob(t),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};
 function calRefLoad(){const o=store.get(kk('oche.calref'),null);cam.calRef=o&&o.w===(cam.W>>2)&&o.h===(cam.Hh>>2)?{w:o.w,h:o.h,d:u8b64(o.d)}:null}
 function calRefSet(f){const t=calThumb(f);cam.calRef=t;store.set(kk('oche.calref'),{w:t.w,h:t.h,d:b64u8(t.d)})}
+// 3.1: a dart hitting the camera can swing the picture a long way, and turn it. Search a quarter-size copy over a wide range and a
+// few angles, then refine. Returns null unless it clearly matches better than leaving it as it was.
+function thumbHalf(t){const w=t.w>>1,h=t.h>>1,d=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=(y*2)*t.w+x*2;d[y*w+x]=(t.d[q]+t.d[q+1]+t.d[q+t.w]+t.d[q+t.w+1])>>2}return{w,h,d}}
+function moveScore(a,b,w,h,ang,dx,dy,R){const c=Math.cos(ang),s=Math.sin(ang),cx=w/2,cy=h/2;let sum=0,n=0;
+  for(let y=R;y<h-R;y++)for(let x=R;x<w-R;x++){const X=x-dx-cx,Y=y-dy-cy,ox=Math.round(c*X+s*Y+cx),oy=Math.round(-s*X+c*Y+cy);if(ox<0||oy<0||ox>=w||oy>=h)continue;sum+=Math.abs(b[y*w+x]-a[oy*w+ox]);n++}
+  return n>w*h*.25?sum/n:1e9}
+function bigMove(A,B){try{const a=thumbHalf(A),b=thumbHalf(B),w=a.w,h=a.h,na=thumbNorm(a),nb=thumbNorm(b),R=14;let best={e:1e9};
+  for(const deg of[0,-1.5,1.5,-3,3,-4.5,4.5,-6,6]){const ang=deg*Math.PI/180;for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const e=moveScore(na,nb,w,h,ang,dx,dy,2);if(e<best.e)best={e,dx,dy,ang}}}
+  const e0=moveScore(na,nb,w,h,0,0,0,2);if(!(best.e<e0*.75))return null;
+  // refine on the half-size thumbnail, around twice the coarse shift
+  const fa=thumbNorm(A),fb=thumbNorm(B);let fin={e:1e9};
+  for(let dy=best.dy*2-2;dy<=best.dy*2+2;dy++)for(let dx=best.dx*2-2;dx<=best.dx*2+2;dx++){const e=moveScore(fa,fb,A.w,A.h,best.ang,dx,dy,2);if(e<fin.e)fin={e,dx,dy}}
+  return{dx:fin.dx*4,dy:fin.dy*4,rot:best.ang,err:fin.e,edge:false,big:true}}catch{return null}}
 function calRefReset(){cam.calRef=null;store.del(kk('oche.calref'));hideMoved()}
 function calWatch(f,force){if(!cam.H||cam.teach||cam.stage!=='live'||!f)return;const now=Date.now();if(!force&&now-(cam.calChk||0)<12000)return;cam.calChk=now;
   if(cam.calRef===undefined)calRefLoad();if(!cam.calRef){calRefSet(f);return}
-  const m=thumbShift(cam.calRef,calThumb(f)),amt=Math.hypot(m.dx,m.dy);rlog('drift',{dx:+m.dx.toFixed(1),dy:+m.dy.toFixed(1),err:+m.err.toFixed(2)});
+  let m=thumbShift(cam.calRef,calThumb(f));if(m.edge){const b=bigMove(cam.calRef,calThumb(f));if(b)m=b}const amt=Math.hypot(m.dx,m.dy)+Math.abs(m.rot||0)*cam.W/2;
+  rlog('drift',{dx:+m.dx.toFixed(1),dy:+m.dy.toFixed(1),rot:m.rot?+(m.rot*180/Math.PI).toFixed(1):0,err:+m.err.toFixed(2),big:!!m.big});cam.lastMove=m.edge?null:m;
   if(amt>=4||m.edge){
     // 2.33: put it right by itself. Only with the board empty and still, and only once a second look finds the same slide,
     // so someone walking past is never taken for a knock. If that can't be done, the "Camera has moved" box asks as before.
     if(!m.edge&&cam.autoCal!==false){const busy=cam.awaitRemoval||(cam.before&&cam.before.length),d=cam.drift;
-      if(!busy&&d&&Math.hypot(d.dx-m.dx,d.dy-m.dy)<3&&now-d.t<120000){cam.drift=null;cam.driftN=0;if(autoRecal(m))return}
-      else if(busy||(cam.driftN=(cam.driftN||0)+1)<5){cam.drift={dx:m.dx,dy:m.dy,t:now};cam.calWant=true;return}}
+      if(!busy&&d&&Math.hypot(d.dx-m.dx,d.dy-m.dy)<(m.big?6:3)&&Math.abs((d.rot||0)-(m.rot||0))<.02&&now-d.t<120000){cam.drift=null;cam.driftN=0;if(autoRecal(m))return}
+      else if(busy||(cam.driftN=(cam.driftN||0)+1)<5){cam.drift={dx:m.dx,dy:m.dy,rot:m.rot||0,t:now};cam.calWant=true;return}}
     const mm=amt*450/cam.W;$('#cmAmt').textContent=m.edge?'a lot':`${Math.max(1,Math.round(mm))} mm`;$('#camMoved').classList.remove('hidden')}else{cam.drift=null;cam.driftN=0;hideMoved()}}
 // the picture has slid by (dx, dy) work pixels: move the 9 calibration dots with it, check that the rings now line up
 // better than before, let the ring finder fine-tune them, then carry on. Returns false when it can't be sure.
 function autoRecal(m){try{if(!cam.on||!cam.pts||!cam.roi||!vid.videoWidth)return false;const r=cam.roi,du=m.dx*r.sw/cam.W/vid.videoWidth,dv=m.dy*r.sh/cam.Hh/vid.videoHeight;
-  const old=cam.pts.map(p=>({...p})),moved=old.map(p=>({...p,u:p.u+du,v:p.v+dv}));
+  // turn about the middle of the board picture, then slide (both measured on the small copy of the picture)
+  const W=vid.videoWidth,H=vid.videoHeight,cx=(r.sx+r.sw/2)/W,cy=(r.sy+r.sh/2)/H,c=Math.cos(m.rot||0),s=Math.sin(m.rot||0);
+  const turn=p=>{const X=(p.u-cx)*W,Y=(p.v-cy)*H;return{u:cx+(c*X-s*Y)/W,v:cy+(s*X+c*Y)/H}};
+  const old=cam.pts.map(p=>({...p})),moved=old.map(p=>{const t=turn(p);return{...p,u:t.u+du,v:t.v+dv}});
   cam.calib=old.map(p=>({...p}));fitMemo={};const a=snapToBoard(true);cam.calib=moved.map(p=>({...p}));fitMemo={};const b=snapToBoard(true);
   rlog('autorecal',{dx:+m.dx.toFixed(1),dy:+m.dy.toFixed(1),before:a&&+a.c0.toFixed(2),after:b&&+b.c0.toFixed(2)});
   if(!a||!b||!(b.c0<a.c0*.8)){cam.calib=old;fitMemo={};return false}
@@ -3284,7 +3301,7 @@ function autoRecal(m){try{if(!cam.on||!cam.pts||!cam.roi||!vid.videoWidth)return
   toast('📷 The board moved, so the camera lined itself up again ✓','',3500);return true}catch{return false}}
 function hideMoved(){const e=document.getElementById('camMoved');if(e)e.classList.add('hidden')}
 $('#cmIgnore').onclick=()=>{hideMoved();if(cam.prev)calRefSet(cam.prev)};// this is how it is now
-$('#cmFix').onclick=()=>{if(!cam.on||!cam.pts){hideMoved();return}cam.calib=cam.pts.map(p=>({...p}));toast('Fixing calibration…','',1500);
+$('#cmFix').onclick=()=>{if(!cam.on||!cam.pts){hideMoved();return}if(cam.lastMove&&autoRecal(cam.lastMove)){hideMoved();return}cam.calib=cam.pts.map(p=>({...p}));toast('Fixing calibration…','',1500);
   setTimeout(()=>{const r=snapToBoard(),q=fineCal();if(q||(r&&r.ok)){if(calApply()){
       rlog('refixed',{k:cam.k});calRefReset();cam.calWant=true;toast('Camera re-lined up ✓','',2500);return}}
     hideMoved();toast("Couldn't fix it automatically — tap the camera, then Recal",'bust',4000)},80)};
@@ -3399,6 +3416,19 @@ function bestBlob(ch){const L0=blobs(ch);if(!L0.length)return null;const L=group
 // after a visit: are the darts gone? The board drifts a little (new holes, light), so allow small specks,
 // but no dart-sized blob may remain, and every spot where a dart was seen must look like the empty board again
 // a small change next to a dart already in the board is usually its flight settling, not a new dart
+// 3.1: a phantom dart (the board swaying, a shadow, a flight settling) leaves nothing behind: a moment later its spot looks just as
+// it did before it "landed". While the visit is open, or full but nobody has come up to the board yet, look again at each dart the
+// camera scored: one whose spot is back to how it was, two looks running, is taken off. That also keeps the visits in step:
+// the real darts thrown after it go where they belong instead of spilling into the next player's turn.
+function ghostCheck(f,thr){const now=performance.now();if((cam.ghostT&&now-cam.ghostT<900)||S.edit)return false;cam.ghostT=now;
+  const v=stripVisit();if(!v||!v.darts.length)return false;const dets=[];v.darts.forEach((d,i)=>{if(d&&d.det)dets.push([d,i])});if(dets.length!==cam.before.length)return false;
+  for(let k=0;k<dets.length;k++){const o=cam.before[k];if(!o.f||!o.P||o.P.length<8||now-(o.t||now)<1500)continue;const a=alignTo(o.f,f);let same=0;
+    for(const[x,y]of o.P){const q=(y*cam.W+x)*4;if(Math.abs(lum(f,q)-lum(a,q))<thr*.7)same++}
+    if(same<o.P.length*.85){o.ghost=0;continue}if((o.ghost=(o.ghost||0)+1)<2)continue;
+    const[d,i]=dets[k];rlog('ghost',{label:d.label,i,same:+(same/o.P.length).toFixed(2),past:!!v.past});S.edit=refOf(v,i);replaceDart(i,null,'ghost');S.edit=null;
+    const j=cam.before.indexOf(o);if(j>=0){cam.before.splice(j,1);if(cam.foot&&cam.foot.length>j)cam.foot.splice(j,1)}cam.ref=f;cam.lastDet=null;
+    toast('📷 Took off '+d.label+' — there was no dart there','',4000);return true}
+  return false}
 function smallBlobWhy(P,frac=.6){const n=P.length;
   if(cam.foot&&cam.foot.length){const W4=(cam.W>>2)+4,g=new Uint8Array(W4*((cam.Hh>>2)+4));for(const F of cam.foot)for(const[x,y]of F){const cx=(x>>2)+2,cy=(y>>2)+2;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)g[(cy+j)*W4+cx+i]=1}
     let inside=0;for(const[x,y]of P)if(g[((y>>2)+2)*W4+(x>>2)+2])inside++;if(inside>n*frac)return'wobble'}
@@ -3710,7 +3740,7 @@ function fitVideo(){const host=vbox.parentElement;if(!host||!vid.videoWidth)retu
   let w=Math.min(cw,ch*ar),h=w/ar;w=Math.round(w)+'px';h=Math.round(h)+'px';if(vbox.style.width!==w||vbox.style.height!==h){vbox.style.width=w;vbox.style.height=h}}
 function openFull(stage){cam.view='full';cam.stage=stage;$('#camFull').classList.remove('hidden');placeVideo('full');renderCF()}
 function minimise(){if((cam.stage==='points'||cam.stage==='adjust')&&!cam.H){toast('Finish calibrating first');return}cam.ring=cam.liveRing||null;
-  cam.teach=null;cam.stage='live';cam.view='mini';$('#camFull').classList.add('hidden');placeVideo('mini');updateCamUI();renderPlay()}
+  cam.teach=null;cam.stage='live';cam.view='mini';if(cam.on)camWanted=true;$('#camFull').classList.add('hidden');placeVideo('mini');updateCamUI();renderPlay()}
 function cfMsg(t){const el=$('#cfMsg');el.innerHTML=t||'';el.classList.toggle('hidden',!t)}
 function diagramSVG(idx,teachP){let s=`<circle r="56" fill="#121212" stroke="#B3995D" stroke-width="2"/><circle r="44" fill="none" stroke="#c8342d" stroke-width="5"/><circle r="27" fill="none" stroke="#1f8f55" stroke-width="4"/><circle r="5" fill="#c8342d"/>`;
   if(teachP){const k=46.5/170;s+=`<circle cx="${teachP[0]*k}" cy="${-teachP[1]*k}" r="6" fill="#fff" stroke="#000" stroke-width="1.5"><animate attributeName="r" values="4;8;4" dur="1.2s" repeatCount="indefinite"/></circle>`;return s}
@@ -3818,6 +3848,12 @@ async function camStart(){
   cam.on=true;setH(cam.H,false);cam.calRef=undefined;setTimeout(lockExposure,2500);
   clearInterval(cam.timer);cam.timer=setInterval(tick,250);cancelAnimationFrame(cam.raf);cam.raf=requestAnimationFrame(draw);return true}
 function camStop(){tvvStopAll();hideMoved();if(REC.on)recStop();clearInterval(cam.timer);cancelAnimationFrame(cam.raf);if(cam.stream)cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null;cam.on=false;cam.awaitRemoval=false;cam.view='none';cam.stage=null;cam.teach=null;vid.srcObject=null;$('#camFull').classList.add('hidden');hideCC();updateCamUI()}
+// 3.1: the camera starts off each time the app is opened. Once it's been used, a new match or game turns it back on by itself
+// (with the saved calibration) until you tap Stop or close the app.
+let camWanted=false;
+async function camResume(){if(!camWanted||cam.on||cam.resuming||!S.mode)return;cam.resuming=true;try{if(!(await camStart()))return;
+    if(cam.H&&cam.pts&&cam.pts.length>=4){cam.stage='live';minimise();toast('📷 Camera on','',2000)}else{openFull('points');afterCamReady()}}
+  catch{}finally{cam.resuming=false}}
 function afterCamReady(){cam.calib=cam.pts?cam.pts.map(p=>({...p})):[];cam.stage=cam.calib.length>=4?'adjust':'points';renderCF()}
 $('#camBtn').onclick=async()=>{if(cam.on){openFull('live');return}cam.calib=[];openFull('points');if(await camStart())afterCamReady()};
 // built-in iPad/iPhone/laptop cameras; anything else (e.g. "WEB CAM") is treated as a USB camera
@@ -3849,7 +3885,7 @@ $('#cfMin').onclick=()=>{if(cam.stage==='teach'){cam.teach=null;cam.stage='live'
 $('#cfRecal').onclick=()=>{cam.calib=[];cam.stage='points';renderCF()};
 $('#cfAdjust').onclick=()=>{cam.calib=cam.pts?cam.pts.map(p=>({...p})):[];cam.stage=cam.calib.length>=4?'adjust':'points';renderCF()};
 $('#cfTeach').onclick=startTeach;
-$('#cfStop').onclick=()=>{camStop();renderPlay()};
+$('#cfStop').onclick=()=>{camWanted=false;camStop();renderPlay()};
 $('#cfUndo').onclick=()=>{undo();renderCFVisit()};
 $('#cfAuto').onclick=()=>{cam.auto=!cam.auto;store.set('oche.auto',cam.auto);if(!cam.auto)cam.awaitRemoval=false;renderCF();updateCamUI()};
 $('#cfOut').onclick=()=>cleared();
@@ -3921,6 +3957,7 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
   const waiting=teaching?cam.teach.waiting:cam.awaitRemoval;
   if(cam.still>=8&&!waiting&&!(cam.before&&cam.before.length)&&!(cam.quiet>0)){if(cam.calWant||cam.calRef===undefined){cam.calWant=false;calWatch(f,true);if(!cam.ref)return}if(!teaching&&fineWatch())return}
   const minDart=Math.max(cam.N*.0015,Math.max(6,cam.N*.0004)*2);if(cam.quiet>0){cam.ref=f;return}// just cleared: let the hand get away first
+  if(!teaching&&cam.before&&cam.before.length&&(!waiting||!cam.waitMoved)&&ghostCheck(f,thr))return;
   cam.emptyA=cam.empty?alignTo(cam.empty,f):null;
   if(waiting){const e=changeMask(f,cam.emptyA,thr);const how=e.c<Math.max(8,cam.N*.002)?'still':boardLooksClear(e,f,thr,minDart)?'board':(!teaching&&dartsGone(f,thr))?'spots':(!teaching&&cam.prevEmpty&&changeMask(f,alignTo(cam.prevEmpty,f),thr).c<Math.max(8,cam.N*.002))?'before':'';if(how){if(!teaching)keepEmpty();cam.foot=[];cam.before=[];cam.quiet=4;cam.ref=cam.empty=f;cam.clearedAt=performance.now();cam.emptyNew=0;rlog('cleared',{auto:true,how});calWatch(f);
       if(teaching){cam.teach.waiting=false;renderTeach()}else{cam.awaitRemoval=false;cam.showLast=true;updateCamUI();renderPlay();toast('Darts cleared · you can still fix the last visit until the next dart',"",3500)}}
@@ -3974,7 +4011,7 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
     if(k<2){const c2=ch.slice();for(const[a,b]of blob)c2[b*cam.W+a]=0;ch=c2}}
   if(!found.length)return;
   if(teaching){teachMeasure(false);return}
-  if(!(cam.before&&cam.before.length))cam.visitEmpty=cam.empty;cam.foot=(cam.foot||[]).concat(found.map(o=>o.foot));cam.before=(cam.before||[]).concat(found.map(o=>({P:o.foot,f:prevRef})));
+  if(!(cam.before&&cam.before.length))cam.visitEmpty=cam.empty;cam.foot=(cam.foot||[]).concat(found.map(o=>o.foot));cam.before=(cam.before||[]).concat(found.map(o=>({P:o.foot,f:prevRef,t:performance.now()})));
   for(const o of found){let{x,y}=o;if(cam.corr){x=(x-cam.corr.tx)/cam.corr.a;y=(y-cam.corr.ty)/cam.corr.a}
     const det={x,y};if(LEARN.on){const[dx,dy]=learnShift(x,y);x+=dx;y+=dy}
     const[num,mu]=scoreAt(x,y),d=mkDart(num,mu,x,y,false);d.det=det;cam.lastDet={x,y,t:Date.now()};cam.waitMoved=false;cam.nudged=false;if(o===found[0])hideCC();
@@ -3982,7 +4019,7 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
     addDart(d);offerCloseCall(d,x,y);if(!CC||CC.d!==d)toast('📷 '+d.label+' — tap it to correct','',4000);
     {const alt=nearestAlt(x,y,1.5);if(alt){const[n2,m2]=scoreAt(alt[0],alt[1]);if(n2!==d.n||m2!==d.m)tvvReplay([d],'Close call: '+d.label)}}}
   if(CQ.length&&stripVisit().past){hideCC();showCC()}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam.on)camStop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam.on)camStop();else if(!document.hidden&&$('#play')&&!$('#play').classList.contains('hidden'))camResume()});
 addEventListener('resize',()=>requestAnimationFrame(fitVideo));
 
 
