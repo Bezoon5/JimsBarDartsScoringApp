@@ -1650,6 +1650,36 @@ test.describe('3.0.2: the TV after a knockout', () => {
   });
 });
 
+test.describe('3.2: @JimsPerfectBar always at the top of the TV', () => {
+  test('the title stays above the code screen, the scores, the celebrations and the winner', async ({ page: p }) => {
+    await p.setViewportSize({ width: 1280, height: 720 });
+    await p.goto(page('tv.html'));
+    const send = (d) => p.evaluate((d) => new BroadcastChannel('jimsbar-tv').postMessage(Object.assign({ id: 'x' + Math.random(), t: Date.now() }, d)), d);
+    const onTop = async (what) => {
+      await expect(p.locator('#tvAd'), what).toBeVisible();
+      await expect(p.locator('#tvAd'), what).toHaveText('@JimsPerfectBar');
+      const r = await p.evaluate(() => {
+        const ad = document.getElementById('tvAd'), a = ad.getBoundingClientRect();
+        const clear = [.1, .5, .9].every((k) => { const e = document.elementFromPoint(a.left + a.width * k, a.top + a.height / 2); return e === ad || ad.contains(e); });
+        const below = ['tv', 'tvStage', 'tvIdle'].map((i) => document.getElementById(i).getBoundingClientRect()).filter((b) => b.height).every((b) => b.top >= a.bottom - 1 && b.bottom <= innerHeight + 1);
+        return { top: a.top, clear, below };
+      });
+      expect(r, what).toEqual({ top: 0, clear: true, below: true });
+    };
+    await onTop('code screen');
+    const pl = (name) => ({ name, rem: 501, sets: 0, legs: 0, avg: 0, last: null, from: 0 });
+    await send({ k: 'snap', live: true, title: 'X01', board: '', strip: '', x: { start: 501, dbl: true, sets: false, setsToWin: 1, legsToWin: 1, setNo: 1, legNo: 1, leg: 0, cur: 0, thrown: 0, over: false, done: false, starter: 0, players: [pl('Ann'), pl('Bob')] } });
+    await expect(p.locator('#bc')).toBeVisible();
+    await onTop('scores');
+    await send({ k: 'ev', type: 'ton', name: 'Ann', value: 121, title: 'Ton plus', darts: ['T20', 'T20', '1'] });
+    await expect(p.locator('.fcel b')).toHaveText('121');
+    await onTop('celebration');
+    await send({ k: 'snap', live: true, title: 'Knockout', ko: { html: '', champ: 'Ann', league: false } });
+    await expect(p.locator('#tvWinName')).toBeVisible();
+    await onTop('winner');
+  });
+});
+
 test.describe('3.1: phantom darts, a knocked camera, keeping the camera on, and the TV zoom', () => {
   test('a camera dart whose spot looks just as it did before is taken off; a real one stays', async ({ page: p }) => {
     await startGame(p);
