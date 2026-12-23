@@ -1619,3 +1619,33 @@ test.describe('3.0: bigger dart boxes and changing darts', () => {
     expect(strip).not.toContain('edit');
   });
 });
+
+test.describe('3.0.2: the TV after a knockout', () => {
+  const send = (p, d) => p.evaluate((d) => { d.id = 'x' + Math.random(); d.t = Date.now(); new BroadcastChannel('jimsbar-tv').postMessage(d); }, d);
+  const koHtml = (p) => p.evaluate(() => {
+    const x = (a, b, w, ra, rb) => ({ a, b, w, ra, rb });
+    const k = { id: 'k1', game: 'x01', o: { start: 501, legs: 3, sets: 1 }, players: ['Dave Shaw', 'Sue', 'Anna', 'Mick'], rounds: [[x('Dave Shaw', 'Sue', 'Dave Shaw', 3, 1), x('Anna', 'Mick', null)], [x(null, null)]] };
+    koFlow(k); return koHTML(k, true);
+  });
+
+  test('the knockout leaves the TV when a match starts', async ({ page: p }) => {
+    await startGame(p);
+    const html = await koHtml(p);
+    const snap = await p.evaluate(() => Object.assign(tvSnap(), { live: true }));
+    await p.goto(page('tv.html'));
+    await send(p, { k: 'snap', live: true, title: 'Knockout', ko: { html, champ: null, league: false } });
+    await expect(p.locator('#tvBoard .bracket')).toBeVisible();
+    await send(p, snap);
+    await expect(p.locator('#bc')).toBeVisible();
+    await expect(p.locator('#tvBoard')).toBeHidden();
+  });
+
+  test('a long champion name fits on the TV', async ({ page: p }) => {
+    await p.goto(page('tv.html'));
+    await send(p, { k: 'snap', live: true, title: 'Knockout', ko: { html: '', champ: 'Christopher Montgomery-Smith', league: false } });
+    await expect(p.locator('#tvWinName')).toBeVisible();
+    const b = await p.locator('#tvWinName').boundingBox();
+    expect(b.x).toBeGreaterThanOrEqual(0);
+    expect(b.x + b.width).toBeLessThanOrEqual(p.viewportSize().width);
+  });
+});
