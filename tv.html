@@ -610,7 +610,7 @@ html,body{margin:0;height:100%;background:var(--black);overflow:hidden}
 .tvvl{margin-top:1.5vh;font-size:2.4vh;color:var(--gold);opacity:.85}
 /* ===== broadcast view (X01) ===== */
 #bc{display:none}
-#tvStage.bc #tvBoard,#tvStage.bc #tvStrip{display:none}
+#tvStage.bc #tvBoard,#tvStage.bc #tvStrip{display:none!important}
 #tvStage.bc .tvhead{display:none}
 #tvStage.bc #bc{display:flex;height:640px}
 .bc-board{flex:0 0 600px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#2b2b2b,#080808 70%);border-right:4px solid var(--gold)}
@@ -986,7 +986,7 @@ function got(d){if(!d||!d.id||S.seen[d.id])return;S.seen[d.id]=1;if(++S.nseen>30
   var pw=sp.querySelectorAll('.pwho small');for(i=0;i<pw.length;i++)pw[i].textContent=pw[i].textContent.replace(/\s*·\s*tap to fix/i,'');
   var nms=b.querySelectorAll('.pmain>.pname');for(i=0;i<nms.length;i++){var nn=nms[i];nn.style.fontSize='';var f=parseFloat(window.getComputedStyle(nn).fontSize)||40;while(nn.scrollWidth>nn.clientWidth+1&&f>18){f-=2;nn.style.fontSize=f+'px'}}
   var prs=b.querySelectorAll('.pmain>.prem');for(i=0;i<prs.length;i++){var pr=prs[i];pr.style.fontSize='';var g=parseFloat(window.getComputedStyle(pr).fontSize)||100;while(pr.offsetWidth>pr.parentNode.clientWidth-20&&g>40){g-=6;pr.style.fontSize=g+'px'}}
-  if(d.win){$('tvWin').className='';$('tvWinSub').textContent=d.sub;$('tvWinName').textContent=d.win}else $('tvWin').className='hidden';
+  if(d.win){$('tvWin').className='';$('tvWinSub').textContent=d.sub;winName(d.win)}else $('tvWin').className='hidden';
   fit()}
 // ---------- pool (spots and stripes) ----------
 var BALLC=['#121212','#f2c200','#1f4fbf','#c8342d','#5b2a86','#e8731a','#1f8f55','#8a1c1c','#121212'];
@@ -1014,8 +1014,9 @@ function poolView(p){S.pre=false;clearTimeout(S.statsT);hideStats();hideH2H();$(
   if(p.over&&p.winner!=null){$('tvWin').className='';$('tvWinSub').textContent='MATCH WINNER';$('tvWinName').textContent=p.sides[p.winner].label}else $('tvWin').className='hidden';
   fit()}
 // ---------- knockout draw ----------
+function winName(n){var e=$('tvWinName'),f=14;e.textContent=n;e.style.fontSize='';while(e.offsetWidth>window.innerWidth*.86&&f>1.5){f-=.5;e.style.fontSize=f+'vh'}}
 function koView(k){S.pre=false;clearTimeout(S.statsT);hideStats();hideH2H();$('tvStage').className='ko';var b=$('tvBoard');b.className='board koboard';b.style.gridTemplateColumns='';b.innerHTML=k.html;$('tvStrip').innerHTML='';
-  if(k.champ){$('tvWin').className='';$('tvWinSub').textContent=k.league?'LEAGUE CHAMPION':'KNOCKOUT CHAMPION';$('tvWinName').textContent=k.champ}else $('tvWin').className='hidden';
+  if(k.champ){$('tvWin').className='';$('tvWinSub').textContent=k.league?'LEAGUE CHAMPION':'KNOCKOUT CHAMPION';winName(k.champ)}else $('tvWin').className='hidden';
   var sp=b.querySelectorAll('.kpl span,.chb span');for(var i=0;i<sp.length;i++){var e=sp[i];e.style.fontSize='';var f=parseFloat(window.getComputedStyle(e).fontSize)||24;while(e.scrollWidth>e.clientWidth+1&&f>14){f-=2;e.style.fontSize=f+'px'}}
   fit()}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -1283,9 +1284,9 @@ window.addEventListener('storage',function(e){if(e.key===P+'tv'||e.key===P+'tvca
 $('tvFull').onclick=function(){var el=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
 window.addEventListener('mousemove',function(){tv.className=tv.className.replace(/\s*mouse/,'')+' mouse';clearTimeout(S.mouseT);S.mouseT=setTimeout(function(){tv.className=tv.className.replace(/\s*mouse/,'')},2500)});
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
-$('tvUA').textContent='Version 3.0.1 \u00b7 '+navigator.userAgent;
+$('tvUA').textContent='Version 3.0.2 \u00b7 '+navigator.userAgent;
 // new version: the TV can't be tapped, so it reloads itself as soon as it's idle (between games)
-var VER='3.0.1',upd=null;
+var VER='3.0.2',upd=null;
 function vnum(v){var a=String(v||'').split('.'),o=[];for(var i=0;i<a.length;i++)o.push(parseInt(a[i],10)||0);return o}
 function vnewer(a,b){var x=vnum(a),y=vnum(b),n=Math.max(x.length,y.length);for(var i=0;i<n;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 function updGo(){if(upd&&/\bidle\b/.test(tv.className))location.replace(location.pathname+'?tv='+code+'&v='+encodeURIComponent(upd))}
