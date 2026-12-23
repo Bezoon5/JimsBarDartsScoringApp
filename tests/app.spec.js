@@ -1649,3 +1649,85 @@ test.describe('3.0.2: the TV after a knockout', () => {
     expect(b.x + b.width).toBeLessThanOrEqual(p.viewportSize().width);
   });
 });
+
+test.describe('3.1: phantom darts, a knocked camera, keeping the camera on, and the TV zoom', () => {
+  test('a camera dart whose spot looks just as it did before is taken off; a real one stays', async ({ page: p }) => {
+    await startGame(p);
+    const r = await p.evaluate(() => {
+      cam.W = 100; cam.Hh = 100; cam.mask = new Uint8Array(100 * 100).fill(1); cam._al = null; const F0 = new Uint8ClampedArray(100 * 100 * 4).fill(90), F1 = F0.slice(); const P = [];
+      for (let y = 40; y < 60; y++) for (let x = 48; x < 52; x++) { P.push([x, y]); const q = (y * 100 + x) * 4; F1[q] = F1[q + 1] = F1[q + 2] = 200; }
+      const look = (f) => { cam.ghostT = 0; return ghostCheck(f, 30); };
+      const d = mkDart(3, 1, 0, -150, false); d.det = { x: 0, y: -150 }; addDart(d);
+      cam.before = [{ P, f: F0, t: performance.now() - 5000 }]; cam.foot = [P];
+      const real1 = look(F1), real2 = look(F1), kept = stripVisit().darts.length;
+      const g1 = look(F0), g2 = look(F0);
+      return { real1, real2, kept, g1, g2, left: stripVisit().darts.length, before: cam.before.length };
+    });
+    expect(r).toEqual({ real1: false, real2: false, kept: 1, g1: false, g2: true, left: 0, before: 0 });
+  });
+
+  test('a big slide and a small turn of the picture are measured', async ({ page: p }) => {
+    await openApp(p);
+    const m = await p.evaluate(() => {
+      const w = 170, h = 130; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      // a smooth random texture, like a board picture at quarter size
+      const base = new Float32Array(w * h); for (let k = 0; k < 60; k++) { const cx = rnd() * w, cy = rnd() * h, r = 4 + rnd() * 14, v = rnd() * 200 - 100;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = (x - cx) ** 2 + (y - cy) ** 2; if (d < r * r) base[y * w + x] += v; } }
+      const A = { w, h, d: new Uint8Array(w * h) }, B = { w, h, d: new Uint8Array(w * h) };
+      for (let i = 0; i < w * h; i++) A.d[i] = Math.max(0, Math.min(255, 128 + base[i]));
+      const ang = 3 * Math.PI / 180, c = Math.cos(ang), s = Math.sin(ang), sx = 16, sy = -10;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = x - sx - w / 2, Y = y - sy - h / 2, ox = Math.round(c * X + s * Y + w / 2), oy = Math.round(-s * X + c * Y + h / 2);
+        B.d[y * w + x] = ox >= 0 && oy >= 0 && ox < w && oy < h ? A.d[oy * w + ox] : 128; }
+      const same = bigMove(A, A);
+      return { m: bigMove(A, B), same };
+    });
+    expect(m.same).toBeNull(); // nothing moved: nothing to put right
+    expect(m.m.dx).toBeCloseTo(64, -1); // 16 quarter-size pixels = 64 work pixels
+    expect(m.m.dy).toBeCloseTo(-40, -1);
+    expect(m.m.rot * 180 / Math.PI).toBeCloseTo(3, 0);
+  });
+
+  test('once the camera has been used, the next game turns it back on; Stop forgets it', async ({ page: p }) => {
+    await startGame(p);
+    const r = await p.evaluate(async () => {
+      window.camStart = async () => { cam.on = true; return true; };
+      cam.H = [1, 0, 0, 0, 1, 0, 0, 0, 1]; cam.Hinv = cam.H; cam.pts = [1, 2, 3, 4, 5].map(i => ({ u: i / 10, v: i / 10, i }));
+      const before = camWanted; cam.on = true; cam.stage = 'live'; minimise(); const after = camWanted;
+      cam.on = false; cam.view = 'none'; openPlay(); await new Promise(r => setTimeout(r, 50));
+      const resumed = { on: cam.on, view: cam.view, stage: cam.stage };
+      document.getElementById('cfStop').click(); const stopped = camWanted;
+      return { before, after, resumed, stopped };
+    });
+    expect(r.before).toBe(false); // off when the app opens
+    expect(r.after).toBe(true);
+    expect(r.resumed).toEqual({ on: true, view: 'mini', stage: 'live' });
+    expect(r.stopped).toBe(false);
+  });
+
+  test('the TV zoom moves to the next player\'s double when the turn passes', async ({ page: p }) => {
+    await startGame(p);
+    const z = await p.evaluate(() => {
+      const m = S.match, D = (n, mu) => input(mkDart(n, mu), 'key'), n = () => (tvvZoom() || {}).n;
+      m.start = 101; m.players.forEach(q => q.start = 101); m.doubleOut = true;
+      D(20, 3); D(9, 1); D(0, 0); D(20, 3); D(11, 3); D(0, 0); // player 1 on 32, player 2 on 8
+      const a = n(); D(0, 0); const b = n(); D(0, 0); D(0, 0); const c = n();
+      return { a, b, c };
+    });
+    expect(z).toEqual({ a: 16, b: 16, c: 4 });
+  });
+
+  test('the TV pans from one double to the other', async ({ page: p }) => {
+    await p.goto(page('tv.html'));
+    const send = (zoom) => p.evaluate((zoom) => {
+      document.body.classList.add('cam'); if (!document.getElementById('zst')) { const st = document.createElement('style'); st.id = 'zst'; st.textContent = '#tvCam{width:400px!important;height:400px!important}'; document.head.appendChild(st); }
+      new BroadcastChannel('jimsbar-tv').postMessage({ k: 'snap', id: 'z' + Math.random(), t: Date.now(), live: true, title: '501', bcls: 'board', board: '', strip: '', cam: 'side', marks: [], zoom });
+    }, zoom);
+    const tf = () => p.evaluate(() => document.getElementById('tvZoom').style.transform);
+    await send({ x: -134.3, y: -97.6, n: 16 });
+    await expect.poll(tf).toContain('scale(1.5)');
+    const d16 = await tf();
+    await send({ x: 134.3, y: 97.6, n: 4 });
+    await expect.poll(tf).not.toBe(d16);
+    expect(await tf()).toContain('scale(1.5)');
+  });
+});
