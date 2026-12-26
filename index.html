@@ -859,6 +859,70 @@ html.sp-pool .dartsonly{display:none}
 #tv .kpts i{width:30px;height:30px}
 .tvvrow small{display:block;margin-top:6px}.seg2.tvvseg button{font-family:inherit;font-size:15px;font-weight:700;text-transform:uppercase;padding:9px 2px;text-shadow:none}
 .tvvcv{position:fixed;left:-9999px;top:0;width:2px;height:2px;pointer-events:none}
+/* ======= 3.3: BLACKJACK AND DRINKS ======= */
+#bj{height:100%;height:100dvh;display:flex;flex-direction:column;background:var(--black)}
+#bjFelt{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 10px;color:var(--cream);background:radial-gradient(ellipse at 50% 0,#a30f0f 0,var(--red2) 45%,var(--red3) 100%)}
+.bjd{text-align:center;flex:0 0 auto}
+.bjd small,.bjpay{font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--goldl)}
+.bjpay{border-top:2px solid var(--gold);border-radius:50%;padding:7px 30px 0;margin:2px 0 4px;text-align:center}
+.bjtot{display:inline-block;min-width:44px;padding:2px 10px 3px;border-radius:14px;background:var(--black);border:2px solid var(--gold);color:var(--cream);font-family:var(--fd);font-weight:400;font-size:19px;line-height:1.2;white-space:nowrap}
+.bjcs{--cw:58px;display:flex;justify-content:center;min-height:calc(var(--cw)*1.4);margin:6px 0}
+.bjc{position:relative;flex:0 0 var(--cw);width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.11);background:var(--cream);color:var(--black);border:1.5px solid var(--black);box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.bjc+.bjc{margin-left:calc(var(--cw)*-.42)}.bjcs.two .bjc+.bjc{margin-left:5px}.bjcs.lots .bjc+.bjc{margin-left:calc(var(--cw)*-.62)}
+.bjc.red{color:#b80000}.bjc b{position:absolute;left:8%;top:4%;font-family:var(--fd);font-weight:400;font-size:calc(var(--cw)*.36);line-height:1}
+.bjc svg{position:absolute}.bjc .s1{left:9%;top:32%;width:22%}.bjc .s2{right:9%;bottom:8%;width:50%}
+.bjc.back{background:repeating-linear-gradient(45deg,#121212 0 5px,#B3995D 5px 7px);box-shadow:inset 0 0 0 3px var(--cream),0 2px 5px rgba(0,0,0,.4)}
+.bjc.in{animation:bjin .32s ease-out both}@keyframes bjin{from{transform:translate(30px,-60px) rotate(12deg);opacity:0}to{transform:none;opacity:1}}
+.bjss{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:8px;width:100%;max-width:1100px;margin-top:auto;margin-bottom:auto}
+.bjs{position:relative;flex:1 1 150px;max-width:330px;min-width:0;padding:8px 6px 9px;border-radius:14px;background:rgba(0,0,0,.34);border:2px solid rgba(179,153,93,.45);text-align:center}
+.bjs.on{border-color:var(--cream);background:rgba(0,0,0,.62);box-shadow:0 0 0 3px var(--gold)}
+.bjs.aw{opacity:.55}
+.bjs .nm{font-family:var(--fd);font-size:19px;line-height:1.15;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bjs .ch{font-size:15px;font-weight:700;color:var(--goldl)}.bjs .ch em{font-style:normal;color:var(--cream)}
+.bjs .bjcs{--cw:46px}.bjhs{display:flex;justify-content:center;gap:10px}.bjh{min-width:0;border-radius:10px;padding:0 3px 3px}.bjh.on{outline:2px dashed var(--gold)}
+.bjs.me{flex:1 0 100%;max-width:none;order:-1}.bjs .bjhs.sp .bjcs{--cw:40px}.bjs.me .bjcs{--cw:74px}.bjs.me .bjhs.sp .bjcs{--cw:54px}
+.bjr{display:inline-block;margin-left:5px;padding:3px 9px 4px;border-radius:14px;font-size:15px;font-weight:700;text-transform:uppercase;background:#444;color:#fff;white-space:nowrap}
+.bjr.win,.bjr.bj{background:var(--gold);color:var(--black)}.bjr.push{background:var(--cream);color:var(--black)}
+.bjask{width:100%;max-width:520px;margin:auto;background:var(--cream);color:var(--ink);border:3px solid var(--black);border-radius:14px;box-shadow:0 0 0 2px var(--gold) inset;padding:16px;text-align:center}
+.bjask p{margin:0 0 12px;font-size:17px;line-height:1.35}.bjask .flabel{text-align:left}
+.bjask .row{display:flex;gap:8px;margin-top:8px}.bjask .row input{flex:1;min-width:0;text-transform:uppercase}.bjask .row .cta{flex:0 0 auto;width:auto;margin:0;font-size:22px;padding:8px 20px 10px}
+.bjcode{font-family:var(--fd);font-size:44px;letter-spacing:.14em;padding-left:.14em;line-height:1.1;color:var(--red)}
+.bjqr{width:min(210px,44vw,34vh);margin:4px auto 8px}.bjqr svg{display:block;width:100%}
+#bjCtl{flex:0 0 auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--black);border-top:4px solid var(--gold);color:var(--cream)}
+#bjCtl:empty{display:none}#bjCtl>*{max-width:680px;margin-left:auto;margin-right:auto}
+.bjmsg{display:flex;align-items:center;justify-content:center;gap:10px;min-height:32px;font-size:18px;font-weight:700;text-align:center}.bjmsg i{font-style:normal;color:var(--gold);min-width:2.2em}
+.bjb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}
+.bjb button{min-height:56px;border-radius:12px;border:2px solid var(--gold);background:var(--char);color:var(--gold);font-size:18px;padding:6px 4px}
+.bjb button.go{background:var(--gold);color:var(--black);border-color:var(--cream);font-family:var(--fd);font-weight:400;font-size:21px}
+.bjb button:disabled{opacity:.3}
+.bjb.chips button{border-radius:50%;aspect-ratio:1;min-height:0;width:min(100%,68px);margin:0 auto;border:5px dashed var(--cream);background:var(--red);color:var(--cream);font-size:18px;font-family:var(--fd);font-weight:400;padding:0;letter-spacing:0}
+.bjb.chips button:nth-child(2){background:#1f6b3f}.bjb.chips button:nth-child(3){background:#2a2a2a}.bjb.chips button:nth-child(4){background:#5b2a86}
+.bjlist{margin-top:12px}.bjlist .lrow{margin-top:8px;font-size:18px}.mbox .sbtn,.dkset .sbtn{padding:8px 14px;border-radius:10px;background:var(--black);color:var(--gold);border:2px solid var(--gold);font-size:14px;flex:0 0 auto}
+@media (max-width:699px){.guest .bjs:not(.me){flex-basis:104px;padding:5px 4px 6px}.guest .bjs:not(.me) .bjcs{--cw:32px;margin:3px 0}.guest .bjs:not(.me) .nm{font-size:15px}.guest .bjs:not(.me) .ch{font-size:13px}.guest .bjs:not(.me) .bjtot,.guest .bjs:not(.me) .bjr{font-size:13px;min-width:32px}.guest .bjs:not(.me) .bjhs{gap:3px}}
+@media (min-width:700px){.bjcs{--cw:84px}.bjs .bjcs{--cw:62px}.bjs .bjhs.sp .bjcs{--cw:46px}.bjs.me .bjcs{--cw:96px}.bjs.me .bjhs.sp .bjcs{--cw:76px}.bjs .nm{font-size:24px}.bjs .ch{font-size:18px}.bjtot{font-size:24px}}
+@media (max-height:560px){#bjFelt{gap:4px;padding:6px 10px}.bjcs{--cw:46px;margin:3px 0}.bjs .bjcs,.bjs.me .bjcs,.bjs.me .bjhs.sp .bjcs{--cw:44px}.bjpay{display:none}.bjs.me{flex:1 1 150px}#bjCtl{padding-top:6px}.bjb button{min-height:44px}.bjb.chips button{width:46px;border-width:3px;font-size:14px}}
+/* four games on the front page: BLACKJACK has to fit its button */
+.fp-pick .fp-play{font-size:clamp(17px,min(5.4vw,4.2vh),44px)!important}
+@media (orientation:landscape){.fp-pick .fp-play{font-size:clamp(17px,min(2.7vw,4.6vh),32px)!important}}
+/* drinks */
+#splash:not(.hidden)~#beerBtn{display:none}
+#beerBtn{position:fixed;left:0;top:-80px;z-index:46;width:50px;height:50px;border-radius:50%;background:var(--cream);border:3px solid var(--black);box-shadow:0 0 0 2px var(--gold),0 4px 12px rgba(0,0,0,.5);font-size:27px;line-height:1;letter-spacing:0;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#beerBtn.dock{scale:.8}#beerBtn:active{background:var(--gold)}
+.beerslot{display:block;flex:0 0 44px;height:38px}.bot .beerslot{flex-basis:54px;height:auto}.bot .undo{flex-basis:27%}.bot .next{font-size:clamp(24px,6.6vw,38px)}
+#home .foot{margin-left:62px;margin-right:62px}
+.hbody{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.fpi.beer{display:flex;align-items:center;justify-content:center;font-size:1.1em;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;text-shadow:none}
+.dkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dkg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 9px;border-radius:12px;border:2px solid var(--black);background:#fff;font-size:15px}
+.dkg button i{font-style:normal;font-size:30px;line-height:1.15}.dkg button.on{background:var(--red);color:var(--cream);box-shadow:inset 0 0 0 2px var(--gold)}
+.dkst{margin:12px 0 0;padding:0;list-style:none;font-size:16px}.dkst li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--goldd)}.dkst em{font-style:normal;color:var(--red);text-align:right}
+.dkto{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:15px;color:var(--mute)}
+.dkset ol{margin:8px 0;padding-left:22px;font-size:16px;line-height:1.4}.dkset ol a{color:var(--red)}.dktopic{display:block;font:700 15px/1.3 ui-monospace,Menlo,monospace;background:var(--cream2);border-radius:8px;padding:7px 9px;margin:4px 0;word-break:break-all;user-select:all;-webkit-user-select:all}
+#drinkbar{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:97;width:min(94vw,520px);background:var(--gold);color:var(--black);border:3px solid var(--black);border-radius:16px;box-shadow:0 0 0 3px var(--cream),0 10px 30px rgba(0,0,0,.6);padding:12px;animation:dkin .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes dkin{from{transform:translate(-50%,-140%)}to{transform:translate(-50%,0)}}
+#drinkbar .t{display:flex;align-items:center;gap:12px;font-size:20px;line-height:1.2}#drinkbar .t i{font-style:normal;font-size:42px;line-height:1}#drinkbar .t b{display:block;font-family:var(--fd);font-weight:400;font-size:24px;text-transform:uppercase}#drinkbar .t small{display:block;font-size:15px}
+#drinkbar .b{display:flex;gap:8px;margin-top:10px}#drinkbar .b button{flex:1;padding:11px 4px;border-radius:10px;border:2px solid var(--black);background:var(--cream);font-size:17px}#drinkbar .b button:first-child{flex:2;background:var(--black);color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.bjc.in,#drinkbar{animation:none}}
 </style>
 </head>
 <body>
@@ -869,7 +933,7 @@ html.sp-pool .dartsonly{display:none}
   <div class="fp-panel">
     <div class="fp-title"><b class="ol fp-handle">@JimsPerfectBar</b><small class="olg">App</small></div>
     <div class="fp-body">
-      <div class="fp-pick"><button id="enterBtn" class="fp-play ol">DARTS</button><button id="poolBtn" class="fp-play ol">POOL</button></div>
+      <div class="fp-pick"><button id="enterBtn" class="fp-play ol">DARTS</button><button id="poolBtn" class="fp-play ol">POOL</button><button id="bjBtn" class="fp-play ol">BLACKJACK</button><button id="drinkBtn" class="fp-play ol"><span class="fpi beer" aria-hidden="true">🍺</span>BEER</button></div>
     </div>
   </div>
 </section>
@@ -1116,14 +1180,28 @@ html.sp-pool .dartsonly{display:none}
   <div class="inp">
     <div class="kp" id="kp"></div>
     <div class="bpanel hidden" id="bp"><button class="chip" id="zoomToggle">Zoom: on</button><div id="boardTap" style="height:100%;display:flex;align-items:center;justify-content:center"></div></div>
-    <div class="bot"><button class="undo" id="undoBtn" aria-label="Undo"><svg viewBox="0 0 44 30"><path d="M14 4L4 13l10 9M5 13h22a11 8 0 0 1 0 16h-4" fill="none" stroke="#B3995D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button><button class="next ol" id="nextBtn">Next Player</button></div>
+    <div class="bot"><i class="beerslot" aria-hidden="true"></i><button class="undo" id="undoBtn" aria-label="Undo"><svg viewBox="0 0 44 30"><path d="M14 4L4 13l10 9M5 13h22a11 8 0 0 1 0 16h-4" fill="none" stroke="#B3995D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button><button class="next ol" id="nextBtn">Next Player</button></div>
   </div>
+</section>
+
+<button id="beerBtn" aria-label="Order a drink">🍺</button>
+
+<!-- ================= BLACKJACK ================= -->
+<section id="bj" class="hidden">
+  <div class="ptop">
+    <button class="cambtn back" id="bjBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#B3995D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><i class="beerslot" aria-hidden="true"></i>
+    <div class="ptitle ol">Blackjack</div>
+    <button class="cambtn spk" id="bjSpk" aria-label="Caller voice on or off"><svg viewBox="0 0 24 24" fill="none" stroke="#B3995D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+    <button class="cambtn" id="bjTable" aria-label="Invite players and table options"><svg viewBox="0 0 24 24" fill="none" stroke="#B3995D" stroke-width="2.2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM18 18h2.500v2.500H18zM18.500 14.500h1.500M14.500 18.500v1.500"/></svg></button>
+  </div>
+  <div id="bjFelt"></div>
+  <div id="bjCtl"></div>
 </section>
 
 <!-- ================= POOL MATCH ================= -->
 <section id="pgame" class="hidden">
   <div class="ptop">
-    <button class="cambtn back" id="pBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#B3995D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="cambtn back" id="pBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#B3995D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><i class="beerslot" aria-hidden="true"></i>
     <div class="ptitle ol" id="pTitle">Race to 3</div>
     <button class="cambtn spk" id="pSpk" aria-label="Caller voice on or off"><svg viewBox="0 0 24 24" fill="none" stroke="#B3995D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
   </div>
@@ -1144,7 +1222,7 @@ html.sp-pool .dartsonly{display:none}
 <!-- ================= KNOCKOUT NIGHT ================= -->
 <section id="ko" class="hidden">
   <div class="ptop">
-    <button class="cambtn back" id="koBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#B3995D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="cambtn back" id="koBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#B3995D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><i class="beerslot" aria-hidden="true"></i>
     <div class="ptitle ol" id="koTitle">Knockout</div>
     <button class="cambtn spk" id="koSpk" aria-label="Caller voice on or off"><svg viewBox="0 0 24 24" fill="none" stroke="#B3995D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
   </div>
@@ -1158,7 +1236,7 @@ html.sp-pool .dartsonly{display:none}
 
 <!-- ================= CAMERA FULL SCREEN ================= -->
 <section id="camFull" class="hidden">
-  <div class="cf-top"><div class="ttl ol" id="cfTitle">Calibrate</div><select id="camDev" class="camsel hidden" aria-label="Choose camera"></select><button id="cfMin">Minimise</button></div>
+  <div class="cf-top"><i class="beerslot" aria-hidden="true"></i><div class="ttl ol" id="cfTitle">Calibrate</div><select id="camDev" class="camsel hidden" aria-label="Choose camera"></select><button id="cfMin">Minimise</button></div>
   <div class="cf-stage" id="cfStage">
     <div class="vbox" id="vbox"><video id="vid" playsinline muted autoplay></video><canvas id="ov"></canvas></div>
     <div class="cf-msg hidden" id="cfMsg"></div>
@@ -1313,7 +1391,7 @@ const S={setup:store.get('oche.setup',{start:501,custom:701,doubleOut:true,legs:
   home:'play',st:{player:null,view:'heat',recent:10,mode:'all'}};
 if(S.input!=='keypad'&&S.input!=='board')S.input='keypad';
 const saveSetup=()=>store.set('oche.setup',S.setup);
-function show(id){['home','play','ko','pgame'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);wake(id!=='home');try{if(id!=='play'){if(MIC.on)micStop();micClear();if(MIC.ptt)try{MIC.ptt.abort()}catch{}}if(id==='play'&&MIC.want&&!MIC.on)micStart()}catch{}try{updShow()}catch{}}
+function show(id){['home','play','ko','pgame','bj'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);wake(id!=='home');try{beerPut()}catch{}try{if(id!=='play'){if(MIC.on)micStop();micClear();if(MIC.ptt)try{MIC.ptt.abort()}catch{}}if(id==='play'&&MIC.want&&!MIC.on)micStart()}catch{}try{updShow()}catch{}}
 // keep the screen on during a game, so the iPad doesn't lock between visits (iPadOS 16.4+, most browsers)
 const WAKE={want:false,lock:null};
 async function wake(on){WAKE.want=on;try{if(on&&!WAKE.lock&&navigator.wakeLock){WAKE.lock=await navigator.wakeLock.request('screen');WAKE.lock.addEventListener('release',()=>{WAKE.lock=null})}
@@ -2198,7 +2276,7 @@ $('#zoomToggle').onclick=()=>{S.zoom=!S.zoom;S.vb=null;store.set('oche.zoom',S.z
    BroadcastChannel carries it live; a copy in storage lets a freshly opened TV window catch up straight away. */
 const TVCH=(()=>{try{return new BroadcastChannel('jimsbar-tv')}catch{return null}})();
 let tvTimer=0;
-function tvLive(){return !TVM&&(!$('#play').classList.contains('hidden')||!$('#ko').classList.contains('hidden')||!$('#pgame').classList.contains('hidden'))}
+function tvLive(){return !TVM&&(!$('#play').classList.contains('hidden')||!$('#ko').classList.contains('hidden')||!$('#pgame').classList.contains('hidden')||!!(BJ.T&&!$('#bj').classList.contains('hidden')))}
 /* structured X01 state for the TV's broadcast view: scoreboard, checkout route, the visit's darts on a board */
 function tvH2H(m){if(m.players.length!==2)return null;const h=h2h(m.players[0].name,m.players[1].name);return{names:m.players.map(p=>p.name),played:h.played,matches:h.matches,legs:h.legs,avg:h.avg,b180:h.b180,hi:h.hi}}
 function tvX01(m){if(m.bull){const b=m.bull,R=b.rounds[b.rounds.length-1],cur=bullCur(m);const last=i=>{for(let k=b.rounds.length-1;k>=0;k--){const t=b.rounds[k].throws.find(x=>x.p===i);if(t)return t.d}return null};
@@ -2241,6 +2319,7 @@ function tvVisitEvent(m,t){try{if(!t||!t.done)return;const s=turnSum(t),name=m.p
   else if(t.bust){const st=deriveLeg(m);tvEvent({type:'bust',name,rem:st.rem[t.p],darts:t.darts.map(d=>d.label),line:bustLine(t,st.rem[t.p],m)})}}catch{}}
 function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:false};
   if(!$('#pgame').classList.contains('hidden')&&S.pm)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:pTitle(S.pm,poolDerive(S.pm)).replace(/\s*<small>.*<\/small>/,''),pool:poolTV(S.pm)};
+  if(BJ.T&&!$('#bj').classList.contains('hidden'))return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:'Blackjack',bj:bjTV()};
   if(!$('#ko').classList.contains('hidden')&&KO)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:LG(KO)?'League':'Knockout',ko:{html:koHTML(KO,true),champ:KO.champ||'',league:LG(KO)}};
   let title=$('#playTitle').innerHTML;if(S.mode==='party'&&S.party)title=PNAME[S.party.type];
   let win='',sub='';if(!$('#modal').classList.contains('hidden')){const sm=$('#mbox .mhead small'),h=$('#mbox .mhead h3');
@@ -2248,7 +2327,7 @@ function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Dat
   return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title,bcls:$('#board').className,board:$('#board').innerHTML,strip:$('#strip').innerHTML.replace(/<button class="fixlast">.*?<\/button>/,''),win,sub,x:S.mode==='game'&&S.match?tvX01(S.match):null}}
 function tvPost(){tvTimer=0;if(TVM)return;const d=tvSnap();d.cam=tvvReady()?TVV.view:0;if(d.cam){d.marks=tvvMarks();if(TVR.on)d.replay=1;else d.zoom=tvvZoom()}tvNetSend(d);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tv',JSON.stringify(d))}catch{}}
 function tvSoon(){if(!TVM&&!tvTimer)tvTimer=setTimeout(tvPost,60)}
-function tvCallPost(text,o={},speak=false){if(!tvLive()||!text)return;const d={k:'call',id:Date.now()+Math.random(),t:Date.now(),text:String(text),dart:!!o.dart,rate:o.rate||0,pitch:o.pitch||0,speak:!!speak,vol:VOICE.vol};tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tvcall',JSON.stringify(d))}catch{}}
+function tvCallPost(text,o={},speak=false){if(!tvLive()||!text)return;const d={k:'call',id:Date.now()+Math.random(),t:Date.now(),text:String(text),dart:!!(o.dart||o.quiet),rate:o.rate||0,pitch:o.pitch||0,speak:!!speak,vol:VOICE.vol};tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tvcall',JSON.stringify(d))}catch{}}
 if(!TVM){const mo=new MutationObserver(tvSoon);['#board','#strip','#playTitle','#mbox'].forEach(q=>mo.observe($(q),{childList:true,subtree:true,characterData:true,attributes:true}));
   ['#play','#modal'].forEach(q=>mo.observe($(q),{attributes:true,attributeFilter:['class']}));
   if(TVCH)TVCH.addEventListener('message',e=>{if(e.data&&e.data.k==='hello')tvPost()})}
@@ -2462,11 +2541,11 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='3.2',APP_DATE='23 Dec 2026';
+const APP_VERSION='3.3',APP_DATE='26 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
-function updShow(){const b=$('#updbar');if(!b||!updVer)return;const playing=!$('#play').classList.contains('hidden')||!$('#pgame').classList.contains('hidden');
+function updShow(){const b=$('#updbar');if(!b||!updVer)return;const playing=!$('#play').classList.contains('hidden')||!$('#pgame').classList.contains('hidden')||!$('#bj').classList.contains('hidden');
   b.innerHTML=`<b>New version ${esc(updVer)} available</b><span>Tap to update${S.match&&!S.match.over||S.killer&&!S.killer.over||S.party&&!S.party.over||S.pm&&!S.pm.over?' · your game is saved':''}</span>`;b.hidden=playing}
 async function checkUpdate(){if(!/^https?:/.test(location.protocol)||updVer)return;if(Date.now()-updLast<60000)return;updLast=Date.now();
   try{const r=await fetch(location.pathname.replace(/[^\/]*$/,'')+'version.json?c='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -4278,6 +4357,321 @@ $('#psVs').onchange=e=>{PST2.vs=e.target.value;renderPStats()};
 $('#enterBtn').insertAdjacentHTML('afterbegin',DART_ICON);$('#poolBtn').insertAdjacentHTML('afterbegin',POOL_ICON);
 $('#toPool').onclick=()=>{setSport('pool');setHome('pplay')};
 
+/* ================= THE BAR: phones talking to phones (3.3) =================
+   Blackjack and drink orders use the same free relays as the TV. Each device that hosts has its own 4-letter bar code.
+   Under jimsbar-bar/CODE: /t is the blackjack table as everyone sees it (kept by the relay), /a what the players' phones ask
+   for, /d drink orders and answers, /i where to send phone alerts (kept). */
+const BAR_TOPIC='jimsbar-bar/',BAR_ABC='BCDFGHJKLMNPQRSTVWXZ';
+const BAR={own:store.get('oche.barown',''),join:store.get('oche.barjoin',''),relays:[],key:''};
+const rnd=n=>{const u=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do crypto.getRandomValues(u);while(u[0]>=lim);return u[0]%n};
+const rndId=k=>{let s='';while(s.length<k)s+=rnd(36).toString(36);return s};
+const barClean=c=>String(c||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+function barOwn(){if(!BAR.own){for(let i=0;i<4;i++)BAR.own+=BAR_ABC[rnd(BAR_ABC.length)];store.set('oche.barown',BAR.own)}return BAR.own}
+const barCode=()=>BAR.join||barOwn();
+const barUp=()=>BAR.relays.some(r=>r.ok);
+function barJoin(c){BAR.join=c===BAR.own?'':c;store.set('oche.barjoin',BAR.join);DK.nt='';barSync()}
+// a table's code is its bar's code too, so a player's drinks go there, unless this device has been set up as a bar itself
+function tabJoin(c){BG.at=c===BAR.own?'':c;store.set('oche.bjat',BG.at);BG.st=null;BG.out=null;if(BG.at&&DK.ring!==true&&!DK.alert)barJoin(BG.at);else barSync()}
+const barURL=(what,c)=>appURL()+'?'+what+'='+c;
+const myPid=(()=>{let p=store.get('oche.pid','');if(!p){p=rndId(12);store.set('oche.pid',p)}return p})();
+const pidTag=p=>{let h=2166136261;for(const c of p)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h.toString(36)};
+// connect only while something needs it: a table open here, a seat at someone else's, or drink orders to send or receive
+function barSync(){if(TVM||!('WebSocket' in window))return;const want=[],bjOn=!$('#bj').classList.contains('hidden');
+  if(BJ.T)want.push(BAR.own+'/a');else if(bjOn&&BG.at)want.push(BG.at+'/t');
+  if(dkRing()||DK.open||DK.mine.some(o=>o.st==='sent'||o.st==='got'))want.push(barCode()+'/d',barCode()+'/i');
+  const key=want.join();if(key===BAR.key)return;BAR.key=key;BAR.relays.forEach(r=>r.close());BAR.relays=[];
+  if(want.length)BAR.relays=RELAY_URLS.map(u=>{const r=new Relay(u,(t,p)=>{try{barGot(t.slice(BAR_TOPIC.length),JSON.parse(p))}catch{}},barState);want.forEach(t=>r.sub(BAR_TOPIC+t));return r});
+  barState()}
+function barPub(t,d,retain){const j=JSON.stringify(d);BAR.relays.forEach(r=>r.pub(BAR_TOPIC+t,j,!!retain,!!retain))}
+function barState(){if(BJ.T&&barUp())bjPubSoon();const up=barUp();if(up&&!BAR.was){if(BG.on)bjHi();dkInfo();dkFlush()}BAR.was=up;bjClock()}
+function barGot(t,d){if(!d||typeof d!=='object')return;const[c,k]=t.split('/');
+  if(k==='a'&&BJ.T&&c===BAR.own)bjAsked(d);
+  else if(k==='t'&&!BJ.T&&c===BG.at)bjState(d);
+  else if(k==='d'&&c===barCode())dkGot(d);
+  else if(k==='i'&&c===barCode()){DK.nt=/^[\w-]{8,64}$/.test(d.nt||'')?d.nt:'';dkPing()}}
+addEventListener('online',()=>BAR.relays.forEach(r=>r.kick()));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){BAR.relays.forEach(r=>r.kick());if(BG.on)bjHi()}});
+
+/* ================= BLACKJACK =================
+   Players against the House, no real money. The device that opens the table is the House: it holds the shoe, deals and pays,
+   and sends out only what everyone may see (never the dealer's face-down card). Phones just ask: sit, bet, hit, stand,
+   double or split. Six decks; the dealer stands on every 17; blackjack pays 3 to 2; double on any two cards; one split. */
+const BJ_SEATS=5,BJ_START=1000,BJ_MIN=5,BJ_TURN=40000,BJ_AWAY=45000;
+const BJ={T:store.get('oche.bjtable',null),pubT:0,seen:new Set(),bet:{},html:'',ctl:''};
+const BG={on:false,at:store.get('oche.bjat',''),st:null,rx:0,end:0,out:null,name:store.get('oche.me',''),bye:''};// this phone as a guest at a table
+if(BJ.T&&(TVM||Date.now()-BJ.T.t>3*36e5)){BJ.T=null;if(!TVM)store.del('oche.bjtable')}
+function bjShoe(){const s=[];for(let d=0;d<6;d++)for(const x of'SHDC')for(const r of'A23456789TJQK')s.push(r+x);for(let i=s.length-1;i>0;i--){const j=rnd(i+1);[s[i],s[j]]=[s[j],s[i]]}return s}
+const bjPip=c=>c[0]==='A'?11:'TJQK'.includes(c[0])?10:+c[0];
+function bjVal(cs){let t=0,a=0;for(const c of cs){t+=bjPip(c);if(c[0]==='A')a++}while(t>21&&a){t-=10;a--}return{t,soft:a>0}}
+const bjNat=h=>h.c.length===2&&!h.sp&&bjVal(h.c).t===21;
+const bjDraw=()=>{const T=BJ.T;if(!T.shoe.length)T.shoe=bjShoe();return T.shoe.pop()};
+const bjAway=s=>!s.here&&Date.now()-s.seen>BJ_AWAY;
+function bjOpen(){if(!BJ.T){barOwn();BJ.T={id:rndId(6),phase:'bet',rd:1,shoe:bjShoe(),seats:[],dealer:[],hole:true,turn:null,until:0,ack:{},no:{},t:Date.now(),s:0}}BG.st=null;bjChanged();barSync()}
+function bjClose(){if(!BJ.T)return;barPub(BAR.own+'/t',{k:'bj',s:Math.max(Date.now(),BJ.T.s+1),t:Date.now(),closed:1},true);BJ.T=null;store.del('oche.bjtable');BJ.bet={};setTimeout(barSync,600);bjRender();tvSoon()}
+function bjSit(pid,name,here){const T=BJ.T;let s=T.seats.find(x=>x.pid===pid);name=normName(name).slice(0,14);if(!name)return'name';
+  if(s){s.n=name;return''}
+  if(T.seats.some(x=>x.n.toLowerCase()===name.toLowerCase()))return'taken';
+  if(T.seats.length>=BJ_SEATS){const i=T.seats.findIndex(x=>bjAway(x)&&Date.now()-x.seen>180000&&!x.hands.length);if(i<0)return'full';T.seats.splice(i,1)}
+  T.seats.push({pid,n:name,here:!!here,chips:BJ_START,bet:0,last:25,hands:[],net:null,loans:0,seen:Date.now()});return''}
+function bjLeave(pid){const T=BJ.T,i=T.seats.findIndex(s=>s.pid===pid);if(i<0)return;const cur=T.turn&&T.seats[T.turn.s];
+  if(T.turn&&T.turn.s===i){T.seats.splice(i,1);T.turn={s:i-1,h:9};bjNext();return}
+  T.seats.splice(i,1);if(cur)T.turn.s=T.seats.indexOf(cur);if(T.phase==='bet')bjBetClock()}
+function bjBet(s,v){const T=BJ.T;if(T.phase!=='bet')return;v=Math.floor(+v)||0;if(v&&(v<BJ_MIN||v>s.chips))return;s.bet=v;if(v)s.last=v;bjBetClock()}
+// deal once everyone at the table has bet; if someone is slow, the others only wait so long
+function bjBetClock(){const T=BJ.T,now=Date.now(),inn=T.seats.filter(s=>s.bet),slow=T.seats.filter(s=>!s.bet&&!bjAway(s));
+  if(!inn.length)T.until=0;else if(!slow.length)T.until=T.until&&T.until<now+1500?T.until:now+1500;else if(!T.until||T.until<now+1600)T.until=now+25000}
+function bjDeal(){const T=BJ.T,P=T.seats.filter(s=>s.bet);if(T.phase!=='bet'||!P.length)return;
+  if(T.shoe.length<90)T.shoe=bjShoe();
+  T.seats.forEach(s=>{s.net=null;s.hands=[];if(s.bet){s.chips-=s.bet;s.hands=[{c:[],bet:s.bet}]}});T.dealer=[];T.hole=true;
+  for(let k=0;k<2;k++){P.forEach(s=>s.hands[0].c.push(bjDraw()));T.dealer.push(bjDraw())}
+  T.phase='play';T.until=0;T.turn=null;
+  const nat=P.filter(s=>bjNat(s.hands[0]));if(nat.length){bjSay('Blackjack, '+nat.map(s=>s.n).join(' and ')+'!');tvEvent({type:'bjack',name:nat.map(s=>s.n).join(' & ')})}
+  if(bjVal(T.dealer).t===21)bjHouse();else{T.turn={s:-1,h:9};bjNext()}}
+function bjNext(){const T=BJ.T;let{s,h}=T.turn;const was=s;h++;
+  for(;;){const st=T.seats[s];if(s<0||!st||h>=st.hands.length){s++;h=0;if(s>=T.seats.length){bjHouse();return}continue}
+    const hd=st.hands[h];if(hd.c.length===1)hd.c.push(bjDraw());
+    if(hd.done||bjVal(hd.c).t>=21||(hd.sp&&hd.c[0][0]==='A')){hd.done=1;h++;continue}break}
+  T.turn={s,h};bjTurnClock();if(s!==was&&T.seats.filter(x=>x.hands.length).length>1)bjSay(T.seats[s].n+' to play')}
+function bjTurnClock(){const T=BJ.T,s=T.seats[T.turn.s];T.until=bjAway(s)?Date.now()+6000:T.seats.length>1?Date.now()+BJ_TURN:0}
+function bjCan(s,h){if(!h||h.c.length!==2||s.chips<h.bet)return'';return'd'+(s.hands.length===1&&bjPip(h.c[0])===bjPip(h.c[1])?'s':'')}
+function bjPlay(s,a){const T=BJ.T;if(T.phase!=='play'||!T.turn||T.seats[T.turn.s]!==s)return;const h=s.hands[T.turn.h],can=bjCan(s,h);if(!h)return;
+  if(a==='hit')h.c.push(bjDraw());
+  else if(a==='stand')h.done=1;
+  else if(a==='double'&&can.includes('d')){s.chips-=h.bet;h.bet*=2;h.dbl=1;h.c.push(bjDraw());h.done=1}
+  else if(a==='split'&&can.includes('s')){s.chips-=h.bet;const c=h.c.pop();h.sp=1;h.c.push(bjDraw());s.hands.push({c:[c],bet:h.bet,sp:1});if(h.c[0][0]==='A')h.done=1}
+  else return;
+  h.act=a;if(h.done||bjVal(h.c).t>=21){h.done=1;bjNext()}else bjTurnClock()}
+function bjHouse(){const T=BJ.T;T.phase='house';T.turn=null;T.until=Date.now()+900}
+function bjStep(){const T=BJ.T;if(T.hole){T.hole=false;T.until=Date.now()+1000;return}
+  const live=T.seats.some(s=>s.hands.some(h=>bjVal(h.c).t<=21&&!bjNat(h)));
+  if(live&&bjVal(T.dealer).t<17){T.dealer.push(bjDraw());T.until=Date.now()+1000;return}
+  bjSettle()}
+function bjSettle(){const T=BJ.T,d=bjVal(T.dealer).t,dn=bjNat({c:T.dealer}),any=T.seats.some(s=>s.hands.length);
+  T.seats.forEach(s=>{if(!s.hands.length)return;let back=0,put=0;
+    for(const h of s.hands){const v=bjVal(h.c).t,n=bjNat(h);put+=h.bet;
+      h.r=v>21?'bust':n&&!dn?'bj':dn&&!n?'lose':d>21||v>d?'win':v===d?'push':'lose';
+      back+=h.r==='bj'?h.bet+Math.floor(h.bet*1.5):h.r==='win'?h.bet*2:h.r==='push'?h.bet:0}
+    s.chips+=back;s.net=back-put;s.bet=0;if(s.chips<BJ_MIN){s.chips+=500;s.loans++;s.broke=T.rd}});
+  T.phase='done';T.until=Date.now()+7000;
+  if(any){bjSay(dn?'Dealer has blackjack':d>21?'Dealer busts!':'Dealer has '+words(d));if(d>21)tvEvent({type:'bjbust'})}}
+function bjFresh(){const T=BJ.T;T.phase='bet';T.rd++;T.until=0;T.dealer=[];T.hole=true;T.seats.forEach(s=>{s.hands=[];s.bet=0});BJ.seen.clear()}
+function bjTick(){const T=BJ.T,now=Date.now();if(!T)return;let ch=false;
+  const aw=T.seats.map(s=>bjAway(s)?1:0).join('');if(aw!==T.aw){T.aw=aw;ch=true;if(T.phase==='bet')bjBetClock();else if(T.turn&&bjAway(T.seats[T.turn.s]))bjTurnClock()}
+  if(T.until&&now>=T.until){ch=true;T.until=0;
+    if(T.phase==='bet')bjDeal();else if(T.phase==='play'&&T.turn)bjPlay(T.seats[T.turn.s],'stand');else if(T.phase==='house')bjStep();else if(T.phase==='done')bjFresh()}
+  if(ch)bjChanged();else if(now-BJ.pubT>15000)bjPubNow()}
+// a request from a player's phone. Each carries a rising number, so a repeat (sent in case the first was lost) does nothing
+function bjAsked(d){const T=BJ.T;if(d.k!=='a'||typeof d.pid!=='string'||d.pid.length<8||d.pid.length>20)return;const tag=pidTag(d.pid),s=T.seats.find(x=>x.pid===d.pid);
+  if(s)s.seen=Date.now();if(d.a==='hi'){if(s&&T.aw&&T.aw.includes('1'))bjTick();return}
+  if(!Number.isFinite(d.n)||d.n<=(T.ack[tag]||0))return;
+  if(Object.keys(T.ack).length>40){T.ack={};T.no={}}T.ack[tag]=d.n;delete T.no[tag];
+  if(d.a==='sit'){const no=bjSit(d.pid,String(d.name||''));if(no)T.no[tag]=no}
+  else if(s&&d.a==='leave')bjLeave(d.pid);
+  else if(s&&d.at===bjAt(bjPub(),T.seats.indexOf(s))){if(d.a==='bet')bjBet(s,d.v);else bjPlay(s,d.a)}
+  bjChanged()}
+// which moment a request was meant for, so a late one can't act on the next card or the next hand
+function bjAt(p,i){return p.rd+'.'+p.ph+(p.tn&&p.tn.s===i?'.'+p.tn.h+'.'+p.seats[i].h[p.tn.h].c.length:'')}
+// a player's cards are turned face up for the room when their turn comes (or at once for a blackjack), as on televised poker.
+// Their own phone always shows them
+const bjShown=(T,i)=>T.phase!=='play'||!T.turn||i<=T.turn.s||(T.seats[i].hands[0]&&bjNat(T.seats[i].hands[0]));
+// the table as everyone may see it
+function bjPub(){const T=BJ.T,tn=T.turn&&T.phase==='play'?{s:T.turn.s,h:T.turn.h,can:bjCan(T.seats[T.turn.s],T.seats[T.turn.s].hands[T.turn.h])}:null;
+  const tot=c=>{const v=bjVal(c);return v.t>21?'Bust':v.soft&&v.t<21?(v.t-10)+'/'+v.t:String(v.t)};
+  const dl=T.dealer.map((c,i)=>i===1&&T.hole?'XX':c);
+  return{k:'bj',id:T.id,ph:T.phase,rd:T.rd,dl,dt:!dl.length?'':T.hole?String(bjPip(dl[0])):tot(dl).replace(/^.*\//,''),tn,left:T.until&&T.phase!=='house'?Math.max(0,T.until-Date.now()):0,
+    seats:T.seats.map((s,i)=>({i:pidTag(s.pid),n:s.n,ch:s.chips,bet:s.bet,last:s.last,aw:bjAway(s)?1:0,op:bjShown(T,i)?1:0,net:s.net,loan:s.broke===T.rd?1:0,h:s.hands.map(h=>({c:h.c,b:h.bet,t:bjNat(h)?'Blackjack':h.done?tot(h.c).replace(/^.*\//,''):tot(h.c),r:h.r||'',a:h.act||''}))})),ack:T.ack,no:T.no}}
+// chance of winning for the TV, worked out only from cards the room can see: how the dealer's hand can finish, then the
+// player's best choice of hit or stand from here (an endless mix of cards, near enough with six decks)
+const BJ_DRAW=[1,2,3,4,5,6,7,8,9,10].map(v=>[v,v===10?4/13:1/13]);
+const bjAdd=(t,soft,v)=>{if(v===1&&t<=10)return[t+11,true];t+=v;return t>21&&soft?[t-10,false]:[t,soft]};
+function bjEnds(t,soft,skip){if(t>21)return{0:1};if(t>=17&&!skip)return{[t]:1};const out={},D=BJ_DRAW.filter(d=>d[0]!==skip),sum=D.reduce((a,d)=>a+d[1],0);
+  for(const[v,p]of D){const[t2,s2]=bjAdd(t,soft,v),e=bjEnds(t2,s2);for(const k in e)out[k]=(out[k]||0)+e[k]*p/sum}return out}
+function bjOdds(cards,dealer,done){const v=bjVal(cards);if(v.t>21)return{win:0};const up=dealer.filter(c=>c!=='XX'),d=bjVal(up),skip=up.length===1?(d.t===11?10:d.t===10?1:0):0,ends=bjEnds(d.t,d.soft,skip),memo={};
+  const stand=t=>{let w=0,l=0;for(const k in ends){if(+k<t)w+=ends[k];else if(+k>t)l+=ends[k]}return{w,l}};
+  const best=(t,soft)=>{if(t>21)return{w:0,l:1};const m=t+(soft?'s':'');if(memo[m])return memo[m];const a=stand(t);if(t>=20)return memo[m]=a;let w=0,l=0;for(const[x,p]of BJ_DRAW){const r=best(...bjAdd(t,soft,x));w+=r.w*p;l+=r.l*p}return memo[m]=a.w-a.l>=w-l?a:{w,l}};
+  const r=done?stand(v.t):best(v.t,v.soft),bust=BJ_DRAW.reduce((a,[x,p])=>a+(bjAdd(v.t,v.soft,x)[0]>21?p:0),0);return{win:Math.round(r.w*100),bust:Math.round(bust*100)}}
+function bjTV(){const T=BJ.T,p=bjPub();delete p.ack;delete p.no;p.code=BAR.own;p.url=barURL('bj',BAR.own);p.turn=BJ_TURN;
+  p.seats.forEach((s,i)=>s.h.forEach((h,j)=>{if(!s.op){h.c=h.c.map(()=>'XX');h.t='';return}if(h.r)return;
+    if(h.t==='Blackjack'&&p.ph==='play'){h.w=100;return}const o=bjOdds(h.c,p.dl,!!T.seats[i].hands[j].done||p.ph!=='play');h.w=o.win;if(p.tn&&p.tn.s===i&&p.tn.h===j)p.bustp=o.bust}));return p}
+function bjPubNow(){const T=BJ.T;if(!T)return;clearTimeout(BJ.pt);BJ.pt=0;BJ.pubT=Date.now();T.t=Date.now();T.s=Math.max(T.t,T.s+1);barPub(BAR.own+'/t',Object.assign(bjPub(),{s:T.s,t:T.t}),true)}
+function bjPubSoon(){if(!BJ.pt)BJ.pt=setTimeout(bjPubNow,40)}
+function bjChanged(){if(!BJ.T)return;BJ.T.t=Date.now();store.set('oche.bjtable',BJ.T);bjPubSoon();bjRender();tvSoon()}
+function bjSay(t){if(!$('#bj').classList.contains('hidden'))say(t)}
+
+/* ---- this phone at someone else's table ---- */
+function bjState(d){if(d.k!=='bj'||(BG.st&&d.s<=BG.st.s))return;if(!BG.st&&Date.now()-d.t>5*60000)return;
+  if(d.closed){BG.st={s:d.s,closed:1};BG.out=null;bjRender();return}
+  if(!Array.isArray(d.seats)||!Array.isArray(d.dl)||d.seats.length>BJ_SEATS)return;
+  const me=pidTag(myPid),had=BG.st&&BG.st.seats&&BG.st.seats.some(x=>x.i===me);BG.st=d;BG.rx=Date.now();BG.end=d.left?Date.now()+d.left:0;
+  if(BG.out&&(d.ack[me]||0)>=BG.out.n)BG.out=null;
+  const has=d.seats.some(x=>x.i===me);if(has&&!had)BJ.bet={};
+  const mine=d.tn&&d.seats[d.tn.s].i===me,key=mine?d.rd+'.'+d.tn.h:'';if(mine&&key!==BG.buzz)try{navigator.vibrate&&navigator.vibrate(120)}catch{}BG.buzz=key;
+  bjRender()}
+function bjAsk(a,o){const n=Math.max(Date.now(),(BG.n||0)+1);BG.n=n;BG.out=Object.assign({k:'a',pid:myPid,n,a,t0:Date.now()},o||{});barPub(BG.at+'/a',BG.out);BG.sentT=Date.now();bjRender()}
+function bjHi(){if(BG.at&&!BJ.T)barPub(BG.at+'/a',{k:'a',pid:myPid,a:'hi'});BG.hiT=Date.now()}
+function bjGuestTick(){if(!BG.on)return;const now=Date.now();
+  if(BG.out){if(now-BG.out.t0>20000){BG.out=null;toast('The table didn\'t answer. Try again','bust',2500);bjRender()}else if(now-BG.sentT>1800){BG.sentT=now;barPub(BG.at+'/a',BG.out)}}
+  if(now-(BG.hiT||0)>15000)bjHi();const lost=!!(BG.st&&!BG.st.closed&&now-BG.rx>45000);if(lost!==!!BG.lost){BG.lost=lost;bjRender()}}
+setInterval(()=>{if(TVM)return;bjTick();bjGuestTick();bjClock()},400);
+
+/* ---- the screen ---- */
+const SUITS={S:'M12 2C9 7 3 9.500 3 14.500a4.500 4.500 0 0 0 7.600 3.200L9 22h6l-1.600-4.300A4.500 4.500 0 0 0 21 14.500C21 9.500 15 7 12 2z',H:'M12 21S3 14.500 3 8.500A4.800 4.800 0 0 1 12 6a4.800 4.800 0 0 1 9 2.500C21 14.500 12 21 12 21z',D:'M12 2l7.500 10L12 22 4.500 12z',C:'M12 2a4.500 4.500 0 0 0-4 6.600A4.600 4.600 0 1 0 10.700 16L9 22h6l-1.700-6A4.600 4.600 0 1 0 16 8.600 4.500 4.500 0 0 0 12 2z'};
+const RANKW={A:'Ace',K:'King',Q:'Queen',J:'Jack',T:'10'},SUITW={S:'spades',H:'hearts',D:'diamonds',C:'clubs'};
+function bjCard(c,key){const fresh=!BJ.seen.has(key+c);BJ.seen.add(key+c);if(c==='XX')return`<div class="bjc back${fresh?' in':''}" role="img" aria-label="Face-down card"></div>`;
+  if(!/^[A2-9TJQK][SHDC]$/.test(c))return'';const p=`<path fill="currentColor" d="${SUITS[c[1]]}"/>`;
+  return`<div class="bjc${'HD'.includes(c[1])?' red':''}${fresh?' in':''}" role="img" aria-label="${RANKW[c[0]]||c[0]} of ${SUITW[c[1]]}"><b>${c[0]==='T'?'10':c[0]}</b><svg class="s1" viewBox="0 0 24 24">${p}</svg><svg class="s2" viewBox="0 0 24 24">${p}</svg></div>`}
+const bjCards=(cs,key)=>`<div class="bjcs${cs.length===2?' two':cs.length>4?' lots':''}">${cs.map((c,i)=>bjCard(c,key+i)).join('')}</div>`;
+const BJ_RES={bj:'Blackjack!',win:'Win',push:'Push',lose:'Lose',bust:'Bust'};
+function bjFeltHTML(p,mine){const guest=!BJ.T;
+  return`<div class="bjd"><small>The House</small>${p.dl.length?bjCards(p.dl,p.rd+'d'):'<div class="bjcs"></div>'}${p.dt?`<span class="bjtot">${esc(p.dt)}</span>`:''}</div><div class="bjpay">Blackjack pays 3 to 2</div>
+  <div class="bjss">${p.seats.map((s,k)=>{const on=p.tn&&p.tn.s===k,me=guest&&mine.includes(s.i),hid=!s.op&&!me;
+    return`<div class="bjs${on?' on':''}${me?' me':''}${s.aw?' aw':''}" data-seat="${esc(s.i)}"><div class="nm">${esc(s.n)}</div><div class="ch">${(+s.ch).toLocaleString('en-GB')} chips${s.aw?' · away':s.bet&&!s.h.length?` · <em>bet ${+s.bet}</em>`:''}</div>
+    ${s.h.length?`<div class="bjhs${s.h.length>1?' sp':''}">${s.h.map((h,j)=>`<div class="bjh${on&&p.tn.h===j&&s.h.length>1?' on':''}">${bjCards(hid?h.c.map(()=>'XX'):h.c,p.rd+s.i+j)}${hid||h.r==='bj'?'':`<span class="bjtot">${esc(h.t)}</span>`}${h.r?`<span class="bjr ${esc(h.r)}">${BJ_RES[h.r]||''}</span>`:''}</div>`).join('')}</div>`:''}
+    ${p.ph==='done'&&s.net!=null&&s.h.length?`<div class="ch"><em>${s.net>0?'+'+(+s.net):s.net<0?'−'+(-s.net):'Bet back'}</em>${s.loan?' · the House lends 500':''}</div>`:s.h.length?`<div class="ch">bet <em>${s.h.map(h=>+h.b).join(' + ')}</em></div>`:''}</div>`}).join('')}</div>`}
+const bjPut=(id,h,k)=>{if(BJ[k]!==h||!$(id).innerHTML){BJ[k]=h;$(id).innerHTML=h}};
+function bjRender(){if($('#bj').classList.contains('hidden'))return;const host=!!BJ.T,p=host?bjPub():BG.st;
+  $('#bjFelt').classList.toggle('guest',!host);$('#bjTable').classList.toggle('hidden',!host&&!BG.at);$('#bjSpk').classList.toggle('hidden',!host);$('#bjSpk').classList.toggle('off',!VOICE.on);
+  if(!host&&!BG.at){bjPut('#bjFelt',`<div class="bjask"><h3 class="ol" style="font-size:32px;margin:0 0 8px">Beat the House</h3><p>Up to five players against the dealer. Everyone plays on their own phone. Play chips only.</p><button class="cta" data-x="open">Open a table</button>
+      <div class="flabel" style="margin-top:20px">Join a table</div><div class="row"><input id="bjCodeIn" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Table code"><button class="cta" data-x="join">Join</button></div></div>`,'html');bjPut('#bjCtl','','ctl');return}
+  if(!host&&(!p||p.closed)){bjPut('#bjFelt',`<div class="bjask"><div class="bjcode">${esc(BG.at)}</div><p>${p?'This table has closed.':'Looking for the table. The device that opened it needs to have the app open.'}</p><button class="cta dark" data-x="away">${p?'Back to blackjack':'Try another code'}</button></div>`,'html');bjPut('#bjCtl','','ctl');return}
+  const mine=host?BJ.T.seats.filter(s=>s.here).map(s=>pidTag(s.pid)):[pidTag(myPid)];
+  if(host&&!p.seats.length)bjPut('#bjFelt',`<div class="bjask"><p>Scan to take a seat, or open Blackjack in the app and type the code.</p><div class="bjqr">${qrSVG(barURL('bj',BAR.own),'#000','#fff')}</div><div class="bjcode">${BAR.own}</div><button class="cta dark" data-x="here" style="margin-top:12px">Play on this device</button></div>`,'html');
+  else bjPut('#bjFelt',bjFeltHTML(p,mine),'html');
+  const foc=document.activeElement&&document.activeElement.id==='bjName';if(!foc||!$('#bjCtl #bjName')||p.seats.some(s=>mine.includes(s.i)))bjPut('#bjCtl',bjCtlHTML(p,mine,host),'ctl');bjClock()}
+function bjCtlHTML(p,mine,host){const at=p.tn?p.seats[p.tn.s]:null,msg=t=>`<div class="bjmsg"><span>${t}</span><i id="bjSec"></i></div>`,busy=!host&&BG.out?' disabled':'';
+  if(!host&&BG.lost)return msg('Lost touch with the table. Trying again…');
+  if(!host&&!p.seats.some(s=>mine.includes(s.i))){const no=p.no&&p.no[mine[0]];
+    return msg(no==='taken'?'Someone here already has that name.':no==='full'?'The table is full. A seat opens when someone leaves.':'Take a seat')+`<div class="bjb" style="grid-template-columns:2fr 1fr;grid-auto-flow:row"><input id="bjName" maxlength="14" autocomplete="off" placeholder="Your name" aria-label="Your name" value="${esc(BG.name)}"><button class="go" data-x="sit"${busy}>Sit down</button></div>`}
+  if(p.tn&&mine.includes(at.i)){const can=p.tn.can;return msg(`${host?esc(at.n)+', your':'Your'} move${at.h.length>1?` · hand ${p.tn.h+1}`:''}`)+`<div class="bjb"><button class="go" data-x="hit"${busy}>Hit</button><button class="go" data-x="stand"${busy}>Stand</button><button data-x="double"${busy||(can.includes('d')?'':' disabled')}>Double</button><button data-x="split"${busy||(can.includes('s')?'':' disabled')}>Split</button></div>`}
+  if(p.ph==='bet'){const s=p.seats.find(x=>mine.includes(x.i)&&!x.bet),anyBet=p.seats.some(x=>x.bet);
+    if(s){let b=BJ.bet[s.i];if(b==null)b=s.last;b=BJ.bet[s.i]=Math.min(b,s.ch);
+      return msg(`${host?esc(s.n)+', your':'Your'} bet: ${b}`)+`<div class="bjb chips">${[5,25,100,500].map(v=>`<button data-x="chip" data-v="${v}" data-s="${esc(s.i)}" aria-label="Add ${v}"${b+v>s.ch?' disabled':''}>${v}</button>`).join('')}</div><div class="bjb"><button data-x="clear" data-s="${esc(s.i)}">Clear</button><button class="go" data-x="bet" data-s="${esc(s.i)}"${busy||(b<BJ_MIN?' disabled':'')}>Place bet</button>${host&&p.seats.length<BJ_SEATS?'<button data-x="here">+ Player here</button>':''}</div>`}
+    const wait=p.seats.filter(x=>!x.bet&&!x.aw).map(x=>esc(x.n));
+    return(p.seats.length?msg(wait.length?(anyBet?'Waiting for ':'Bets please, ')+wait.join(', '):anyBet?'Dealing…':'Everyone is away'):'')+(host?(p.seats.length?`<div class="bjb">${p.seats.length<BJ_SEATS?'<button data-x="here">Play on this device</button>':''}<button class="go" data-x="deal"${anyBet?'':' disabled'}>Deal now</button></div>`:''):`<div class="bjb"><button data-x="unbet"${busy}>Change my bet</button></div>`)}
+  if(p.tn)return msg(`${esc(at.n)} is playing`)+(host?`<div class="bjb"><button data-x="skip">Stand for ${esc(at.n)}</button></div>`:'');
+  if(p.ph==='done')return msg('Next hand in a moment')+(host?'<div class="bjb"><button class="go" data-x="next">Next hand</button></div>':'');
+  return msg(p.ph==='house'?'The House plays':'')}
+function bjClock(){const e=$('#bjSec');if(!e)return;const end=BJ.T?(BJ.T.phase==='house'?0:BJ.T.until):BG.end,s=end?Math.ceil((end-Date.now())/1000):0,t=s>0&&s<=30?s+'s':'';if(e.textContent!==t)e.textContent=t}
+function openBJ(){if(!BJ.T&&!BG.at&&BAR.join)BG.at=BAR.join;musicStop();hideModal();S.mode='bj';BG.on=true;BJ.html=BJ.ctl='';show('bj');const sp=$('#splash');sp.classList.add('go');setTimeout(()=>{sp.classList.add('hidden');sp.classList.remove('go')},450);barSync();if(barUp())bjHi();bjRender();tvSoon()}
+function bjHome(){hideModal();S.mode=null;BG.on=false;show('home');setHome(S.sport==='pool'?'pplay':'play');showSplash();barSync();tvSoon()}
+function bjHere(){$('#mbox').innerHTML=`<div class="mhead"><small>Blackjack</small><h3 class="ol">Play here</h3></div><div class="mbody"><div class="flabel" style="margin-top:0">Name</div><input id="bjHn" maxlength="14" autocomplete="off" aria-label="Name" style="text-transform:uppercase" value="${esc(BJ.T.seats.some(s=>s.here)?'':BG.name)}"><p class="chint" style="margin-top:8px">More than one person can share this device. It asks for each player in turn.</p></div><div class="mbtns"><button id="bjHx">Cancel</button><button id="bjHok">Sit down</button></div>`;
+  $('#modal').classList.remove('hidden');$('#bjHx').onclick=hideModal;const go=()=>{if(!BJ.T)return hideModal();const n=$('#bjHn').value,no=bjSit('here'+rndId(8),n,true);if(no){toast(no==='name'?'Type a name first':no==='taken'?'That name is taken':'The table is full','bust',2000);return}
+    if(!BG.name){BG.name=normName(n);store.set('oche.me',BG.name)}if(BJ.T.phase==='bet')bjBetClock();hideModal();bjChanged()};$('#bjHok').onclick=go;$('#bjHn').onkeydown=e=>{if(e.key==='Enter')go()}}
+function bjTableModal(){const host=!!BJ.T,c=host?BAR.own:BG.at,L=host?BJ.T.seats:[];
+  $('#mbox').innerHTML=`<div class="mhead"><small>Blackjack table</small><h3 class="ol">Scan to join</h3></div><div class="mbody" style="text-align:center"><div class="bjqr">${qrSVG(barURL('bj',c),'#000','#fff')}</div><div class="bjcode">${esc(c)}</div><p class="chint" style="margin-top:6px">Point a phone camera at the code, or open Blackjack in the app and type the four letters.${host?' Keep this device open: it is the dealer.':''}</p>
+    ${L.length?`<div class="bjlist">${L.map((s,i)=>`<div class="lrow"><span style="text-align:left">${esc(s.n)}<small>${s.chips} chips${s.loans?` · borrowed ${s.loans*500}`:''}</small></span><button class="sbtn" data-rm="${i}">Take off</button></div>`).join('')}</div>`:''}</div>
+    <div class="mbtns"><button id="bjEnd">${host?'Close table':'Leave table'}</button><button id="bjOk">Done</button></div>`;
+  $('#modal').classList.remove('hidden');$('#bjOk').onclick=hideModal;$$('#mbox [data-rm]').forEach(b=>b.onclick=()=>{const s=L[+b.dataset.rm];if(BJ.T&&s){bjLeave(s.pid);bjChanged()}bjTableModal()});
+  $('#bjEnd').onclick=e=>{const b=e.currentTarget;if(host&&L.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to close';return}hideModal();if(host)bjClose();else bjQuit()}}
+function bjQuit(){barPub(BG.at+'/a',{k:'a',pid:myPid,n:Math.max(Date.now(),(BG.n||0)+1),a:'leave'});setTimeout(()=>{tabJoin('');bjRender()},300)}
+$('#bjFelt').onclick=$('#bjCtl').onclick=e=>{const b=e.target.closest('[data-x]');if(!b||b.disabled)return;const x=b.dataset.x,T=BJ.T;
+  if(x==='open'){bjOpen();return}
+  if(x==='join'){const c=barClean($('#bjCodeIn').value);if(c.length!==4){toast('Type the four letters','bust',2000);return}if(c===BAR.own){bjOpen();return}tabJoin(c);bjRender();return}
+  if(x==='away'){tabJoin('');bjRender();return}
+  if(x==='here'){bjHere();return}
+  if(x==='sit'){const n=normName($('#bjName').value);if(!n){toast('Type your name first','bust',2000);return}BG.name=n;store.set('oche.me',n);$('#bjName').blur();bjAsk('sit',{name:n});return}
+  if(x==='chip'||x==='clear'){const i=b.dataset.s;BJ.bet[i]=x==='clear'?0:(BJ.bet[i]||0)+(+b.dataset.v);bjRender();return}
+  if(T){const local=T.turn&&T.seats[T.turn.s];
+    if(x==='deal')bjDeal();else if(x==='next'){if(T.phase==='done')bjFresh()}else if(x==='skip'){if(local)bjPlay(local,'stand')}
+    else if(x==='bet'){const s=T.seats.find(q=>pidTag(q.pid)===b.dataset.s);if(s)bjBet(s,BJ.bet[b.dataset.s])}
+    else if(local&&local.here)bjPlay(local,x);bjChanged();return}
+  const p=BG.st,me=pidTag(myPid),i=p?p.seats.findIndex(s=>s.i===me):-1;if(i<0||BG.out)return;
+  if(x==='bet')bjAsk('bet',{v:BJ.bet[me],at:bjAt(p,i)});else if(x==='unbet')bjAsk('bet',{v:0,at:bjAt(p,i)});else bjAsk(x,{at:bjAt(p,i)})};
+$('#bjFelt').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bjCodeIn')$('#bjFelt [data-x=join]').click()});
+$('#bjCtl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bjName')$('#bjCtl [data-x=sit]').click()});
+$('#bjBack').onclick=bjHome;$('#bjTable').onclick=bjTableModal;$('#bjSpk').onclick=()=>{setVoice(!VOICE.on);bjRender()};
+
+/* ================= DRINKS =================
+   Anyone can ask for a drink. The order pops up on every device set to ring for this bar, whatever screen it is on, and on
+   the TV; the answer goes back to the phone that asked. Optionally it also goes to the free ntfy app, which can ring a phone
+   while this app is closed (a web page can't do that by itself without a server). */
+const DRINKS=[['pint','🍺','Pint'],['cider','🍏','Cider'],['wine','🍷','Wine'],['whisky','🥃','Whisky'],['gin','🍸','Gin & tonic'],['cocktail','🍹','Cocktail'],['soft','🥤','Soft drink'],['water','💧','Water'],['snack','🥨','Snacks']];
+const DK={ring:store.get('oche.ring',null),mine:[],q:[],open:false,pick:'pint',n:1,nt:'',alert:store.get('oche.ntfy',null),seen:new Set(),ac:null};
+const dkRing=()=>DK.ring==null?!!BAR.own&&!BAR.join:DK.ring;
+const dkOf=k=>DRINKS.find(d=>d[0]===k)||DRINKS[0];
+const dkWhat=o=>(o.n>1?o.n+' × ':'')+dkOf(o.d)[2];
+const DK_ST={sent:'Sending…',got:'The bar has it',ok:'On its way! 🍻',no:'Sorry, not now',lost:'No answer from the bar'};
+function dkOrder(){const who=normName($('#dkName').value).slice(0,14),note=$('#dkNote').value.trim().slice(0,40);if(!who){toast('Who is it for?','bust',2000);$('#dkName').focus();return}
+  if(DK.mine[0]&&Date.now()-DK.mine[0].t0<4000)return;
+  BG.name=who;store.set('oche.me',who);const o={id:rndId(10),who,d:DK.pick,n:DK.n,note,st:'sent',t0:Date.now(),code:barCode()};DK.mine.unshift(o);DK.mine.length=Math.min(DK.mine.length,5);DK.n=1;
+  barSync();dkSend(o);dkPing();dkSheet();if(dkRing())dkGot({k:'o',id:o.id,who,d:o.d,n:o.n,note})}
+function dkSend(o){o.sentT=Date.now();barPub(o.code+'/d',{k:'o',id:o.id,who:o.who,d:o.d,n:o.n,note:o.note})}
+function dkFlush(){DK.mine.forEach(o=>{if(o.st==='sent')dkSend(o)})}
+function dkGot(d){if(typeof d.id!=='string'||d.id.length>16)return;
+  if(d.k==='r'){const o=DK.mine.find(x=>x.id===d.id);if(o&&DK_ST[d.st]&&o.st!=='ok'&&o.st!=='no'&&o.st!==d.st){o.st=d.st;if(d.st!=='got'&&!DK.open)toast(d.st==='ok'?'Your drink is on its way 🍻':'Sorry, no drink just now',d.st==='ok'?'ton':'bust',3500);if(DK.open)dkSheet()}
+    if(d.st==='ok'||d.st==='no'){const n=DK.q.length;DK.q=DK.q.filter(x=>x.id!==d.id);if(DK.q.length!==n)dkBar()}barSync();return}
+  if(d.k!=='o'||!dkRing())return;const o={id:d.id,who:normName(String(d.who||'')).slice(0,14)||'Someone',d:dkOf(d.d)[0],n:Math.max(1,Math.min(9,Math.floor(+d.n)||1)),note:String(d.note||'').slice(0,40)};
+  if(DK.seen.has(o.id)){const x=DK.mine.find(m=>m.id===o.id);if(!x)dkReply(o.id,DK.ans&&DK.ans[o.id]||'got');return}
+  DK.seen.add(o.id);if(DK.q.length>=20)return;DK.q.push(o);dkReply(o.id,'got');dkBar();dkChime();
+  say(`${o.who} would like ${o.n>1?words(o.n)+' of: ':'a '}${dkSay(o)}`.replace('a snacks','some snacks').replace('a water','some water'),{quiet:true});
+  tvPop({type:'drink',id:'dk'+o.id,name:o.who,what:dkWhat(o),note:o.note})}
+const dkSay=o=>dkOf(o.d)[2].toLowerCase().replace('&','and');
+// a drink order may show on the TV at any time, even on its waiting screen
+function tvPop(o){const d=Object.assign({k:'ev',t:Date.now()},o);tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch{}}
+function dkReply(id,st){(DK.ans=DK.ans||{})[id]=st;barPub(barCode()+'/d',{k:'r',id,st});const o=DK.mine.find(x=>x.id===id);if(o)dkGot({k:'r',id,st})}
+function dkBar(){let b=$('#drinkbar');const o=DK.q[0];if(!o){if(b)b.remove();return}if(b&&b.dataset.id===o.id){const m=b.querySelector('.more');m.textContent=DK.q.length>1?`+${DK.q.length-1} more waiting`:'';return}
+  if(b)b.remove();b=document.createElement('div');b.id='drinkbar';b.dataset.id=o.id;b.setAttribute('role','alert');
+  b.innerHTML=`<div class="t"><i aria-hidden="true">${dkOf(o.d)[1]}</i><span><b>${esc(o.who)}</b>would like: ${esc(dkWhat(o))}${o.note?`<small>“${esc(o.note)}”</small>`:''}<small class="more">${DK.q.length>1?`+${DK.q.length-1} more waiting`:''}</small></span></div><div class="b"><button data-st="ok">On its way</button><button data-st="no">Not now</button></div>`;
+  b.onclick=e=>{const st=e.target.dataset.st;if(!st)return;DK.q=DK.q.filter(x=>x.id!==o.id);dkReply(o.id,st);dkBar()};document.body.appendChild(b)}
+function dkChime(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch{}const a=DK.ac;if(!a||a.state!=='running')return;[0,.16,.5,.66].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain(),at=a.currentTime+t;o.type='triangle';o.frequency.value=i%2?1568:1175;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.35,at+.01);g.gain.exponentialRampToValueAtTime(.0001,at+.5);o.connect(g).connect(a.destination);o.start(at);o.stop(at+.55)})}
+// browsers only allow sound after a tap, so the bell is made ready on the first one
+['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(TVM||!dkRing())return;try{DK.ac=DK.ac||new(window.AudioContext||window.webkitAudioContext)();if(DK.ac.state!=='running')DK.ac.resume()}catch{}},true));
+/* ---- phone alerts through ntfy.sh ---- */
+function dkInfo(){const a=DK.alert;if(a&&a.code===barCode()){DK.nt=a.topic;barPub(a.code+'/i',{nt:a.topic},true)}}
+function dkPing(){if(!DK.nt)return;DK.mine.forEach(o=>{if(o.pinged||o.code!==barCode()||Date.now()-o.t0>60000||o.st!=='sent')return;o.pinged=1;dkNtfy(`${o.who} would like: ${dkWhat(o)}${o.note?' ('+o.note+')':''}`)})}
+function dkNtfy(message){return fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:DK.nt,title:'Drinks order',message,tags:['beers'],priority:4,click:barURL('bar',barCode())})}).then(r=>r.ok).catch(()=>false)}
+setInterval(()=>{if(TVM||!DK.mine.length)return;const now=Date.now();let ch=false;DK.mine.forEach(o=>{if(o.st==='sent'){if(now-o.t0>90000){o.st='lost';ch=true}else if(now-o.sentT>3000)dkSend(o)}else if(o.st==='got'&&now-o.t0>30*60000)o.st='lost'});if(ch){if(DK.open)dkSheet();barSync()}},1000);
+
+function dkSheet(){const old=$('#dkName'),nm=old?old.value:BG.name,note=$('#dkNote')&&DK.mine[0]&&Date.now()-DK.mine[0].t0<300?'':$('#dkNote')?$('#dkNote').value:'';DK.open=true;
+  $('#mbox').innerHTML=`<div class="mhead"><small>Drinks</small><h3 class="ol">What's yours?</h3></div><div class="mbody">
+    <div class="dkg" id="dkG">${DRINKS.map(d=>`<button data-d="${d[0]}" class="${DK.pick===d[0]?'on':''}" aria-pressed="${DK.pick===d[0]}"><i aria-hidden="true">${d[1]}</i>${esc(d[2])}</button>`).join('')}</div>
+    <div class="lrow"><span>How many</span><div class="stepper"><button id="dkM" aria-label="One less">−</button><b>${DK.n}</b><button id="dkP" aria-label="One more">+</button></div></div>
+    <input id="dkName" maxlength="14" autocomplete="off" placeholder="Your name" aria-label="Your name" style="margin-top:12px;text-transform:uppercase" value="${esc(nm)}">
+    <input id="dkNote" maxlength="40" autocomplete="off" placeholder="Anything else? No ice, two straws…" aria-label="Note" style="margin-top:8px" value="${esc(note)}">
+    ${DK.mine.length?`<ul class="dkst">${DK.mine.slice(0,3).map(o=>`<li><span>${esc(dkWhat(o))}</span><em>${DK_ST[o.st]}</em></li>`).join('')}</ul>`:''}
+    <div class="dkto"><span>${BAR.join?`Goes to bar <b>${esc(BAR.join)}</b>`:dkRing()?`Pops up here, and on phones linked to bar <b>${barOwn()}</b>`:`Goes to phones linked to bar <b>${barOwn()}</b>`}</span><button class="linkbtn" id="dkSet">Bar set-up</button></div></div>
+    <div class="mbtns"><button id="dkX">Close</button><button id="dkGo">Ask the bar</button></div>`;
+  $('#modal').classList.remove('hidden');
+  $('#dkG').onclick=e=>{const b=e.target.closest('button');if(b){DK.pick=b.dataset.d;dkSheet()}};$('#dkM').onclick=()=>{DK.n=Math.max(1,DK.n-1);dkSheet()};$('#dkP').onclick=()=>{DK.n=Math.min(9,DK.n+1);dkSheet()};
+  $('#dkX').onclick=dkClose;$('#dkGo').onclick=dkOrder;$('#dkSet').onclick=dkSetup}
+function dkClose(){DK.open=false;hideModal();barSync()}
+function openDrinks(){barCode();DK.open=true;$('#mbox').innerHTML='';dkSheet();barSync()}
+function dkSetup(){const c=barCode(),a=DK.alert&&DK.alert.code===c?DK.alert:null;
+  $('#mbox').innerHTML=`<div class="mhead"><small>Drinks</small><h3 class="ol">Bar set-up</h3></div><div class="mbody dkset">
+    <div style="text-align:center"><div class="bjqr">${qrSVG(barURL('bar',c),'#000','#fff')}</div><div class="bjcode">${esc(c)}</div><p class="chint">Scan on another phone so its orders come to the same bar.</p></div>
+    <div class="lrow"><span>Ring this device<small>orders pop up here on any screen, with a bell, while the app is open</small></span><button class="tog${dkRing()?' on':''}" id="dkRingT" aria-label="Ring this device"></button></div>
+    <div class="lrow"><span>Ping a phone when the app is closed<small>uses ntfy, a free alerts app</small></span><button class="tog${a?' on':''}" id="dkNt" aria-label="Ping a phone when the app is closed"></button></div>
+    ${a?`<ol><li>On the phone to ping, get the free ntfy app: <a href="https://apps.apple.com/us/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a> or <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a>.</li><li>In it tap + and subscribe to:<span class="dktopic">${esc(a.topic)}</span></li><li>Allow its notifications, then <button class="sbtn" id="dkTest">Send a test</button></li></ol><p class="chint">Names and drinks then also go through ntfy.sh.</p>`:''}
+    <div class="flabel">Use another bar's code</div><div class="tvcode" style="display:flex;gap:8px"><input id="dkCode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Code" aria-label="Bar code" style="text-transform:uppercase"><button class="sbtn" id="dkJoin">Link</button></div>
+    ${BAR.join?`<p><button class="linkbtn" id="dkOwn">Go back to my own bar</button></p>`:''}</div><div class="mbtns"><button id="dkBack">Done</button></div>`;
+  $('#modal').classList.remove('hidden');DK.open=true;
+  $('#dkRingT').onclick=()=>{DK.ring=!dkRing();store.set('oche.ring',DK.ring);if(!DK.ring){DK.q=[];dkBar()}barSync();dkSetup()};
+  $('#dkNt').onclick=()=>{if(a){barPub(c+'/i',{nt:''},true);DK.alert=null;DK.nt=''}else DK.alert={code:c,topic:'jimsbar-'+c.toLowerCase()+'-'+rndId(10)};store.set('oche.ntfy',DK.alert);dkInfo();dkSetup()};
+  if(a)$('#dkTest').onclick=async()=>{DK.nt=a.topic;toast(await dkNtfy('Test: the bar bell works')?'Test sent':'Could not reach ntfy','',2500)};
+  $('#dkJoin').onclick=()=>{const v=barClean($('#dkCode').value);if(v.length!==4){toast('Type the four letters','bust',2000);return}dkMove(v)};
+  if($('#dkOwn'))$('#dkOwn').onclick=()=>dkMove('');$('#dkBack').onclick=()=>dkSheet()}
+function dkMove(v){barJoin(v);dkSetup();toast(BAR.join?'Linked to bar '+BAR.join:'Back to your own bar','',2200)}
+const BJ_ICON=`<svg class="fpi" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="19" height="27" rx="3" transform="rotate(-12 14 21)" fill="#fff8ec" stroke="#121212" stroke-width="2"/><rect x="16" y="6" width="19" height="27" rx="3" transform="rotate(9 25 20)" fill="#fff8ec" stroke="#121212" stroke-width="2"/><g transform="translate(17.500 11) rotate(9 9 9) scale(.68)"><path d="${SUITS.S}" fill="#121212"/></g></svg>`;
+$('#bjBtn').insertAdjacentHTML('afterbegin',BJ_ICON);
+$('#bjBtn').onclick=openBJ;$('#drinkBtn').onclick=openDrinks;
+/* the beer button floats over every screen. Drag it anywhere and it stays there */
+const BEER={at:store.get('oche.beerat',{}),drag:null};// where it was dragged to, for each screen
+const beerScreen=()=>!$('#camFull').classList.contains('hidden')?'camFull':['play','ko','pgame','bj'].find(k=>!$('#'+k).classList.contains('hidden'))||'home';
+// each busy screen keeps a gap for it (.beerslot), so it never starts out on top of a key; on the menus it sits bottom right
+function beerPut(){if(BEER.drag)return;const b=$('#beerBtn'),k=beerScreen(),at=BEER.at[k],r=!at&&k!=='home'?$('#'+k+' .beerslot').getBoundingClientRect():null,W=innerWidth,H=innerHeight,z=50;
+  let x,y;if(at){x=at.x*(W-z);y=at.y*(H-z)}else if(r&&r.width){x=r.left+r.width/2-z/2;y=r.top+r.height/2-z/2}else{x=W-z-12;y=H-z-20}
+  b.classList.toggle('dock',!at&&!!(r&&r.width));b.style.left=Math.round(Math.max(0,Math.min(W-z,x)))+'px';b.style.top=Math.round(Math.max(0,Math.min(H-z,y)))+'px';b.style.transform=''}
+if(!TVM){setInterval(beerPut,500);addEventListener('resize',beerPut)}
+{const b=$('#beerBtn');
+  b.onpointerdown=e=>{BEER.drag={x:e.clientX,y:e.clientY,moved:false};try{b.setPointerCapture(e.pointerId)}catch{}};
+  b.onpointermove=e=>{const d=BEER.drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<9)return;d.moved=true;b.classList.remove('dock');b.style.transform=`translate(${dx}px,${dy}px)`};
+  b.onpointerup=()=>{const d=BEER.drag;BEER.drag=null;if(!d||!d.moved)return;const r=b.getBoundingClientRect(),f=v=>+Math.max(0,Math.min(1,v)).toFixed(3);BEER.at[beerScreen()]={x:f((r.left+r.width/2-25)/(innerWidth-50)),y:f((r.top+r.height/2-25)/(innerHeight-50))};store.set('oche.beerat',BEER.at);BEER.skip=Date.now();beerPut()};
+  b.onpointercancel=()=>{BEER.drag=null;beerPut()};
+  b.onclick=()=>{if(Date.now()-(BEER.skip||0)>250)openDrinks()}}
+// opened from a QR code: ?bj=ABCD goes to that blackjack table, ?bar=ABCD links drink orders to that bar
+function barLink(){const m=/[?&](bj|bar)=([A-Za-z]{4})(&|$)/.exec(location.search);if(!m)return false;const c=barClean(m[2]);if(m[1]==='bj')tabJoin(c);else barJoin(c);
+  try{history.replaceState(null,'',location.pathname)}catch{}if(m[1]==='bj')openBJ();else openDrinks();return true}
+
 /* ================= FRONT PAGE ================= */
 function leaveSplash(tab){const sp=$('#splash');setHome(tab||'play');window.scrollTo(0,0);requestAnimationFrame(fitAll);sp.classList.add('go');setTimeout(()=>{sp.classList.add('hidden');sp.classList.remove('go')},450)}
 function showSplash(){$('#splash').classList.remove('hidden');requestAnimationFrame(fitAll);if(MUSIC.on&&MUSIC.el&&MUSIC.el.played&&MUSIC.el.played.length)musicStart();else renderMusic()}
@@ -4287,11 +4681,11 @@ $('.brand').onclick=showSplash;
 
 /* shrink big lettering until it fits its box (the slab font is very wide) */
 function fitText(el){if(!el||!el.offsetWidth)return;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),g=80;while(el.scrollWidth>el.clientWidth&&fs>11&&g--){fs*=.95;el.style.fontSize=fs+'px'}}
-function fitAll(){['.fp-title small','.fp-title b','#enterBtn','#poolBtn','.brand span','#nextBtn'].forEach(q=>$$(q).forEach(fitText))}
+function fitAll(){['.fp-title small','.fp-title b','#enterBtn','#poolBtn','#bjBtn','#drinkBtn','.brand span','#nextBtn'].forEach(q=>$$(q).forEach(fitText))}
 addEventListener('resize',()=>requestAnimationFrame(fitAll));
 try{document.fonts&&document.fonts.ready.then(fitAll)}catch{}
 /* boot */
-if(TVM)tvBoot();else{setHome('play');showSplash();requestAnimationFrame(fitAll)}
+if(TVM)tvBoot();else{setHome('play');showSplash();requestAnimationFrame(fitAll);if(!barLink())barSync()}
 // offline play: keep a copy of the app on the device (only when served from the web, e.g. GitHub Pages)
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 // try to start the title music straight away (laptops usually allow it; phones start it on the first tap)

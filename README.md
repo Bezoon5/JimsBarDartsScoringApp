@@ -4,7 +4,7 @@ A free darts scoring app for iPhone, iPad and laptop. It runs in the web browser
 
 Score games by keypad, by tapping the board, or let a camera score the darts for you. It also has a caller voice, checkout help, stats and heat maps, all in Jim's Bar red, gold and black.
 
-It also keeps score at **pool** (spots and stripes): pick **Darts** or **Pool** on the front screen.
+It also keeps score at **pool** (spots and stripes): pick **Darts** or **Pool** on the front screen. There's **blackjack** against the House for up to five phones, and a **🍺 button** to ask the bar for a drink.
 
 ---
 
@@ -53,6 +53,25 @@ Tap **Pool** on the front screen (or **Switch to pool** on the darts Play tab). 
 - **Caller:** "Dave to break", "Frame, Dave. Dave leads, two frames to one", "Match ball", "Break and dish!", "Frame and the match".
 - **TV:** a pool scoreboard with frames, sets, who's breaking, spots/stripes and the balls each side has left, plus animations for frames, sets, dishes and fouls.
 - **Stats** (Pool › Stats): matches won, frame win %, won when breaking, dishes, clean sweeps, longest run, fouls, lost on the 8, head to head, and recent matches.
+
+## Blackjack (3.3)
+Tap **Blackjack** on the front screen. You play against the dealer (the House), with play chips only.
+
+- **Open a table** on one device, such as the bar's iPad. That device is the dealer, so keep the app open on it. It shows a QR code and a 4-letter code.
+- **Join from a phone:** scan the QR code, or open Blackjack in the app and type the code, then pick a name. Up to five players, nothing to install. Players can also sit down on the dealer's device with **Play on this device**, so one person can play alone.
+- **Rules:** six decks, the dealer stands on every 17, blackjack pays 3 to 2, double on any first two cards, and pairs (or any two tens) can be split once. Split aces get one card each. No insurance.
+- **Chips:** everyone starts with 1,000. Run out and the House lends you 500.
+- **Nobody holds up the table:** the cards are dealt once everyone has bet, or 25 seconds after the first bet. A player has 40 seconds for each move, then stands. A phone that locks or loses signal is shown as away, and picks up its seat when it comes back.
+- **TV:** with a TV linked, the table shows on the big screen in the style of televised poker: a graphic for each player with their cards, chips, last move and chance of winning, the House and the player to act in the middle, and a clock on each move. A QR code to join stays up while there's a free seat.
+- **Face down until your turn:** you always see your own cards on your phone. On the TV and everyone else's screens they are turned over when your turn comes, or at once for a blackjack.
+- The dealer's face-down card never leaves the dealer's device until it is turned over.
+
+## The 🍺 button (3.3)
+On the front screen, and floating on every other screen. Drag it if it's in the way; each screen remembers where you left it.
+
+- Pick a drink, how many, a name and a note, then **Ask the bar**. The order pops up with a bell on the bar's device whatever screen it is on, and on the linked TV. **On its way** or **Not now** goes back to the phone that asked.
+- **Bar set-up** (in the drinks box) has the bar's QR code and 4-letter code. Phones that scan it, or that joined a blackjack table there, send their orders to that bar. Turn on **Ring this device** on each phone or iPad that should get orders.
+- **Ping a phone when the app is closed:** a web page can't ring a phone by itself when it isn't open, so this uses the free [ntfy](https://ntfy.sh) alerts app. Turn it on in Bar set-up and follow the three steps there.
 
 ## Features
 
@@ -248,7 +267,8 @@ Open that link in **Safari** on iPhone or iPad and tap **Share → Add to Home S
 @JimsPerfectBar has no accounts, adverts, analytics or cookies, and nothing is uploaded to a server we run.
 
 - **Stats and games** are saved only in this browser on this device (local storage). Back ups and CSV exports are files you save yourself.
-- **TV scoreboard:** while a TV is linked, player names and scores are sent through free public relays (HiveMQ, EMQX and Eclipse) under your 6-digit code, so the TV can follow the game. Nothing else goes through the relays, and nothing is sent when no TV is linked.
+- **TV scoreboard:** while a TV is linked, player names and scores are sent through free public relays (HiveMQ, EMQX and Eclipse) under your 6-digit code, so the TV can follow the game. Nothing is sent to a TV when none is linked.
+- **Blackjack and drinks:** while a table is open, or drinks are in use, player names, bets, cards on the table and drink orders go through the same relays under the bar's 4-letter code. The relays are public, so anyone who knew the code could follow along; use first names. If you turn on phone alerts, names and drinks also go through ntfy.sh.
 - **Board video on the TV:** while the scoring camera is on and a TV is linked, the camera picture goes straight from the scoring device to the TV (WebRTC, peer to peer, like a video call). The relays only carry the short messages that set up the link, and Google's public STUN server helps the two devices find each other. Turn it off with *Scores only* in Link a TV.
 - **Camera scoring:** video is processed on the device and never leaves it, unless you choose to save or share a test clip.
 - **Voice scoring:** uses the browser's own speech recognition. Depending on the browser, Apple or Google may process the audio to turn it into text.
