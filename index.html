@@ -904,6 +904,7 @@ html.sp-pool .dartsonly{display:none}
 /* four games on the front page: BLACKJACK has to fit its button */
 .fp-pick .fp-play{font-size:clamp(17px,min(5.4vw,4.2vh),44px)!important}
 @media (orientation:landscape){.fp-pick .fp-play{font-size:clamp(17px,min(2.7vw,4.6vh),32px)!important}}
+@media (orientation:landscape) and (max-height:480px){.fp-pick .fp-play{font-size:15px!important}}
 /* drinks */
 #splash:not(.hidden)~#beerBtn{display:none}
 #beerBtn{position:fixed;left:0;top:-80px;z-index:46;width:50px;height:50px;border-radius:50%;background:var(--cream);border:3px solid var(--black);box-shadow:0 0 0 2px var(--gold),0 4px 12px rgba(0,0,0,.5);font-size:27px;line-height:1;letter-spacing:0;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -4552,7 +4553,7 @@ function bjCtlHTML(p,mine,host){const at=p.tn?p.seats[p.tn.s]:null,msg=t=>`<div 
   if(p.ph==='done')return msg('Next hand in a moment')+(host?'<div class="bjb"><button class="go" data-x="next">Next hand</button></div>':'');
   return msg(p.ph==='house'?'The House plays':'')}
 function bjClock(){const e=$('#bjSec');if(!e)return;const end=BJ.T?(BJ.T.phase==='house'?0:BJ.T.until):BG.end,s=end?Math.ceil((end-Date.now())/1000):0,t=s>0&&s<=30?s+'s':'';if(e.textContent!==t)e.textContent=t}
-function openBJ(){if(!BJ.T&&!BG.at&&BAR.join)BG.at=BAR.join;musicStop();hideModal();S.mode='bj';BG.on=true;BJ.html=BJ.ctl='';show('bj');const sp=$('#splash');sp.classList.add('go');setTimeout(()=>{sp.classList.add('hidden');sp.classList.remove('go')},450);barSync();if(barUp())bjHi();bjRender();tvSoon()}
+function openBJ(){if(!BJ.T&&!BG.at&&BAR.join)BG.at=BAR.join;musicStop();hideModal();S.mode='bj';BG.on=true;BJ.html=BJ.ctl='';show('bj');const sp=$('#splash');sp.classList.add('go');setTimeout(()=>{if(S.mode!=='bj')return;sp.classList.add('hidden');sp.classList.remove('go')},450);barSync();if(barUp())bjHi();bjRender();tvSoon()}
 function bjHome(){hideModal();S.mode=null;BG.on=false;show('home');setHome(S.sport==='pool'?'pplay':'play');showSplash();barSync();tvSoon()}
 function bjHere(){$('#mbox').innerHTML=`<div class="mhead"><small>Blackjack</small><h3 class="ol">Play here</h3></div><div class="mbody"><div class="flabel" style="margin-top:0">Name</div><input id="bjHn" maxlength="14" autocomplete="off" aria-label="Name" style="text-transform:uppercase" value="${esc(BJ.T.seats.some(s=>s.here)?'':BG.name)}"><p class="chint" style="margin-top:8px">More than one person can share this device. It asks for each player in turn.</p></div><div class="mbtns"><button id="bjHx">Cancel</button><button id="bjHok">Sit down</button></div>`;
   $('#modal').classList.remove('hidden');$('#bjHx').onclick=hideModal;const go=()=>{if(!BJ.T)return hideModal();const n=$('#bjHn').value,no=bjSit('here'+rndId(8),n,true);if(no){toast(no==='name'?'Type a name first':no==='taken'?'That name is taken':'The table is full','bust',2000);return}
@@ -4674,7 +4675,7 @@ function barLink(){const m=/[?&](bj|bar)=([A-Za-z]{4})(&|$)/.exec(location.searc
 
 /* ================= FRONT PAGE ================= */
 function leaveSplash(tab){const sp=$('#splash');setHome(tab||'play');window.scrollTo(0,0);requestAnimationFrame(fitAll);sp.classList.add('go');setTimeout(()=>{sp.classList.add('hidden');sp.classList.remove('go')},450)}
-function showSplash(){$('#splash').classList.remove('hidden');requestAnimationFrame(fitAll);if(MUSIC.on&&MUSIC.el&&MUSIC.el.played&&MUSIC.el.played.length)musicStart();else renderMusic()}
+function showSplash(){$('#splash').classList.remove('hidden','go');requestAnimationFrame(fitAll);if(MUSIC.on&&MUSIC.el&&MUSIC.el.played&&MUSIC.el.played.length)musicStart();else renderMusic()}
 $('#enterBtn').onclick=()=>{if(MUSIC.on)musicStart();setSport('darts');leaveSplash('play')};
 $('#poolBtn').onclick=()=>{if(MUSIC.on)musicStart();setSport('pool');leaveSplash('pplay')};
 $('.brand').onclick=showSplash;
