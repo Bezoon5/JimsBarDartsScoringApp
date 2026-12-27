@@ -1138,6 +1138,13 @@ html[data-scr="rows"]{--rdb:var(--gold)}
 html[data-scr="rows"] #play .kp .k.d{background:var(--gold);color:var(--ink)}
 html[data-scr="rows"] #play>#strip .dslot.m2{background:var(--gold);color:var(--ink)}
 /* === end of rows === */
+/* ===== 4.2: remote play ===== */
+#rpBtn{margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}#rpBtn .botic{width:22px;height:22px}#rpBtn.hidden{display:none}
+.rpbox input{width:100%;text-align:center;font-size:18px}#mbox .rpbox .flabel{margin:16px 0 6px}#mbox .rpbox .flabel:first-child{margin-top:0}#mbox .rpbox .chint{margin-top:10px}.rpbox .cta{font-size:24px}
+.rpcode{font-family:var(--fd);font-size:38px;line-height:1.2;letter-spacing:.06em;text-align:center;color:var(--ink);-webkit-user-select:text;user-select:text;margin:2px 0 8px;white-space:nowrap}
+.rpjoin{display:flex;gap:8px}.rpjoin input{flex:1 1 0;min-width:0;text-transform:uppercase}.rpjoin .sbtn{flex:0 0 auto;margin:0}
+.mbtns button:disabled{opacity:.4}
+#rpPill{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;width:max-content;max-width:92vw;padding:8px 16px;border-radius:99px;background:var(--black);color:var(--cream);border:2px solid var(--gold);font-size:15px;font-weight:700;text-align:center;pointer-events:none}#rpPill.hidden{display:none}
 </style>
 </head>
 <body>
@@ -1244,6 +1251,7 @@ html[data-scr="rows"] #play>#strip .dslot.m2{background:var(--gold);color:var(--
       <div id="plist"></div>
       <div class="addrow"><button class="addp" id="addPlayer">+ Add player</button><button class="addp" id="joinBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM18 18h2.500v2.500H18zM18.500 14h1.500M14 19.500h1.500"/></svg>Join by QR code</button></div>
       <button class="addp" id="botBtn"></button>
+      <button class="addp" id="rpBtn"></button>
       <div id="hcapWrap"><div class="lrow"><span>Handicap<small id="hcapHint">everyone starts on the same score</small></span><button class="tog" id="hcapToggle" aria-label="Handicap start scores"></button></div>
       <button class="cta ghost" id="fairBtn">Set fair starts</button></div>
       <p class="h2hnote" id="h2hNote"></p>
@@ -1451,6 +1459,7 @@ html[data-scr="rows"] #play>#strip .dslot.m2{background:var(--gold);color:var(--
   <div class="pbtns" id="pBtns"></div>
 </section>
 <!-- ================= KNOCKOUT NIGHT ================= -->
+<div id="rpPill" class="hidden" role="status"></div>
 <section id="walk" class="hidden" aria-live="polite"></section>
 <section id="ko" class="hidden">
   <div class="ptop">
@@ -1632,7 +1641,7 @@ const S={setup:store.get('oche.setup',{start:501,custom:701,doubleOut:true,legs:
   home:'play',st:{player:null,view:'heat',recent:10,mode:'all'}};
 if(S.input!=='keypad'&&S.input!=='board')S.input='keypad';
 const saveSetup=()=>store.set('oche.setup',S.setup);
-function show(id){['home','play','ko','pgame','bj'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);wake(id!=='home');if(id!=='play')try{walkStop()}catch{}if(id!=='home')try{joinStop()}catch{}try{beerPut()}catch{}try{if(id!=='play'){if(MIC.on)micStop();micClear();if(MIC.ptt)try{MIC.ptt.abort()}catch{}}if(id==='play'&&MIC.want&&!MIC.on)micStart()}catch{}try{updShow()}catch{}}
+function show(id){['home','play','ko','pgame','bj'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);wake(id!=='home');if(id!=='play')try{walkStop();rpClose()}catch{}if(id!=='home')try{joinStop()}catch{}try{beerPut()}catch{}try{if(id!=='play'){if(MIC.on)micStop();micClear();if(MIC.ptt)try{MIC.ptt.abort()}catch{}}if(id==='play'&&MIC.want&&!MIC.on)micStart()}catch{}try{updShow()}catch{}}
 // keep the screen on during a game, so the iPad doesn't lock between visits (iPadOS 16.4+, most browsers)
 const WAKE={want:false,lock:null};
 async function wake(on){WAKE.want=on;try{if(on&&!WAKE.lock&&navigator.wakeLock){WAKE.lock=await navigator.wakeLock.request('screen');WAKE.lock.addEventListener('release',()=>{WAKE.lock=null})}
@@ -1667,7 +1676,7 @@ function renderHome(){const st=S.setup;try{bkCheck()}catch{}
   $$('#sRounds button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.sh.rounds));$$('#crScore button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.cr.score));$('#bBull').classList.toggle('on',!!st.bobs.bull);$$('#uRounds button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.cu.rounds));
   $('#kLives').textContent=st.k.lives;$('#kPts').textContent=st.k.pts;$$('#kAssign button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.k.assign));
   $('#kSuicide').classList.toggle('on',st.k.suicide);$('#kDemote').classList.toggle('on',st.k.demote);$('#kMult').classList.toggle('on',st.k.mult);
-  $('#plist').innerHTML=st.players.map((p,i)=>`<div class="prow${botIs(p)?' isbot':''}" data-r="${i}">${st.players.length>1?`<span class="grip" aria-label="Hold and drag to change the order">${i+1}<i></i><i></i></span>`:''}${botIs(p)?botRow(i,p):`<button class="facebtn" data-pf="${i}" aria-label="Photo and walk-on name for player ${i+1}">${face(p)}</button><input data-i="${i}" value="${esc(p)}" maxlength="14" placeholder="Name" aria-label="Player ${i+1} name">`}${st.players.length>1?`<button data-x="${i}" aria-label="Remove">×</button>`:''}${botIs(p)?botLevel(i,p):''}${hcapOn()?hcapLine(i,p):''}</div>`).join('');$('#botBtn').classList.toggle('hidden',st.players.some(botIs)||st.players.length>=maxPlayers()&&!st.players.some(x=>/^player \d+$/i.test(x)));
+  $('#plist').innerHTML=st.players.map((p,i)=>`<div class="prow${botIs(p)?' isbot':''}" data-r="${i}">${st.players.length>1?`<span class="grip" aria-label="Hold and drag to change the order">${i+1}<i></i><i></i></span>`:''}${botIs(p)?botRow(i,p):`<button class="facebtn" data-pf="${i}" aria-label="Photo and walk-on name for player ${i+1}">${face(p)}</button><input data-i="${i}" value="${esc(p)}" maxlength="14" placeholder="Name" aria-label="Player ${i+1} name">`}${st.players.length>1?`<button data-x="${i}" aria-label="Remove">×</button>`:''}${botIs(p)?botLevel(i,p):''}${hcapOn()?hcapLine(i,p):''}</div>`).join('');$('#rpBtn').classList.toggle('hidden',st.mode!=='x01');$('#botBtn').classList.toggle('hidden',st.players.some(botIs)||st.players.length>=maxPlayers()&&!st.players.some(x=>/^player \d+$/i.test(x)));
   $('#optTitle').textContent=(st.mode==='ko'&&st.ko.fmt==='league'?'League':{x01:'X01',killer:'Killer',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',bobs:"Bob's 27",halveit:'Halve-It',countup:'Count-Up',ko:'Knockout'}[st.mode])+' options';$('#hcapToggle').classList.toggle('on',!!st.hcap);{const el=$('#h2hNote');const ps=st.players.map((p,i)=>canonName(p,'Player '+(i+1)));let t='';if(st.mode==='x01'&&ps.length===2){const h=h2h(ps[0],ps[1]);t=h.played||h.legs[0]+h.legs[1]?`Head to head: ${ps[0]} ${h.matches[0]}–${h.matches[1]} ${ps[1]} · legs ${h.legs[0]}–${h.legs[1]} · averages ${h.avg[0].toFixed(1)} v ${h.avg[1].toFixed(1)}`:`Head to head: first meeting of ${ps[0]} and ${ps[1]}`}el.textContent=t}$('#bullToggle').classList.toggle('on',!!st.bulloff);$('#hcapWrap').classList.toggle('hidden',gm!=='x01');$('#fairBtn').classList.toggle('hidden',!hcapOn());$('#hcapHint').textContent=st.hcap?'pick a start and a finish for each player, or tap Kid for both. Fair starts uses your averages':'a lower start for some players, and kids can finish on a single'
   $('#addPlayer').classList.toggle('hidden',st.players.length>=maxPlayers());$('#porderHint').classList.toggle('hidden',st.players.length<2);
   {const inList=new Set(st.players.map(n=>String(SN(normName(n))).toLowerCase())),P=pastPlayers().slice(0,24);
@@ -1923,7 +1932,7 @@ function newMatch(prev,ov){const st=ov||S.setup;
   // 3.10: a rematch keeps the players and rules, and the next player throws first
   const f=prev?((prev.first||0)+1)%names.length:0,hc=!prev&&hcapOn(st)?names.map(n=>hcapOf(st,n)):null;
   S.match={id:'m'+Date.now(),date:Date.now(),start,doubleOut:prev?prev.doubleOut:st.doubleOut,legsToWin:prev?prev.legsToWin:st.legs,setsToWin:prev?(prev.setsToWin||1):(st.sets||1),setNo:1,legInSet:0,
-    players:names.map((n,i)=>({name:n,legs:0,sets:0,legsTotal:0,start:prev?(prev.players[i].start||start):hc?hc[i].start:start,single:prev?!!prev.players[i].single:!!(hc&&hc[i].single)})),legs:[],leg:{starter:f,turns:[]},first:f,pending:null,over:false};if(ov&&ov.ko)S.match.ko=ov.ko;
+    players:names.map((n,i)=>({name:n,legs:0,sets:0,legsTotal:0,start:prev?(prev.players[i].start||start):hc?hc[i].start:start,single:prev?!!prev.players[i].single:!!(hc&&hc[i].single)})),legs:[],leg:{starter:f,turns:[]},first:f,pending:null,over:false};if(ov&&ov.ko)S.match.ko=ov.ko;if(prev&&prev.rp)S.match.rp=Object.assign({},prev.rp,{n:prev.rp.n+1,rev:0});else if(ov&&ov.rp)S.match.rp=ov.rp;
   if((prev?prev.bullDone||prev.bull:st.bulloff)&&names.length>1)S.match.bull={rounds:[{active:names.map((_,i)=>(i+f)%names.length),throws:[]}]};
   S.mode='game';persistGame();openPlay();walkOn(names,ov&&ov.ko?ov.walk:!prev,()=>{if(S.match.bull)say(`Bull-off! ${names[f]}, one dart at the bull.`);else say(`${names[f]} to throw first. Game on!`);botSoon()})}
 const PST=(m,p)=>(m.players[p]&&m.players[p].start)||m.start;const HCAP=m=>m.players.some((p,i)=>PST(m,i)!==m.start||p.single);
@@ -1966,7 +1975,7 @@ function renderBull(m){const b=m.bull,R=b.rounds[b.rounds.length-1],cur=bullCur(
     <div class="prem ol bullres">${d?bullText(d):'–'}</div></div><div class="pppr">${out?'OUT OF THE BULL-OFF':i===cur?'TO THROW':R.throws.some(t=>t.p===i)?'THROWN':'WAITING'}</div></div>`}).join('');
   $('#strip').innerHTML=`<div class="bullmsg">${cur!=null?`<b>${esc(m.players[cur].name)}</b>: one dart at the bull${b.rounds.length>1?' (tie, throw again)':''}`:''}</div>`;
   $('#nextBtn').textContent='Miss';fitText($('#playTitle'))}
-function persistGame(){store.set('oche.match',S.match)}
+function persistGame(){store.set('oche.match',S.match);rpChanged()}
 function legRecord(m,leg,p,winner){const dbl=PDO(m,p);let rem=PST(m,p),nd=0,scored=0,f9s=0,f9d=0,ti=0,dAtt=0,dHit=0,co=0;const darts=[],b={60:0,100:0,140:0,180:0};
   for(const t of leg.turns){if(t.p!==p)continue;let s=rem,bust=false;
     for(const d of t.darts){if(dbl&&(s===50||(s<=40&&s%2===0&&s>0)))dAtt++;s-=d.v;darts.push(rec(d));
@@ -2004,7 +2013,7 @@ function nextLeg(){hideCC();S.fixes=[];S.edit=null;const m=S.match;const p=m.pen
   if(o.matchWon)recordMatch(m,p);
   if(o.matchWon&&m.ko)koResult(m.ko,m.players[p].name,m.players.map(pl=>SETS(m)?(pl.sets||0):(pl.legsTotal||0)));
   badgeNew(b0,bN,m);
-  if(o.matchWon){m.over=true;store.del('oche.match');matchModal(p);renderPlay();return}
+  if(o.matchWon){m.over=true;store.del('oche.match');rpChanged();matchModal(p);renderPlay();return}
   if(o.setWon){m.players.forEach(pl=>pl.legs=0);m.setNo++;m.legInSet=0;toast(`Set to ${m.players[p].name} · Set ${m.setNo}`,'ton');say(`Set ${m.setNo}. ${m.players[((m.first||0)+m.setNo-1)%n].name} to throw first.`)}
   else m.legInSet++;
   // throw first alternates by set, and by leg within a set (without sets this is plain leg-by-leg rotation)
@@ -2045,7 +2054,7 @@ function editVisit(e){const a=turnsArr();if(!e||!a)return null;
   if(!e.t){if(S.mode!=='practice'||!(e.base>=0&&e.base<a.length))return null;const last=e.base+3>=a.length,darts=a.slice(e.base,e.base+3);return{darts,base:e.base,k:e.base/3,last,past:!last||darts.length===3,who:S.practice.player}}
   const k=a.indexOf(e.t);if(k<0)return null;const last=k===a.length-1,P=S.mode==='game'?S.match.players[e.t.p].name:(S.mode==='killer'?S.killer:S.party).players[e.t.p];
   return{darts:e.t.darts,turn:e.t,k,last,past:!last||!!e.t.done,who:P}}
-function openFix(e){if(!e||!editVisit(e))return;hideCC();hurrahHide();S.edit=e;renderPlay()}
+function openFix(e){if(!e||!editVisit(e))return;if(e.t&&!rpMine(e.t.p)){toast(`Only ${rpOther()} can change that visit`);return}hideCC();hurrahHide();S.edit=e;renderPlay()}
 function closeFix(){S.edit=null;renderPlay();closeCalls()}
 // close calls from this visit that are still waiting for an answer come back once the panel is shut
 function closeCalls(){if(!S.edit&&typeof showCC==='function')showCC()}
@@ -2075,7 +2084,7 @@ function fixShow(t){if(S.mode==='game'){deriveLeg(S.match);afterChange(t);return
   const s=pDerive(S.party);if(s.winners){S.edit=null;partyEnd(s);return}renderPlay()}
 // change dart i of the open visit (the panel's, or else the one in the strip); d null takes the dart out
 function replaceDart(i,d,how){hideCC();hurrahHide();const e=S.edit,v=e?editVisit(e):stripVisit();S.edit=null;const a=turnsArr();
-  if(!v||!a||i==null||i<0||i>=3||(S.mode==='game'&&(S.match.pending||S.match.over)))return;
+  if(!v||!a||i==null||i<0||i>=3||(v.turn&&!rpMine(v.turn.p))||(S.mode==='game'&&(S.match.pending||S.match.over)))return;
   const o=v.darts[i],t=v.turn;if(!o&&(!d||!e||v.last||i!==v.darts.length))return;if(!d&&!v.last)return;
   const pb0=S.mode==='game'?pbVisit(S.match,t):null,b=fixSave(),L=a[a.length-1],was=S.mode==='practice'?v.darts.length===3:!!L.done,outs=S.mode==='killer'?JSON.stringify(kDerive(S.killer).out):'';
   rlog('fix',{i,how:how||'key',from:o&&o.label,fx:o&&o.x,fy:o&&o.y,to:d?d.label:'none',x:!d||d.a?null:d.x,y:!d||d.a?null:d.y});
@@ -2332,14 +2341,15 @@ function partyModal(){const pm=S.party,s=pDerive(pm),w=pm.winner||[],T=pm.type;
 /* input routing */
 function input(d,src){hideCC();if(WALK.on)walkEnd();
   if(!S.edit&&botTurn()>=0){toast('The computer is throwing. Tap Next to hurry it up');return}
+  if(!S.edit&&rpAway()){rpHold();return}
   // with the panel open a score goes to the dart picked there, never to the next player by accident
   if(S.edit){if(S.edit.i!=null){replaceDart(S.edit.i,d,src==='tap'?'tap':'');return}if(!S.edit.fixed){toast('Tap the dart to change first');return}S.edit=null}
   rlog('input',{src:src||'key',label:d.label,x:d.a?null:d.x,y:d.a?null:d.y});
   if(src!=='cam'&&cam.on){cam.awaitRemoval=false;if(cam.prev)cam.ref=cam.prev}
   addDart(d);try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
 function addDart(d){if(WALK.on)walkEnd();hurrahHide();cam.showLast=false;S.clr=null;S.fixes=[];if(S.edit&&S.edit.i==null)S.edit=null;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
-const nextFor=()=>(S.clr=null,S.fixes=[],WALK.on)?walkEnd():botRush()?0:(S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext());
-const undo=()=>{hideCC();hurrahHide();if(S.clr&&unclear())return;if(S.edit&&!(S.edit.i==null&&S.fixes.length)){closeFix();return}if(S.fixes.length&&!(S.mode==='game'&&S.match.over)&&fixUndo())return;rlog('undo');try{const v=stripVisit(),ld=v.darts[v.darts.length-1];if(!v.past&&ld&&(ld.det||ld.cc)&&cam.before&&cam.before.length){cam.before.pop();if(cam.foot)cam.foot.pop();if(!cam.before.length)cam.visitEmpty=null}}catch{}S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
+const nextFor=()=>(S.clr=null,S.fixes=[],WALK.on)?walkEnd():botRush()?0:rpAway()?rpHold():(S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext());
+const undo=()=>{hideCC();hurrahHide();if(S.clr&&unclear())return;if(!S.edit&&rpNoUndo())return;if(S.edit&&!(S.edit.i==null&&S.fixes.length)){closeFix();return}if(S.fixes.length&&!(S.mode==='game'&&S.match.over)&&fixUndo())return;rlog('undo');try{const v=stripVisit(),ld=v.darts[v.darts.length-1];if(!v.past&&ld&&(ld.det||ld.cc)&&cam.before&&cam.before.length){cam.before.pop();if(cam.foot)cam.foot.pop();if(!cam.before.length)cam.visitEmpty=null}}catch{}S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
 $('#undoBtn').onclick=undo;
 $('#nextBtn').onclick=nextTap;
 /* 2.33: once a visit is in (three darts, a bust, a checkout, or the darts pulled) the strip shows it as done and says
@@ -2512,7 +2522,7 @@ $('#vcYes').onclick=micApply;$('#vcNo').onclick=()=>{micClear();heard('Cancelled
 micUI();
 
 /* ================= PLAY SCREEN ================= */
-function openPlay(){musicStop();show('play');S.vb=null;S.edit=null;S.fixes=[];setInput(S.input);renderPlay();renderVoice();camResume()}
+function openPlay(){musicStop();show('play');S.vb=null;S.edit=null;S.fixes=[];setInput(S.input);renderPlay();renderVoice();camResume();rpSync()}
 function currentTurnDarts(){return stripVisit().darts}
 function slotHTML(d,i,past,edit){const cls='m'+(d.m===0?0:d.m);return`<div class="dslot ${cls} ${past?'past':''} ${edit?'edit':''}" data-i="${i}">${d.label}</div>`}
 function renderStrip(rem,dbl,showHint){const v=stripVisit(),darts=v.darts,left=3-darts.length;let aim=[];
@@ -2615,7 +2625,7 @@ function rowsAfter(){$('#play').classList.toggle('botup',botTurn()>=0);if(!isRow
 function clearVisit(){const a=turnsArr(),m=S.match;if(S.edit||(S.mode==='game'&&(m.pending||m.over)))return;hideCC();
   if(S.mode==='game'&&m.bull){undo();return}
   if(S.clr&&S.clr.a===a){toast('Already cleared. Undo brings it back');return}
-  let t=null,n=0;if(S.mode==='practice')n=a.length%3||(a.length?3:0);else{for(let i=(a||[]).length-1;i>=0&&!t;i--)if(!botSeat(a[i].p))t=a[i];n=t?t.darts.length:0}
+  let t=null,n=0;if(S.mode==='practice')n=a.length%3||(a.length?3:0);else{for(let i=(a||[]).length-1;i>=0&&!t;i--)if(!botSeat(a[i].p))t=a[i];if(t&&!rpMine(t.p)){toast(`Only ${rpOther()} can clear that visit`);return}n=t?t.darts.length:0}
   if(!n){toast('No darts to clear');return}
   const was={a,all:a.slice(),each:S.mode==='practice'?null:a.map(x=>Object.assign({},x,{darts:x.darts.slice(),fx:x.fx&&x.fx.slice()})),wait:cam.awaitRemoval,n:0};
   S.fixes=[];rlog('clear',{n});for(let i=0;i<n;i++)undo();was.n=a.length;S.clr=was;toast('Visit cleared. Undo brings it back','',2200)}
@@ -2774,7 +2784,7 @@ function tvvReady(){return!!(TVV.view!=='off'&&TVNET.code&&cam.on&&cam.Hinv&&vid
 // 2.20: the double the player at the oche is left on, when one dart can finish (40 = D20, 32 = D16, 50 = bull): the TV eases in on it
 function tvvZoom(){try{if(S.mode!=='game'||!S.match)return null;const m=S.match;if(m.over||m.pending||m.bull)return null;const st=deriveLeg(m),r=st.rem[st.cur];if(!PDO(m,st.cur))return null;
   if(r===50)return{x:0,y:0,n:25};if(r<2||r>40||r%2)return null;const n=r/2,a=SEG.indexOf(n)*18*Math.PI/180,rr=(R.dIn+R.dOut)/2;return{x:+(rr*Math.sin(a)).toFixed(1),y:+(rr*Math.cos(a)).toFixed(1),n}}catch{return null}}
-function tvvMarks(){try{const v=stripVisit();if(v.past&&!cam.awaitRemoval&&!(v.turn&&botSeat(v.turn.p)))return[];return v.darts.map((d,i)=>d&&d.x!=null&&!d.a?{x:d.x,y:d.y,n:d.n,m:d.m,l:d.label,i}:null).filter(Boolean)}catch{return[]}}
+function tvvMarks(){try{const v=stripVisit();if(v.past&&!cam.awaitRemoval&&!(v.turn&&(botSeat(v.turn.p)||!rpMine(v.turn.p))))return[];return v.darts.map((d,i)=>d&&d.x!=null&&!d.a?{x:d.x,y:d.y,n:d.n,m:d.m,l:d.label,i}:null).filter(Boolean)}catch{return[]}}
 function tvvSend(d){if(!TVNET.code)return;d.id=Math.random().toString(36).slice(2);d.t=Date.now();const j=JSON.stringify(d);TVNET.relays.forEach(r=>r.pub(TV_TOPIC+TVNET.code+'/rp',j,false,false))}
 function tvvMsg(p){let d;try{d=JSON.parse(p)}catch{return}if(!d||!d.id||!d.tv||TVV.seen.has(d.id))return;TVV.seen.add(d.id);if(TVV.seen.size>300)TVV.seen=new Set([d.id]);
   if(d.k==='hi')tvvOffer(d.tv);
@@ -2925,7 +2935,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='4.1.1',APP_DATE='27 Dec 2026';
+const APP_VERSION='4.2',APP_DATE='27 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3685,6 +3695,130 @@ function joinAsk(){const n=normName($('#joinName').value).slice(0,14);if(!n){$('
 $('#join').onclick=e=>{const b=e.target.closest('[data-j]'),j=b&&b.dataset.j;if(j==='join')joinAsk();else if(j==='edit'){JG.edit=true;joinPage()}
   else if(j==='leave'){const o={a:'leave',n:Date.now()};joinSend(o);setTimeout(()=>joinSend(o),500);if(JG.st)delete JG.st.in[JG.pid.slice(0,8)];joinPage()}else if(j==='app')location.href=location.pathname};
 $('#join').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='joinName')joinAsk()};
+/* ================= REMOTE PLAY (4.2) =================
+   One X01 match on two scoring devices in two places. The host gets a code, the friend types it in (in either darts app),
+   and from then on each device scores its own player. Messages go through the same free relays as the TV, on one topic per code.
+   After every change a device sends the match as it now stands with a counter (rp.n the game, rp.rev the change). The other
+   device replays new darts through addDart, so the caller, the TV and the celebrations work there too; anything it can't
+   replay (an undo, a changed dart, a reconnect) replaces its copy. Every few seconds both say hello with their counter, and
+   whoever is ahead sends everything again, so a lost message or a closed app puts itself right. */
+const RP_TOPIC='dartsrp1/',RP_LOST=14000;
+const RP={on:false,code:'',pid:'',host:false,seat:0,peer:'',name:'',relays:[],seen:new Set(),t:0,left:false,quiet:false,sig:'',st:0,iv:0,hi:0,full:0,no:'',link:''};
+const rpText=(v,n)=>normName(String(v==null?'':v).replace(/[\u0000-\u001f\u007f]/g,' ')).slice(0,n).trim();
+const rpGame=()=>S.mode==='game'&&S.match&&S.match.rp?S.match:null;
+// whose dart is it, and may this device score it?
+const rpSeat=m=>m.over||m.pending?-1:m.bull?bullCur(m):deriveLeg(m).cur;
+const rpAway=()=>{const m=rpGame();if(!m||RP.quiet)return false;const p=rpSeat(m);return p>=0&&p!==m.rp.seat};
+const rpOther=()=>{const m=rpGame();return m?m.players[1-m.rp.seat].name:RP.name};
+const rpMine=p=>{const m=rpGame();return!m||RP.quiet||p===m.rp.seat};
+const rpDart=(d,xy)=>xy?[d.n,d.m,d.x,d.y,d.a?1:0]:[d.n,d.m];
+const rpLeg=(l,xy)=>[l.starter,l.turns.map(t=>[t.p,t.darts.map(d=>rpDart(d,xy))])];
+const rpBull=(b,xy)=>b?b.rounds.map(r=>[r.active,r.throws.map(t=>[t.p,rpDart(t.d,xy)])]):null;
+function rpPack(m,all,xy=true){const o={id:m.id,start:m.start,dbl:m.doubleOut?1:0,lw:m.legsToWin,sw:m.setsToWin||1,sn:m.setNo||1,li:m.legInSet||0,first:m.first||0,over:m.over?1:0,ln:m.legs.length,
+  pl:m.players.map(p=>[xy?p.name:'',p.legs||0,p.sets||0,p.legsTotal||0,p.start||m.start,p.single?1:0]),leg:rpLeg(m.leg,xy),pend:m.pending?m.pending.p:-1,bull:rpBull(m.bull,xy),bd:m.bullDone?[rpBull(m.bullDone.bull,xy),m.bullDone.winner]:null};
+  if(all)o.legs=m.legs.map(l=>rpLeg(l,xy));return o}
+const rpSig=m=>JSON.stringify(rpPack(m,false,false));
+// what comes in is built up again from checked numbers, never used as it is
+function rpOpenPack(o){try{const num=(v,a,b)=>{v=+v;if(!Number.isInteger(v)||v<a||v>b)throw 0;return v},P=v=>num(v,0,1);
+  const dart=a=>{const m=num(a[1],0,3),n=m?num(a[0],1,25):0;if(n>20&&(n!==25||m>2))throw 0;const ok=a[2]!=null&&a[3]!=null&&Math.abs(+a[2])<400&&Math.abs(+a[3])<400,d=ok?mkDart(n,m,+a[2],+a[3],!!a[4]):mkDart(n,m);d.bot=1;return d};
+  const leg=a=>{if(a[1].length>600)throw 0;return{starter:P(a[0]),turns:a[1].map(t=>{if(!t[1].length||t[1].length>3)throw 0;return{p:P(t[0]),darts:t[1].map(dart)}})}};
+  const bull=b=>b?{rounds:b.slice(0,60).map(r=>({active:r[0].slice(0,2).map(P),throws:r[1].slice(0,2).map(t=>({p:P(t[0]),d:dart(t[1])}))}))}:null;
+  if(!/^m\d{6,16}$/.test(o.id)||o.pl.length!==2)return null;const start=num(o.start,2,10001);
+  const m={id:o.id,date:Date.now(),start,doubleOut:!!o.dbl,legsToWin:num(o.lw,1,99),setsToWin:num(o.sw,1,99),setNo:num(o.sn,1,999),legInSet:num(o.li,0,999),
+    players:o.pl.map(p=>({name:canonName(rpText(p[0],16),'Player'),legs:num(p[1],0,999),sets:num(p[2],0,999),legsTotal:num(p[3],0,999),start:num(p[4],2,10001),single:!!p[5]})),
+    legs:o.legs?o.legs.slice(0,999).map(leg):[],leg:leg(o.leg),first:P(o.first),pending:o.pend>=0?{p:P(o.pend)}:null,over:!!o.over};
+  const b=bull(o.bull);if(b)m.bull=b;if(o.bd)m.bullDone={bull:bull(o.bd[0]),winner:P(o.bd[1])};m.ln=num(o.ln,0,999);m.all=!!o.legs;if(m.all&&m.legs.length!==m.ln)return null;return m}catch{return null}}
+const rpCur=()=>{const m=S.match&&S.match.rp&&S.match.rp.code===RP.code?S.match:null;return m?[m.rp.n,m.rp.rev]:[0,0]};
+function rpPost(o){const j=JSON.stringify(Object.assign({pid:RP.pid,h:RP.host?1:0,id:joinRnd(10)},o));RP.relays.forEach(r=>r.pub(RP_TOPIC+RP.code,j,false,false))}
+function rpHi(low){RP.hi=Date.now();const[n,rev]=low?[0,0]:rpCur();rpPost({k:'hi',name:RP.me,n,rev})}
+function rpSend(all){const m=S.match;if(!RP.on||!m||!m.rp||m.rp.code!==RP.code)return;if(all)RP.full=Date.now();rpPost({k:'m',n:m.rp.n,rev:m.rp.rev,m:rpPack(m,all)})}
+// called whenever the match on this device changes; a burst of changes (Next fills in the misses) goes out as one
+function rpChanged(){if(RP.quiet||!RP.on||!rpGame())return;clearTimeout(RP.st);RP.st=setTimeout(rpPush,20)}
+function rpPush(){RP.st=0;const m=rpGame();if(!m)return;const s=m.id+rpSig(m);if(s===RP.sig)return;RP.sig=s;m.rp.rev++;if(!m.over)store.set('oche.match',m);rpSend(false)}
+// everything again, at most about once a second
+function rpSoon(){if(RP.ft)return;RP.ft=setTimeout(()=>{RP.ft=0;rpSend(true)},Math.max(0,RP.full+900-Date.now()))}
+function rpGot(d){if(!RP.on||typeof d.pid!=='string'||d.pid===RP.pid||!/^[a-z0-9]{12}$/.test(d.pid)||typeof d.id!=='string'||RP.seen.has(d.id))return;RP.seen.add(d.id);if(RP.seen.size>400)RP.seen=new Set([d.id]);
+  if(!!d.h===RP.host)return;
+  if(d.k==='full'){if(d.to===RP.pid&&!RP.peer){RP.no='full';rpLobby()}return}
+  if(!RP.peer){if(d.k!=='hi')return;RP.peer=d.pid;RP.name=rpText(d.name,14)||'Your friend';const m=S.match;if(m&&m.rp&&m.rp.code===RP.code)m.rp.peer=d.pid;toast(RP.name+(RP.host?' joined':' is ready'),'ton');if(RP.host)rpHi()}
+  if(d.pid!==RP.peer){if(RP.host&&d.k==='hi')rpPost({k:'full',to:d.pid});return}
+  if(d.k==='bye'){RP.left=true;RP.t=0;if(rpGame())toast(rpOther()+' has left','bust');else if(RP.host)RP.peer='';rpLobby();rpPill();return}
+  RP.t=Date.now();RP.left=false;
+  if(d.k==='hi'){const nm=rpText(d.name,14);if(nm)RP.name=nm;const[n,rev]=rpCur();if((n>+d.n||(n===+d.n&&rev>+d.rev))){clearTimeout(RP.st);rpPush();rpSoon()}}
+  else if(d.k==='m')rpTake(d);
+  rpLobby();rpPill()}
+function rpTake(d){const[n,rev]=rpCur(),dn=+d.n,dr=+d.rev;if(!(dn>0&&dr>0)||dn<n||(dn===n&&dr<rev))return;const m=rpOpenPack(d.m||{});if(!m)return;const same=dn===n&&n>0;
+  if(same&&dr===rev&&m.id===S.match.id&&rpSig(S.match)===rpSig(rpLn(m)))return;
+  if(same&&dr===rev&&RP.host){rpSend(true);return}// both changed it at once: the host's copy counts
+  if(!same||m.id!==S.match.id){if(m.ln&&!m.all){rpHi(true);return}rpStart(m,dn,dr);return}
+  if(!rpGame())return;clearTimeout(RP.st);RP.quiet=true;let ok=false;const aw=cam.awaitRemoval;
+  try{rpReplay(m);ok=rpSig(S.match)===rpSig(rpLn(m))}catch(e){console.error(e)}
+  try{if(!ok){if(m.all||m.ln===S.match.legs.length){rpAdopt(m);ok=true}}
+    if(cam.on){cam.awaitRemoval=aw;const v=stripVisit();cam.showLast=!v.turn;updateCamUI();renderPlay()}}finally{RP.quiet=false}
+  if(!ok){rpHi(true);return}
+  S.match.rp.rev=dr;RP.sig=S.match.id+rpSig(S.match);if(!S.match.over)store.set('oche.match',S.match);renderPlay()}
+// a copy that came without its earlier legs still says how many there were
+function rpLn(m){return m.all||m.legs.length===m.ln?m:Object.assign({},m,{legs:{length:m.ln}})}
+const rpFlat=a=>a.map(([p,d])=>p+':'+d.label).join();
+const rpStarts=(a,b)=>b.length>a.length&&rpFlat(b.slice(0,a.length))===rpFlat(a);
+const rpDarts=l=>[].concat(...l.turns.map(t=>t.darts.map(d=>[t.p,d])));
+const rpBulls=m=>{const b=m.bull||(m.bullDone&&m.bullDone.bull);return b?[].concat(...b.rounds.map(r=>r.throws.map(t=>[t.p,t.d]))):[]};
+function rpAdd(L){const pad=L.length>1;L.forEach(([p,d],i)=>{S.padding=pad&&i>0&&d.m===0;try{addDart(d)}finally{S.padding=false}})}
+function rpReplay(m){let c=S.match;if(c.pending&&(m.ln===c.legs.length+1))nextLeg();c=S.match;if(c.over||m.ln!==c.legs.length)return;
+  if(c.bull){const a=rpBulls(c),b=rpBulls(m);if(rpStarts(a,b))rpAdd(b.slice(a.length))}
+  if(!c.bull&&!c.pending){const a=rpDarts(c.leg),b=rpDarts(m.leg);if(rpStarts(a,b))rpAdd(b.slice(a.length))}}
+// take the other device's copy as it is, and save the results of legs this device missed
+function rpAdopt(m){const c=S.match,rp=c.rp,had=c.legs.length;if(!m.all)m.legs=c.legs;m.date=c.date;m.players.forEach((p,i)=>p.name=c.players[i].name);
+  delete m.ln;delete m.all;m.rp=rp;rpKeep(m,had,c.over);S.match=m;S.fixes=[];S.edit=null;hideModal();hideCC();deriveLeg(m);if(!m.over)store.set('oche.match',m);rpShow()}
+function rpKeep(m,had,was){let n=0;for(let k=had;k<m.legs.length;k++){const l=m.legs[k],w=deriveLeg(m,l).winner,x=Object.assign({},m,{legs:m.legs.slice(0,k)});m.players.forEach((_,i)=>{const r=legRecord(x,l,i,w);if(!DATA.legs.some(o=>o.id===r.id)){DATA.legs.push(r);n++}})}
+  if(m.over&&!was&&m.legs.length)recordMatch(m,deriveLeg(m,m.legs[m.legs.length-1]).winner);else if(n)saveData();else m.legs.forEach(l=>deriveLeg(m,l))}
+function rpShow(){const m=S.match;renderPlay();if(m.over){store.del('oche.match');matchModal(deriveLeg(m,m.legs[m.legs.length-1]).winner)}else if(m.pending)legModal()}
+// a new game from the other device: the first one, or a rematch
+function rpStart(m,n,rev){clearTimeout(RP.st);RP.quiet=true;try{delete m.ln;delete m.all;rpKeep(m,0,false);m.rp={code:RP.code,pid:RP.pid,peer:RP.peer,host:RP.host,seat:RP.seat,n,rev};S.match=m;S.mode='game';S.fixes=[];S.edit=null;hideModal();hurrahHide();walkStop();
+    RP.sig=m.id+rpSig(m);if(!m.over)store.set('oche.match',m);openPlay();const fresh=!m.legs.length&&!m.leg.turns.length&&!rpBulls(m).length,names=m.players.map(p=>p.name),f=m.first;
+    if(fresh)walkOn(names,n===1,()=>say(m.bull?`Bull-off! ${names[f]}, one dart at the bull.`:`${names[f]} to throw first. Game on!`));else rpShow()}finally{RP.quiet=false}}
+function rpConnect(code,o){rpClose();Object.assign(RP,{on:true,code,pid:o.pid||joinRnd(12),host:!!o.host,seat:o.host?0:1,peer:o.peer||'',name:o.name||'',t:Date.now(),left:false,no:'',sig:o.sig||'',seen:new Set()});
+  RP.relays='WebSocket' in window?RELAY_URLS.map(u=>{const r=new Relay(u,(t,p)=>{let d;try{d=JSON.parse(p)}catch{return}if(d&&typeof d==='object')rpGot(d)},()=>{if(r.ok)rpHi();rpLobby();rpPill()});r.sub(RP_TOPIC+code);return r}):[];
+  RP.iv=setInterval(()=>{if(Date.now()-RP.hi>4000)rpHi();rpLobby();rpPill()},2000)}
+function rpClose(){if(!RP.on)return;if(RP.st){clearTimeout(RP.st);rpPush()}rpPost({k:'bye'});RP.on=false;clearInterval(RP.iv);const rs=RP.relays;RP.relays=[];setTimeout(()=>rs.forEach(r=>r.close()),800);rpPill()}
+// opening the game screen: carry on with a saved remote match, or stop listening if this is some other game
+function rpSync(){const m=rpGame();if(!m){rpClose();return}if(RP.on&&RP.code===m.rp.code)return;const r=m.rp;RP.me=m.players[r.seat].name;rpConnect(r.code,{pid:r.pid,peer:r.peer,host:r.host,name:m.players[1-r.seat].name,sig:m.id+rpSig(m)});if(m.over)RP.t=Date.now()}
+function rpPill(){const el=$('#rpPill'),m=rpGame(),lost=RP.on&&m&&!m.over&&(RP.left||Date.now()-RP.t>RP_LOST);el.classList.toggle('hidden',!lost);
+  if(lost){const t=navigator.onLine===false?'No internet. The match is saved and carries on when it is back.':RP.left?`${rpOther()} has left. The match is saved.`:`Waiting for ${rpOther()} to reconnect`;if(el.textContent!==t)el.textContent=t}}
+// Undo only ever takes back your own last dart
+function rpNoUndo(){const m=rpGame();if(!m||S.fixes.length)return false;const t=m.leg.turns[m.leg.turns.length-1],b=rpBulls(m),p=t?t.p:b.length&&!m.legs.length?b[b.length-1][0]:-1;if(p<0||p===m.rp.seat)return false;toast(`Only ${rpOther()} can undo that dart`);return true}
+const rpHold=()=>{toast(`${rpOther()} is throwing`);return true};
+/* ---- the invitation ---- */
+const rpCodeText=c=>(c.slice(0,4)+' '+c.slice(4)).toUpperCase();
+function rpOpen(code){const P=S.setup.players.filter(p=>!botIs(p)),was=normName(P[0]);RP.me=was&&!/^player \d+$/i.test(was)?was:store.get('oche.joinname','')||'';if(botIs(RP.me))RP.me='';
+  $('#mbox').innerHTML=`<div class="mhead"><small>Play a friend</small><h3 class="ol">Online match</h3></div>
+   <div class="mbody rpbox"><div class="flabel">Your name</div><input id="rpName" maxlength="14" autocomplete="off" autocapitalize="words" value="${esc(RP.me)}" aria-label="Your name"><div id="rpBody"></div></div>
+   <div class="mbtns"><button id="rpCancel">Cancel</button><button id="rpGo" disabled>Start</button></div>`;$('#modal').classList.remove('hidden');RP.ui='';
+  $('#rpName').oninput=e=>{RP.me=rpText(e.target.value,14);if(botIs(RP.me))RP.me='';if(RP.me)store.set('oche.joinname',RP.me);clearTimeout(RP.nt);RP.nt=setTimeout(()=>RP.on&&rpHi(),400);rpLobby()};
+  $('#rpCancel').onclick=()=>{rpClose();hideModal()};$('#rpGo').onclick=rpGo;
+  if(code)rpJoin(code);else rpConnect(joinRnd(8),{host:true});rpLobby()}
+function rpJoin(v){const c=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!/^[a-z0-9]{8}$/.test(c)){toast('The code has 8 letters and numbers');return}if(RP.on&&RP.host&&c===RP.code){toast('That is your own code. Give it to your friend');return}rpConnect(c,{host:false});rpLobby()}
+function rpLobby(){const el=$('#rpBody');if(!el||!RP.on||$('#modal').classList.contains('hidden'))return;const up=RP.relays.some(r=>r.ok),net=navigator.onLine===false?'No internet. Both devices need it.':up?'':'Connecting…',here=RP.peer&&!RP.left&&Date.now()-RP.t<RP_LOST;
+  const ui=RP.host?'host':'join';if(RP.ui!==ui+RP.code){RP.ui=ui+RP.code;
+    el.innerHTML=RP.host?`<div class="flabel">Invite a friend</div><div class="rpcode" id="rpShown">${rpCodeText(RP.code)}</div><button class="cta ghost" id="rpShare">Send the code</button><p class="jstat" id="rpStat" role="status"></p>
+      <div class="flabel">Or join a friend's game</div><div class="rpjoin"><input id="rpCode" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Their code" aria-label="Your friend's code"><button class="sbtn" id="rpJoin">Join</button></div>
+      <p class="chint">X01 only, one player at each end. Your friend needs this darts app on their own device. The host's rules are used, and each of you can link your own TV.</p>`
+      :`<div class="flabel">Joining</div><div class="rpcode">${rpCodeText(RP.code)}</div><p class="jstat" id="rpStat" role="status"></p><p class="chint">The match opens here by itself when your friend starts it.</p>`;
+    if(RP.host){$('#rpShare').onclick=rpShare;$('#rpJoin').onclick=()=>rpJoin($('#rpCode').value);$('#rpCode').onkeydown=e=>{if(e.key==='Enter')rpJoin(e.target.value)}}}
+  $('#rpStat').textContent=RP.no==='full'?'Somebody else is already in that game.':here?(RP.host?`${RP.name} is here`:`Waiting for ${RP.name} to start`):net||(RP.host?'Waiting for your friend':'Looking for that game…');
+  const g=$('#rpGo');g.classList.toggle('hidden',!RP.host);g.disabled=!(RP.host&&here&&RP.me)}
+async function rpShare(){const url=appURL()+'?play='+RP.code,text=`Play me at darts! Open this link, or type the code ${rpCodeText(RP.code)} under "Play a friend online" in your darts app.`;
+  try{if(navigator.share){await navigator.share({title:document.title,text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+' '+url);toast('Invitation copied')}catch{toast('Read your friend the code')}}
+function rpGo(){if(!RP.host||!RP.peer||!RP.me)return;let b=RP.name;if(botIs(b))b='Your friend';if(joinSame(RP.me,b))b=b.slice(0,14)+' 2';hideModal();
+  newMatch(null,Object.assign({},S.setup,{ko:null,walk:true,mode:'x01',players:[RP.me,b],rp:{code:RP.code,pid:RP.pid,peer:RP.peer,host:true,seat:0,n:1,rev:0}}))}
+$('#rpBtn').innerHTML='<svg class="botic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.500 4 5.500 4 9s-1 6.500-4 9c-3-2.500-4-5.500-4-9s1-6.500 4-9z"/></svg>Play a friend online';
+$('#rpBtn').onclick=()=>rpOpen();
+{const q=/[?&]play=([a-z0-9]{8})(&|$)/.exec(location.search);if(q)RP.link=q[1]}
+function rpLink(){if(!RP.link)return;const c=RP.link;RP.link='';try{history.replaceState(null,'',location.pathname)}catch{}rpOpen(c)}
+addEventListener('online',()=>{RP.relays.forEach(r=>r.kick());rpPill()});addEventListener('offline',()=>rpPill());addEventListener('pagehide',()=>{if(RP.on&&RP.st){clearTimeout(RP.st);rpPush()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RP.on){RP.relays.forEach(r=>r.kick());rpHi()}});
+
 addEventListener('online',()=>[...JOIN.relays,...JG.relays].forEach(r=>r.kick()));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){[...JOIN.relays,...JG.relays].forEach(r=>r.kick());if(JG.code)joinSend(JG.out||{a:'hi'})}});
 $('#shareQR').onclick=shareQRModal;$('#shareLink').onclick=shareAppLink;
@@ -4835,7 +4969,7 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
     else{if(REC.on&&performance.now()-(cam.waitLog||0)>3000){cam.waitLog=performance.now();const b=bestBlob(e.ch);rlog('wait',{c:e.c,blob:b?b.length:0,minDart:Math.round(minDart),feet:(cam.foot||[]).filter(P=>P.length&&!looksEmpty(P,f,thr)).length,of:(cam.foot||[]).length})}
       if(!teaching&&cam.waitMoved&&cam.still>=17&&!cam.nudged){cam.nudged=true;rlog('nudge');$('#bannerTxt').textContent='Darts out? Tap Done';$('#banner').classList.add('nudge');$('#nextBtn').classList.add('nudge')}
       if(!teaching&&e.c<cam.N*.25)lookAgain(f);if(!cam.waitRef)cam.waitRef=cam.ref;cam.ref=f;if(cam.still>=14)calWatch(f)}return}
-  if(!teaching&&(WALK.on||botTurn()>=0))return;// 4.0: the computer is throwing: anything that lands now is looked at when it has finished
+  if(!teaching&&(WALK.on||botTurn()>=0||rpAway()))return;// 4.0: the computer is throwing: anything that lands now is looked at when it has finished
   if(!teaching&&!cam.auto){cam.ref=f;return}
   const refA=alignTo(cam.ref,f),r=changeMask(f,refA,thr),minPx=Math.max(6,cam.N*.0004);cam.tipCtx={f,a:refA,thr};
   // most of the picture changed at once: the camera was knocked (or the light changed), not a dart
@@ -4913,7 +5047,7 @@ const hlMime=()=>['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','v
 // a visit is a turn object, or in practice (one long list of darts) the place it starts: {prac,base}
 const hlDarts=r=>r.prac?r.prac.darts.slice(r.base,r.base+3):r.darts;
 const hlDone=r=>{const d=hlDarts(r);return d.length>=3||!!r.bust||!!r.checkout};
-function hlOpen(){if(botTurn()>=0)return null;if(S.mode==='game')return S.match&&!S.match.bull?deriveLeg(S.match).open:null;
+function hlOpen(){if(botTurn()>=0||rpAway())return null;if(S.mode==='game')return S.match&&!S.match.bull?deriveLeg(S.match).open:null;
   if(S.mode==='party')return S.party&&S.party.type==='countup'?pDerive(S.party).open||null:null;
   if(S.mode==='practice'&&S.practice){const n=S.practice.darts.length,k=n%3;return k?(HL.ref&&HL.ref.prac===S.practice&&HL.ref.base===n-k?HL.ref:HL.skip&&HL.skip.prac===S.practice&&HL.skip.base===n-k?HL.skip:{prac:S.practice,base:n-k}):null}return null}
 // what the visit was: a 180, a big finish, or null
@@ -5669,7 +5803,7 @@ function barLink(){const m=/[?&](bj|bar)=([A-Za-z]{4})(&|$)/.exec(location.searc
   try{history.replaceState(null,'',location.pathname)}catch{}if(m[1]==='bj')openBJ();else openDrinks();return true}
 
 /* ================= FRONT PAGE ================= */
-function leaveSplash(tab){const sp=$('#splash');setHome(tab||'play');window.scrollTo(0,0);requestAnimationFrame(fitAll);sp.classList.add('go');setTimeout(()=>{sp.classList.add('hidden');sp.classList.remove('go')},450)}
+function leaveSplash(tab){const sp=$('#splash');setHome(tab||'play');window.scrollTo(0,0);requestAnimationFrame(fitAll);sp.classList.add('go');setTimeout(()=>{sp.classList.add('hidden');sp.classList.remove('go')},450);rpLink()}
 function showSplash(){$('#splash').classList.remove('hidden','go');requestAnimationFrame(fitAll);if(MUSIC.on&&MUSIC.el&&MUSIC.el.played&&MUSIC.el.played.length)musicStart();else renderMusic()}
 $('#enterBtn').onclick=()=>{if(MUSIC.on)musicStart();setSport('darts');leaveSplash('play')};
 $('#poolBtn').onclick=()=>{if(MUSIC.on)musicStart();setSport('pool');leaveSplash('pplay')};
