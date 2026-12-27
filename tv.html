@@ -1095,7 +1095,7 @@ function bcast(x){var st=$('tvStage');st.className='wide bc';$('tvWin').classNam
   h+='<table class="sb'+(n>4?' many':n>2?' mid':'')+'"><tr class="hd"><td></td><td></td>'+(x.sets?'<td>SETS</td>':'')+'<td>'+(x.sets?'LEGS':(x.legsToWin>1?'LEGS':''))+'</td><td></td></tr>';
   for(i=0;i<n;i++){p=x.players[i];var on=i===x.cur&&!x.over&&!x.done,pips='';
     if(on){for(var k=0;k<3;k++)pips+='<i class="pip'+(k<x.thrown?' used':'')+'"></i>'}
-    h+='<tr class="pl'+(on?' on':'')+'"><td class="ar">'+(on?'<i class="tri"></i>':'')+'</td><td class="nm"><div class="nmt">'+esc(p.name)+(i===x.starter?'<span class="thr"></span>':'')+'</div><div class="meta">'+(p.from?'FROM '+p.from+(p.last!=null?' \u00b7 ':''):'')+(p.last!=null?'LAST '+p.last:'')+(pips?'<span class="pips">'+pips+'</span>':'')+'</div><div class="sbar">'+sbar(p,x)+'</div></td>'
+    h+='<tr class="pl'+(on?' on':'')+'"><td class="ar">'+(on?'<i class="tri"></i>':'')+'</td><td class="nm"><div class="nmt">'+esc(p.name)+(i===x.starter?'<span class="thr"></span>':'')+'</div><div class="meta">'+(p.from?'FROM '+p.from+(p.single?' \u00b7 SINGLES OUT':'')+(p.last!=null?' \u00b7 ':''):'')+(p.last!=null?'LAST '+p.last:'')+(pips?'<span class="pips">'+pips+'</span>':'')+'</div><div class="sbar">'+sbar(p,x)+'</div></td>'
       +(x.sets?'<td class="sl">'+p.sets+'</td>':'')+'<td class="sl">'+(x.sets||x.legsToWin>1?p.legs:'')+'</td>'+(i===x.brk&&!x.thrown?'<td class="sc brk">BREAK OF<br>THROW</td>':'<td class="sc">'+p.rem+'</td>')+'</tr>'}
   h+='</table>';
   var v=x.visit,vh='';
@@ -1117,14 +1117,14 @@ function bcast(x){var st=$('tvStage');st.className='wide bc';$('tvWin').classNam
 // ---------- 2.33: live stats bar: average, best visit, checkout %, last visit. A number that just changed flashes. ----------
 function sbar(p,x){var c=[],k,i,h='',prev=S.sb[p.name]||{},now={};
   c.push(['avg','AVG',p.avg.toFixed(1)]);if(p.best!=null)c.push(['best','BEST',p.best||'\u2013']);
-  if(x.dbl&&p.coA!=null)c.push(['co','CHECKOUT',p.co==null?'\u2013':p.co+'%']);
+  if(x.dbl&&!p.single&&p.coA!=null)c.push(['co','CHECKOUT',p.co==null?'\u2013':p.co+'%']);
   for(i=0;i<c.length;i++){k=c[i][0];now[k]=String(c[i][2]);h+='<span class="sbi'+(prev[k]!=null&&prev[k]!==now[k]?' chg':'')+'"><i>'+c[i][1]+'</i>'+esc(c[i][2])+'</span>'}
   S.sb[p.name]=now;return h}
 // ---------- checkout help ----------
 // The finish as it stood at the start of the visit (for example T20 T20 D20 on 140), with each dart thrown so far
 // ticked when it hit the plan, then the best route from what's left. The next target glows on the board.
 function coHelp(x){var p=x.players[x.cur],i,h='',k,thrown=x.thrown||0,pd=x.pdone||[],plan=x.plan,route=x.route,on=!x.over&&!x.done&&p;
-  if(!on||(!route&&!plan)){if(on&&p.rem<=170&&x.dbl&&!thrown)return'<div class="bc-route none"><span class="rl">'+esc(p.name)+'</span><span class="rc"><i>NO OUTSHOT</i></span></div>';return''}
+  if(!on||(!route&&!plan)){if(on&&p.rem<=170&&x.dbl&&!p.single&&!thrown)return'<div class="bc-route none"><span class="rl">'+esc(p.name)+'</span><span class="rc"><i>NO OUTSHOT</i></span></div>';return''}
   var still=true,cells='';
   for(k=0;k<3;k++){
     if(k<thrown){var hit=plan&&still&&plan[k]===pd[k];if(!hit)still=false;cells+='<b class="'+(hit?'hit':'off')+'">'+esc(pd[k])+'<i>'+(hit?'\u2713':'')+'</i></b>'}
@@ -1173,17 +1173,22 @@ function fx(d){var box=$('fx'),el=document.createElement('div'),dur=2500,nm=esc(
   if(d.type==='drink'){el.className='fxdk';el.innerHTML='<svg viewBox="0 0 40 40"><path d="M28 16h4a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-4" fill="none" stroke="#121212" stroke-width="3.5"/><path d="M8 13h21v20a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#f2b400" stroke="#121212" stroke-width="2"/><path d="M8 16a5 5 0 0 1 1-9 6 6 0 0 1 10-2 5.5 5.5 0 0 1 9 3 4.500 4.500 0 0 1 1 8c-2 1.500-3.500 0-5 0s-2 3-4.500 3-2.500-3-4.500-3-4 2-7 0z" fill="#fff8ec" stroke="#121212" stroke-width="2"/></svg><div><b>'+nm+'</b><span>'+esc(d.what).replace('\u00d7','x')+(d.note?' - '+esc(d.note):'')+'</span></div>';
     var od=box.querySelector('.fxdk');if(od)box.removeChild(od);box.appendChild(el);setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},7000);return}
   if(old)box.removeChild(old);
-  if(d.type==='180'){el.className='fx f180';el.innerHTML='<div class="rays"></div><div class="big ol">180</div><div class="sub">'+nm+'</div>';confetti(el,70);dur=3800}
-  else if(d.type==='ton'){el.className='fx fcel';el.innerHTML='<div class="ring"></div><div class="ring r2"></div><b class="ol">'+d.value+'</b><div class="ct">'+esc(d.title||(d.value===100?'Ton':'Ton plus')).toUpperCase()+'</div>'+(nm?'<div class="cn">'+nm+'</div>':'')+'<div class="gsd">'+gsDarts(d.darts||[]).replace(' last','')+'</div>';confetti(el,d.value>=140?60:36);dur=3200}
+  if(d.type==='180'){el.className='fx f180';el.innerHTML='<div class="rays"></div><div class="big ol">180</div><div class="sub">'+nm+(d.pb?'<br>PERSONAL BEST':'')+'</div>';confetti(el,70);dur=3800}
+  else if(d.type==='ton'){el.className='fx fcel';el.innerHTML='<div class="ring"></div><div class="ring r2"></div><b class="ol">'+d.value+'</b><div class="ct">'+esc(d.title||(d.value===100?'Ton':'Ton plus')).toUpperCase()+'</div>'+(nm?'<div class="cn">'+nm+(d.pb?' \u00b7 PERSONAL BEST':'')+'</div>':'')+'<div class="gsd">'+gsDarts(d.darts||[]).replace(' last','')+'</div>';confetti(el,d.value>=140||d.pb?60:36);dur=3200}
+  // 3.10: a personal best that isn't already on screen as a ton or a checkout
+  else if(d.type==='pb'){el.className='fx fcel fpb';el.innerHTML='<div class="ring"></div><div class="ring r2"></div><b class="ol">'+(d.what==='average'?Number(d.value).toFixed(1):esc(d.value))+'</b><div class="ct">PERSONAL BEST'+(d.what==='average'?' AVERAGE':'')+'</div><div class="cn">'+nm+(d.was?' \u00b7 WAS '+(d.what==='average'?Number(d.was).toFixed(1):esc(d.was)):'')+'</div>';confetti(el,50);dur=3200}
   else if(d.type==='bull'){el.className='fx fton';el.innerHTML='<div class="lt"><b>FIRST</b><span>'+nm+' THROWS FIRST</span></div>';dur=3000}
   else if(d.type==='bust'){el.className='fx fbust';var bd='';for(var bi=0;bi<(d.darts||[]).length;bi++)bd+='<span style="-webkit-animation-delay:'+(.35+bi*.12)+'s;animation-delay:'+(.35+bi*.12)+'s">'+esc(d.darts[bi])+'</span>';
     el.innerHTML='<div class="flash"></div><div class="bb">BUST</div><div class="bn">'+nm+'</div>'+(bd?'<div class="bdarts">'+bd+'</div>':'')+(d.line?'<div class="fline">'+esc(d.line).toUpperCase()+'</div>':'');dur=2800;
     var stg=$('tvStage');stg.classList.remove('jolt');void stg.offsetWidth;stg.classList.add('jolt');setTimeout(function(){stg.classList.remove('jolt')},700)}
   else if(d.type==='gameshot'){var hi=d.value>=100,lvl=d.level;
     el.className='fx fgs'+(hi?' hi':'')+' l-'+lvl;
-    el.innerHTML='<div class="band"></div><div class="gsin"><small>'+(lvl==='match'?'GAME SHOT AND THE MATCH':lvl==='set'?'GAME SHOT AND THE SET':'GAME SHOT AND THE LEG')+'</small><b class="ol">'+nm+'</b>'+(d.brk?'<div class="brkt">BREAK OF THROW</div>':'')+(d.three?'<div class="brkt three">THREE-DART FINISH</div>':'')+'<div class="co">'+(hi?'<span class="tonco">'+d.value+'</span> CHECKOUT':'CHECKOUT '+d.value)+'</div><div class="gsd">'+gsDarts(d.darts||[])+'</div>'+(d.line?'<div class="fline">'+esc(d.line).toUpperCase()+'</div>':'')+'</div>';
+    el.innerHTML='<div class="band"></div><div class="gsin"><small>'+(lvl==='match'?'GAME SHOT AND THE MATCH':lvl==='set'?'GAME SHOT AND THE SET':'GAME SHOT AND THE LEG')+'</small><b class="ol">'+nm+'</b>'+(d.brk?'<div class="brkt">BREAK OF THROW</div>':'')+(d.three?'<div class="brkt three">THREE-DART FINISH</div>':'')+(d.pb?'<div class="brkt three">PERSONAL BEST '+esc(d.pb).toUpperCase()+'</div>':'')+'<div class="co">'+(hi?'<span class="tonco">'+d.value+'</span> CHECKOUT':'CHECKOUT '+d.value)+'</div><div class="gsd">'+gsDarts(d.darts||[])+'</div>'+(d.line?'<div class="fline">'+esc(d.line).toUpperCase()+'</div>':'')+'</div>';
     if(lvl!=='leg'||hi||d.three)confetti(el,lvl==='match'?110:60);dur=lvl==='match'?5200:4300;
-    var sd=d;clearTimeout(S.statsT);S.statsT=setTimeout(function(){if(sd.leg&&sd.leg.length)showLegTV(sd);else showStats(sd)},dur-200)}
+    var sd=d;clearTimeout(S.statsT);
+    // then each best average, one at a time, and after that the stats
+    var pba=(d.pba||[]).slice(0,3),after=function(){if(pba.length){var a=pba.shift();fx({type:'pb',name:a.name,what:a.what,value:a.v,was:a.was});S.statsT=setTimeout(after,3100);return}if(sd.leg&&sd.leg.length)showLegTV(sd);else showStats(sd)};
+    S.statsT=setTimeout(after,dur-200)}
    else if(d.type==='pframe'){var lv=d.level;el.className='fx fgs l-'+(lv==='frame'?'leg':lv);
      el.innerHTML='<div class="band"></div><div class="gsin"><small>'+(d.dish?'BREAK AND DISH':lv==='match'?'FRAME AND THE MATCH':lv==='set'?'FRAME AND THE SET':'FRAME')+'</small><b class="ol">'+nm+'</b><div class="co">'+esc(d.score||'')+(d.sweep?'<em>CLEAN SWEEP</em>':'')+'</div></div>';
      if(lv!=='frame'||d.dish)confetti(el,lv==='match'?110:60);dur=lv==='match'?5200:lv==='set'?4300:3200}
@@ -1357,9 +1362,9 @@ window.addEventListener('storage',function(e){if(e.key===P+'tv'||e.key===P+'tvca
 $('tvFull').onclick=function(){var el=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
 window.addEventListener('mousemove',function(){tv.className=tv.className.replace(/\s*mouse/,'')+' mouse';clearTimeout(S.mouseT);S.mouseT=setTimeout(function(){tv.className=tv.className.replace(/\s*mouse/,'')},2500)});
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
-$('tvUA').textContent='Version 3.7 \u00b7 '+navigator.userAgent;
+$('tvUA').textContent='Version 3.10 \u00b7 '+navigator.userAgent;
 // new version: the TV can't be tapped, so it reloads itself as soon as it's idle (between games)
-var VER='3.9',upd=null;
+var VER='3.10',upd=null;
 function vnum(v){var a=String(v||'').split('.'),o=[];for(var i=0;i<a.length;i++)o.push(parseInt(a[i],10)||0);return o}
 function vnewer(a,b){var x=vnum(a),y=vnum(b),n=Math.max(x.length,y.length);for(var i=0;i<n;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 function updGo(){if(upd&&/\bidle\b/.test(tv.className))location.replace(location.pathname+'?tv='+code+'&v='+encodeURIComponent(upd))}

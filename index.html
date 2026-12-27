@@ -112,6 +112,21 @@ select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/s
 #pastP button b{display:block;color:var(--gold);text-transform:uppercase;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pastP button small{font-size:12px;opacity:.85}
 .addp{width:100%;padding:10px;border:2px dashed var(--goldd);border-radius:10px;font-size:18px;color:var(--goldd)}
+/* 3.10: handicap line under each name, joining by QR code, personal bests */
+.prow{flex-wrap:wrap}.prow>input{flex:1 1 0;min-width:0}.hline{flex:1 0 100%;display:flex;gap:8px;margin-bottom:6px}
+.prow .hline .hsel{flex:1 1 0;min-width:0;height:44px;font-size:16px}
+.prow .hline .kid{flex:0 0 64px;height:44px;font-size:17px;font-weight:700;text-transform:uppercase;background:transparent;color:var(--ink);border:2px solid var(--black)}
+.prow .hline .kid.on{background:var(--black);color:var(--gold)}
+.addrow{display:flex;gap:8px}.addrow .addp{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;font-size:16px}.addrow svg{flex:0 0 auto}
+#hcapWrap{margin-bottom:12px}#fairBtn{margin:10px 0 0;font-size:18px;padding:10px 12px}
+.pbl{margin-top:8px;font-size:16px;line-height:1.35;text-align:center}
+.jlist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.jlist span{padding:5px 12px;border-radius:99px;background:var(--black);color:var(--gold);font-size:16px;font-weight:700;text-transform:uppercase}
+.jstat{text-align:center;font-size:15px;font-weight:700;line-height:1.35;margin:8px 0 0}
+#join{position:fixed;inset:0;z-index:44;overflow-y:auto;background:var(--cream);color:var(--ink);padding:calc(28px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+#join>div{max-width:440px;margin:0 auto}#join h2{font-family:var(--fd);font-weight:400;font-size:34px;line-height:1.15;margin:0 0 6px;text-align:center;overflow-wrap:anywhere}
+#join p{font-size:18px;line-height:1.4;text-align:center;margin:0 0 16px}#join input{width:100%;font-size:22px;text-transform:uppercase}#join .flabel{margin-top:18px}
+#join .cta{margin-top:14px}#join .jtick{display:block;width:72px;height:72px;margin:8px auto 10px;color:#1f8f55}
+html[data-theme="ios"] .prow .hline .kid{border:none;background:var(--fill);color:var(--lb2)}html[data-theme="ios"] .prow .hline .kid.on{background:var(--tint);color:#fff}html[data-theme="ios"] .addrow .addp{justify-content:flex-start}html[data-theme="ios"] .prow .hline .hsel{text-align:left;padding:0 20px 0 10px;font-size:15px}
 .cta{width:100%;background:var(--gold);color:var(--ink);font-family:var(--fd);font-weight:400;font-size:32px;padding:12px 10px 14px;border-radius:14px;margin-top:4px;border:3px solid var(--black);box-shadow:0 5px 0 var(--black);text-transform:uppercase}
 .cta:active{transform:translateY(4px);box-shadow:0 1px 0 var(--black)}
 /* ======= TV SCOREBOARD (opened with ?tv=1) ======= */
@@ -1045,14 +1060,15 @@ html.sp-pool .dartsonly{display:none}
       <div class="lrow"><span><b id="legLab">Legs</b><small id="legHint">first to 1</small></span><div class="stepper"><button id="legMinus">−</button><b id="legVal">1</b><button id="legPlus">+</button></div></div>
       <p class="fmtnote" id="fmtNote"></p>
       <div class="lrow"><span>Bull-off<small>closest to the bull throws first</small></span><button class="tog" id="bullToggle" aria-label="Bull-off for the throw"></button></div>
-      <div class="lrow"><span>Handicap<small id="hcapHint">everyone starts on the same score</small></span><button class="tog" id="hcapToggle" aria-label="Handicap start scores"></button></div>
       </div>
     </div>
     <button id="stepNext" class="cta">Next: players</button>
     <div class="gcard stepcard" id="stepPlayers">
       <div class="glabel">Players</div><p class="chint" id="porderHint">Hold a name and slide it to change the order.</p>
       <div id="plist"></div>
-      <button class="addp" id="addPlayer">+ Add player</button>
+      <div class="addrow"><button class="addp" id="addPlayer">+ Add player</button><button class="addp" id="joinBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM18 18h2.500v2.500H18zM18.500 14h1.500M14 19.500h1.500"/></svg>Join by QR code</button></div>
+      <div id="hcapWrap"><div class="lrow"><span>Handicap<small id="hcapHint">everyone starts on the same score</small></span><button class="tog" id="hcapToggle" aria-label="Handicap start scores"></button></div>
+      <button class="cta ghost" id="fairBtn">Set fair starts</button></div>
       <p class="h2hnote" id="h2hNote"></p>
       <div id="pastWrap"><div class="flabel">Past players</div><p class="chint">Tap a name to add or remove them. Stats build up under each name; link nicknames in Settings.</p><div id="pastP"></div></div>
     </div>
@@ -1307,6 +1323,7 @@ html.sp-pool .dartsonly{display:none}
   </div>
 </section>
 
+<div id="join" class="hidden"></div>
 <div id="modal" class="modal hidden"><div class="mbox" id="mbox"></div></div>
 <div id="banner" class="banner hidden"><span id="bannerTxt">Pull your darts</span><button id="bannerBtn">Done</button></div>
 <div id="ccall" class="ccall hidden"><canvas id="ccZoom" width="400" height="400" aria-hidden="true"></canvas><div class="cc-r"><div class="cc-t" id="ccT" role="status"></div><div class="cc-b" id="ccB"></div></div></div>
@@ -1426,7 +1443,7 @@ const S={setup:store.get('oche.setup',{start:501,custom:701,doubleOut:true,legs:
   home:'play',st:{player:null,view:'heat',recent:10,mode:'all'}};
 if(S.input!=='keypad'&&S.input!=='board')S.input='keypad';
 const saveSetup=()=>store.set('oche.setup',S.setup);
-function show(id){['home','play','ko','pgame','bj'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);wake(id!=='home');try{beerPut()}catch{}try{if(id!=='play'){if(MIC.on)micStop();micClear();if(MIC.ptt)try{MIC.ptt.abort()}catch{}}if(id==='play'&&MIC.want&&!MIC.on)micStart()}catch{}try{updShow()}catch{}}
+function show(id){['home','play','ko','pgame','bj'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);wake(id!=='home');if(id!=='home')try{joinStop()}catch{}try{beerPut()}catch{}try{if(id!=='play'){if(MIC.on)micStop();micClear();if(MIC.ptt)try{MIC.ptt.abort()}catch{}}if(id==='play'&&MIC.want&&!MIC.on)micStart()}catch{}try{updShow()}catch{}}
 // keep the screen on during a game, so the iPad doesn't lock between visits (iPadOS 16.4+, most browsers)
 const WAKE={want:false,lock:null};
 async function wake(on){WAKE.want=on;try{if(on&&!WAKE.lock&&navigator.wakeLock){WAKE.lock=await navigator.wakeLock.request('screen');WAKE.lock.addEventListener('release',()=>{WAKE.lock=null})}
@@ -1461,8 +1478,8 @@ function renderHome(){const st=S.setup;try{bkCheck()}catch{}
   $$('#sRounds button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.sh.rounds));$$('#crScore button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.cr.score));$('#bBull').classList.toggle('on',!!st.bobs.bull);$$('#uRounds button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.cu.rounds));
   $('#kLives').textContent=st.k.lives;$('#kPts').textContent=st.k.pts;$$('#kAssign button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.k.assign));
   $('#kSuicide').classList.toggle('on',st.k.suicide);$('#kDemote').classList.toggle('on',st.k.demote);$('#kMult').classList.toggle('on',st.k.mult);
-  $('#plist').innerHTML=st.players.map((p,i)=>`<div class="prow" data-r="${i}">${st.players.length>1?`<span class="grip" aria-label="Hold and drag to change the order">${i+1}<i></i><i></i></span>`:''}<input data-i="${i}" value="${esc(p)}" maxlength="14" placeholder="Name" aria-label="Player ${i+1} name">${hcapOn()?hcapSel(i,p):''}${st.players.length>1?`<button data-x="${i}" aria-label="Remove">×</button>`:''}</div>`).join('');
-  $('#optTitle').textContent=(st.mode==='ko'&&st.ko.fmt==='league'?'League':{x01:'X01',killer:'Killer',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',bobs:"Bob's 27",halveit:'Halve-It',countup:'Count-Up',ko:'Knockout'}[st.mode])+' options';$('#hcapToggle').classList.toggle('on',!!st.hcap);{const el=$('#h2hNote');const ps=st.players.map((p,i)=>canonName(p,'Player '+(i+1)));let t='';if(st.mode==='x01'&&ps.length===2){const h=h2h(ps[0],ps[1]);t=h.played||h.legs[0]+h.legs[1]?`Head to head: ${ps[0]} ${h.matches[0]}–${h.matches[1]} ${ps[1]} · legs ${h.legs[0]}–${h.legs[1]} · averages ${h.avg[0].toFixed(1)} v ${h.avg[1].toFixed(1)}`:`Head to head: first meeting of ${ps[0]} and ${ps[1]}`}el.textContent=t}$('#bullToggle').classList.toggle('on',!!st.bulloff);{const hs=st.hcap?st.players.map((p,i)=>(st.hstart||{})[canonName(p,'Player '+(i+1)).toLowerCase()]).filter(Boolean):[];$('#hcapHint').textContent=st.hcap?(hs.length?'start scores set beside each name':'choose a start score beside each name'):'everyone starts on the same score'}
+  $('#plist').innerHTML=st.players.map((p,i)=>`<div class="prow" data-r="${i}">${st.players.length>1?`<span class="grip" aria-label="Hold and drag to change the order">${i+1}<i></i><i></i></span>`:''}<input data-i="${i}" value="${esc(p)}" maxlength="14" placeholder="Name" aria-label="Player ${i+1} name">${st.players.length>1?`<button data-x="${i}" aria-label="Remove">×</button>`:''}${hcapOn()?hcapLine(i,p):''}</div>`).join('');
+  $('#optTitle').textContent=(st.mode==='ko'&&st.ko.fmt==='league'?'League':{x01:'X01',killer:'Killer',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',bobs:"Bob's 27",halveit:'Halve-It',countup:'Count-Up',ko:'Knockout'}[st.mode])+' options';$('#hcapToggle').classList.toggle('on',!!st.hcap);{const el=$('#h2hNote');const ps=st.players.map((p,i)=>canonName(p,'Player '+(i+1)));let t='';if(st.mode==='x01'&&ps.length===2){const h=h2h(ps[0],ps[1]);t=h.played||h.legs[0]+h.legs[1]?`Head to head: ${ps[0]} ${h.matches[0]}–${h.matches[1]} ${ps[1]} · legs ${h.legs[0]}–${h.legs[1]} · averages ${h.avg[0].toFixed(1)} v ${h.avg[1].toFixed(1)}`:`Head to head: first meeting of ${ps[0]} and ${ps[1]}`}el.textContent=t}$('#bullToggle').classList.toggle('on',!!st.bulloff);$('#hcapWrap').classList.toggle('hidden',gm!=='x01');$('#fairBtn').classList.toggle('hidden',!hcapOn());$('#hcapHint').textContent=st.hcap?'pick a start and a finish for each player, or tap Kid for both. Fair starts uses your averages':'a lower start for some players, and kids can finish on a single'
   $('#addPlayer').classList.toggle('hidden',st.players.length>=maxPlayers());$('#porderHint').classList.toggle('hidden',st.players.length<2);
   {const inList=new Set(st.players.map(n=>String(SN(normName(n))).toLowerCase())),P=pastPlayers().slice(0,24);
    $('#pastWrap').classList.toggle('hidden',!P.length);
@@ -1480,16 +1497,43 @@ $('#legPlus').onclick=()=>{S.setup.legs=Math.min(21,S.setup.legs+1);saveSetup();
 $('#setMinus').onclick=()=>{S.setup.sets=Math.max(1,(S.setup.sets||1)-1);saveSetup();renderHome()};
 $('#setPlus').onclick=()=>{const was=S.setup.sets||1;S.setup.sets=Math.min(13,was+1);if(was===1&&S.setup.legs<3)S.setup.legs=3;saveSetup();renderHome()};
 // handicap: each player can start from a different score (kept per name); 'Game' means the game's start score
-const HCAP_OPTS=[101,170,201,301,401,501,601,701,1001];
+const HCAP_OPTS=[51,101,151,170,201,251,301,351,401,451,501,601,701,801,901,1001];
 function gameStart(st=S.setup){return st.start==='x01'?st.custom:+st.start}
-function hcapOn(st=S.setup){return st.mode==='x01'&&!!st.hcap}
-function hcapSel(i,p){const st=S.setup,k=canonName(p,'Player '+(i+1)).toLowerCase(),v=(st.hstart||{})[k]||0;
-  return`<select class="hsel" data-h="${i}" aria-label="Start score for ${esc(p||'player')}"><option value="0"${v?'':' selected'}>${gameStart()}</option>${HCAP_OPTS.filter(o=>o!==gameStart()).map(o=>`<option value="${o}"${v===o?' selected':''}>${o}</option>`).join('')}</select>`}
-$('#plist').onchange=e=>{const i=e.target.dataset.h;if(i==null)return;const st=S.setup,k=canonName(st.players[i],'Player '+(+i+1)).toLowerCase();st.hstart=st.hstart||{};const v=+e.target.value;if(v)st.hstart[k]=v;else delete st.hstart[k];saveSetup();renderHome()};
+function hcapOn(st=S.setup){return(st.mode==='x01'||(st.mode==='ko'&&(!st.ko||st.ko.game==='x01')))&&!!st.hcap}
+// 3.10: a handicap is a start score and a finish (a double, or any single, double or treble), kept per name. Kid sets both:
+// about 40% of the game's start, and any finish. The start can still be picked by hand.
+const kidStart=g=>Math.min(g,Math.max(51,Math.round(g*.4/50)*50+1));
+const hcapKey=i=>canonName(S.setup.players[i],'Player '+(+i+1)).toLowerCase();
+function hcapOf(st,n){const k=String(n).toLowerCase(),g=gameStart(st),kid=!!(st.hkid||{})[k];return{kid,single:!!(st.hsingle||{})[k],set:(st.hstart||{})[k]||0,start:(st.hstart||{})[k]||(kid?kidStart(g):g)}}
+function hcapPut(k,o){const st=S.setup;for(const f in o){st[f]=st[f]||{};if(o[f])st[f][k]=o[f];else delete st[f][k]}}
+function hcapLine(i,p){const st=S.setup,h=hcapOf(st,canonName(p,'Player '+(i+1))),g=gameStart(),nm=esc(p||'player'),L=[...new Set([...HCAP_OPTS,g,h.start])].sort((a,b)=>a-b);
+  return`<div class="hline"><select class="hsel" data-h="${i}" aria-label="Start score for ${nm}">${L.map(o=>`<option value="${o}"${h.start===o?' selected':''}>Start ${o}</option>`).join('')}</select>${st.doubleOut?`<select class="hsel" data-hf="${i}" aria-label="Finish for ${nm}"><option value=""${h.single?'':' selected'}>Double out</option><option value="1"${h.single?' selected':''}>Singles out</option></select>`:''}<button class="kid${h.kid?' on':''}" data-kid="${i}" aria-pressed="${h.kid}" aria-label="Kid's handicap for ${nm}">Kid</button></div>`}
+$('#plist').onchange=e=>{const d=e.target.dataset,v=+e.target.value;
+  if(d.h!=null){const h=hcapOf(S.setup,hcapKey(d.h));hcapPut(hcapKey(d.h),{hstart:v===gameStart()&&!h.kid?0:v})}
+  else if(d.hf!=null)hcapPut(hcapKey(d.hf),{hsingle:!!v});
+  else{// a new name brings its own handicap with it; wait a moment so a tap on something else still lands
+    if(d.i!=null&&hcapOn())setTimeout(()=>{const l=$(`#plist .prow[data-r="${d.i}"] .hline`);if(l&&S.setup.players[d.i]!=null&&!l.contains(document.activeElement))l.outerHTML=hcapLine(+d.i,S.setup.players[d.i])},300);return}
+  saveSetup();renderHome()};
+/* Fair starts. From each player's last 30 legs: what a visit is worth to them while scoring (their first nine darts) and how
+   often they hit a double when on one. That gives the visits they need from the game's start. Whoever needs fewest stays there,
+   and everyone else starts on the score that should take them just as long. */
+const FAIR_MIN=3;
+function fairRate(n){const low=String(SN(n)).toLowerCase(),L=DATA.legs.filter(l=>l.nd&&String(l.player).toLowerCase()===low).slice(-30);if(L.length<FAIR_MIN)return null;
+  let sc=0,nd=0,fs=0,fd=0,a=0,h=0;for(const l of L){sc+=l.scored||0;nd+=l.nd;a+=l.dAtt||0;h+=l.dHit||0;if(l.start>=301){fs+=l.f9s||0;fd+=l.f9d||0}}
+  const avg=sc/nd*3,rate=Math.max(6,fd>=18?fs/fd*3:avg),p0=Math.max(.04,Math.min(.4,.04+(avg-20)*.005)),p=(h+20*p0)/(a+20);
+  return{avg,rate,out:1/(1-Math.pow(1-p,3))}}
+function fairStarts(names,st=S.setup){const g=gameStart(st),R=names.map(n=>{const r=fairRate(n);if(r&&(!st.doubleOut||hcapOf(st,n).single))r.out=1.3;return r}),
+    need=r=>Math.max(0,g-40)/r.rate+r.out,known=R.filter(Boolean);if(known.length<2)return{known:known.length,starts:null,R};
+  const T=Math.min(...known.map(need)),opts=HCAP_OPTS.filter(o=>o<g).concat(g);
+  return{known:known.length,R,starts:R.map((r,i)=>{if(!r)return null;const s=40+(T-r.out)*r.rate;return opts.reduce((b,o)=>Math.abs(o-s)<Math.abs(b-s)?o:b,g)})}}
+$('#fairBtn').onclick=()=>{const st=S.setup,N=st.players.map((p,i)=>canonName(p,'Player '+(i+1))),F=fairStarts(N,st),miss=N.filter((n,i)=>!F.R[i]);
+  if(!F.starts){toast(`Fair starts need ${FAIR_MIN} finished X01 legs from at least two players`,'bust',3500);return}
+  F.starts.forEach((s,i)=>{if(s!=null)hcapPut(N[i].toLowerCase(),{hstart:s===gameStart()&&!hcapOf(st,N[i]).kid?0:s})});saveSetup();renderHome();
+  toast('Fair starts set'+(miss.length?`. ${miss.join(', ')}: no average yet`:''),'ton',miss.length?3500:1800)};
 $('#bullToggle').onclick=()=>{S.setup.bulloff=!S.setup.bulloff;saveSetup();renderHome()};
 $('#hcapToggle').onclick=()=>{S.setup.hcap=!S.setup.hcap;saveSetup();renderHome()};
 $('#plist').oninput=e=>{const i=e.target.dataset.i;if(i!=null){S.setup.players[i]=e.target.value;saveSetup()}};
-$('#plist').onclick=e=>{const x=e.target.dataset.x;if(x!=null){S.setup.players.splice(+x,1);saveSetup();renderHome()}};
+$('#plist').onclick=e=>{const kd=e.target.dataset.kid;if(kd!=null){const k=hcapKey(kd),on=!hcapOf(S.setup,k).kid;hcapPut(k,{hkid:on,hsingle:on,hstart:0});saveSetup();renderHome();return}const x=e.target.dataset.x;if(x!=null){S.setup.players.splice(+x,1);saveSetup();renderHome()}};
 // throwing order: hold a name (or grab the handle) and slide it up or down
 (()=>{const L=$('#plist');let D=null,timer=null;
   const rows=()=>[...L.querySelectorAll('.prow')];
@@ -1500,7 +1544,7 @@ $('#plist').onclick=e=>{const x=e.target.dataset.x;if(x!=null){S.setup.players.s
     rows().forEach(r=>{if(r===D.row)return;const i=+r.dataset.r;let sh=0;if(D.from<to&&i>D.from&&i<=to)sh=-D.h;if(D.from>to&&i<D.from&&i>=to)sh=D.h;r.style.transform=sh?`translateY(${sh}px)`:''})};
   const end=()=>{clearTimeout(timer);timer=null;if(!D)return;const{from,to}=D;D=null;
     if(from!==to){const P=S.setup.players,[x]=P.splice(from,1);P.splice(to,0,x);saveSetup()}renderHome()};
-  L.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const row=e.target.closest('.prow');if(!row)return;const y=e.clientY;
+  L.addEventListener('pointerdown',e=>{if(e.target.closest('button,select'))return;const row=e.target.closest('.prow');if(!row)return;const y=e.clientY;
     if(e.target.closest('.grip')){e.preventDefault();begin(row,y);return}
     let sy=y,sx=e.clientX;clearTimeout(timer);timer=setTimeout(()=>{timer=null;begin(row,sy)},420);
     const cancel=ev=>{if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){clearTimeout(timer);timer=null;removeEventListener('pointermove',cancel)}};addEventListener('pointermove',cancel);
@@ -1612,8 +1656,9 @@ const hurrahKind=d=>d.n===20&&d.m===3?'t20':d.n===25?(d.m===2?'bull':'b25'):'';
 const HURRAH={t20:['Treble twenty','Treble twenty!','Another treble twenty!'],bull:['Bullseye','Bullseye!','Another bullseye!'],b25:['Bull 25','Twenty-five, in the bull!','Another twenty-five!']};
 const tonName=s=>s===180?'Maximum':s===100?'Ton':'Ton plus';
 function hurrah(name,darts,o={}){try{const s=darts.reduce((a,x)=>a+x.v,0),k=hurrahKind(darts[darts.length-1]);
-  if(o.done&&s>=100&&o.ton!==false){hurrahShow(s,tonName(s)+(name?' · '+name:''));
-    if(s===180){tvEvent({type:'180',name});tvvReplay(darts,'180!')}else tvEvent({type:'ton',name,value:s,title:tonName(s),darts:S.spokenTotal?[]:darts.map(x=>x.label)});return''}
+  if(o.done&&s>=100&&o.ton!==false){hurrahShow(s,(o.pb?'Personal best':tonName(s))+(name?' · '+name:''));
+    if(s===180){tvEvent({type:'180',name,pb:o.pb?1:0});tvvReplay(darts,'180!')}else tvEvent({type:'ton',name,value:s,pb:o.pb?1:0,title:tonName(s),darts:S.spokenTotal?[]:darts.map(x=>x.label)});return''}
+  if(o.done&&o.pb){hurrahShow(s,'Personal best'+(name?' · '+name:''));tvEvent({type:'pb',name,what:o.pb.what,value:s,was:o.pb.was});return''}
   if(!k||S.padding||S.spokenTotal)return'';
   const again=darts.filter(x=>hurrahKind(x)===k).length>1;hurrahShow(HURRAH[k][0]);tvEvent({type:'dart',kind:k,name});return HURRAH[k][again?2:1]}catch{return''}}
 let celeT;function hurrahShow(big,sub){hurrahDraw(big,sub);requestAnimationFrame(()=>{if($('#cele').innerHTML)hurrahDraw(big,sub)});// again once the scores are redrawn, in case they moved
@@ -1634,11 +1679,40 @@ function wonWhat(m,o){if(o.matchWon)return'match';const n=o.setWon?m.setNo||1:SE
 // Between legs it still answers for the leg just finished, until the first dart of the next one.
 function breaker(m){if(m.players.length!==2)return -1;let leg=m.leg;if(!leg.turns.length)leg=m.legs[m.legs.length-1];if(!leg)return -1;
   const w=deriveLeg(m,leg).winner;return w!=null&&w!==leg.starter?w:-1}
-function callGameVisit(t){const m=S.match,st=deriveLeg(m);if(!t||!t.done)return;
+/* 3.10: personal bests in X01: best visit, best finish and best match average, against every leg kept on this device.
+   Nothing is stored: they are worked out from the legs, so a corrected dart or an Undo is always taken into account. A player
+   needs a few legs first, or every visit of a first game would be one. Finishes on a single are only compared with others on
+   a single, and averages only with matches from the same start and finish. */
+const PB={id:'',by:{}},PB_MIN=3;
+function pbBest(l){let best=0,rem=l.start||501,v=0,n=0;for(const d of l.darts||[]){v+=d.v;n++;const r=rem-v,bust=r<0||(l.dbl&&(r===1||(r===0&&!/^D/.test(d.k))));
+    if(bust||r===0||n===3){if(!bust){best=Math.max(best,v);rem=r}v=0;n=0}}return best}
+function pbBase(m,p){const n=String(SN(m.players[p].name)).toLowerCase();if(/^player \d+$/.test(n))return null;if(PB.id!==m.id){PB.id=m.id;PB.by={}}
+  if(PB.by[n]===undefined){const L=DATA.legs.filter(l=>l.nd&&l.match!==m.id&&String(l.player).toLowerCase()===n),B={score:0,fin:[0,0],avg:0,na:0},M={};
+    for(const l of L){B.score=Math.max(B.score,pbBest(l));if(l.co)B.fin[l.dbl?1:0]=Math.max(B.fin[l.dbl?1:0],l.co);
+      if(l.multi&&l.start===PST(m,p)&&!!l.dbl===PDO(m,p)){const x=M[l.match||l.id]||(M[l.match||l.id]={s:0,n:0});x.s+=l.scored||0;x.n+=l.nd}}
+    for(const k in M)if(M[k].n>=12){B.na++;B.avg=Math.max(B.avg,Math.round(M[k].s/M[k].n*30)/10)}
+    PB.by[n]=L.length>=PB_MIN?B:null}
+  return PB.by[n]}
+const pbLegs=m=>m.legs.includes(m.leg)?m.legs:[...m.legs,m.leg];
+// was this visit the player's best finish or best score so far (earlier visits of this match count too)?
+function pbVisit(m,t){try{if(!t||!t.done||t.bust)return null;const b=pbBase(m,t.p);if(!b)return null;const k=PDO(m,t.p)?1:0,s=turnSum(t);let score=b.score,fin=b.fin[k],seen=false;
+  for(const leg of pbLegs(m)){for(const q of leg.turns){if(q===t){seen=true;break}if(q.p===t.p&&q.done&&!q.bust){score=Math.max(score,turnSum(q));if(q.checkout&&fin)fin=Math.max(fin,turnSum(q))}}if(seen)break}
+  if(!seen)return null;if(t.checkout&&fin&&s>fin)return{what:'finish',v:s,was:fin};return s>score?{what:'score',v:s,was:score}:null}catch(e){console.error(e);return null}}
+function pbAvg(m,p){try{const b=pbBase(m,p);if(!b||b.na<PB_MIN||m.players.length<2)return null;const s=playerStats(m,p),v=Math.round(s.avg*10)/10;return s.darts>=12&&v>b.avg?{what:'average',v,was:b.avg}:null}catch{return null}}
+const pbAvgs=m=>m.players.map((pl,i)=>{const a=pbAvg(m,i);return a&&Object.assign({name:pl.name},a)}).filter(Boolean);
+// everything beaten in a finished match, for the match over card
+function pbAll(m){const out=[];m.players.forEach((pl,i)=>{const got={};for(const leg of pbLegs(m))for(const t of leg.turns)if(t.p===i){const x=pbVisit(m,t);if(x)got[x.what]=got[x.what]?Object.assign(x,{was:got[x.what].was}):x}
+    const a=pbAvg(m,i);if(a)got.average=a;for(const k of['score','finish','average'])if(got[k])out.push(Object.assign({name:pl.name},got[k]))});return out}
+const pbNum=x=>x.what==='average'?x.v.toFixed(1):x.v,pbWas=x=>x.what==='average'?x.was.toFixed(1):x.was;
+// a changed dart can make the visit a personal best after all
+function pbFixed(t,was){if(S.mode!=='game'||!t||t.checkout)return;const m=S.match,x=pbVisit(m,t);if(!x||(was&&was.v>=x.v))return;const nm=m.players[t.p].name;
+  hurrahShow(x.v,'Personal best · '+nm);tvEvent({type:'pb',name:nm,what:x.what,value:x.v,was:x.was});say(`That's a personal best, ${nm}!`)}
+function callGameVisit(t){const m=S.match,st=deriveLeg(m);if(!t||!t.done)return;const pb=pbVisit(m,t);
   if(t.checkout){const p=t.p,o=legOutcome(m,p),sp=checkoutCall(t.darts,turnSum(t));if(sp)say(sp,{rate:.92,pitch:1.05});
-    say(`Game shot, and the ${wonWhat(m,o)}, ${m.players[p].name}!`,{rate:.95});if(breaker(m)===p)say('Break of throw!',{rate:.95});if(t.darts.length===3)say('A three-dart finish!',{rate:.95,pitch:1.05});return}
-  if(t.bust)say('Bust!');else for(const[x,o]of visitCall(t.darts,turnSum(t),m.players[t.p].name))say(x,o);
-  const nr=st.rem[st.cur];if(nr<=170&&checkout(nr,3,m.doubleOut))say(`${m.players[st.cur].name}, you require ${words(nr)}.`,{rate:.98})}
+    say(`Game shot, and the ${wonWhat(m,o)}, ${m.players[p].name}!`,{rate:.95});if(breaker(m)===p)say('Break of throw!',{rate:.95});if(t.darts.length===3)say('A three-dart finish!',{rate:.95,pitch:1.05});if(pb)say(`A personal best ${pb.what}!`,{rate:.95,pitch:1.05});
+    if(o.matchWon)for(const a of pbAvgs(m))say(`${a.name}, your best average yet!`,{rate:.95});return}
+  if(t.bust)say('Bust!');else {for(const[x,o]of visitCall(t.darts,turnSum(t),m.players[t.p].name))say(x,o);if(pb)say(`A personal best, ${m.players[t.p].name}!`,{rate:.95,pitch:1.05})}
+  const nr=st.rem[st.cur];if(nr<=170&&checkout(nr,3,PDO(m,st.cur)))say(`${m.players[st.cur].name}, you require ${words(nr)}.`,{rate:.98})}
 function callPracVisit(darts){const total=darts.reduce((a,d)=>a+d.v,0);for(const[x,o]of visitCall(darts,total))say(x,o)}
 function renderWhere(){$$('.whereSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.v===VOICE.where);b.onclick=()=>{VOICE.where=b.dataset.v;store.set('oche.voiceWhere',VOICE.where);renderWhere();tvNetState();if(VOICE.where!=='here'&&VOICE.on){const was=VOICE.on;say('Game on!')}}});tvNetState()}
 function setVoice(on){VOICE.on=on;store.set('oche.voice',on);if(!on&&VOICE.ok)sayReset();renderVoice()}
@@ -1655,14 +1729,18 @@ function renderVoice(){renderSound();try{renderWhere()}catch{}$('#voiceToggle')&
 function newMatch(prev,ov){const st=ov||S.setup;
   const names=prev?prev.players.map(p=>p.name):st.players.map((p,i)=>canonName(p,'Player '+(i+1)));
   const start=+(prev?prev.start:(st.start==='x01'?st.custom:st.start));
+  // 3.10: a rematch keeps the players and rules, and the next player throws first
+  const f=prev?((prev.first||0)+1)%names.length:0,hc=!prev&&hcapOn(st)?names.map(n=>hcapOf(st,n)):null;
   S.match={id:'m'+Date.now(),date:Date.now(),start,doubleOut:prev?prev.doubleOut:st.doubleOut,legsToWin:prev?prev.legsToWin:st.legs,setsToWin:prev?(prev.setsToWin||1):(st.sets||1),setNo:1,legInSet:0,
-    players:names.map((n,i)=>({name:n,legs:0,sets:0,legsTotal:0,start:prev?(prev.players[i].start||start):(hcapOn(st)&&(st.hstart||{})[n.toLowerCase()])||start})),legs:[],leg:{starter:0,turns:[]},pending:null,over:false};if(ov&&ov.ko)S.match.ko=ov.ko;
-  if(st.bulloff&&names.length>1){S.match.bull={rounds:[{active:names.map((_,i)=>i),throws:[]}]};S.match.first=0}
-  S.mode='game';persistGame();openPlay();if(S.match.bull)say(`Bull-off! ${names[0]}, one dart at the bull.`);else say(`${S.match.players[0].name} to throw first. Game on!`)}
-const PST=(m,p)=>(m.players[p]&&m.players[p].start)||m.start;const HCAP=m=>m.players.some((p,i)=>PST(m,i)!==m.start);
+    players:names.map((n,i)=>({name:n,legs:0,sets:0,legsTotal:0,start:prev?(prev.players[i].start||start):hc?hc[i].start:start,single:prev?!!prev.players[i].single:!!(hc&&hc[i].single)})),legs:[],leg:{starter:f,turns:[]},first:f,pending:null,over:false};if(ov&&ov.ko)S.match.ko=ov.ko;
+  if((prev?prev.bullDone||prev.bull:st.bulloff)&&names.length>1)S.match.bull={rounds:[{active:names.map((_,i)=>(i+f)%names.length),throws:[]}]};
+  S.mode='game';persistGame();openPlay();if(S.match.bull)say(`Bull-off! ${names[f]}, one dart at the bull.`);else say(`${names[f]} to throw first. Game on!`)}
+const PST=(m,p)=>(m.players[p]&&m.players[p].start)||m.start;const HCAP=m=>m.players.some((p,i)=>PST(m,i)!==m.start||p.single);
+// 3.10: does this player need a double to finish? With a handicap, a player (a child, say) can finish on any single, double or treble
+const PDO=(m,p)=>!!m.doubleOut&&!(m.players&&m.players[p]&&m.players[p].single);
 function deriveLeg(m,leg=m.leg){const n=m.players.length,rem=m.players.map((pl,i)=>PST(m,i));let winner=null;
-  for(const t of leg.turns){let s=rem[t.p];t.bust=false;t.checkout=false;t.before=s;
-    for(const d of t.darts){s-=d.v;if(s<0||(m.doubleOut&&s===1)||(s===0&&m.doubleOut&&d.m!==2)){t.bust=true;break}if(s===0){t.checkout=true;break}}
+  for(const t of leg.turns){let s=rem[t.p];const dbl=PDO(m,t.p);t.bust=false;t.checkout=false;t.before=s;
+    for(const d of t.darts){s-=d.v;if(s<0||(dbl&&s===1)||(s===0&&dbl&&d.m!==2)){t.bust=true;break}if(s===0){t.checkout=true;break}}
     if(!t.bust)rem[t.p]=s;t.done=t.bust||t.checkout||t.darts.length===3;if(t.checkout)winner=t.p}
   const last=leg.turns[leg.turns.length-1];let cur,open=null;
   if(!last)cur=leg.starter;else if(!last.done){cur=last.p;open=last}else cur=(last.p+1)%n;
@@ -1671,7 +1749,7 @@ const turnSum=t=>t.darts.reduce((a,d)=>a+d.v,0);
 // 2.33: checkout % over the match so far: darts that finished, out of darts thrown while on a finish
 function coStats(m,p){let a=0,h=0;for(const leg of m.legs.includes(m.leg)?m.legs:[...m.legs,m.leg]){const r=legRecord(m,leg,p,null);a+=r.dAtt;h+=r.dHit}return{a,h,pct:a?Math.round(h/a*100):null}}
 const coTxt=c=>c.pct==null?'–':c.pct+'%';
-function playerStats(m,p){let darts=0,scored=0,best=0;for(const leg of [...m.legs,m.leg])for(const t of leg.turns)if(t.p===p){darts+=t.darts.length;const s=t.bust?0:turnSum(t);scored+=s;if(t.done)best=Math.max(best,s)}
+function playerStats(m,p){let darts=0,scored=0,best=0;for(const leg of m.legs.includes(m.leg)?m.legs:[...m.legs,m.leg])for(const t of leg.turns)if(t.p===p){darts+=t.darts.length;const s=t.bust?0:turnSum(t);scored+=s;if(t.done)best=Math.max(best,s)}
   return{darts,scored,avg:darts?scored/darts*3:0,best}}
 /* ---- bull-off: one dart each, closest to the bull throws first; ties throw again ----
    With the camera or the board picture the exact distance is known; from the keypad only Bull beats 25 beats the rest. */
@@ -1698,20 +1776,20 @@ function renderBull(m){const b=m.bull,R=b.rounds[b.rounds.length-1],cur=bullCur(
   $('#strip').innerHTML=`<div class="bullmsg">${cur!=null?`<b>${esc(m.players[cur].name)}</b>: one dart at the bull${b.rounds.length>1?' (tie, throw again)':''}`:''}</div>`;
   $('#nextBtn').textContent='Miss';fitText($('#playTitle'))}
 function persistGame(){store.set('oche.match',S.match)}
-function legRecord(m,leg,p,winner){let rem=PST(m,p),nd=0,scored=0,f9s=0,f9d=0,ti=0,dAtt=0,dHit=0,co=0;const darts=[],b={60:0,100:0,140:0,180:0};
+function legRecord(m,leg,p,winner){const dbl=PDO(m,p);let rem=PST(m,p),nd=0,scored=0,f9s=0,f9d=0,ti=0,dAtt=0,dHit=0,co=0;const darts=[],b={60:0,100:0,140:0,180:0};
   for(const t of leg.turns){if(t.p!==p)continue;let s=rem,bust=false;
-    for(const d of t.darts){if(m.doubleOut&&(s===50||(s<=40&&s%2===0&&s>0)))dAtt++;s-=d.v;darts.push(rec(d));
-      if(s<0||(m.doubleOut&&s===1)||(s===0&&m.doubleOut&&d.m!==2)){bust=true;break}if(s===0){if(m.doubleOut)dHit++;break}}
+    for(const d of t.darts){if(dbl&&(s===50||(s<=40&&s%2===0&&s>0)))dAtt++;s-=d.v;darts.push(rec(d));
+      if(s<0||(dbl&&s===1)||(s===0&&dbl&&d.m!==2)){bust=true;break}if(s===0){if(dbl)dHit++;break}}
     const sc=bust?0:turnSum(t);if(!bust)rem=s;nd+=t.darts.length;scored+=sc;if(ti<3){f9s+=sc;f9d+=t.darts.length}ti++;
     if(sc===180)b[180]++;else if(sc>=140)b[140]++;else if(sc>=100)b[100]++;else if(sc>=60)b[60]++;if(rem===0&&!bust)co=sc}
-  return{id:m.id+'-'+m.legs.length+'-'+p,match:m.id,player:SN(m.players[p].name),start:PST(m,p),hcap:HCAP(m)||undefined,dbl:m.doubleOut,date:Date.now(),multi:m.players.length>1,won:p===winner,darts,nd,scored,f9s,f9d,b,dAtt,dHit,co}}
+  return{id:m.id+'-'+m.legs.length+'-'+p,match:m.id,player:SN(m.players[p].name),start:PST(m,p),hcap:HCAP(m)||undefined,dbl,date:Date.now(),multi:m.players.length>1,won:p===winner,darts,nd,scored,f9s,f9d,b,dAtt,dHit,co}}
 function afterChange(t){const m=S.match,st=deriveLeg(m);persistGame();
   if(st.winner!=null){m.pending={p:st.winner};renderPlay();legModal();return}
   if(t&&t.bust)toast('Bust','bust');
   if(t&&t.done&&cam.on&&cam.auto&&!cam.awaitRemoval&&!cam.showLast){cam.awaitRemoval=true;cam.removalTurn=t}
   renderPlay()}
 function gameAdd(d){const m=S.match;if(m.bull){bullAdd(d);return}if(m.pending||m.over)return;let st=deriveLeg(m);let t=st.open;
-  if(!t){t={p:st.cur,darts:[]};m.leg.turns.push(t)}t.darts.push(d);delete t.cut;deriveLeg(m);if(t.done){m.pending=null;const s2=deriveLeg(m);if(s2.winner!=null)m.pending={p:s2.winner};tvVisitEvent(m,t);m.pending=null}callDart(d,t.bust||t.checkout?'':hurrah(m.players[t.p].name,t.darts,t));if(t.done)callGameVisit(t);afterChange(t)}
+  if(!t){t={p:st.cur,darts:[]};m.leg.turns.push(t)}t.darts.push(d);delete t.cut;deriveLeg(m);if(t.done){m.pending=null;const s2=deriveLeg(m);if(s2.winner!=null)m.pending={p:s2.winner};tvVisitEvent(m,t);m.pending=null}callDart(d,t.bust||t.checkout?'':hurrah(m.players[t.p].name,t.darts,Object.assign({pb:pbVisit(m,t)},t)));if(t.done)callGameVisit(t);afterChange(t)}
 function gameUndo(){const m=S.match;if(m.bull){bullUndo();return}if(m.over||fixUndo())return;m.pending=null;hideModal();S.edit=null;const tr=m.leg.turns,last=tr[tr.length-1];if(!last){if(m.bullDone&&!m.legs.length){m.bull=m.bullDone.bull;delete m.bullDone;m.first=0;m.leg.starter=0;bullUndo()}return}
   last.darts.pop();delete last.cut;if(!last.darts.length)tr.pop();cam.awaitRemoval=false;persistGame();renderPlay()}
 function gameNext(){const m=S.match;if(m.bull){bullAdd(mkDart(0,0));return}if(m.pending||m.over)return;S.edit=null;const st=deriveLeg(m);const have=st.open?st.open.darts.length:0;
@@ -1735,7 +1813,7 @@ function nextLeg(){hideCC();S.fixes=[];S.edit=null;const m=S.match;const p=m.pen
   if(o.matchWon)recordMatch(m,p);
   if(o.matchWon&&m.ko)koResult(m.ko,m.players[p].name,m.players.map(pl=>SETS(m)?(pl.sets||0):(pl.legsTotal||0)));
   if(o.matchWon){m.over=true;store.del('oche.match');matchModal(p);renderPlay();return}
-  if(o.setWon){m.players.forEach(pl=>pl.legs=0);m.setNo++;m.legInSet=0;toast(`Set to ${m.players[p].name} · Set ${m.setNo}`,'ton');say(`Set ${m.setNo}. ${m.players[(m.setNo-1)%n].name} to throw first.`)}
+  if(o.setWon){m.players.forEach(pl=>pl.legs=0);m.setNo++;m.legInSet=0;toast(`Set to ${m.players[p].name} · Set ${m.setNo}`,'ton');say(`Set ${m.setNo}. ${m.players[((m.first||0)+m.setNo-1)%n].name} to throw first.`)}
   else m.legInSet++;
   // throw first alternates by set, and by leg within a set (without sets this is plain leg-by-leg rotation)
   m.leg={starter:((m.first||0)+(m.setNo-1)+m.legInSet)%n,turns:[]};if(cam.on&&cam.auto)cam.awaitRemoval=true;persistGame();renderPlay()}
@@ -1807,7 +1885,7 @@ function fixShow(t){if(S.mode==='game'){deriveLeg(S.match);afterChange(t);return
 function replaceDart(i,d,how){hideCC();hurrahHide();const e=S.edit,v=e?editVisit(e):stripVisit();S.edit=null;const a=turnsArr();
   if(!v||!a||i==null||i<0||i>=3||(S.mode==='game'&&(S.match.pending||S.match.over)))return;
   const o=v.darts[i],t=v.turn;if(!o&&(!d||!e||v.last||i!==v.darts.length))return;if(!d&&!v.last)return;
-  const b=fixSave(),L=a[a.length-1],was=S.mode==='practice'?v.darts.length===3:!!L.done,outs=S.mode==='killer'?JSON.stringify(kDerive(S.killer).out):'';
+  const pb0=S.mode==='game'?pbVisit(S.match,t):null,b=fixSave(),L=a[a.length-1],was=S.mode==='practice'?v.darts.length===3:!!L.done,outs=S.mode==='killer'?JSON.stringify(kDerive(S.killer).out):'';
   rlog('fix',{i,how:how||'key',from:o&&o.label,fx:o&&o.x,fy:o&&o.y,to:d?d.label:'none',x:!d||d.a?null:d.x,y:!d||d.a?null:d.y});
   let gone=false;
   if(S.mode==='practice'){if(d)a[v.base+i]=d;else{a.splice(v.base+i,1);gone=v.darts.length===1}}
@@ -1823,7 +1901,7 @@ function replaceDart(i,d,how){hideCC();hurrahHide();const e=S.edit,v=e?editVisit
   if(cam.on&&cam.auto&&(gone||now!==was||N!==L)){cam.awaitRemoval=!gone&&now&&!gameWon()&&!cam.showLast;if(!cam.awaitRemoval&&cam.prev)cam.ref=cam.prev}
   // at the end of a visit the panel stays open, so the other darts can be put right too
   if(e&&how!=='tap'&&how!=='ghost'&&how!=='look'&&!gameWon()){const w=editVisit(e);if(w&&w.past)S.edit=Object.assign({},e,{i:null,fixed:true,to:d?d.label:''})}
-  fixShow(t&&t===N&&t.done?t:null);if(!S.edit&&how!=='look'){if(d)chgToast(d,v.past);else toast('Dart removed')}closeCalls()}
+  fixShow(t&&t===N&&t.done?t:null);if(!S.edit&&how!=='look'){if(d)chgToast(d,v.past);else toast('Dart removed')}pbFixed(t,pb0);closeCalls()}
 function deriveNow(){if(S.mode==='game')deriveLeg(S.match);else if(S.mode==='killer')kDerive(S.killer);else if(S.mode==='party')pDerive(S.party)}
 // the beds around a dart, laid out as they sit on the board: its number in the middle and its neighbours either side
 function fixCols(d){let n=d.n;if(!n){if(d.x==null||d.a)return null;const k=130/(Math.hypot(d.x,d.y)||1);n=scoreAt(d.x*k,d.y*k)[0]}
@@ -1840,9 +1918,9 @@ function renderFix(){const e=S.edit,v=e&&editVisit(e),pl=$('#play');if(e&&!v)S.e
   if(d){const c=d.n===25?null:fixCols(d),B=(n,m)=>`<button class="m${m}" data-n="${n}" data-m="${m}" ${d.n===n&&d.m===m?'disabled':''}>${mkDart(n,m).label}</button>`;
     if(c)L.push(`<div class="fx-g">${[1,2,3].map(m=>c.map(n=>B(n,m)).join('')).join('')}</div>`);else if(d.n===25)L.push(`<div class="fx-g">${B(25,1)}${B(25,2)}</div>`);
     L.push(`<div class="fx-x">${d.m?'<button data-n="0" data-m="0">Miss</button>':''}${v.last?'<button data-del="1">Not a dart: remove</button>':''}</div>`)}
-  else if(X&&v.last&&!t.checkout){const rem=t.bust?t.before:t.before-sum,F=(w,verb,n,left)=>{const r=n<=170?checkout(n,left,S.match.doubleOut):null;L.push(`<div class="fx-f"><span>${esc(w)} ${verb} <b>${n}</b>${r?':':''}</span>${r?r.route.map(x=>`<em>${tLabel(x)}</em>`).join(' '):''}</div>`)};
-    F(v.who,v.past?'leaves':'needs',rem,v.past?3:3-v.darts.length);
-    if(v.past){const st=deriveLeg(S.match);if(st.cur!==t.p)F(S.match.players[st.cur].name,'needs',st.rem[st.cur],3)}}
+  else if(X&&v.last&&!t.checkout){const rem=t.bust?t.before:t.before-sum,F=(w,verb,n,left,p)=>{const r=n<=170?checkout(n,left,PDO(S.match,p)):null;L.push(`<div class="fx-f"><span>${esc(w)} ${verb} <b>${n}</b>${r?':':''}</span>${r?r.route.map(x=>`<em>${tLabel(x)}</em>`).join(' '):''}</div>`)};
+    F(v.who,v.past?'leaves':'needs',rem,v.past?3:3-v.darts.length,t.p);
+    if(v.past){const st=deriveLeg(S.match);if(st.cur!==t.p)F(S.match.players[st.cur].name,'needs',st.rem[st.cur],3,st.cur)}}
   $('#fix').innerHTML=L.join('')}
 $('#fix').onclick=e=>{const b=e.target.closest('button,.dslot[data-i]'),E=S.edit;if(!b||!E)return;const q=b.dataset;
   if(q.go){const v=editVisit(E),a=turnsArr(),k=v.k+ +q.go;S.edit=E.t?{t:a[k],i:null}:{base:k*3,i:null};renderPlay()}
@@ -1932,7 +2010,9 @@ function killerModal(){const km=S.killer,st=kDerive(km),w=km.winner;
    <div class="mbody"><table class="mt"><tr><th style="text-align:left">Player</th><th>No.</th><th>Lives</th><th></th></tr>${rows}</table></div>
    <div class="mbtns"><button id="kmUndo">Undo dart</button><button id="kmSame">Same numbers</button><button id="kmNew">New game</button></div>`;
   $('#modal').classList.remove('hidden');
-  $('#kmUndo').onclick=killerUndo;$('#kmSame').onclick=()=>{hideModal();newKiller({players:km.players,keepNums:true,nums:st.nums})};$('#kmNew').onclick=()=>{hideModal();newKiller({players:km.players})}}
+  $('#kmUndo').onclick=killerUndo;$('#kmSame').onclick=()=>{hideModal();newKiller({players:nextFirst(km.players),keepNums:true,nums:nextFirst(st.nums)})};$('#kmNew').onclick=()=>{hideModal();newKiller({players:nextFirst(km.players)})}}
+// 3.10: playing the same game again, the next player goes first
+const nextFirst=a=>a.length>1?[...a.slice(1),a[0]]:a.slice();
 
 /* ================= AROUND THE CLOCK · SHANGHAI · CRICKET =================
    One engine for the three "party" games. Like X01 and Killer, every dart is stored and the rules are replayed,
@@ -2052,9 +2132,9 @@ function partyModal(){const pm=S.party,s=pDerive(pm),w=pm.winner||[],T=pm.type;
   $('#mbox').innerHTML=`<div class="mhead"><small>${PNAME[T]} · ${w.length>1?'tie':'winner'}</small><h3 class="ol">🏆 ${w.map(i=>esc(pm.players[i])).join(' & ')}</h3></div>
    <div class="mbody"><table class="mt">${rows}</table></div>
    <button class="cta ghost mheat" id="pmHeat">Heat map</button>
-   <div class="mbtns">${pm.ko?'<button id="pmUndo">Undo dart</button><button id="pmKO">'+(KO&&LG(KO)?'Back to the table':'Back to the draw')+'</button>':'<button id="pmUndo">Undo dart</button><button id="pmAgain">Play again</button><button id="pmDone">Done</button>'}</div>`;
+   <div class="mbtns">${pm.ko?'<button id="pmUndo">Undo dart</button><button id="pmKO">'+(KO&&LG(KO)?'Back to the table':'Back to the draw')+'</button>':'<button id="pmUndo">Undo dart</button><button id="pmAgain">Rematch</button><button id="pmDone">Done</button>'}</div>`;
   $('#modal').classList.remove('hidden');$('#pmHeat').onclick=()=>heatModal('Heat map',pm.players.map((nm,i)=>({name:nm,darts:pm.turns.filter(t=>t.p===i).flatMap(t=>t.darts)})),()=>partyModal());if(pm.ko){$('#pmUndo').onclick=partyUndo;$('#pmKO').onclick=()=>openKO();return}
-  $('#pmUndo').onclick=partyUndo;$('#pmAgain').onclick=()=>{hideModal();newParty(T,{players:pm.players})};$('#pmDone').onclick=()=>goHome('play')}
+  $('#pmUndo').onclick=partyUndo;$('#pmAgain').onclick=()=>{hideModal();newParty(T,{players:nextFirst(pm.players)})};$('#pmDone').onclick=()=>goHome('play')}
 
 /* input routing */
 function input(d,src){hideCC();
@@ -2073,7 +2153,7 @@ $('#nextBtn').onclick=nextTap;
    are out, and without the camera always. */
 function lastShown(){return cam.on?!!(cam.awaitRemoval||cam.showLast):true}
 function upNext(){try{
-  if(S.mode==='game'){const m=S.match;if(!m||m.over||m.pending||m.bull)return null;const st=deriveLeg(m),rem=st.rem[st.cur],r=rem<=170?checkout(rem,3,m.doubleOut):null;
+  if(S.mode==='game'){const m=S.match;if(!m||m.over||m.pending||m.bull)return null;const st=deriveLeg(m),rem=st.rem[st.cur],r=rem<=170?checkout(rem,3,PDO(m,st.cur)):null;
     return{name:m.players[st.cur].name,x:r?'':`${rem} left`,need:r?rem:0,route:r?r.route.map(tLabel):[]}}
   if(S.mode==='killer'){const km=S.killer;if(km.over)return null;return{name:km.players[kDerive(km).cur],x:''}}
   if(S.mode==='party'){const pm=S.party;if(pm.over)return null;return{name:pm.players.length>1?pm.players[pDerive(pm).cur]:'',x:''}}
@@ -2179,7 +2259,7 @@ function micPlan(r){const v=S.edit&&editVisit(S.edit)||stripVisit(),n=v.darts.le
 function heard(msg,bad,ms){const h=$('#heard');h.textContent=msg;h.classList.toggle('bad',!!bad);h.classList.remove('hide');clearTimeout(MIC.hT);MIC.hT=setTimeout(()=>h.classList.add('hide'),ms||2600)}
 function micTotalPlan(total){const m=S.match;if(S.mode!=='game'||!m||m.bull)return{err:`Heard ${total}: say the darts in this game`};
   const st=deriveLeg(m);if(st.open&&st.open.darts.length)return{err:'Say the remaining darts one by one'};
-  const rem=st.rem[st.cur];let co=total===rem?checkout(total,3,m.doubleOut):null;if(!co)co=checkout(total,3,false);
+  const rem=st.rem[st.cur];let co=total===rem?checkout(total,3,PDO(m,st.cur)):null;if(!co)co=checkout(total,3,false);
   if(!co)return{err:`${total} isn't possible with three darts`};
   return{darts:co.route.map(t=>mkDart(t.n,t.m))}}
 function micTotal(total){const p=micTotalPlan(total);if(p.err){heard(p.err,1);return false}const m=S.match;
@@ -2266,10 +2346,10 @@ function renderPlay(){renderFix();const board=$('#board');{const cr=S.mode==='pa
       const prev=lt?lt.before:PST(m,i),box=lt?(lt.bust?'BUST':turnSum(lt)):0;
       return`<div class="pn ${i===st.cur&&!m.over?'on':''} ${i%2?'mir':''}" data-i="${i}"><div class="pmain"><div class="pinfo">
         <div class="plast"><s>${prev}</s><span class="box">${box}</span></div><div class="pname">${i===m.leg.starter&&i%2?'<span class="pstart"></span>':''}${esc(p.name)}${i===m.leg.starter&&!(i%2)?'<span class="pstart"></span>':''}</div></div>
-        <div class="prem ol">${st.rem[i]}</div></div><div class="pppr sbar"><span>PPR ${s.avg.toFixed(1)}</span><span>BEST ${s.best||'–'}</span>${m.doubleOut?`<span>CO ${coTxt(coStats(m,i))}</span>`:''}${SETS(m)?`<span>SETS ${p.sets||0}</span><span>LEGS ${p.legs}</span>`:m.legsToWin>1?`<span>LEGS ${p.legs}</span>`:''}</div></div>`}).join('');
+        <div class="prem ol">${st.rem[i]}</div></div><div class="pppr sbar"><span>PPR ${s.avg.toFixed(1)}</span><span>BEST ${s.best||'–'}</span>${PDO(m,i)?`<span>CO ${coTxt(coStats(m,i))}</span>`:p.single?'<span>SINGLES OUT</span>':''}${SETS(m)?`<span>SETS ${p.sets||0}</span><span>LEGS ${p.legs}</span>`:m.legsToWin>1?`<span>LEGS ${p.legs}</span>`:''}</div></div>`}).join('');
     board.querySelectorAll('.pn').forEach(pn=>{const inf=pn.querySelector('.pinfo'),nm=pn.querySelector('.pname');if(inf.scrollWidth>inf.clientWidth+1||nm.scrollWidth>nm.clientWidth+1)pn.classList.add('stack')});
     const act=board.querySelector('.pn.on');if(act&&S.flipCur!=null&&S.flipCur!==m.id+st.cur)act.classList.add('flip');S.flipCur=m.id+st.cur;if(act&&n>2)board.scrollTo({left:act.offsetLeft-(st.cur%2?board.clientWidth/2:0),behavior:'smooth'});
-    renderStrip(st.rem[st.cur],m.doubleOut,!m.pending&&!m.over);$('#nextBtn').textContent='Next player';
+    renderStrip(st.rem[st.cur],PDO(m,st.cur),!m.pending&&!m.over);$('#nextBtn').textContent='Next player';
   }else{const p=S.practice,T=TARGETS[p.target]||TARGETS.free,d=p.darts,n=d.length;
     const tot=d.reduce((a,x)=>a+x.v,0),hits=d.filter(x=>T.hit(dkey(x))).length;const k=n%3,lastGrp=n>=3?d.slice(n-k-3,n-k):[];
     $('#playTitle').innerHTML=`Practice<small>${T.name.toUpperCase()}</small>`;board.className='board solo';
@@ -2320,13 +2400,13 @@ function tvX01(m){if(m.bull){const b=m.bull,R=b.rounds[b.rounds.length-1],cur=bu
   const st=deriveLeg(m),n=m.players.length,tr=m.leg.turns,last=tr[tr.length-1];
   const vis=st.open||(last&&!m.pending?null:last)||null,show=st.open||last||null;
   const thrown=st.open&&st.open.p===st.cur?st.open.darts.length:0;
-  const rem=st.rem[st.cur],co=!m.over&&!m.pending&&rem<=170?checkout(rem,3-thrown,m.doubleOut):null;
+  const rem=st.rem[st.cur],dbl=PDO(m,st.cur),co=!m.over&&!m.pending&&rem<=170?checkout(rem,3-thrown,dbl):null;
   // checkout help: the route as it stood when this visit began, and the darts thrown at it so far
-  const od=thrown?st.open.darts:[],vrem=rem+od.reduce((a,d)=>a+d.v,0),pc=!m.over&&!m.pending&&vrem<=170?checkout(vrem,3,m.doubleOut):null;
+  const od=thrown?st.open.darts:[],vrem=rem+od.reduce((a,d)=>a+d.v,0),pc=!m.over&&!m.pending&&vrem<=170?checkout(vrem,3,dbl):null;
   const lastVisit=p=>{for(let i=tr.length-1;i>=0;i--)if(tr[i].p===p&&tr[i].done)return tr[i].bust?'BUST':turnSum(tr[i]);return null};
   return{start:HCAP(m)?'HANDICAP':m.start,dbl:m.doubleOut,sets:SETS(m),setsToWin:m.setsToWin||1,legsToWin:m.legsToWin,setNo:m.setNo||1,legNo:SETS(m)?(m.legInSet||0)+1:m.legs.length+1,
     leg:m.legs.length,cur:st.cur,thrown,over:!!m.over,done:!!m.pending,starter:m.leg.starter,brk:breaker(m),
-    players:m.players.map((p,i)=>{const s=playerStats(m,i),c=coStats(m,i);return{from:HCAP(m)?PST(m,i):0,name:p.name,rem:st.rem[i],sets:p.sets||0,legs:p.legs,avg:Math.round(s.avg*10)/10,last:lastVisit(i),best:s.best,coA:c.a,coH:c.h,co:c.pct}}),
+    players:m.players.map((p,i)=>{const s=playerStats(m,i),c=coStats(m,i);return{from:HCAP(m)?PST(m,i):0,single:p.single?1:0,name:p.name,rem:st.rem[i],sets:p.sets||0,legs:p.legs,avg:Math.round(s.avg*10)/10,last:lastVisit(i),best:s.best,coA:c.a,coH:c.h,co:c.pct}}),
     visit:show?{p:show.p,open:!!st.open,total:show.bust?'BUST':turnSum(show),darts:show.darts.map(d=>({l:d.label,x:d.x,y:d.y,m:d.m}))}:null,
     route:co?co.route.map(tLabel):null,plan:pc?pc.route.map(tLabel):null,vrem,pdone:od.map(d=>d.label),h2h:!m.legs.length&&!tr.length?tvH2H(m):null}}
 // each player's dart positions for the TV's end-of-match heat map (whole mm keeps the message small)
@@ -2342,15 +2422,15 @@ function tvMatchStats(m){const legs=[...m.legs,m.leg];
     return{name:pl.name,avg:nd?Math.round(sc/nd*30)/10:0,legAvg:lr.nd?Math.round(lr.scored/lr.nd*30)/10:0,b180,b140,b100,co:dA?Math.round(dH/dA*100):null,coTxt:dA?`${dH}/${dA}`:'',hi,legDarts:lr.nd,legs:(pl.legsTotal||0)+(m.pending&&m.pending.p===p?1:0),sets:pl.sets||0}})}
 function tvEvent(o){if(!tvLive())return;const d=Object.assign({k:'ev',id:Date.now()+Math.random(),t:Date.now()},o);tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tvcall',JSON.stringify(d))}catch{}}
 // the caller's line under the big bust and game shot moments on the TV
-function bustLine(t,rem,m){const v=turnSum(t),last=t.darts[t.darts.length-1];
-  if(m.doubleOut&&v===rem&&last&&last.m!==2&&!(last.n===25&&last.m===2))return`Needed a double. Still ${rem}`;
-  if(v===rem-1&&m.doubleOut)return`Left on one. Still ${rem}`;
+function bustLine(t,rem,m){const v=turnSum(t),last=t.darts[t.darts.length-1],dbl=PDO(m,t.p);
+  if(dbl&&v===rem&&last&&last.m!==2&&!(last.n===25&&last.m===2))return`Needed a double. Still ${rem}`;
+  if(v===rem-1&&dbl)return`Left on one. Still ${rem}`;
   return`Too many. Still ${rem}`}
 function gameShotDbl(d){return d.n===25?'the bull':(d.m===2?'double ':d.m===3?'treble ':'')+d.n}
 function gameshotLine(darts,total){const c=checkoutCall(darts,total);if(c&&!/ checkout!$/.test(c))return c.replace(/!$/,'');const last=darts[darts.length-1];
   return darts.length===1?'One dart, '+gameShotDbl(last):'Out on '+gameShotDbl(last)}
 function tvVisitEvent(m,t){try{if(!t||!t.done)return;const s=turnSum(t),name=m.players[t.p].name;
-  if(t.checkout){const o=legOutcome(m,t.p);tvvReplay(t.darts.slice(-1),'Checkout '+s);tvEvent({type:'gameshot',level:o.matchWon?'match':o.setWon?'set':'leg',name,value:s,three:t.darts.length===3,darts:t.darts.map(d=>d.label),line:gameshotLine(t.darts,s),heat:o.matchWon?tvHeat(m):null,brk:breaker(m)===t.p,legNo:m.legs.length+1,leg:o.matchWon?null:legCard(m,t.p).map(x=>({name:x.name,win:x.win,nd:x.nd,avg:x.avg,note:x.note,pts:x.pts})),
+  if(t.checkout){const o=legOutcome(m,t.p);tvvReplay(t.darts.slice(-1),'Checkout '+s);tvEvent({type:'gameshot',level:o.matchWon?'match':o.setWon?'set':'leg',name,value:s,three:t.darts.length===3,pb:(pbVisit(m,t)||{}).what||'',pba:o.matchWon?pbAvgs(m):null,darts:t.darts.map(d=>d.label),line:gameshotLine(t.darts,s),heat:o.matchWon?tvHeat(m):null,brk:breaker(m)===t.p,legNo:m.legs.length+1,leg:o.matchWon?null:legCard(m,t.p).map(x=>({name:x.name,win:x.win,nd:x.nd,avg:x.avg,note:x.note,pts:x.pts})),
       stats:tvMatchStats(m),title:o.matchWon?'Match statistics':o.setWon?`After set ${m.setNo||1}`:`After leg ${m.legs.length+1}`,sets:SETS(m)})}
   else if(t.bust){const st=deriveLeg(m);tvEvent({type:'bust',name,rem:st.rem[t.p],darts:t.darts.map(d=>d.label),line:bustLine(t,st.rem[t.p],m)})}}catch{}}
 function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:false};
@@ -2424,7 +2504,7 @@ function tvvReady(){return!!(TVV.view!=='off'&&TVNET.code&&cam.on&&cam.Hinv&&vid
 // 2.29: where this visit's darts are on the board (board millimetres, y towards 20), so the TV can mark them on the video.
 // Only darts the camera placed, and only while they are still in the board.
 // 2.20: the double the player at the oche is left on, when one dart can finish (40 = D20, 32 = D16, 50 = bull): the TV eases in on it
-function tvvZoom(){try{if(S.mode!=='game'||!S.match)return null;const m=S.match;if(m.over||m.pending||m.bull||!m.doubleOut)return null;const st=deriveLeg(m),r=st.rem[st.cur];
+function tvvZoom(){try{if(S.mode!=='game'||!S.match)return null;const m=S.match;if(m.over||m.pending||m.bull)return null;const st=deriveLeg(m),r=st.rem[st.cur];if(!PDO(m,st.cur))return null;
   if(r===50)return{x:0,y:0,n:25};if(r<2||r>40||r%2)return null;const n=r/2,a=SEG.indexOf(n)*18*Math.PI/180,rr=(R.dIn+R.dOut)/2;return{x:+(rr*Math.sin(a)).toFixed(1),y:+(rr*Math.cos(a)).toFixed(1),n}}catch{return null}}
 function tvvMarks(){try{const v=stripVisit();if(v.past&&!cam.awaitRemoval)return[];return v.darts.map((d,i)=>d&&d.x!=null&&!d.a?{x:d.x,y:d.y,n:d.n,m:d.m,l:d.label,i}:null).filter(Boolean)}catch{return[]}}
 function tvvSend(d){if(!TVNET.code)return;d.id=Math.random().toString(36).slice(2);d.t=Date.now();const j=JSON.stringify(d);TVNET.relays.forEach(r=>r.pub(TV_TOPIC+TVNET.code+'/rp',j,false,false))}
@@ -2577,7 +2657,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='3.9',APP_DATE='27 Dec 2026';
+const APP_VERSION='3.10',APP_DATE='27 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -2595,17 +2675,17 @@ addEventListener('online',checkUpdate);
 /* modals */
 function hideModal(){$('#modal').classList.add('hidden')}
 function legModal(){const m=S.match,p=m.pending.p,st=deriveLeg(m),t=st.last;const o=legOutcome(m,p),win=o.matchWon,L=legCard(m,p);
-  $('#mbox').innerHTML=`<div class="mhead"><small>${win?'Game shot and the match':o.setWon?'Game shot and the set':'Game shot and the leg'}</small><h3 class="ol">${esc(m.players[p].name)}</h3>${breaker(m)===p?'<div class="brk">Break of throw</div>':''}${t.darts.length===3?' <div class="tdf">Three-dart finish</div>':''}</div>
+  $('#mbox').innerHTML=`<div class="mhead"><small>${win?'Game shot and the match':o.setWon?'Game shot and the set':'Game shot and the leg'}</small><h3 class="ol">${esc(m.players[p].name)}</h3>${breaker(m)===p?'<div class="brk">Break of throw</div>':''}${t.darts.length===3?' <div class="tdf">Three-dart finish</div>':''}${pbVisit(m,t)?` <div class="tdf">Personal best ${pbVisit(m,t).what}</div>`:''}</div>
    <div class="mbody">CHECKOUT<div class="co">${turnSum(t)}</div>${t.darts.map(d=>d.label).join(' · ')}
    <div class="hmgrid lgsum" style="--c:${Math.min(L.length,4)}">${L.map((x,i)=>`<div class="hmcell${x.win?' win':''}"><b>${esc(x.name)}</b><canvas class="hmcv" id="lgcv${i}" aria-label="This leg's heat map for ${esc(x.name)}"></canvas><small>${x.nd} darts · avg ${x.avg.toFixed(1)}</small></div>`).join('')}</div></div>
-   <div class="mbtns"><button id="mUndo">Undo dart</button><button id="mNext">${win?'Finish':o.setWon?'Next set':'Next leg'}</button></div>`;
-  $('#modal').classList.remove('hidden');$('#mUndo').onclick=gameUndo;$('#mNext').onclick=nextLeg;
+   <div class="mbtns"><button id="mUndo">Undo dart</button><button id="mNext">${win?'Finish':o.setWon?'Next set':'Next leg'}</button>${win&&!m.ko?'<button id="mAgain">Rematch</button>':''}</div>`;
+  $('#modal').classList.remove('hidden');$('#mUndo').onclick=gameUndo;$('#mNext').onclick=nextLeg;if($('#mAgain'))$('#mAgain').onclick=()=>{nextLeg();hideModal();newMatch(m)};
   // 2.33: this leg's darts, average and heat map for each player
   requestAnimationFrame(()=>L.forEach((x,i)=>{const c=$('#lgcv'+i);if(c)drawHeat(c,x.darts)}))}
 function matchModal(p){const m=S.match;
   const rows=m.players.map((pl,i)=>{const s=playerStats(m,i);return`<tr><td style="text-align:left">${esc(pl.name).toUpperCase()}</td>${SETS(m)?`<td>${pl.sets||0}</td>`:''}<td>${SETS(m)?(pl.legsTotal||0):pl.legs}</td><td>${s.avg.toFixed(1)}</td><td>${s.best}</td><td>${s.darts}</td></tr>`}).join('');
   $('#mbox').innerHTML=`<div class="mhead"><small>Match over</small><h3 class="ol">🏆 ${esc(m.players[p].name)}</h3></div>
-   <div class="mbody"><table class="mt"><tr><th style="text-align:left">Player</th>${SETS(m)?'<th>Sets</th>':''}<th>Legs</th><th>PPR</th><th>Best</th><th>Darts</th></tr>${rows}</table></div>
+   <div class="mbody"><table class="mt"><tr><th style="text-align:left">Player</th>${SETS(m)?'<th>Sets</th>':''}<th>Legs</th><th>PPR</th><th>Best</th><th>Darts</th></tr>${rows}</table>${pbAll(m).map(x=>`<div class="pbl"><b>${esc(x.name)}</b> personal best ${x.what}: <b>${pbNum(x)}</b> (was ${pbWas(x)})</div>`).join('')}</div>
    <button class="cta ghost mheat" id="mHeat">Heat map</button><div class="mbtns">${m.ko?'<button id="mStats">Stats</button><button id="mKO">'+(KO&&LG(KO)?'Back to the table':'Back to the draw')+'</button>':'<button id="mHome">Home</button><button id="mStats">Stats</button><button id="mRe">Rematch</button>'}</div>`;
   $('#modal').classList.remove('hidden');
   hlMatch(()=>matchModal(p));
@@ -2685,7 +2765,7 @@ function newKO(){const st=S.setup,names=st.players.map((p,i)=>canonName(p,'Playe
   const lgOn=st.ko.fmt==='league';
   if(names.length<3){toast(`A ${lgOn?'league':'knockout'} needs at least 3 players`,'bust',3000);return}
   if(new Set(names.map(n=>n.toLowerCase())).size<names.length){toast('Give each player a different name','bust',3000);return}
-  const ko=st.ko,o=ko.game==='cricket'?{cr:Object.assign({},st.cr)}:{start:gameStart(st),doubleOut:st.doubleOut,legs:st.legs,sets:st.sets||1,bulloff:!!st.bulloff,hcap:!!st.hcap,hstart:Object.assign({},st.hstart||{}),longFinal:!!ko.final};
+  const ko=st.ko,o=ko.game==='cricket'?{cr:Object.assign({},st.cr)}:{start:gameStart(st),doubleOut:st.doubleOut,legs:st.legs,sets:st.sets||1,bulloff:!!st.bulloff,hcap:!!st.hcap,hstart:Object.assign({},st.hstart||{}),hsingle:Object.assign({},st.hsingle||{}),hkid:Object.assign({},st.hkid||{}),longFinal:!!ko.final};
   if(ko.game==='cricket')o.longFinal=false;
   if(lgOn){o.longFinal=false;const fix=lgBuild(names,!!ko.twice);KO={id:'k'+Date.now(),date:Date.now(),fmt:'league',game:ko.game,o,players:names,fix,order:fix.map((_,i)=>i),played:[],twice:!!ko.twice,over:false,champ:null};koFlow(KO);koSave();
     const n0=koNext(KO),y=n0&&KO.fix[n0.i];openKO();say(`League night! ${words(names.length)} players, ${words(fix.length)} matches.${y?` First up: ${y.a} versus ${y.b}.`:''}`,{rate:.95});return}
@@ -2754,7 +2834,7 @@ function koPlay(){const k=KO,nx=koNext(k);if(!nx)return;const x=koX(k,nx.r,nx.i)
   say(`${koRound1(k,nx.r)}. ${x.a} versus ${x.b}.`,{rate:.95});
   if(k.game==='cricket'){newParty('cricket',{players:[x.a,x.b]},{o:k.o.cr,ko:tag});return}
   const o=k.o,fin=!LG(k)&&nx.r===k.rounds.length-1&&o.longFinal;
-  newMatch(null,{players:[x.a,x.b],start:o.start,custom:o.start,doubleOut:o.doubleOut,legs:fin&&o.sets<=1?o.legs+1:o.legs,sets:fin&&o.sets>1?o.sets+1:o.sets,mode:'x01',hcap:o.hcap,hstart:o.hstart,bulloff:o.bulloff,ko:tag})}
+  newMatch(null,{players:[x.a,x.b],start:o.start,custom:o.start,doubleOut:o.doubleOut,legs:fin&&o.sets<=1?o.legs+1:o.legs,sets:fin&&o.sets>1?o.sets+1:o.sets,mode:'x01',hcap:o.hcap,hstart:o.hstart,hsingle:o.hsingle,hkid:o.hkid,bulloff:o.bulloff,ko:tag})}
 $('#koBack').onclick=()=>goHome('play');
 $('#koSpk').onclick=()=>{setVoice(!VOICE.on);toast(VOICE.on?'Caller on':'Caller muted');$('#koSpk').classList.toggle('off',!VOICE.on);if(VOICE.on)say('Game on!')};
 
@@ -3078,6 +3158,76 @@ function shareQRModal(){const u=appURL();
 async function shareAppLink(){const url=appURL(),title=document.title;
   try{if(navigator.share){await navigator.share({title,text:`${title}: free darts scorer, no app store needed`,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);toast('Link copied')}catch(e){toast(url,'',4000)}}
+/* ================= JOIN BY QR CODE (3.10) =================
+   The players step shows a QR code. A friend scans it, types their name on their own phone and appears in the player list.
+   It uses the same free relays as the TV, under a long random code that is new each time the app is opened: phones ask on
+   CODE/j, this device answers on CODE/s. Nothing is kept by the relays. It stops listening when a game starts. */
+const JOIN_TOPIC='jimsbar-join/';
+const JOIN={code:'',on:false,relays:[],who:{},s:0,pt:0};
+const joinRnd=k=>[...crypto.getRandomValues(new Uint8Array(k))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
+const joinNet=(sub,got,st)=>'WebSocket' in window?RELAY_URLS.map(u=>{const r=new Relay(u,(t,p)=>{let d;try{d=JSON.parse(p)}catch{return}if(d&&typeof d==='object')got(d)},st);r.sub(JOIN_TOPIC+sub);return r}):[];
+const joinSame=(a,b)=>String(SN(normName(a))).toLowerCase()===String(SN(normName(b))).toLowerCase();
+const joinURL=()=>appURL()+'?join='+JOIN.code;
+function joinNames(){return S.setup.players.map((p,i)=>canonName(p,'Player '+(i+1)))}
+function joinPub(go){const P=joinNames(),i={},no={};for(const t in JOIN.who){const w=JOIN.who[t];if(w.no)no[t]=[w.no,w.n];else if(w.name&&P.some(x=>joinSame(x,w.name)))i[t]=[w.name,w.n]}
+  JOIN.s=Math.max(Date.now(),JOIN.s+1);const j=JSON.stringify({k:'st',s:JOIN.s,game:S.setup.mode==='ko'&&S.setup.ko&&S.setup.ko.fmt==='league'?'League':GAME_NAMES[S.setup.mode],go:go?1:0,pl:P,in:i,no});JOIN.relays.forEach(r=>r.pub(JOIN_TOPIC+JOIN.code+'/s',j,false,true))}
+function joinSoon(){clearTimeout(JOIN.pt);JOIN.pt=setTimeout(()=>{if(JOIN.on)joinPub()},60)}
+// a phone asks: hi (what's going on?), join (with a name; again to change it) or leave
+function joinGot(d){if(!JOIN.on||d.k!=='j'||!/^[a-z0-9]{8}-[a-z0-9]{12}$/.test(d.pid||''))return;const tag=d.pid.slice(0,8);let w=JOIN.who[tag];if(w&&w.pid!==d.pid)return;
+  if(d.a==='hi'){joinSoon();return}const n=+d.n||0;if(w&&n<=w.n){joinSoon();return}
+  if(!w){if(d.a!=='join'||Object.keys(JOIN.who).length>=60)return;w=JOIN.who[tag]={pid:d.pid,name:'',no:'',n:0}}w.n=n;
+  const P=S.setup.players,at=w.name?P.findIndex(x=>joinSame(x,w.name)):-1,had=w.name;
+  if(d.a==='leave'){if(at>=0){if(P.length>1)P.splice(at,1);else P[0]='Player 1';toast(had+' left')}w.name='';w.no='';joinShow();return}
+  if(d.a!=='join')return;let nm=normName(String(d.name||'').replace(/[\u0000-\u001f\u007f]/g,' ')).slice(0,14).trim();
+  if(!nm){w.no='name';joinSoon();return}nm=canonName(nm,nm);const is=P.findIndex(x=>joinSame(x,nm));w.no='';
+  if(is>=0&&is!==at){// already in the list: it's them, unless another phone has that name
+    if(Object.keys(JOIN.who).some(t=>t!==tag&&JOIN.who[t].name&&!JOIN.who[t].no&&joinSame(JOIN.who[t].name,nm))){w.no='taken';joinSoon();return}if(at>=0)P.splice(at,1)}
+  else if(is<0){const blank=P.findIndex(x=>!normName(x)||/^player \d+$/i.test(normName(x)));
+    if(at>=0)P[at]=nm;else if(blank>=0)P[blank]=nm;else if(P.length<maxPlayers())P.push(nm);else{w.no='full';joinSoon();return}}
+  w.name=nm;if(!had||at<0||!joinSame(had,nm))toast(nm+' joined','ton');joinShow()}
+// redraw the player list without losing the place of anyone typing a name on this device
+function joinShow(){saveSetup();joinSoon();const a=document.activeElement,i=a&&a.closest&&a.closest('#plist')&&a.dataset.i,c=i!=null?a.selectionStart:0,v=i!=null?a.value:'';
+  if(!$('#home').classList.contains('hidden')){renderHome();if(i!=null){const el=[...$$('#plist input')].find(x=>x.value===v);if(el){el.focus();try{el.setSelectionRange(c,c)}catch{}}}}joinInfo()}
+function joinInfo(){const st=$('#joinStat');if(!st)return;const up=JOIN.relays.some(r=>r.ok);st.textContent=up?'Ready to scan':navigator.onLine===false?'No internet. This device and the phones both need it.':'Connecting…';
+  $('#joinList').innerHTML=joinNames().map(n=>`<span>${esc(n)}</span>`).join('')}
+function joinOpen(){if(!JOIN.code)JOIN.code=joinRnd(12);
+  if(!JOIN.on){JOIN.on=true;JOIN.relays=joinNet(JOIN.code+'/j',joinGot,()=>{if(JOIN.relays.some(r=>r.ok))joinSoon();joinInfo()})}
+  $('#mbox').innerHTML=`<div class="mhead"><small>Join the game</small><h3 class="ol">Scan to join</h3></div>
+   <div class="mbody"><div class="qrbig">${qrSVG(joinURL(),'#000','#fff')}</div><p class="jstat" id="joinStat" role="status"></p><p class="chint" style="text-align:center;margin-top:6px">Point a phone camera at the code and type a name. You can close this: phones can still join until the game starts.</p>
+   <div class="flabel" style="text-align:center">Players</div><div class="jlist" id="joinList"></div></div>
+   <div class="mbtns"><button id="joinDone">Done</button></div>`;$('#modal').classList.remove('hidden');$('#joinDone').onclick=hideModal;joinInfo()}
+// a game has started: tell the phones, then stop listening
+function joinStop(){if(!JOIN.on)return;joinPub(true);JOIN.on=false;clearTimeout(JOIN.pt);const rs=JOIN.relays;setTimeout(()=>rs.forEach(r=>r.close()),1500)}
+$('#joinBtn').onclick=joinOpen;
+// ---- on the friend's phone (opened from the QR code: index.html?join=CODE) ----
+const JG={code:'',pid:'',relays:[],st:null,out:null,edit:false,t:0,hi:0,seen:''};
+function joinLink(){const q=/[?&]join=([a-z0-9]{12})(&|$)/.exec(location.search);if(!q)return;JG.code=q[1];try{MUSIC.on=false}catch{}
+  try{JG.pid=sessionStorage.getItem('oche.joinpid')||''}catch{}if(!/^[a-z0-9]{8}-[a-z0-9]{12}$/.test(JG.pid)){JG.pid=joinRnd(8)+'-'+joinRnd(12);try{sessionStorage.setItem('oche.joinpid',JG.pid)}catch{}}
+  JG.t=Date.now();JG.relays=joinNet(JG.code+'/s',joinHeard,()=>{if(JG.relays.some(r=>r.ok))joinSend(JG.out||{a:'hi'})});
+  $('#join').classList.remove('hidden');joinPage();setInterval(joinTick,2500)}
+function joinSend(o){JG.hi=Date.now();const j=JSON.stringify(Object.assign({k:'j',pid:JG.pid},o));JG.relays.forEach(r=>r.pub(JOIN_TOPIC+JG.code+'/j',j,false,false))}
+function joinHeard(d){if(d.k!=='st'||!(d.s>(JG.st?JG.st.s:0))||!Array.isArray(d.pl)||!d.in||!d.no)return;JG.st=d;JG.t=Date.now();const me=d.in[JG.pid.slice(0,8)]||d.no[JG.pid.slice(0,8)];
+  if(JG.out&&(d.go||(me&&me[1]>=JG.out.n)))JG.out=null;joinPage()}
+function joinTick(){if(JG.st&&JG.st.go&&Date.now()-JG.hi<15000)return;if(JG.out||Date.now()-JG.hi>5000)joinSend(JG.out||{a:'hi'});joinPage()}
+const JOIN_NO={name:'Type a name first.',taken:'Someone else has joined with that name. Add a letter, such as SAM B.',full:'The game is full.'};
+function joinPage(){const d=JG.st,tag=JG.pid.slice(0,8),me=d&&d.in[tag],no=d&&d.no[tag],el=$('#join'),lost=Date.now()-JG.t>14000,L=d?d.pl.map(n=>`<span>${esc(n)}</span>`).join(''):'';
+  const net=lost&&!(d&&d.go)?`<p class="jstat">${navigator.onLine===false?'This phone has no internet.':"Can't reach the scoring device. Check that its screen is on and it is still choosing players."}</p>`:'';
+  const app='<button class="cta ghost" data-j="app">Open the darts app</button>';let h;
+  if(d&&d.go)h=me?`${JOIN_TICK}<h2>Game on, ${esc(me[0])}!</h2><p>The scores are on the scoring device${'’'}s screen.</p><div class="jlist">${L}</div>${app}`:`<h2>The game has started</h2><p>You can join the next one: keep this page open, or scan the code again.</p>${app}`;
+  else if(me&&!JG.edit&&!JG.out)h=`${JOIN_TICK}<h2>You${'’'}re in, ${esc(me[0])}</h2><p>${esc(d.game)}. Waiting for the game to start.</p><div class="jlist">${L}</div><button class="cta dark" data-j="edit">Change name</button><button class="cta ghost" data-j="leave">Leave</button>`;
+  else h='';
+  if(!h){// the form is only drawn once, so the keyboard and what's typed stay put
+    if(!$('#joinName')){let was='';try{was=store.get('oche.joinname','')}catch{}el.innerHTML=`<div><h2>Join the game</h2><p id="joinWhat"></p><div class="flabel">Your name</div><input id="joinName" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="go" aria-label="Your name" value="${esc((me&&me[0])||was)}"><button class="cta" data-j="join" id="joinGo">Join</button><div id="joinMsg" role="status"></div></div>`;JG.seen='form'}
+    $('#joinWhat').textContent=d?`${d.game} with ${d.pl.length===1?d.pl[0]:d.pl.slice(0,-1).join(', ')+' and '+d.pl[d.pl.length-1]}`:'Connecting…';
+    $('#joinGo').textContent=JG.out?'Joining…':'Join';$('#joinGo').disabled=!!JG.out;$('#joinMsg').innerHTML=net||(no&&!JG.out?`<p class="jstat">${JOIN_NO[no[0]]||''}</p>`:'');return}
+  h=`<div>${h}${net}</div>`;if(JG.seen!==h){JG.seen=h;el.innerHTML=h}}
+const JOIN_TICK='<svg class="jtick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.500 12.500l3 3 6-7"/></svg>';
+function joinAsk(){const n=normName($('#joinName').value).slice(0,14);if(!n){$('#joinName').focus();return}store.set('oche.joinname',n);JG.edit=false;JG.out={a:'join',name:n,n:Date.now()};$('#joinName').blur();joinSend(JG.out);joinPage()}
+$('#join').onclick=e=>{const b=e.target.closest('[data-j]'),j=b&&b.dataset.j;if(j==='join')joinAsk();else if(j==='edit'){JG.edit=true;joinPage()}
+  else if(j==='leave'){const o={a:'leave',n:Date.now()};joinSend(o);setTimeout(()=>joinSend(o),500);if(JG.st)delete JG.st.in[JG.pid.slice(0,8)];joinPage()}else if(j==='app')location.href=location.pathname};
+$('#join').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='joinName')joinAsk()};
+addEventListener('online',()=>[...JOIN.relays,...JG.relays].forEach(r=>r.kick()));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){[...JOIN.relays,...JG.relays].forEach(r=>r.kick());if(JG.code)joinSend(JG.out||{a:'hi'})}});
 $('#shareQR').onclick=shareQRModal;$('#shareLink').onclick=shareAppLink;
 $('#stRestore').onclick=()=>$('#stFile').click();
 $('#stFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
@@ -5067,6 +5217,7 @@ addEventListener('resize',()=>requestAnimationFrame(fitAll));
 try{document.fonts&&document.fonts.ready.then(fitAll)}catch{}
 /* boot */
 if(TVM)tvBoot();else{setHome('play');showSplash();requestAnimationFrame(fitAll);if(!barLink())barSync()}
+if(!TVM)joinLink();
 // offline play: keep a copy of the app on the device (only when served from the web, e.g. GitHub Pages)
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 // try to start the title music straight away (laptops usually allow it; phones start it on the first tap)
