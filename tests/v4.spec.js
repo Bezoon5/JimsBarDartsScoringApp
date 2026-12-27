@@ -178,7 +178,7 @@ test.describe('profiles and walk-ons', () => {
     expect(await p.evaluate(() => { newMatch(S.match); return WALK.on; })).toBe(false);
     expect(await p.evaluate(() => { newMatch(); const on = WALK.on; input(mkDart(20, 1), 'key'); return [on, WALK.on, S.match.leg.turns[0].darts.length]; })).toEqual([true, false, 1]);
     expect(await p.evaluate(() => { newMatch(); goHome('play'); const n = said.length; return [WALK.on, n === said.length]; })).toEqual([false, true]);
-    await p.evaluate(() => setHome('settings')); await p.locator('#setWalk').click();
+    await p.evaluate(() => setHome('settings')); await p.locator('#setList [data-p="players"]').click(); await p.locator('#setWalk').click();
     expect(await p.evaluate(() => { newMatch(); return WALK.on; })).toBe(false);
   });
 

@@ -746,6 +746,9 @@ body:has(#play.fixing) #ccall{display:none}
 .seg2.txtseg button{font-family:inherit;font-size:16px;font-weight:700;text-transform:uppercase;padding:11px 4px;text-shadow:none}
 .setnote{margin:10px 0 0}
 #vSettings .bkrow{margin-top:10px}#vSettings .bkrow .cta{margin:0;font-size:20px}
+/* 4.3: a short first page, with the rest a tap away */
+#setList .plrow{padding:13px 2px}#setList small{text-transform:none}#setList .plrow:first-child{padding-top:4px}#setList .plrow:last-child{padding-bottom:4px}
+.setpg .gcard>.flabel:first-child,.setpg .gcard>.setnote:first-child,.setpg .gcard>.lrow:first-child{margin-top:0}
 .linkbtn{color:var(--gold);text-decoration:underline;font-size:14px;font-weight:700;background:none;border:none}
 #startSeg button[data-v="x01"]{font-family:inherit;font-weight:700;font-size:17px;text-transform:uppercase;text-shadow:none}
 #startSeg button[data-v="x01"].on{text-shadow:none}
@@ -1295,24 +1298,37 @@ html[data-scr="rows"] #play>#strip .dslot.m2{background:var(--gold);color:var(--
 
 
   <div class="hbody hidden" id="vSettings">
+    <div id="setMain">
     <div class="gcard">
-      <div class="glabel">Caller</div>
+      <div class="glabel">Quick settings</div>
       <div class="lrow"><span>Caller voice<small>scores and finishes read out</small></span><button class="tog" id="voiceToggle" aria-label="Caller voice"></button></div>
+      <div class="lrow"><span>Caller volume<small id="voiceVolV"></small></span><input type="range" class="rng" id="voiceVol" min="0" max="100" step="5" aria-label="Caller volume"></div>
+      <div class="lrow dartsonly" id="setMicRow"><span>Voice scoring<small>say your darts instead of tapping them</small></span><button class="tog" id="setMic" aria-label="Voice scoring"></button></div>
+    </div>
+    <div class="gcard" id="setList">
+      <button class="plrow" data-p="caller"><span><b>Caller and music</b><small id="ssCall"></small></span><i aria-hidden="true">›</i></button>
+      <button class="plrow dartsonly" data-p="scoring"><span><b>Scoring and camera</b><small id="ssScore"></small></span><i aria-hidden="true">›</i></button>
+      <button class="plrow" id="setTvBtn"><span><b>TV scoreboard</b><small id="setTv">Not linked</small></span><i aria-hidden="true">›</i></button>
+      <button class="plrow" data-p="players"><span><b>Players and nicknames</b><small id="ssPl"></small></span><i aria-hidden="true">›</i></button>
+      <button class="plrow" data-p="backup"><span><b>Backup and sharing</b><small id="ssBk"></small></span><i aria-hidden="true">›</i></button>
+      <button class="plrow" data-p="about"><span><b>About</b><small id="ssAb"></small></span><i aria-hidden="true">›</i></button>
+    </div>
+    </div>
+    <div id="setSub" class="hidden">
+      <div class="stephead"><button class="stepback" id="setBack" aria-label="Back to Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Settings</button><div class="stepinfo"><b id="setTitle"></b></div></div>
+      <div class="setpg hidden" data-p="caller" data-t="Caller and music">
+    <div class="gcard">
       <div class="lrow" id="eachRow"><span>Call every dart<small>each dart as well as the visit</small></span><button class="tog" id="eachToggle" aria-label="Call every dart"></button></div>
       <div class="flabel">Voice</div>
       <div class="vrow"><select id="voicePick" aria-label="Caller voice"><option value="">Automatic (British)</option></select><button id="voiceTest" class="sbtn">Test</button></div>
       <div class="flabel">Plays on</div>
       <div class="seg2 whereSeg"><button data-v="here">This device</button><button data-v="tv">TV</button><button data-v="both">Both</button></div>
       <p class="wherenote" id="whereNote"></p>
-      <div class="lrow"><span>Caller volume<small id="voiceVolV"></small></span><input type="range" class="rng" id="voiceVol" min="0" max="100" step="5" aria-label="Caller volume"></div>
       <div class="lrow" id="musicRow"><span>Music volume<small id="musicVolV"></small></span><input type="range" class="rng" id="musicVol" min="0" max="100" step="5" aria-label="Music volume"></div>
     </div>
+      </div>
+      <div class="setpg hidden" data-p="scoring" data-t="Scoring and camera">
     <div class="gcard">
-      <div class="glabel">TV scoreboard</div>
-      <div class="lrow"><span>TV link<small id="setTv">not linked</small></span><button class="sbtn" id="setTvBtn">Link a TV</button></div>
-      <p class="chint setnote">The TV button at the top left of the home screen opens this too.</p>
-    </div>
-    <div class="gcard dartsonly">
       <div class="glabel">Scoring</div>
       <div class="flabel">Game screen</div>
       <div class="seg2 txtseg" id="setScr" role="group" aria-label="Game screen"><button data-v="rows">Rows</button><button data-v="classic">Classic</button></div>
@@ -1320,28 +1336,32 @@ html[data-scr="rows"] #play>#strip .dslot.m2{background:var(--gold);color:var(--
       <div class="flabel">Enter darts with</div>
       <div class="seg2 txtseg" id="setInput"><button data-v="keypad">Keypad</button><button data-v="board">Board picture</button></div>
       <div class="lrow"><span>Zoom the board<small>magnify where you touch the board picture</small></span><button class="tog" id="setZoom" aria-label="Zoom the board"></button></div>
-      <div class="lrow" id="setMicRow"><span>Voice scoring<small>tap the mic to keep listening, or hold it while you speak. Say "treble twenty", or fix one: "dart two double top"</small></span><button class="tog" id="setMic" aria-label="Voice scoring"></button></div>
+      <p class="chint setnote">You can also switch keypad, board picture and voice on the game screen at any time.</p>
+      <div id="setMicHelp"><div class="flabel">Voice scoring</div>
+      <p class="chint setnote">Turn it on from the first Settings page. Tap the mic to keep listening, or hold it while you speak. Say "treble twenty", or fix one: "dart two double top".</p>
       <div class="lrow" id="setMicAskRow"><span>Wait for my OK<small>off: what was heard is scored after 1½ seconds unless you say "no". On: say "yes" or tap ✓ every time</small></span><button class="tog" id="setMicAsk" aria-label="Wait for my OK before voice scores"></button></div>
-      <div class="flabel">Camera close calls</div>
+      </div>
+    </div>
+    <div class="gcard">
+      <div class="glabel">Camera</div>
+      <div class="flabel">Close calls</div>
       <div class="seg2 txtseg" id="setClose" role="group" aria-label="How often the camera asks about close calls"><button data-v="often">Often</button><button data-v="normal">Normal</button><button data-v="never">Never</button></div>
       <p class="chint setnote">When a dart lands close to a wire, the camera scores its best guess and offers the bed next door. Tap to switch, or just carry on. It asks less as it learns from your answers.</p>
       <div class="lrow"><span>Highlights<small>with the camera on, keeps a video of every 180 and big finish, on the Stats tab</small></span><button class="tog" id="setHl" aria-label="Keep highlights"></button></div>
       <div><div class="flabel">Finishes to keep</div>
       <div class="seg2 txtseg" id="setHlMin" role="group" aria-label="Lowest finish to keep"><button data-v="100">100 and up</button><button data-v="130">130 and up</button><button data-v="170">Only 170</button></div>
       <p class="chint setnote" id="setHlNote"></p></div>
-      <p class="chint setnote">The camera is set up from the camera button on the game screen. You can switch keypad, board picture and voice there at any time.</p>
+      <p class="chint setnote">The camera is set up from the camera button on the game screen.</p>
     </div>
+      </div>
+      <div class="setpg hidden" data-p="players" data-t="Players and nicknames">
     <div class="gcard">
-      <div class="glabel">Players and nicknames</div>
       <p class="chint setnote">Link the names someone plays under, e.g. Dad, Daddy and Dr Mark as Mark, so all their games count towards one set of stats. Any name still shows as typed in the game.</p>
       <div class="lrow"><span>Walk-ons<small>introduces anyone with a photo or walk-on name on the TV before a match</small></span><button class="tog" id="setWalk" aria-label="Walk-ons"></button></div>
       <div id="setPlayers"></div>
     </div>
-    <div class="gcard" id="shareCard">
-      <div class="glabel">Share the app</div>
-      <p class="chint setnote">Let other players scan this to open the scorer on their own phone. It's free, with nothing to install from an app store.</p>
-      <div class="bkrow"><button id="shareQR" class="cta dark">Show QR code</button><button id="shareLink" class="cta dark">Share link</button></div>
-    </div>
+      </div>
+      <div class="setpg hidden" data-p="backup" data-t="Backup and sharing">
     <div class="gcard">
       <div class="glabel">Stats backup</div>
       <p class="chint setnote" id="setBk">Stats are kept on this device only.</p>
@@ -1351,10 +1371,18 @@ html[data-scr="rows"] #play>#strip .dslot.m2{background:var(--gold);color:var(--
       <p class="chint setnote">Save a backup to Files now and then, or to move your stats to another iPad or laptop. Restoring adds what's missing and never doubles anything up.</p>
       <p class="chint setnote">The CSV opens in Excel, Numbers or Google Sheets: one row per X01 leg, game, practice session and match. Importing a CSV exported by this app, on this or another device, adds what's missing, the same as Restore.</p>
     </div>
+    <div class="gcard" id="shareCard">
+      <div class="glabel">Share the app</div>
+      <p class="chint setnote">Let other players scan this to open the scorer on their own phone. It's free, with nothing to install from an app store.</p>
+      <div class="bkrow"><button id="shareQR" class="cta dark">Show QR code</button><button id="shareLink" class="cta dark">Share link</button></div>
+    </div>
+      </div>
+      <div class="setpg hidden" data-p="about" data-t="About">
     <div class="gcard">
-      <div class="glabel">About</div>
       <div class="lrow"><span>Version<small id="appVer"></small></span><button class="sbtn" id="setUpd">Check for update</button></div>
       <p class="chint setnote">In Safari tap Share, then Add to Home Screen, to use it like an app. Updates arrive automatically; a banner offers them when one is ready.</p>
+    </div>
+      </div>
     </div>
   </div>
   <div class="hbody hidden" id="vPPlay">
@@ -1652,8 +1680,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const TARGETS={free:{name:'Free throw',short:'Free',hit:()=>false},bull:{name:'Bull',short:'Bull',hit:k=>k==='SB'||k==='DB'},T20:{name:'Treble 20',short:'T20',hit:k=>k==='T20'},T19:{name:'Treble 19',short:'T19',hit:k=>k==='T19'},T18:{name:'Treble 18',short:'T18',hit:k=>k==='T18'},
   n20:{name:'Any 20',short:'Any 20',hit:k=>/^[SDT]20$/.test(k)},n19:{name:'Any 19',short:'Any 19',hit:k=>/^[SDT]19$/.test(k)},
   D20:{name:'Double 20',short:'D20',hit:k=>k==='D20'},D16:{name:'Double 16',short:'D16',hit:k=>k==='D16'},dbl:{name:'Any double',short:'Any D',hit:k=>k[0]==='D'&&k!=='DB'}};
-function setHome(v){const sea=SEA.tv;SEA.tv=false;if(sea)setTimeout(tvPost,0);if(v==='pplay'||v==='pstats')setSport('pool');else if(v!=='settings')setSport('darts');S.home=v;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  ['Play','Practice','Stats','Chart','Settings','PPlay','PStats'].forEach(k=>$('#v'+k).classList.toggle('hidden',k.toLowerCase()!==v));if(v==='settings')renderSettings();
+function setHome(v,pg){const sea=SEA.tv;SEA.tv=false;if(sea)setTimeout(tvPost,0);if(v==='pplay'||v==='pstats')setSport('pool');else if(v!=='settings')setSport('darts');S.home=v;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  ['Play','Practice','Stats','Chart','Settings','PPlay','PStats'].forEach(k=>$('#v'+k).classList.toggle('hidden',k.toLowerCase()!==v));if(v==='settings'){setPage(pg);renderSettings()}
   if(v==='stats')renderStats();if(v==='chart')renderChart();if(v==='play'||v==='practice')renderHome();if(v==='pplay')renderPHome();if(v==='pstats')renderPStats()}
 $('#nav').onclick=e=>{const b=e.target.closest('button'),v=b&&b.dataset.v;if(v)setHome(v)};
 function renderHome(){const st=S.setup;try{bkCheck()}catch{}
@@ -1923,7 +1951,7 @@ $('#voicePick').onchange=e=>{VOICE.name=e.target.value;store.set('oche.voiceName
 $('#voiceTest').onclick=()=>{unlockVoice();const was=VOICE.on,wh=VOICE.where;VOICE.on=true;VOICE.where='here';say('Game shot, and the leg!');VOICE.on=was;VOICE.where=wh};
 $('#musicVol').oninput=e=>{MUSIC.vol=+e.target.value;store.set('oche.musicVol',MUSIC.vol);if(MUSIC.el)setLevel(MUSIC.level);renderSound();if(MUSIC.on&&!MUSIC.playing&&!S.mode)musicStart()};
 function renderVoice(){renderSound();try{renderWhere()}catch{}$('#voiceToggle')&&$('#voiceToggle').classList.toggle('on',VOICE.on);$('#eachToggle')&&$('#eachToggle').classList.toggle('on',VOICE.each);
-  $('#eachRow')&&$('#eachRow').classList.toggle('dim',!VOICE.on);$('#spkBtn')&&$('#spkBtn').classList.toggle('off',!VOICE.on);$('#spkHead')&&$('#spkHead').classList.toggle('off',!VOICE.on)}
+  $('#eachRow')&&$('#eachRow').classList.toggle('dim',!VOICE.on);$('#spkBtn')&&$('#spkBtn').classList.toggle('off',!VOICE.on);$('#spkHead')&&$('#spkHead').classList.toggle('off',!VOICE.on);try{if(S.home==='settings')setSums()}catch{}}
 
 /* ================= GAME LOGIC ================= */
 function newMatch(prev,ov){const st=ov||S.setup;
@@ -2770,6 +2798,7 @@ function tvNetSend(d,call){if(!TVNET.code)return;const t=TV_TOPIC+TVNET.code+(ca
 function tvNetState(){const dot=$('#tvDot');if(dot){dot.className='tvdot'+(TVNET.code?(tvNetUp()?' on':' wait'):'')}
   const st=$('#tvState');if(st){st.className='tvstate'+(tvNetUp()?' on':TVNET.code?'':' bad');st.textContent=!TVNET.code?'Not linked to a TV yet.':tvNetUp()?`Linked to TV ${TVNET.code} · sending live`:`Linked to TV ${TVNET.code} · connecting…${navigator.onLine===false?' (no internet)':''}`}
   const tvv=$('#tvVoice');if(tvv){tvv.textContent=tvVoiceText();tvv.className='tvvoice'+(tvVoiceOK()?' on':'')}
+  if(S.home==='settings')setTvText();
   const ws=$('#whereNote');if(ws)ws.textContent=VOICE.where==='here'?'':TVNET.code?tvVoiceText():'Link a TV first (TV scoreboard button). Until then the caller plays here.';
   const n=$('#tvNote');if(n)n.textContent=TVNET.code?`Linked to TV ${TVNET.code}${tvNetUp()?' · live':' · connecting…'} — tap to change or unlink.`:'Show the game big on a smart TV, laptop or tablet: tap to link it with a code.'}
 /* ================= BOARD VIDEO ON THE TV (2.28) ================= */
@@ -2935,7 +2964,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='4.2',APP_DATE='27 Dec 2026';
+const APP_VERSION='4.3',APP_DATE='27 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3450,17 +3479,28 @@ $('#seaTV').onclick=()=>{if(!TVNET.code&&!SEA.tv){$('#tvBtn').click();return}SEA
 function seaLive(){return SEA.tv&&S.home==='stats'&&!$('#home').classList.contains('hidden')}
 function seaSnap(){return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:'Monthly table',ko:{html:`<div class="konext champ"><small>Monthly table</small><div class="cname">${esc(monName(SEA.k))}</div></div><div class="league tv sea"><div class="lgtw">${seaTable(SEA.k,true).html}</div><p class="sean">1 point for playing, 2 more for a win</p></div>`,champ:'',league:true}}}
 
-/* ================= SETTINGS ================= */
+/* ================= SETTINGS =================
+   4.3: the first page has the quick settings and a row for each group; a row opens its group, and Back returns. */
+function setPage(p){const pg=p&&$(`.setpg[data-p="${p}"]`);$('#setMain').classList.toggle('hidden',!!pg);$('#setSub').classList.toggle('hidden',!pg);
+  $$('.setpg').forEach(x=>x.classList.toggle('hidden',x!==pg));if(pg)$('#setTitle').textContent=pg.dataset.t;window.scrollTo(0,0)}
+$('#setList').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;setPage(b.dataset.p);renderSettings();$('#setBack').focus({preventScroll:true})};
+$('#setBack').onclick=()=>{const p=$('.setpg:not(.hidden)');setPage();renderSettings();if(p)$(`#setList [data-p="${p.dataset.p}"]`).focus({preventScroll:true})};
+function setTvText(){$('#setTv').textContent=TVNET.code?(tvNetUp()?`Linked to TV ${TVNET.code.slice(0,3)} ${TVNET.code.slice(3)}`:`TV ${TVNET.code.slice(0,3)} ${TVNET.code.slice(3)}, connecting`):'Not linked, tap to link one'}
+// what each group is set to now, on its row
+function setSums(){const n=pastPlayers().length,on=q=>{const b=$(q+' .on');return b?b.textContent:''};
+  $('#ssCall').textContent=VOICE.on?`${VOICE.name||'Automatic voice'}, on ${{here:'this device',tv:'the TV',both:'this device and the TV'}[VOICE.where]}`:'Caller off';
+  $('#ssScore').textContent=[on('#setScr'),on('#setInput').toLowerCase(),'close calls '+on('#setClose').toLowerCase()].join(', ');
+  $('#ssPl').textContent=`${n?n+' player'+(n===1?'':'s'):'No players yet'}, walk-ons ${WALK.want?'on':'off'}`;
+  $('#ssBk').textContent=$('#setBk').textContent.replace(/\.$/,'');$('#ssAb').textContent='Version '+APP_VERSION}
 function renderSettings(){renderVoice();
-  $('#setTv').textContent=TVNET.code?(tvNetUp()?`linked to TV ${TVNET.code.slice(0,3)} ${TVNET.code.slice(3)}`:`TV ${TVNET.code.slice(0,3)} ${TVNET.code.slice(3)}, connecting`):'not linked';
-  $('#setTvBtn').textContent=TVNET.code?'Manage':'Link a TV';
+  setTvText();
   $$('#setScr button').forEach(b=>b.classList.toggle('on',b.dataset.v===document.documentElement.dataset.scr));$$('#setInput button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.input));$('#setZoom').classList.toggle('on',!!S.zoom);
   $$('#setClose button').forEach(b=>{b.classList.toggle('on',b.dataset.v===cam.close);b.setAttribute('aria-pressed',b.dataset.v===cam.close)});
   hlSettings();
-  $('#setMicRow').classList.toggle('hidden',!SRX);$('#setMic').classList.toggle('on',!!MIC.want);$('#setMicAskRow').classList.toggle('hidden',!SRX);$('#setMicAsk').classList.toggle('on',!!MIC.ask);
+  $('#setMicRow').classList.toggle('hidden',!SRX);$('#setMic').classList.toggle('on',!!MIC.want);$('#setMicHelp').classList.toggle('hidden',!SRX);$('#setMicAsk').classList.toggle('on',!!MIC.ask);
   const days=BK.last?Math.round((Date.now()-BK.last)/864e5):null,nw=bkCount()-(BK.n||0);
   $('#setBk').textContent=(BK.last?`Last backup ${days===0?'today':days===1?'yesterday':days+' days ago'}`:'No backup yet')+(nw>0?` · ${nw} new game${nw===1?'':'s'} since`:'')+'.';
-  $('#appVer').textContent=`${APP_VERSION} · ${APP_DATE}`;$('#setWalk').classList.toggle('on',!!WALK.want);renderSetPlayers()}
+  $('#appVer').textContent=`${APP_VERSION} · ${APP_DATE}`;$('#setWalk').classList.toggle('on',!!WALK.want);renderSetPlayers();setSums()}
 function renderSetPlayers(){const el=$('#setPlayers');if(!el)return;const P=pastPlayers();
   el.innerHTML=P.length?P.map(o=>{const aka=akaOf(o.name),n=o.legs+o.prac+(o.games||0);return`<button class="plrow" data-n="${esc(o.name)}">${face(o.name)}<span><b>${esc(o.name)}</b><small>${aka.length?'also '+esc(aka.join(', ')):'no nicknames'} · ${n} game${n===1?'':'s'}</small></span><i>›</i></button>`}).join(''):'<p class="chint setnote">Players appear here after their first game.</p>'}
 let plArm=null;
@@ -3496,7 +3536,7 @@ $('#setZoom').onclick=()=>{S.zoom=!S.zoom;S.vb=null;store.set('oche.zoom',S.zoom
 $('#setMicAsk').onclick=()=>{MIC.ask=!MIC.ask;store.set('oche.micAsk',MIC.ask);renderSettings();toast(MIC.ask?'Voice waits for "yes" or ✓':'Voice scores after 1½ seconds')};
 $('#setMic').onclick=()=>{MIC.want=!MIC.want;store.set('oche.mic',MIC.want);renderSettings();toast(MIC.want?'Voice scoring starts on the game screen':'Voice scoring off')};
 $('#setUpd').onclick=async()=>{if(!/^https?:/.test(location.protocol)){toast('Updates are checked online');return}if(updVer){$('#updbar').click();return}updLast=0;const b=$('#setUpd');b.textContent='Checking…';await checkUpdate();b.textContent='Check for update';toast(updVer?`Version ${updVer} is ready: tap the banner to update`:`You have the latest version (${APP_VERSION})`)};
-$('#stToSet').onclick=()=>setHome('settings');
+$('#stToSet').onclick=()=>setHome('settings','backup');
 /* ================= STATS ================= */
 function stPlayers(){return[...new Set([...DATA.legs.map(l=>l.player),...DATA.prac.filter(s=>s.darts.length).map(s=>s.player),...(DATA.games||[]).map(g=>g.player)])].filter(n=>!botOf(n))}
 function aggLegs(L){const a={n:L.length,nd:0,sc:0,f9s:0,f9d:0,dAtt:0,dHit:0,won:0,multi:0,b:{60:0,100:0,140:0,180:0},best:0,bestF9:0,hi:0,fewest:0,coSum:0,coN:0};
@@ -5327,7 +5367,7 @@ $('#pPast').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=
 $('#toDarts').onclick=()=>{setSport('darts');setHome('play')};
 $('#pResume').onclick=()=>{const m=store.get('oche.pmatch',null);if(m&&!m.over){S.pm=m;openPool()}};
 $('#pStart').onclick=()=>newPool();
-$('#psToSet').onclick=()=>setHome('settings');
+$('#psToSet').onclick=()=>setHome('settings','backup');
 
 /* ---- the match ---- */
 function newPool(prev){pFix();
