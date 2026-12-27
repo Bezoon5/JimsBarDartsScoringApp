@@ -1231,6 +1231,7 @@ test.describe('close calls near a wire', () => {
   // the picture is the board in mm, and the camera sits straight on so there is no extra margin on one side
   const setup = (p) => p.evaluate(() => {
     cam.H = cam.Hinv = [1, 0, 0, 0, 1, 0, 0, 0, 1]; cam.k = 0; cam.on = true; cam.auto = true; cam.pose = null; cam.close = 'normal'; LEARN.s = []; LEARN.on = false;
+    cam.vcheck = 'off'; // 3.9: these are about the close call card on its own (the visit check has its own tests)
     window.land = (x, y) => { const d = mkDart(...scoreAt(x, y), x, y, false); d.det = { x, y }; hideCC(); addDart(d); offerCloseCall(d, x, y); return d.label; };
     window.from = (n) => { S.match.start = n; S.match.players.forEach((q) => { if (q.start != null) q.start = n; }); };
     window.card = () => (CC ? CC.o.map((o) => o.label).join('|') : null);
@@ -1341,6 +1342,16 @@ test.describe('close calls near a wire', () => {
       return { a, over: km.over, s: strip(), modal: document.querySelector('#modal').classList.contains('hidden') };
     });
     expect(r).toEqual({ a: { over: true, c: '1|20' }, over: false, s: '20 20', modal: true });
+  });
+
+  test('3.9: with the visit check on, the close calls of the visit are marked on it instead of coming back one by one', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    const r = await p.evaluate(() => {
+      cam.vcheck = 'on'; land(0, 100); land(0, 130); land(0, 97.6); hideCC(); showCC();
+      return { visit: !!(CC && CC.visit), doubt: [...document.querySelectorAll('#ccB button.doubt')].map(b => b.dataset.k) };
+    });
+    expect(r).toEqual({ visit: true, doubt: ['1', '3'] });
   });
 
   test('voice picks a side: treble, twenty, yes', async ({ page: p }) => {
@@ -2029,5 +2040,62 @@ test.describe('highlights', () => {
     await openApp(p);
     const r = await p.evaluate(() => hlPlan({ times: [20700, 22700, 40700] }, 43).seg.map(s => s.map(x => +x.toFixed(1))));
     expect(r).toEqual([[18.4, 23], [38.4, 41.5]]);
+  });
+});
+
+test.describe('3.9: camera check, pictures of corrected darts, visit check', () => {
+  test('the camera check spots a board that runs off the edge of the picture', async ({ page: p }) => {
+    await startGame(p);
+    const r = await p.evaluate(() => {
+      for (const [k, v] of [['videoWidth', 1280], ['videoHeight', 720], ['readyState', 4]]) Object.defineProperty(vid, k, { get: () => v, configurable: true });
+      // board mm to picture: centred left to right, but the bull only a fifth of the way down, so the top of the board is cut off
+      const Hi = [1 / 400, 0, .5, 0, -1 / 230, .2, 0, 0, 1]; cam.on = true; cam.k = 0; setH(inv3(Hi), false); cam.pose = null;
+      const out = camCheck(); cam.on = false; return out.map(o => o.k);
+    });
+    expect(r).toContain('cut');
+  });
+
+  test('the check is shown on the camera screen', async ({ page: p }) => {
+    await startGame(p);
+    const t = await p.evaluate(() => { cam.chk = [{ k: 'tight', bad: false, t: 'The board is right at the top edge of the picture (around the 3)', fix: 'Tilt the camera.' }]; chkRender(); return $('#cfChk').textContent; });
+    expect(t).toContain('top edge');
+  });
+
+  test('changing a camera dart keeps its two pictures on the device', async ({ page: p }) => {
+    await startGame(p);
+    const n = await p.evaluate(async () => {
+      MR.keep = true; await mrTx('readwrite', s => s.clear());
+      const o = mkDart(20, 1, 0, 110, false); o.det = { x: 0, y: 110 }; addDart(o);
+      const cv = () => { const c = document.createElement('canvas'); c.width = c.height = 40; c.getContext('2d').fillRect(0, 0, 20, 20); return c; };
+      cam.snaps = [{ d: o, b: cv(), a: cv(), det: { label: '20', x: 0, y: 110, u: .5, v: .5, px: 900 }, t: Date.now() }];
+      S.edit = refOf(stripVisit(), 0); replaceDart(0, mkDart(20, 3, 0, 103, false), 'key'); S.edit = null;
+      for (let i = 0; i < 40 && !(await mrTx('readonly', s => s.count())); i++) await new Promise(r => setTimeout(r, 50));
+      const all = await mrTx('readonly', s => s.getAll());
+      return all.map(r => [r.from, r.to, !!r.before, !!r.after]);
+    });
+    expect(n).toEqual([['20', 'T20', true, true]]);
+  });
+
+  test('after the third dart the visit check shows all three; the tick puts it away for that visit', async ({ page: p }) => {
+    await startGame(p);
+    const r = await p.evaluate(() => {
+      cam.on = true; cam.vcheck = 'on';
+      for (const [n, x, y] of [[20, 0, 110], [1, 30, 110], [5, -30, 110]]) { const d = mkDart(n, 1, x, y, false); d.det = { x, y }; addDart(d); }
+      hideCC(); showCC();
+      const shown = !$('#ccall').classList.contains('hidden') && $('#ccall').classList.contains('vc'), boxes = [...document.querySelectorAll('#ccB button')].map(b => b.dataset.k);
+      document.querySelector('#ccB button[data-k="0"]').click(); const gone = $('#ccall').classList.contains('hidden'); showCC();
+      const stays = $('#ccall').classList.contains('hidden'); cam.on = false; return { shown, boxes, gone, stays };
+    });
+    expect(r).toEqual({ shown: true, boxes: ['1', '2', '3', '0'], gone: true, stays: true });
+  });
+
+  test('tapping a dart on the visit check opens it for changing', async ({ page: p }) => {
+    await startGame(p);
+    const e = await p.evaluate(() => {
+      cam.on = true; cam.vcheck = 'on';
+      for (const [n, x, y] of [[20, 0, 110], [1, 30, 110], [5, -30, 110]]) { const d = mkDart(n, 1, x, y, false); d.det = { x, y }; addDart(d); }
+      hideCC(); showCC(); document.querySelector('#ccB button[data-k="2"]').click(); const r = S.edit && S.edit.i; cam.on = false; return r;
+    });
+    expect(e).toBe(1);
   });
 });
