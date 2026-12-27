@@ -870,6 +870,17 @@ body.cam #tvStage.bc .bc-board{display:none!important}body.cam #tvStage.bc{width
 #tv{top:8vh}
 #tv .tvhead{justify-content:center}#tv .tvtitle{text-align:center}
 #tvCam b:before{content:'';position:absolute;left:9px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#e33}
+/* 4.0: walk-ons, badges, monthly table */
+.fwalk{-webkit-flex-direction:row;flex-direction:row;background:var(--black);background:linear-gradient(160deg,var(--red3),var(--black) 70%);color:var(--cream);padding:0 6vw}
+.wkp{-webkit-flex:0 0 auto;flex:0 0 auto;width:56vh;height:56vh;margin-right:5vw;border-radius:50%;overflow:hidden;background:var(--red);border:1vh solid var(--gold);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-family:var(--fd);font-size:28vh;line-height:1;-webkit-animation:wkp .6s cubic-bezier(.2,1.1,.3,1) both;animation:wkp .6s cubic-bezier(.2,1.1,.3,1) both}
+.wkp img{width:100%;height:100%;display:block}.wkp svg{width:58%;height:58%}
+.wkt{-webkit-flex:0 1 auto;flex:0 1 auto;min-width:0;-webkit-animation:wkt .6s .15s cubic-bezier(.2,1.1,.3,1) both;animation:wkt .6s .15s cubic-bezier(.2,1.1,.3,1) both}
+.wkn{font-size:6vh;font-weight:700;line-height:1.15;color:var(--gold)}.wkb{display:block;font-family:var(--fd);font-weight:400;font-size:17vh;line-height:1.05;text-transform:uppercase;white-space:nowrap}
+.wkf{display:-webkit-flex;display:flex;margin-top:3vh;font-size:7vh;font-weight:700;line-height:1.1}.wkf span{margin-right:5vw}.wkf small{display:block;font-size:3.200vh;color:var(--gold)}
+@-webkit-keyframes wkp{from{-webkit-transform:translateX(-20vw);opacity:0}}@keyframes wkp{from{transform:translateX(-20vw);opacity:0}}@-webkit-keyframes wkt{from{-webkit-transform:translateX(14vw);opacity:0}}@keyframes wkt{from{transform:translateX(14vw);opacity:0}}
+.fbadge{-webkit-flex-direction:row;flex-direction:row;background:rgba(0,0,0,.82);color:var(--cream)}.bgi{-webkit-flex:0 0 auto;flex:0 0 auto;margin-right:4vw;-webkit-animation:zoom .55s cubic-bezier(.2,1.6,.4,1) both;animation:zoom .55s cubic-bezier(.2,1.6,.4,1) both}.bgi svg{display:block;width:36vh;height:42vh}
+.bgt{max-width:56vw;-webkit-animation:rise .45s .25s both;animation:rise .45s .25s both}.bgt small{display:block;font-size:5vh;font-weight:700;color:var(--gold)}.bgt b{display:block;font-family:var(--fd);font-weight:400;font-size:12vh;line-height:1.05;margin:1vh 0}.bgt span{font-size:4.600vh;font-weight:700}
+#tvStage.ko .league.tv.sea{display:block}#tvStage.ko .sea .lgt{font-size:34px}#tvStage.ko .sea .lgt td{padding:12px 8px}#tvStage.ko .league.tv.sea .lgt th{font-size:20px}#tvStage.ko .league.tv.sea .lgt td.pts{font-size:40px}.sean{margin:14px 0 0;text-align:center;font-size:22px;font-weight:700;color:var(--gold)}
 </style>
 </head>
 <body>
@@ -1004,6 +1015,7 @@ function state(){var parts=[],up=false;for(var i=0;i<S.relays.length;i++){var r=
 S.boot=Date.now();
 function got(d){if(!d||!d.id||S.seen[d.id])return;S.seen[d.id]=1;if(++S.nseen>300){S.seen={};S.nseen=0}
   if(d.k==='call'){if(Date.now()-d.t<8000){if(d.speak)speak(d);if(!d.dart)call(d.text)}return}
+  if(d.k==='pic'){if(Date.now()-d.t<30000)picGot(d);return}
   if(d.k==='ev'){if(Date.now()-d.t<10000)fx(d);return}
   if(d.k!=='snap'||d.t<S.t)return;S.t=d.t;cvWant(d.live&&d.cam);cvMarks(d.live&&d.cam&&!d.replay?d.marks:null);if(d.live&&Date.now()-d.t>6*36e5)d={k:'snap',live:false};
   tv.className=d.live?'':'idle';cvZoom(d.live&&d.cam&&!d.replay?d.zoom:null);if(!d.live){$('tvWin').className='hidden';hideStats();hideH2H();return}
@@ -1157,6 +1169,29 @@ function showH2H(h){var el=$('h2h');if(!el)return;var a=h.names[0],b=h.names[1],
   else s+='<div class="sth"><small>'+esc(a)+' v '+esc(b)+'</small></div>';
   el.innerHTML=s+'</div>';el.className=''}
 function hideH2H(){var el=$('h2h');if(el&&el.className!=='hidden')el.className='hidden'}
+// ---------- 4.0: walk-ons, photos and badges ----------
+// A photo sent through the relays is scrambled with a key only this page can work out: KX.pk is the public half, KX.k never leaves here.
+var KX={pk:'',k:null},PICS={};
+function b64e(b){var u=new Uint8Array(b),x='';for(var i=0;i<u.length;i++)x+=String.fromCharCode(u[i]);return btoa(x)}
+function b64d(t){var x=atob(t),u=new Uint8Array(x.length);for(var i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u}
+(function(){try{var c=window.crypto&&window.crypto.subtle,A={name:'ECDH',namedCurve:'P-256'};if(!c||!window.Promise)return;
+  c.generateKey(A,false,['deriveKey']).then(function(k){KX.k=k.privateKey;return c.exportKey('raw',k.publicKey)}).then(function(r){KX.pk=b64e(r);voiceStatus()})['catch'](function(){KX.pk=''})}catch(e){}})();
+function picGot(d){if(d.src){picSet(d.key,d.src);return}if(!KX.k||!d.e)return;try{var c=window.crypto.subtle,A={name:'ECDH',namedCurve:'P-256'};
+  c.importKey('raw',b64d(d.e),A,false,[]).then(function(p){return c.deriveKey({name:'ECDH','public':p},KX.k,{name:'AES-GCM',length:256},false,['decrypt'])})
+   .then(function(k){return c.decrypt({name:'AES-GCM',iv:b64d(d.iv)},k,b64d(d.d))}).then(function(b){picSet(d.key,'data:image/jpeg;base64,'+b64e(b))})['catch'](function(){})}catch(e){}}
+function picSet(k,src){if(!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(src))return;PICS['_'+k]=src;var w=$('fx').querySelector('.wkp');if(w&&w.getAttribute('data-k')===k)w.innerHTML='<img alt="" src="'+src+'">'}
+var WK_BOT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4.500M9 13v1.500M15 13v1.500M1.500 12v3M22.500 12v3"/><circle cx="12" cy="3.500" r="1"/></svg>';
+function walkOff(){var o=$('fx').querySelectorAll('.fwalk');for(var i=0;i<o.length;i++)o[i].parentNode.removeChild(o[i])}
+function walkIn(d){walkOff();var el=document.createElement('div'),F=d.facts||[],h='',i,src=PICS['_'+d.key];el.className='fx fwalk';
+  for(i=0;i<F.length&&i<3;i++)h+='<span><small>'+esc(F[i][0])+'</small>'+esc(F[i][1])+'</span>';
+  el.innerHTML='<div class="wkp" data-k="'+esc(d.key||'')+'">'+(d.bot?WK_BOT:d.pic&&src?'<img alt="" src="'+src+'">':esc(String(d.name||'?').charAt(0).toUpperCase()))+'</div><div class="wkt">'+(d.nick?'<div class="wkn">\u201c'+esc(d.nick)+'\u201d</div>':'')+'<b class="wkb">'+esc(d.name)+'</b>'+(h?'<div class="wkf">'+h+'</div>':'')+'</div>';
+  $('fx').appendChild(el);var b=el.querySelector('.wkb'),f=17;while(b.scrollWidth>b.clientWidth+1&&f>5){f-=.5;b.style.fontSize=f+'vh'}
+  S.animUntil=Date.now()+(d.ms||4600);setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},(d.ms||4600)+1500)}
+var MEDAL='<svg viewBox="0 0 48 56"><path d="M13 2h9l4 17h-7zM35 2h-9l-4 17h7z" style="fill:var(--red)" stroke="#fff" stroke-width="1.500"/><circle cx="24" cy="36" r="17" style="fill:var(--gold)" stroke="#fff" stroke-width="2"/><path d="M24 25.500l3.200 6.700 7.300.9-5.400 5 1.400 7.300-6.500-3.600-6.500 3.600 1.400-7.300-5.400-5 7.300-.9z" style="fill:var(--ink)"/></svg>';
+S.bq=[];S.bqT=0;
+function badgeNext(){S.bqT=0;if(!S.bq.length)return;var w=S.animUntil-Date.now();if(w>0){S.bqT=setTimeout(badgeNext,w+150);return}
+  var d=S.bq.shift(),el=document.createElement('div');el.className='fx fbadge';el.innerHTML='<div class="bgi">'+MEDAL+'</div><div class="bgt"><small>New badge for '+esc(d.name)+'</small><b>'+esc(d.title)+'</b><span>'+esc(d.how)+'</span></div>';
+  S.animUntil=Date.now()+3600;$('fx').appendChild(el);setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},3700);S.bqT=setTimeout(badgeNext,3750)}
 // ---------- animations ----------
 function confetti(box,nPieces){var cols=['#B3995D','#fff8ec','#c8342d','#1f8f55','#FEE505','#ffffff'];for(var i=0;i<nPieces;i++){var c=document.createElement('i');c.className='cf';
   c.style.left=(Math.random()*100)+'%';c.style.background=cols[i%cols.length];var du=(2.2+Math.random()*1.8).toFixed(2);c.style.animationDuration=du+'s';c.style.webkitAnimationDuration=du+'s';
@@ -1172,6 +1207,8 @@ function fx(d){var box=$('fx'),el=document.createElement('div'),dur=2500,nm=esc(
   // a drink order: shown under the title bar, never over a big moment or the scores for long
   if(d.type==='drink'){el.className='fxdk';el.innerHTML='<svg viewBox="0 0 40 40"><path d="M28 16h4a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-4" fill="none" stroke="#121212" stroke-width="3.5"/><path d="M8 13h21v20a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#f2b400" stroke="#121212" stroke-width="2"/><path d="M8 16a5 5 0 0 1 1-9 6 6 0 0 1 10-2 5.5 5.5 0 0 1 9 3 4.500 4.500 0 0 1 1 8c-2 1.500-3.500 0-5 0s-2 3-4.500 3-2.500-3-4.500-3-4 2-7 0z" fill="#fff8ec" stroke="#121212" stroke-width="2"/></svg><div><b>'+nm+'</b><span>'+esc(d.what).replace('\u00d7','x')+(d.note?' - '+esc(d.note):'')+'</span></div>';
     var od=box.querySelector('.fxdk');if(od)box.removeChild(od);box.appendChild(el);setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},7000);return}
+  if(d.type==='walk'){walkIn(d);return}if(d.type==='walkend'){walkOff();S.animUntil=0;return}
+  if(d.type==='badge'){S.bq.push(d);if(!S.bqT)badgeNext();return}
   if(old)box.removeChild(old);
   if(d.type==='180'){el.className='fx f180';el.innerHTML='<div class="rays"></div><div class="big ol">180</div><div class="sub">'+nm+(d.pb?'<br>PERSONAL BEST':'')+'</div>';confetti(el,70);dur=3800}
   else if(d.type==='ton'){el.className='fx fcel';el.innerHTML='<div class="ring"></div><div class="ring r2"></div><b class="ol">'+d.value+'</b><div class="ct">'+esc(d.title||(d.value===100?'Ton':'Ton plus')).toUpperCase()+'</div>'+(nm?'<div class="cn">'+nm+(d.pb?' \u00b7 PERSONAL BEST':'')+'</div>':'')+'<div class="gsd">'+gsDarts(d.darts||[]).replace(' last','')+'</div>';confetti(el,d.value>=140||d.pb?60:36);dur=3200}
@@ -1327,7 +1364,7 @@ function cvDrop(){var pc=CV.pc;CV.pc=null;CV.ok=false;try{pc&&pc.close()}catch(e
 var V={has:!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),ready:false,works:null,testing:false,why:'',nv:0,q:[],cur:null,wd:0,voice:null,want:false};
 function pickV(){try{var vs=speechSynthesis.getVoices(),i;for(i=0;i<vs.length;i++)if(/en[-_]GB/i.test(vs[i].lang)){V.voice=vs[i];return}for(i=0;i<vs.length;i++)if(/^en/i.test(vs[i].lang)){V.voice=vs[i];return}}catch(e){}}
 if(V.has){pickV();try{speechSynthesis.onvoiceschanged=pickV}catch(e){}}
-function voiceStatus(){var j=JSON.stringify({speech:V.has&&V.works!==false,ready:V.ready&&V.works===true,why:V.why||'',voices:V.nv,t:Date.now()});for(var i=0;i<S.relays.length;i++)S.relays[i].pub(TOPIC+code+'/s',j,true);voiceUI()}
+function voiceStatus(){var j=JSON.stringify({pk:KX.pk||'',speech:V.has&&V.works!==false,ready:V.ready&&V.works===true,why:V.why||'',voices:V.nv,t:Date.now()});for(var i=0;i<S.relays.length;i++)S.relays[i].pub(TOPIC+code+'/s',j,true);voiceUI()}
 setInterval(voiceStatus,60000);
 function voiceUI(){var l=$('tvVoiceLine'),t=!V.has?"Caller voice: this TV's browser has no speech, so the caller plays on the phone or iPad":
   V.works===false?"Caller voice: this TV's browser didn't make a sound ("+V.why+"), so the caller plays on the phone or iPad. Press OK to try again.":
@@ -1362,9 +1399,9 @@ window.addEventListener('storage',function(e){if(e.key===P+'tv'||e.key===P+'tvca
 $('tvFull').onclick=function(){var el=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
 window.addEventListener('mousemove',function(){tv.className=tv.className.replace(/\s*mouse/,'')+' mouse';clearTimeout(S.mouseT);S.mouseT=setTimeout(function(){tv.className=tv.className.replace(/\s*mouse/,'')},2500)});
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
-$('tvUA').textContent='Version 3.10.1 \u00b7 '+navigator.userAgent;
+$('tvUA').textContent='Version 4.0 \u00b7 '+navigator.userAgent;
 // new version: the TV can't be tapped, so it reloads itself as soon as it's idle (between games)
-var VER='3.10.1',upd=null;
+var VER='4.0',upd=null;
 function vnum(v){var a=String(v||'').split('.'),o=[];for(var i=0;i<a.length;i++)o.push(parseInt(a[i],10)||0);return o}
 function vnewer(a,b){var x=vnum(a),y=vnum(b),n=Math.max(x.length,y.length);for(var i=0;i<n;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 function updGo(){if(upd&&/\bidle\b/.test(tv.className))location.replace(location.pathname+'?tv='+code+'&v='+encodeURIComponent(upd))}

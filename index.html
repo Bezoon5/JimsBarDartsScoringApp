@@ -962,6 +962,34 @@ html.sp-pool .dartsonly{display:none}
 #drinkbar .t{display:flex;align-items:center;gap:12px;font-size:20px;line-height:1.2}#drinkbar .t i{font-style:normal;font-size:42px;line-height:1}#drinkbar .t b{display:block;font-family:var(--fd);font-weight:400;font-size:24px;text-transform:uppercase}#drinkbar .t small{display:block;font-size:15px}
 #drinkbar .b{display:flex;gap:8px;margin-top:10px}#drinkbar .b button{flex:1;padding:11px 4px;border-radius:10px;border:2px solid var(--black);background:var(--cream);font-size:17px}#drinkbar .b button:first-child{flex:2;background:var(--black);color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.bjc.in,#drinkbar{animation:none}}
+/* ===== 4.0: computer opponent, profiles, walk-ons, badges, monthly table ===== */
+.prow .facebtn{flex:0 0 46px;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}
+.face{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;overflow:hidden;background:var(--red);color:var(--cream);border:2px solid var(--gold);font-family:var(--fd);font-size:20px;line-height:1;flex:0 0 auto}
+.face img{width:100%;height:100%;object-fit:cover;display:block}.face .botic{width:62%;height:62%}
+.face.big{width:132px;height:132px;font-size:60px;border-width:4px;margin:2px auto 12px;display:flex}
+.botn{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:2px solid var(--black);border-radius:10px;font-size:20px;font-weight:700;text-transform:uppercase;color:var(--ink)}
+.botn .botic{width:26px;height:26px;flex:0 0 auto}.prow.isbot .kid{display:none}
+#botBtn{margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}#botBtn .botic{width:22px;height:22px}#botBtn.hidden{display:none}
+.pfb{justify-content:center}#pfNick{text-align:center}
+#walk{position:fixed;inset:0;z-index:58;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(160deg,var(--red3),var(--black) 70%);color:var(--cream)}
+#walk.hidden{display:none}
+.wkc{display:flex;align-items:center;gap:6vw;max-width:1000px;width:100%;justify-content:center;animation:wkin .55s cubic-bezier(.2,1.1,.3,1) both}
+.wkt{min-width:0;flex:0 1 auto}.face.huge{width:min(36vw,40vh);height:min(36vw,40vh);font-size:min(17vw,19vh);border-width:6px}
+.wkn{display:block;font-size:clamp(20px,3.4vw,38px);font-weight:700;color:var(--gold);line-height:1.15}
+.wkb{display:block;font-family:var(--fd);font-weight:400;font-size:clamp(44px,8vw,96px);line-height:1.05;text-transform:uppercase;white-space:nowrap}
+.wkf{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:14px;font-size:clamp(22px,3vw,34px);font-weight:700}.wkf small{display:block;font-size:14px;color:var(--gold)}
+.wks{padding:12px 34px;border:2px solid var(--gold);border-radius:12px;color:var(--gold);font-size:20px;font-weight:700}
+@media (orientation:portrait){.wkc{flex-direction:column;text-align:center}.face.huge{width:min(56vw,34vh);height:min(56vw,34vh);font-size:min(28vw,17vh)}.wkt{width:100%}.wkf{justify-content:center}}
+@keyframes wkin{from{transform:translateX(-12vw);opacity:0}}@media (prefers-reduced-motion:reduce){.wkc{animation:none}}
+.seah{display:flex;align-items:center;gap:8px;margin-bottom:10px}.seah b{flex:1;text-align:center;font-size:20px;color:var(--ink)}.seah button{width:44px;height:44px;border-radius:10px;border:2px solid var(--black);font-size:24px;line-height:1;color:var(--ink)}.seah button:disabled{opacity:.25}
+.seaw{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:17px;color:var(--ink)}.seaw svg{width:28px;height:33px;flex:0 0 auto}
+#seaCard .chint{margin-top:10px}#seaCard .sbtn{margin-top:2px}#seaAll{margin-top:6px}
+#badgeN{float:right;letter-spacing:0;text-transform:none}
+.bdgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:4px 14px}
+.bdg{display:flex;align-items:center;gap:10px;padding:7px 0;color:var(--ink)}.bdg svg{width:34px;height:40px;flex:0 0 auto}.bdg b{display:block;font-size:17px;line-height:1.15}.bdg small{display:block;font-size:13px;color:var(--mute);line-height:1.25}
+.bdg:not(.got) svg{filter:grayscale(1);opacity:.3}.bdg:not(.got) b{color:var(--mute)}
+.plrow .face{flex:0 0 42px;margin-right:12px}
+.bdl{margin-top:8px;font-size:16px;line-height:1.35;display:flex;align-items:center;justify-content:center;gap:8px}.bdl svg{width:22px;height:26px;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -1067,6 +1095,7 @@ html.sp-pool .dartsonly{display:none}
       <div class="glabel">Players</div><p class="chint" id="porderHint">Hold a name and slide it to change the order.</p>
       <div id="plist"></div>
       <div class="addrow"><button class="addp" id="addPlayer">+ Add player</button><button class="addp" id="joinBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM18 18h2.500v2.500H18zM18.500 14h1.500M14 19.500h1.500"/></svg>Join by QR code</button></div>
+      <button class="addp" id="botBtn"></button>
       <div id="hcapWrap"><div class="lrow"><span>Handicap<small id="hcapHint">everyone starts on the same score</small></span><button class="tog" id="hcapToggle" aria-label="Handicap start scores"></button></div>
       <button class="cta ghost" id="fairBtn">Set fair starts</button></div>
       <p class="h2hnote" id="h2hNote"></p>
@@ -1088,6 +1117,9 @@ html.sp-pool .dartsonly{display:none}
   </div>
 
   <div class="hbody hidden" id="vStats">
+    <div class="gcard" id="seaCard"><div class="glabel">Monthly table</div>
+      <div class="seah"><button id="seaPrev" aria-label="Earlier month">‹</button><b id="seaName"></b><button id="seaNext" aria-label="Later month">›</button></div>
+      <div id="seaBody"></div><p class="chint">1 point for playing, 2 more for a win. Every game against other people counts, not games against the computer.</p><button class="sbtn" id="seaTV">Show it on the TV</button></div>
     <select id="stPlayer" style="margin-bottom:6px"></select><p class="staka" id="stAka"></p>
     <div class="sum" id="stSum"></div>
     <div class="subpill" id="stView"><button data-v="heat" class="on">Heatmap</button><button data-v="trend">Trend</button></div>
@@ -1098,6 +1130,7 @@ html.sp-pool .dartsonly{display:none}
       <div class="subpill stpill2" id="stStart"><button data-v="all" class="on">All starts</button><button data-v="501">501</button><button data-v="301">301</button></div>
     </div>
     <div id="stTable"></div>
+    <div class="gcard histcard" id="badgeCard"><div class="glabel">Badges <span id="badgeN"></span></div><div class="bdgs" id="badgeList"></div></div>
     <div class="gcard histcard hidden" id="hlCard"><div class="glabel">Highlights</div><div id="hlList"></div></div>
     <div class="gcard histcard" id="histCard"><div class="glabel">Match history</div><div id="histList"></div><button class="linkbtn hidden" id="histMore">Show more</button></div>
     <button id="stClear" class="cta dark">Clear this player's stats</button>
@@ -1142,6 +1175,7 @@ html.sp-pool .dartsonly{display:none}
     <div class="gcard">
       <div class="glabel">Players and nicknames</div>
       <p class="chint setnote">Link the names someone plays under, e.g. Dad, Daddy and Dr Mark as Mark, so all their games count towards one set of stats. Any name still shows as typed in the game.</p>
+      <div class="lrow"><span>Walk-ons<small>introduces anyone with a photo or walk-on name on the TV before a match</small></span><button class="tog" id="setWalk" aria-label="Walk-ons"></button></div>
       <div id="setPlayers"></div>
     </div>
     <div class="gcard" id="shareCard">
@@ -1265,6 +1299,7 @@ html.sp-pool .dartsonly{display:none}
   <div class="pbtns" id="pBtns"></div>
 </section>
 <!-- ================= KNOCKOUT NIGHT ================= -->
+<section id="walk" class="hidden" aria-live="polite"></section>
 <section id="ko" class="hidden">
   <div class="ptop">
     <button class="cambtn back" id="koBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#B3995D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><i class="beerslot" aria-hidden="true"></i>
@@ -1416,7 +1451,7 @@ const normName=n=>(n||'').trim().replace(/\s+/g,' ');
    TV; stats are always kept under the main name, so they build up over every game. ---- */
 const SN=n=>{const k=normName(n).toLowerCase();return(DATA.alias&&DATA.alias[k])||n};
 function akaOf(main){const m=String(main).toLowerCase();return Object.keys(DATA.alias||{}).filter(k=>String(DATA.alias[k]).toLowerCase()===m).map(k=>{const r=[...DATA.legs,...DATA.prac,...DATA.games].find(x=>String(x.player).toLowerCase()===k);return r?r.player:k.replace(/\b\w/g,c=>c.toUpperCase())})}
-function relabel(from,to){const f=String(from).toLowerCase(),ch=x=>String(x).toLowerCase()===f?to:x;let n=0;
+function relabel(from,to){try{badgeMove(from,to);profMove(from,to)}catch(e){console.error(e)}const f=String(from).toLowerCase(),ch=x=>String(x).toLowerCase()===f?to:x;let n=0;
   for(const L of[DATA.legs,DATA.prac,DATA.games])for(const r of L)if(String(r.player).toLowerCase()===f){r.player=to;n++}
   for(const r of DATA.matches){r.players=r.players.map(ch);r.winner=ch(r.winner)}
   for(const r of DATA.kos){r.players=(r.players||[]).map(ch);r.champ=ch(r.champ)}for(const r of DATA.pmatches||[])for(const sd of r.sides){sd.names=sd.names.map(ch);sd.label=sd.names.join(' & ')}return n}
@@ -1427,15 +1462,17 @@ function unlinkName(nick){delete DATA.alias[normName(nick).toLowerCase()];saveDa
 function renamePlayer(old,nw){nw=normName(nw);if(!nw||nw===old)return;relabel(old,nw);const o=old.toLowerCase();
   for(const a in DATA.alias)if(String(DATA.alias[a]).toLowerCase()===o)DATA.alias[a]=nw;if(nw.toLowerCase()!==o)DATA.alias[o]=nw;delete DATA.alias[nw.toLowerCase()];saveData()}
 function canonName(n,fallback){const s=normName(n);if(!s)return fallback;const k=s.toLowerCase(),hit=stPlayers().find(x=>x.toLowerCase()===k);return hit||s}
+// 4.0: the computer opponent is a player called "Computer 45" (its average) or "My average"
+function botOf(n){const m=/^(?:computer (\d{1,3})|(my average))$/i.exec(String(n||'').trim());return m?{avg:+m[1]||0,mine:!!m[2]}:null}
 // everyone who has stats, most recently played first, with a quick summary
-function pastPlayers(){const m={};const add=(n,d)=>{if(!n)return;const o=m[n]||(m[n]={name:n,last:0,legs:0,scored:0,darts:0,won:0,prac:0});o.last=Math.max(o.last,d||0);return o};
+function pastPlayers(){const m={};const add=(n,d)=>{if(!n||botOf(n))return{};const o=m[n]||(m[n]={name:n,last:0,legs:0,scored:0,darts:0,won:0,prac:0});o.last=Math.max(o.last,d||0);return o};
   for(const l of DATA.legs){const o=add(l.player,l.date);o.legs++;o.scored+=l.scored||0;o.darts+=l.nd||0;if(l.won&&l.multi)o.won++}
   for(const s of DATA.prac)if(s.darts&&s.darts.length){const o=add(s.player,s.date);o.prac++}
   for(const g of DATA.games||[]){const o=add(g.player,g.date);o.games=(o.games||0)+1}
   for(const pm of DATA.pmatches||[])for(const sd of pm.sides)for(const nm of sd.names){const o=add(nm,pm.date);if(o)o.pool=(o.pool||0)+1}
   return Object.values(m).sort((a,b)=>b.last-a.last)}
 DATA.alias=DATA.alias||{};DATA.pmatches=DATA.pmatches||[];DATA.matches=DATA.matches||[];DATA.games=DATA.games||[];DATA.kos=DATA.kos||[];
-function saveData(){if(DATA.legs.length>1500)DATA.legs=DATA.legs.slice(-1500);if(DATA.matches.length>1000)DATA.matches=DATA.matches.slice(-1000);if(DATA.prac.length>200)DATA.prac=DATA.prac.slice(-200);if(DATA.games.length>2000)DATA.games=DATA.games.slice(-2000);if(DATA.kos.length>300)DATA.kos=DATA.kos.slice(-300);if(DATA.pmatches.length>1000)DATA.pmatches=DATA.pmatches.slice(-1000);store.set('oche.data2',DATA)}
+function saveData(){if(DATA.legs.length>1500||DATA.matches.length>1000||DATA.games.length>2000||DATA.kos.length>300)badgeKeep();if(DATA.legs.length>1500)DATA.legs=DATA.legs.slice(-1500);if(DATA.matches.length>1000)DATA.matches=DATA.matches.slice(-1000);if(DATA.prac.length>200)DATA.prac=DATA.prac.slice(-200);if(DATA.games.length>2000)DATA.games=DATA.games.slice(-2000);if(DATA.kos.length>300)DATA.kos=DATA.kos.slice(-300);if(DATA.pmatches.length>1000)DATA.pmatches=DATA.pmatches.slice(-1000);store.set('oche.data2',DATA)}
 
 /* ---------- state ---------- */
 const S={setup:store.get('oche.setup',{start:501,custom:701,doubleOut:true,legs:1,players:['Player 1','Player 2'],prac:'',target:'T20'}),
@@ -1443,7 +1480,7 @@ const S={setup:store.get('oche.setup',{start:501,custom:701,doubleOut:true,legs:
   home:'play',st:{player:null,view:'heat',recent:10,mode:'all'}};
 if(S.input!=='keypad'&&S.input!=='board')S.input='keypad';
 const saveSetup=()=>store.set('oche.setup',S.setup);
-function show(id){['home','play','ko','pgame','bj'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);wake(id!=='home');if(id!=='home')try{joinStop()}catch{}try{beerPut()}catch{}try{if(id!=='play'){if(MIC.on)micStop();micClear();if(MIC.ptt)try{MIC.ptt.abort()}catch{}}if(id==='play'&&MIC.want&&!MIC.on)micStart()}catch{}try{updShow()}catch{}}
+function show(id){['home','play','ko','pgame','bj'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);wake(id!=='home');if(id!=='play')try{walkStop()}catch{}if(id!=='home')try{joinStop()}catch{}try{beerPut()}catch{}try{if(id!=='play'){if(MIC.on)micStop();micClear();if(MIC.ptt)try{MIC.ptt.abort()}catch{}}if(id==='play'&&MIC.want&&!MIC.on)micStart()}catch{}try{updShow()}catch{}}
 // keep the screen on during a game, so the iPad doesn't lock between visits (iPadOS 16.4+, most browsers)
 const WAKE={want:false,lock:null};
 async function wake(on){WAKE.want=on;try{if(on&&!WAKE.lock&&navigator.wakeLock){WAKE.lock=await navigator.wakeLock.request('screen');WAKE.lock.addEventListener('release',()=>{WAKE.lock=null})}
@@ -1454,7 +1491,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const TARGETS={free:{name:'Free throw',short:'Free',hit:()=>false},bull:{name:'Bull',short:'Bull',hit:k=>k==='SB'||k==='DB'},T20:{name:'Treble 20',short:'T20',hit:k=>k==='T20'},T19:{name:'Treble 19',short:'T19',hit:k=>k==='T19'},T18:{name:'Treble 18',short:'T18',hit:k=>k==='T18'},
   n20:{name:'Any 20',short:'Any 20',hit:k=>/^[SDT]20$/.test(k)},n19:{name:'Any 19',short:'Any 19',hit:k=>/^[SDT]19$/.test(k)},
   D20:{name:'Double 20',short:'D20',hit:k=>k==='D20'},D16:{name:'Double 16',short:'D16',hit:k=>k==='D16'},dbl:{name:'Any double',short:'Any D',hit:k=>k[0]==='D'&&k!=='DB'}};
-function setHome(v){if(v==='pplay'||v==='pstats')setSport('pool');else if(v!=='settings')setSport('darts');S.home=v;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+function setHome(v){const sea=SEA.tv;SEA.tv=false;if(sea)setTimeout(tvPost,0);if(v==='pplay'||v==='pstats')setSport('pool');else if(v!=='settings')setSport('darts');S.home=v;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   ['Play','Practice','Stats','Chart','Settings','PPlay','PStats'].forEach(k=>$('#v'+k).classList.toggle('hidden',k.toLowerCase()!==v));if(v==='settings')renderSettings();
   if(v==='stats')renderStats();if(v==='chart')renderChart();if(v==='play'||v==='practice')renderHome();if(v==='pplay')renderPHome();if(v==='pstats')renderPStats()}
 $('#nav').onclick=e=>{const b=e.target.closest('button'),v=b&&b.dataset.v;if(v)setHome(v)};
@@ -1478,7 +1515,7 @@ function renderHome(){const st=S.setup;try{bkCheck()}catch{}
   $$('#sRounds button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.sh.rounds));$$('#crScore button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.cr.score));$('#bBull').classList.toggle('on',!!st.bobs.bull);$$('#uRounds button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.cu.rounds));
   $('#kLives').textContent=st.k.lives;$('#kPts').textContent=st.k.pts;$$('#kAssign button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.k.assign));
   $('#kSuicide').classList.toggle('on',st.k.suicide);$('#kDemote').classList.toggle('on',st.k.demote);$('#kMult').classList.toggle('on',st.k.mult);
-  $('#plist').innerHTML=st.players.map((p,i)=>`<div class="prow" data-r="${i}">${st.players.length>1?`<span class="grip" aria-label="Hold and drag to change the order">${i+1}<i></i><i></i></span>`:''}<input data-i="${i}" value="${esc(p)}" maxlength="14" placeholder="Name" aria-label="Player ${i+1} name">${st.players.length>1?`<button data-x="${i}" aria-label="Remove">×</button>`:''}${hcapOn()?hcapLine(i,p):''}</div>`).join('');
+  $('#plist').innerHTML=st.players.map((p,i)=>`<div class="prow${botIs(p)?' isbot':''}" data-r="${i}">${st.players.length>1?`<span class="grip" aria-label="Hold and drag to change the order">${i+1}<i></i><i></i></span>`:''}${botIs(p)?botRow(i,p):`<button class="facebtn" data-pf="${i}" aria-label="Photo and walk-on name for player ${i+1}">${face(p)}</button><input data-i="${i}" value="${esc(p)}" maxlength="14" placeholder="Name" aria-label="Player ${i+1} name">`}${st.players.length>1?`<button data-x="${i}" aria-label="Remove">×</button>`:''}${botIs(p)?botLevel(i,p):''}${hcapOn()?hcapLine(i,p):''}</div>`).join('');$('#botBtn').classList.toggle('hidden',st.players.some(botIs)||st.players.length>=maxPlayers()&&!st.players.some(x=>/^player \d+$/i.test(x)));
   $('#optTitle').textContent=(st.mode==='ko'&&st.ko.fmt==='league'?'League':{x01:'X01',killer:'Killer',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',bobs:"Bob's 27",halveit:'Halve-It',countup:'Count-Up',ko:'Knockout'}[st.mode])+' options';$('#hcapToggle').classList.toggle('on',!!st.hcap);{const el=$('#h2hNote');const ps=st.players.map((p,i)=>canonName(p,'Player '+(i+1)));let t='';if(st.mode==='x01'&&ps.length===2){const h=h2h(ps[0],ps[1]);t=h.played||h.legs[0]+h.legs[1]?`Head to head: ${ps[0]} ${h.matches[0]}–${h.matches[1]} ${ps[1]} · legs ${h.legs[0]}–${h.legs[1]} · averages ${h.avg[0].toFixed(1)} v ${h.avg[1].toFixed(1)}`:`Head to head: first meeting of ${ps[0]} and ${ps[1]}`}el.textContent=t}$('#bullToggle').classList.toggle('on',!!st.bulloff);$('#hcapWrap').classList.toggle('hidden',gm!=='x01');$('#fairBtn').classList.toggle('hidden',!hcapOn());$('#hcapHint').textContent=st.hcap?'pick a start and a finish for each player, or tap Kid for both. Fair starts uses your averages':'a lower start for some players, and kids can finish on a single'
   $('#addPlayer').classList.toggle('hidden',st.players.length>=maxPlayers());$('#porderHint').classList.toggle('hidden',st.players.length<2);
   {const inList=new Set(st.players.map(n=>String(SN(normName(n))).toLowerCase())),P=pastPlayers().slice(0,24);
@@ -1509,6 +1546,7 @@ function hcapPut(k,o){const st=S.setup;for(const f in o){st[f]=st[f]||{};if(o[f]
 function hcapLine(i,p){const st=S.setup,h=hcapOf(st,canonName(p,'Player '+(i+1))),g=gameStart(),nm=esc(p||'player'),L=[...new Set([...HCAP_OPTS,g,h.start])].sort((a,b)=>a-b);
   return`<div class="hline"><select class="hsel" data-h="${i}" aria-label="Start score for ${nm}">${L.map(o=>`<option value="${o}"${h.start===o?' selected':''}>Start ${o}</option>`).join('')}</select>${st.doubleOut?`<select class="hsel" data-hf="${i}" aria-label="Finish for ${nm}"><option value=""${h.single?'':' selected'}>Double out</option><option value="1"${h.single?' selected':''}>Singles out</option></select>`:''}<button class="kid${h.kid?' on':''}" data-kid="${i}" aria-pressed="${h.kid}" aria-label="Kid's handicap for ${nm}">Kid</button></div>`}
 $('#plist').onchange=e=>{const d=e.target.dataset,v=+e.target.value;
+  if(d.bl!=null){S.setup.players[+d.bl]=e.target.value;store.set('oche.bot',e.target.value);saveSetup();renderHome();return}
   if(d.h!=null){const h=hcapOf(S.setup,hcapKey(d.h));hcapPut(hcapKey(d.h),{hstart:v===gameStart()&&!h.kid?0:v})}
   else if(d.hf!=null)hcapPut(hcapKey(d.hf),{hsingle:!!v});
   else{// a new name brings its own handicap with it; wait a moment so a tap on something else still lands
@@ -1518,7 +1556,8 @@ $('#plist').onchange=e=>{const d=e.target.dataset,v=+e.target.value;
    often they hit a double when on one. That gives the visits they need from the game's start. Whoever needs fewest stays there,
    and everyone else starts on the score that should take them just as long. */
 const FAIR_MIN=3;
-function fairRate(n){const low=String(SN(n)).toLowerCase(),L=DATA.legs.filter(l=>l.nd&&String(l.player).toLowerCase()===low).slice(-30);if(L.length<FAIR_MIN)return null;
+function fairRate(n){const bot=botOf(n);if(bot){if(!bot.avg)return null;const p=Math.max(.04,Math.min(.4,.04+(bot.avg-20)*.005));return{avg:bot.avg,rate:bot.avg,out:1/(1-Math.pow(1-p,3))}}
+  const low=String(SN(n)).toLowerCase(),L=DATA.legs.filter(l=>l.nd&&String(l.player).toLowerCase()===low).slice(-30);if(L.length<FAIR_MIN)return null;
   let sc=0,nd=0,fs=0,fd=0,a=0,h=0;for(const l of L){sc+=l.scored||0;nd+=l.nd;a+=l.dAtt||0;h+=l.dHit||0;if(l.start>=301){fs+=l.f9s||0;fd+=l.f9d||0}}
   const avg=sc/nd*3,rate=Math.max(6,fd>=18?fs/fd*3:avg),p0=Math.max(.04,Math.min(.4,.04+(avg-20)*.005)),p=(h+20*p0)/(a+20);
   return{avg,rate,out:1/(1-Math.pow(1-p,3))}}
@@ -1533,7 +1572,7 @@ $('#fairBtn').onclick=()=>{const st=S.setup,N=st.players.map((p,i)=>canonName(p,
 $('#bullToggle').onclick=()=>{S.setup.bulloff=!S.setup.bulloff;saveSetup();renderHome()};
 $('#hcapToggle').onclick=()=>{S.setup.hcap=!S.setup.hcap;saveSetup();renderHome()};
 $('#plist').oninput=e=>{const i=e.target.dataset.i;if(i!=null){S.setup.players[i]=e.target.value;saveSetup()}};
-$('#plist').onclick=e=>{const kd=e.target.dataset.kid;if(kd!=null){const k=hcapKey(kd),on=!hcapOf(S.setup,k).kid;hcapPut(k,{hkid:on,hsingle:on,hstart:0});saveSetup();renderHome();return}const x=e.target.dataset.x;if(x!=null){S.setup.players.splice(+x,1);saveSetup();renderHome()}};
+$('#plist').onclick=e=>{const pf=e.target.closest('[data-pf]');if(pf){const n=normName(S.setup.players[pf.dataset.pf]);if(!n||/^player \d+$/i.test(n)){toast('Type a name first');return}profModal(canonName(n),()=>{hideModal();renderHome()});return}const kd=e.target.dataset.kid;if(kd!=null){const k=hcapKey(kd),on=!hcapOf(S.setup,k).kid;hcapPut(k,{hkid:on,hsingle:on,hstart:0});saveSetup();renderHome();return}const x=e.target.dataset.x;if(x!=null){S.setup.players.splice(+x,1);saveSetup();renderHome()}};
 // throwing order: hold a name (or grab the handle) and slide it up or down
 (()=>{const L=$('#plist');let D=null,timer=null;
   const rows=()=>[...L.querySelectorAll('.prow')];
@@ -1563,7 +1602,7 @@ $('#pastP').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=
 $('#addPlayer').onclick=()=>{S.setup.players.push('Player '+(S.setup.players.length+1));saveSetup();renderHome()};
 $('#pracName').oninput=e=>{S.setup.prac=e.target.value;saveSetup()};
 $('#pracTargets').onclick=e=>{const t=e.target.dataset.t;if(t){S.setup.target=t;saveSetup();renderHome()}};
-$('#startGame').onclick=()=>{const m=S.setup.mode;if(m==='ko'){newKO();return}if(S.setup.players.length>8){toast('8 players at most for this game. Remove some, or pick Knockout.','bust',3500);return}if(m==='killer')newKiller();else if(PNAME[m])newParty(m);else newMatch()};
+$('#startGame').onclick=()=>{if(!botCheck())return;const m=S.setup.mode;if(m==='ko'){newKO();return}if(S.setup.players.length>8){toast('8 players at most for this game. Remove some, or pick Knockout.','bust',3500);return}if(m==='killer')newKiller();else if(PNAME[m])newParty(m);else newMatch()};
 $('#cBull').onclick=()=>{S.setup.atc.bull=!S.setup.atc.bull;saveSetup();renderHome()};$('#cJump').onclick=()=>{S.setup.atc.jump=!S.setup.atc.jump;saveSetup();renderHome()};
 $('#sInstant').onclick=()=>{S.setup.sh.instant=!S.setup.sh.instant;saveSetup();renderHome()};
 $('#sRounds').onclick=e=>{const v=e.target.dataset.v;if(v){S.setup.sh.rounds=+v;saveSetup();renderHome()}};
@@ -1686,7 +1725,7 @@ function breaker(m){if(m.players.length!==2)return -1;let leg=m.leg;if(!leg.turn
 const PB={id:'',by:{}},PB_MIN=3;
 function pbBest(l){let best=0,rem=l.start||501,v=0,n=0;for(const d of l.darts||[]){v+=d.v;n++;const r=rem-v,bust=r<0||(l.dbl&&(r===1||(r===0&&!/^D/.test(d.k))));
     if(bust||r===0||n===3){if(!bust){best=Math.max(best,v);rem=r}v=0;n=0}}return best}
-function pbBase(m,p){const n=String(SN(m.players[p].name)).toLowerCase();if(/^player \d+$/.test(n))return null;if(PB.id!==m.id){PB.id=m.id;PB.by={}}
+function pbBase(m,p){const n=String(SN(m.players[p].name)).toLowerCase();if(botNoStats(n))return null;if(PB.id!==m.id){PB.id=m.id;PB.by={}}
   if(PB.by[n]===undefined){const L=DATA.legs.filter(l=>l.nd&&l.match!==m.id&&String(l.player).toLowerCase()===n),B={score:0,fin:[0,0],avg:0,na:0},M={};
     for(const l of L){B.score=Math.max(B.score,pbBest(l));if(l.co)B.fin[l.dbl?1:0]=Math.max(B.fin[l.dbl?1:0],l.co);
       if(l.multi&&l.start===PST(m,p)&&!!l.dbl===PDO(m,p)){const x=M[l.match||l.id]||(M[l.match||l.id]={s:0,n:0});x.s+=l.scored||0;x.n+=l.nd}}
@@ -1734,7 +1773,7 @@ function newMatch(prev,ov){const st=ov||S.setup;
   S.match={id:'m'+Date.now(),date:Date.now(),start,doubleOut:prev?prev.doubleOut:st.doubleOut,legsToWin:prev?prev.legsToWin:st.legs,setsToWin:prev?(prev.setsToWin||1):(st.sets||1),setNo:1,legInSet:0,
     players:names.map((n,i)=>({name:n,legs:0,sets:0,legsTotal:0,start:prev?(prev.players[i].start||start):hc?hc[i].start:start,single:prev?!!prev.players[i].single:!!(hc&&hc[i].single)})),legs:[],leg:{starter:f,turns:[]},first:f,pending:null,over:false};if(ov&&ov.ko)S.match.ko=ov.ko;
   if((prev?prev.bullDone||prev.bull:st.bulloff)&&names.length>1)S.match.bull={rounds:[{active:names.map((_,i)=>(i+f)%names.length),throws:[]}]};
-  S.mode='game';persistGame();openPlay();if(S.match.bull)say(`Bull-off! ${names[f]}, one dart at the bull.`);else say(`${names[f]} to throw first. Game on!`)}
+  S.mode='game';persistGame();openPlay();walkOn(names,ov&&ov.ko?ov.walk:!prev,()=>{if(S.match.bull)say(`Bull-off! ${names[f]}, one dart at the bull.`);else say(`${names[f]} to throw first. Game on!`);botSoon()})}
 const PST=(m,p)=>(m.players[p]&&m.players[p].start)||m.start;const HCAP=m=>m.players.some((p,i)=>PST(m,i)!==m.start||p.single);
 // 3.10: does this player need a double to finish? With a handicap, a player (a child, say) can finish on any single, double or treble
 const PDO=(m,p)=>!!m.doubleOut&&!(m.players&&m.players[p]&&m.players[p].single);
@@ -1766,7 +1805,7 @@ function bullAdd(d){const m=S.match,b=m.bull,R=b.rounds[b.rounds.length-1],p=bul
     try{tvEvent({type:'bull',name:m.players[w].name})}catch{}if(cam.on&&cam.auto)cam.awaitRemoval=true}
   else{b.rounds.push({active:win,throws:[]});say(`Tie! ${win.map(i=>m.players[i].name).join(' and ')}, throw again. ${m.players[win[0]].name} first.`)}
   persistGame();renderPlay()}
-function bullUndo(){const m=S.match,b=m.bull;let R=b.rounds[b.rounds.length-1];if(!R.throws.length&&b.rounds.length>1){b.rounds.pop();R=b.rounds[b.rounds.length-1]}R.throws.pop();cam.awaitRemoval=false;persistGame();renderPlay()}
+function bullUndo(){const m=S.match,b=m.bull;let R=b.rounds[b.rounds.length-1];if(!R.throws.length&&b.rounds.length>1){b.rounds.pop();R=b.rounds[b.rounds.length-1]}const o=R.throws.pop();if(o&&botSeat(o.p))R.throws.pop();cam.awaitRemoval=false;persistGame();renderPlay()}
 function renderBull(m){const b=m.bull,R=b.rounds[b.rounds.length-1],cur=bullCur(m),n=m.players.length,board=$('#board');
   $('#playTitle').innerHTML=`Bull-off<small><span class="tl">CLOSEST TO THE BULL THROWS FIRST</span><span class="ts">${b.rounds.length>1?'THROW AGAIN':'CLOSEST STARTS'}</span></small>`;
   const last=i=>{for(let k=b.rounds.length-1;k>=0;k--){const t=b.rounds[k].throws.find(x=>x.p===i);if(t)return t.d}return null};
@@ -1790,7 +1829,7 @@ function afterChange(t){const m=S.match,st=deriveLeg(m);persistGame();
   renderPlay()}
 function gameAdd(d){const m=S.match;if(m.bull){bullAdd(d);return}if(m.pending||m.over)return;let st=deriveLeg(m);let t=st.open;
   if(!t){t={p:st.cur,darts:[]};m.leg.turns.push(t)}t.darts.push(d);delete t.cut;deriveLeg(m);if(t.done){m.pending=null;const s2=deriveLeg(m);if(s2.winner!=null)m.pending={p:s2.winner};tvVisitEvent(m,t);m.pending=null}callDart(d,t.bust||t.checkout?'':hurrah(m.players[t.p].name,t.darts,Object.assign({pb:pbVisit(m,t)},t)));if(t.done)callGameVisit(t);afterChange(t)}
-function gameUndo(){const m=S.match;if(m.bull){bullUndo();return}if(m.over||fixUndo())return;m.pending=null;hideModal();S.edit=null;const tr=m.leg.turns,last=tr[tr.length-1];if(!last){if(m.bullDone&&!m.legs.length){m.bull=m.bullDone.bull;delete m.bullDone;m.first=0;m.leg.starter=0;bullUndo()}return}
+function gameUndo(){const m=S.match;if(m.bull){bullUndo();return}if(m.over||fixUndo())return;m.pending=null;hideModal();S.edit=null;if(botBack(m.leg.turns)){persistGame();renderPlay();return}const tr=m.leg.turns,last=tr[tr.length-1];if(!last){if(m.bullDone&&!m.legs.length){m.bull=m.bullDone.bull;delete m.bullDone;m.first=0;m.leg.starter=0;bullUndo()}return}
   last.darts.pop();delete last.cut;if(!last.darts.length)tr.pop();cam.awaitRemoval=false;persistGame();renderPlay()}
 function gameNext(){const m=S.match;if(m.bull){bullAdd(mkDart(0,0));return}if(m.pending||m.over)return;S.edit=null;const st=deriveLeg(m);const have=st.open?st.open.darts.length:0;
   S.padding=true;try{for(let i=have;i<3;i++){const s2=deriveLeg(m);if(i>have&&!s2.open)break;gameAdd(mkDart(0,0))}}finally{S.padding=false}}
@@ -1806,12 +1845,13 @@ function h2h(a,b){a=SN(a);b=SN(b);const A=String(a).toLowerCase(),B=String(b).to
     if(!done.has(id)){const top=Math.max(0,...Object.values(won)),ws=Object.keys(won).filter(k=>won[k]===top);if(top>0&&ws.length===1){R.played++;if(ws[0]===A)R.matches[0]++;else if(ws[0]===B)R.matches[1]++}}}
   R.avg=[0,1].map(j=>R.nd[j]?Math.round(R.sc[j]/R.nd[j]*30)/10:0);return R}
 function nextLeg(){hideCC();S.fixes=[];S.edit=null;const m=S.match;const p=m.pending.p;
-  m.players.forEach((_,i)=>DATA.legs.push(legRecord(m,m.leg,i,p)));saveData();
+  const bN=m.players.map(x=>x.name),b0=badgeSnap(bN);m.players.forEach((_,i)=>DATA.legs.push(legRecord(m,m.leg,i,p)));saveData();
   const o=legOutcome(m,p),n=m.players.length;m.setNo=m.setNo||1;m.legInSet=m.legInSet||0;
   m.players[p].legs++;m.players[p].legsTotal=(m.players[p].legsTotal||0)+1;m.legs.push(m.leg);m.pending=null;hideModal();
   if(o.setWon)m.players[p].sets=(m.players[p].sets||0)+1;
   if(o.matchWon)recordMatch(m,p);
   if(o.matchWon&&m.ko)koResult(m.ko,m.players[p].name,m.players.map(pl=>SETS(m)?(pl.sets||0):(pl.legsTotal||0)));
+  badgeNew(b0,bN,m);
   if(o.matchWon){m.over=true;store.del('oche.match');matchModal(p);renderPlay();return}
   if(o.setWon){m.players.forEach(pl=>pl.legs=0);m.setNo++;m.legInSet=0;toast(`Set to ${m.players[p].name} · Set ${m.setNo}`,'ton');say(`Set ${m.setNo}. ${m.players[((m.first||0)+m.setNo-1)%n].name} to throw first.`)}
   else m.legInSet++;
@@ -1879,7 +1919,7 @@ function fixUndo(){const b=S.fixes.pop();if(!b)return false;if(b.a!==turnsArr())
 // save, and show the game (or the win) as it now stands
 function fixShow(t){if(S.mode==='game'){deriveLeg(S.match);afterChange(t);return}
   if(S.mode==='practice'){pracSave();renderPlay();return}
-  if(S.mode==='killer'){const km=S.killer,w=kDerive(km).winner;if(w!=null){km.over=true;km.winner=w;S.edit=null;try{killerRecord(km)}catch{}renderPlay();killerModal();return}renderPlay();return}
+  if(S.mode==='killer'){const km=S.killer,w=kDerive(km).winner;if(w!=null){km.over=true;km.winner=w;S.edit=null;killerSave(km);renderPlay();killerModal();return}renderPlay();return}
   const s=pDerive(S.party);if(s.winners){S.edit=null;partyEnd(s);return}renderPlay()}
 // change dart i of the open visit (the panel's, or else the one in the strip); d null takes the dart out
 function replaceDart(i,d,how){hideCC();hurrahHide();const e=S.edit,v=e?editVisit(e):stripVisit();S.edit=null;const a=turnsArr();
@@ -1936,9 +1976,9 @@ function newKiller(prev){const st=S.setup,k=st.k;
   const km={id:'k'+Date.now(),players:names,lives:k.lives,pts:k.pts,mult:k.mult,suicide:k.suicide,demote:k.demote,assign:[],turns:[],over:false,winner:null,shown:false};
   if(prev&&prev.keepNums)km.fixed=prev.nums.slice();
   else if(k.assign==='random'){const pool=[...Array(20)].map((_,i)=>i+1).sort(()=>Math.random()-.5);km.fixed=names.map((_,i)=>pool[i])}
-  S.killer=km;S.mode='killer';openPlay();
+  S.killer=km;S.mode='killer';openPlay();walkOn(names,!prev,()=>{
   if(km.fixed)say(`Killer! ${names.map((n,i)=>`${n}, ${words(km.fixed[i])}`).join('. ')}. Game on!`);
-  else say(`Killer! Throw for your numbers with your other hand. ${names[0]} first.`)}
+  else say(`Killer! Throw for your numbers with your other hand. ${names[0]} first.`);botSoon()})}
 function kDerive(km){const n=km.players.length,nums=km.fixed?km.fixed.slice():Array(n).fill(null),aLog=[];
   if(!km.fixed)for(const d of km.assign){const p=nums.indexOf(null);if(p<0)break;let ok=d.m>0&&d.n>=1&&d.n<=20&&!nums.includes(d.n);if(ok)nums[p]=d.n;aLog.push({p,d,ok,why:ok?'':d.m===0||d.n===25?'not a number':'taken'})}
   const assigning=nums.includes(null),assignP=assigning?nums.indexOf(null):-1;
@@ -1973,12 +2013,12 @@ function killerAdd(d){const km=S.killer;if(km.over)return;let st=kDerive(km);
     else if(fx==='SELF OUT'){say(`Oh no! ${km.players[p]} has killed themselves!`);toast(km.players[p]+' is OUT','bust')}
     else if(fx.startsWith('SELF')){say(`Careful! ${km.players[p]} loses a life.`);toast('Own number! −1 life','bust')}
     else if(fx.startsWith('-')){const v=fx.replace(/^-\d+ /,'');say(`${v} loses a life.`)}}
-  if(st.winner!=null){km.over=true;km.winner=st.winner;try{killerRecord(km)}catch{}say(`Game shot! ${km.players[st.winner]} wins!`,{rate:.95});renderPlay();killerModal();return}
+  if(st.winner!=null){km.over=true;km.winner=st.winner;killerSave(km);say(`Game shot! ${km.players[st.winner]} wins!`,{rate:.95});renderPlay();killerModal();return}
   if(t.done&&cam.on&&cam.auto&&!cam.showLast)cam.awaitRemoval=true;
   if(t.done){const q=st.cur;say(`${km.players[q]}${st.killer[q]?', killer':''}.`)}
   renderPlay()}
-function killerUndo(){if(fixUndo())return;const km=S.killer;S.edit=null;if(km.over)gamesDrop(km.id);km.over=false;km.winner=null;hideModal();
-  const tr=km.turns,last=tr[tr.length-1];if(last){last.darts.pop();delete last.cut;if(!last.darts.length)tr.pop()}else if(km.assign.length)km.assign.pop();
+function killerUndo(){if(fixUndo())return;const km=S.killer;S.edit=null;if(km.over)gamesDrop(km.id);km.over=false;km.winner=null;hideModal();if(botBack(km.turns)){renderPlay();return}
+  const tr=km.turns,last=tr[tr.length-1];if(last){last.darts.pop();delete last.cut;if(!last.darts.length)tr.pop()}else if(km.assign.length)do km.assign.pop();while(km.assign.length&&botSeat(kDerive(km).assignP));
   cam.awaitRemoval=false;renderPlay()}
 function killerNext(){const km=S.killer;if(km.over)return;S.edit=null;const st=kDerive(km);if(st.assigning)return;const have=st.open?st.open.darts.length:0;
   S.padding=true;try{for(let i=have;i<3;i++){const s2=kDerive(km);if(i>have&&!s2.open)break;killerAdd(mkDart(0,0));if(S.killer.over)break}}finally{S.padding=false}}
@@ -2007,7 +2047,7 @@ function renderKiller(){const km=S.killer,st=kDerive(km),n=km.players.length,boa
 function killerModal(){const km=S.killer,st=kDerive(km),w=km.winner;
   const rows=km.players.map((n,i)=>`<tr><td style="text-align:left">${esc(n).toUpperCase()}</td><td>${st.nums[i]}</td><td>${st.lives[i]}</td><td>${i===w?'🏆':st.out[i]?'OUT':''}</td></tr>`).join('');
   $('#mbox').innerHTML=`<div class="mhead"><small>Killer · winner</small><h3 class="ol">🏆 ${esc(km.players[w])}</h3></div>
-   <div class="mbody"><table class="mt"><tr><th style="text-align:left">Player</th><th>No.</th><th>Lives</th><th></th></tr>${rows}</table></div>
+   <div class="mbody"><table class="mt"><tr><th style="text-align:left">Player</th><th>No.</th><th>Lives</th><th></th></tr>${rows}</table>${badgeLines(km)}</div>
    <div class="mbtns"><button id="kmUndo">Undo dart</button><button id="kmSame">Same numbers</button><button id="kmNew">New game</button></div>`;
   $('#modal').classList.remove('hidden');
   $('#kmUndo').onclick=killerUndo;$('#kmSame').onclick=()=>{hideModal();newKiller({players:nextFirst(km.players),keepNums:true,nums:nextFirst(st.nums)})};$('#kmNew').onclick=()=>{hideModal();newKiller({players:nextFirst(km.players)})}}
@@ -2032,7 +2072,7 @@ function rHit(T,tgt,d){if(d.m===0)return 0;
 function newParty(type,prev,ov){const st=S.setup,o=ov&&ov.o||({atc:st.atc,shanghai:st.sh,bobs:st.bobs,halveit:st.hi,countup:st.cu}[type]||st.cr);
   const names=prev?prev.players.slice():st.players.map((p,i)=>canonName(p,'Player '+(i+1)));
   S.party={id:'g'+Date.now(),type,players:names,o:Object.assign({},o),turns:[],over:false,winner:null};if(ov&&ov.ko)S.party.ko=ov.ko;S.mode='party';openPlay();
-  const pm=S.party,s=pDerive(pm);say(type==='atc'?`Around the clock! ${names[0]}, you need ${words(s.target[0])}.`:type==='shanghai'?`Shanghai! Round one. ${names[0]} to throw.`:type==='bobs'?`Bob's twenty seven! Double one. ${names[0]} to throw.`:type==='halveit'?`Halve it! Round one, fifteens. ${names[0]} to throw.`:type==='countup'?`Count up! ${names[0]} to throw first.`:`Cricket! ${names[0]} to throw first. Game on!`)}
+  const pm=S.party,s=pDerive(pm);walkOn(names,ov&&ov.ko?ov.walk:!prev,()=>{say(type==='atc'?`Around the clock! ${names[0]}, you need ${words(s.target[0])}.`:type==='shanghai'?`Shanghai! Round one. ${names[0]} to throw.`:type==='bobs'?`Bob's twenty seven! Double one. ${names[0]} to throw.`:type==='halveit'?`Halve it! Round one, fifteens. ${names[0]} to throw.`:type==='countup'?`Count up! ${names[0]} to throw first.`:`Cricket! ${names[0]} to throw first. Game on!`);botSoon()})}
 function pDerive(pm){const n=pm.players.length,o=pm.o,T=pm.type,R={n,cur:0,open:null,last:null,winners:null,fin:Array(n).fill(false)};
   // --- Around the Clock: hit 1 to 20 in order (then the bull if chosen); any bed of the number counts
   const seq=[...Array(20)].map((_,i)=>i+1);if(T==='atc'&&o.bull)seq.push(25);
@@ -2084,9 +2124,9 @@ function partyAdd(d){const pm=S.party;if(pm.over)return;let s=pDerive(pm);let t=
     else if(ROUNDED.includes(pm.type)){const tw=pm.type==='bobs'?(s.tgt===25?', the bull':`, double ${words(s.tgt)}`):pm.type==='halveit'?`, ${typeof s.tgt==='number'?words(s.tgt)+'s':hiName(s.tgt)}`:'';if(q===0&&pm.players.length>0&&!s.open&&s.round<=s.rounds)say(`Round ${words(s.round)}${tw}. ${qn}.`);else say(`${qn}.`)}
     else say(`${qn}.`)}
   renderPlay()}
-function partyEnd(s){const pm=S.party;pm.over=true;pm.winner=s.winners;const w=s.winners;try{partyRecord(pm)}catch{}if(pm.ko&&w.length===1)koResult(pm.ko,pm.players[w[0]],pm.players.map((_,i)=>pm.type==='cricket'&&pm.o.score==='none'?CRK.filter(x=>(s.marks[i][x]||0)>=3).length:s.score[i]));
-  say(w.length>1?`It's a tie between ${w.map(i=>pm.players[i]).join(' and ')}!`:pm.players.length===1?`Well done ${pm.players[w[0]]}!`:`Game shot! ${pm.players[w[0]]} wins!`,{rate:.95});renderPlay();partyModal()}
-function partyUndo(){if(fixUndo())return;const pm=S.party;S.edit=null;if(pm.over)partyUnend(pm);pm.over=false;pm.winner=null;hideModal();const tr=pm.turns,last=tr[tr.length-1];
+function partyEnd(s){const pm=S.party;pm.over=true;pm.winner=s.winners;const w=s.winners,b0=badgeSnap(pm.players);try{partyRecord(pm)}catch{}if(pm.ko&&w.length===1)koResult(pm.ko,pm.players[w[0]],pm.players.map((_,i)=>pm.type==='cricket'&&pm.o.score==='none'?CRK.filter(x=>(s.marks[i][x]||0)>=3).length:s.score[i]));
+  say(w.length>1?`It's a tie between ${w.map(i=>pm.players[i]).join(' and ')}!`:pm.players.length===1?`Well done ${pm.players[w[0]]}!`:`Game shot! ${pm.players[w[0]]} wins!`,{rate:.95});badgeNew(b0,pm.players,pm);renderPlay();partyModal()}
+function partyUndo(){S.party.newB=null;if(fixUndo())return;const pm=S.party;S.edit=null;if(pm.over)partyUnend(pm);pm.over=false;pm.winner=null;hideModal();if(botBack(pm.turns)){renderPlay();return}const tr=pm.turns,last=tr[tr.length-1];
   if(last){last.darts.pop();delete last.cut;if(!last.darts.length)tr.pop()}cam.awaitRemoval=false;renderPlay()}
 function partyNext(){const pm=S.party;if(pm.over)return;S.edit=null;const s=pDerive(pm),have=s.open?s.open.darts.length:0;
   S.padding=true;try{for(let i=have;i<3;i++){const s2=pDerive(pm);if(i>have&&!s2.open)break;partyAdd(mkDart(0,0));if(S.party.over)break}}finally{S.padding=false}}
@@ -2130,21 +2170,22 @@ function partyModal(){const pm=S.party,s=pDerive(pm),w=pm.winner||[],T=pm.type;
   const val=i=>T==='atc'?`${s.pos[i]}/${s.len} · ${s.darts[i]} darts`:ROUNDED.includes(T)?s.score[i]:`${CRK.filter(x=>(s.marks[i][x]||0)>=3).length}/7 closed${pm.o.score==='none'?'':' · '+s.score[i]+' pts'}`;
   const rows=pm.players.map((nm,i)=>`<tr><td style="text-align:left">${esc(nm).toUpperCase()}</td><td>${val(i)}</td><td>${w.includes(i)?'🏆':''}</td></tr>`).join('');
   $('#mbox').innerHTML=`<div class="mhead"><small>${PNAME[T]} · ${w.length>1?'tie':'winner'}</small><h3 class="ol">🏆 ${w.map(i=>esc(pm.players[i])).join(' & ')}</h3></div>
-   <div class="mbody"><table class="mt">${rows}</table></div>
+   <div class="mbody"><table class="mt">${rows}</table>${badgeLines(pm)}</div>
    <button class="cta ghost mheat" id="pmHeat">Heat map</button>
    <div class="mbtns">${pm.ko?'<button id="pmUndo">Undo dart</button><button id="pmKO">'+(KO&&LG(KO)?'Back to the table':'Back to the draw')+'</button>':'<button id="pmUndo">Undo dart</button><button id="pmAgain">Rematch</button><button id="pmDone">Done</button>'}</div>`;
   $('#modal').classList.remove('hidden');$('#pmHeat').onclick=()=>heatModal('Heat map',pm.players.map((nm,i)=>({name:nm,darts:pm.turns.filter(t=>t.p===i).flatMap(t=>t.darts)})),()=>partyModal());if(pm.ko){$('#pmUndo').onclick=partyUndo;$('#pmKO').onclick=()=>openKO();return}
   $('#pmUndo').onclick=partyUndo;$('#pmAgain').onclick=()=>{hideModal();newParty(T,{players:nextFirst(pm.players)})};$('#pmDone').onclick=()=>goHome('play')}
 
 /* input routing */
-function input(d,src){hideCC();
+function input(d,src){hideCC();if(WALK.on)walkEnd();
+  if(!S.edit&&botTurn()>=0){toast('The computer is throwing. Tap Next to hurry it up');return}
   // with the panel open a score goes to the dart picked there, never to the next player by accident
   if(S.edit){if(S.edit.i!=null){replaceDart(S.edit.i,d,src==='tap'?'tap':'');return}if(!S.edit.fixed){toast('Tap the dart to change first');return}S.edit=null}
   rlog('input',{src:src||'key',label:d.label,x:d.a?null:d.x,y:d.a?null:d.y});
   if(src!=='cam'&&cam.on){cam.awaitRemoval=false;if(cam.prev)cam.ref=cam.prev}
   addDart(d);try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
-function addDart(d){hurrahHide();cam.showLast=false;S.fixes=[];if(S.edit&&S.edit.i==null)S.edit=null;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
-const nextFor=()=>(S.fixes=[],S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext());
+function addDart(d){if(WALK.on)walkEnd();hurrahHide();cam.showLast=false;S.fixes=[];if(S.edit&&S.edit.i==null)S.edit=null;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
+const nextFor=()=>(S.fixes=[],WALK.on)?walkEnd():botRush()?0:(S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext());
 const undo=()=>{hideCC();hurrahHide();if(S.edit&&!(S.edit.i==null&&S.fixes.length)){closeFix();return}if(S.fixes.length&&!(S.mode==='game'&&S.match.over)&&fixUndo())return;rlog('undo');try{const v=stripVisit(),ld=v.darts[v.darts.length-1];if(!v.past&&ld&&(ld.det||ld.cc)&&cam.before&&cam.before.length){cam.before.pop();if(cam.foot)cam.foot.pop();if(!cam.before.length)cam.visitEmpty=null}}catch{}S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
 $('#undoBtn').onclick=undo;
 $('#nextBtn').onclick=nextTap;
@@ -2334,7 +2375,7 @@ $('#strip').onclick=e=>{if(e.target.closest('.fixlast')){const a=turnsArr(),v=st
 $('#board').onclick=e=>{const b=e.target.closest('.plast'),pn=b&&b.closest('.pn'),a=turnsArr();if(!pn||!a||!a.length)return;
   if(S.mode==='practice'){const n=a.length;if(n>=3)openFix({base:n-n%3-3,i:null});return}
   if(S.mode==='game'){const p=+pn.dataset.i,t=[...a].reverse().find(t=>t.p===p&&t.done);if(t)openFix({t,i:null})}};
-function renderPlay(){renderFix();const board=$('#board');{const cr=S.mode==='party'&&S.party&&S.party.type==='cricket';$('#kp').classList.toggle('cr',cr);$('#play').classList.toggle('crmode',cr)}$('#playTitle').style.fontSize='';$$('#kp .k').forEach(k=>k.classList.remove('kmine','ktarget'));
+function renderPlay(){botSoon();renderFix();const board=$('#board');{const cr=S.mode==='party'&&S.party&&S.party.type==='cricket';$('#kp').classList.toggle('cr',cr);$('#play').classList.toggle('crmode',cr)}$('#playTitle').style.fontSize='';$$('#kp .k').forEach(k=>k.classList.remove('kmine','ktarget'));
   if(S.mode==='killer'){renderKiller();if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'));return}
   if(S.mode==='party'){renderParty();if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'));return}
   if(S.mode==='game'&&S.match.bull){renderBull(S.match);if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'));return}
@@ -2392,7 +2433,7 @@ $('#zoomToggle').onclick=()=>{S.zoom=!S.zoom;S.vb=null;store.set('oche.zoom',S.z
    BroadcastChannel carries it live; a copy in storage lets a freshly opened TV window catch up straight away. */
 const TVCH=(()=>{try{return new BroadcastChannel('jimsbar-tv')}catch{return null}})();
 let tvTimer=0;
-function tvLive(){return !TVM&&(!$('#play').classList.contains('hidden')||!$('#ko').classList.contains('hidden')||!$('#pgame').classList.contains('hidden')||!!(BJ.T&&!$('#bj').classList.contains('hidden')))}
+function tvLive(){return !TVM&&(seaLive()||!$('#play').classList.contains('hidden')||!$('#ko').classList.contains('hidden')||!$('#pgame').classList.contains('hidden')||!!(BJ.T&&!$('#bj').classList.contains('hidden')))}
 /* structured X01 state for the TV's broadcast view: scoreboard, checkout route, the visit's darts on a board */
 function tvH2H(m){if(m.players.length!==2)return null;const h=h2h(m.players[0].name,m.players[1].name);return{names:m.players.map(p=>p.name),played:h.played,matches:h.matches,legs:h.legs,avg:h.avg,b180:h.b180,hi:h.hi}}
 function tvX01(m){if(m.bull){const b=m.bull,R=b.rounds[b.rounds.length-1],cur=bullCur(m);const last=i=>{for(let k=b.rounds.length-1;k>=0;k--){const t=b.rounds[k].throws.find(x=>x.p===i);if(t)return t.d}return null};
@@ -2437,6 +2478,7 @@ function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Dat
   if(!$('#pgame').classList.contains('hidden')&&S.pm)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:pTitle(S.pm,poolDerive(S.pm)).replace(/\s*<small>.*<\/small>/,''),pool:poolTV(S.pm)};
   if(BJ.T&&!$('#bj').classList.contains('hidden'))return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:'Blackjack',bj:bjTV()};
   if(!$('#ko').classList.contains('hidden')&&KO)return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:LG(KO)?'League':'Knockout',ko:{html:koHTML(KO,true),champ:KO.champ||'',league:LG(KO)}};
+  if(seaLive())return seaSnap();
   let title=$('#playTitle').innerHTML;if(S.mode==='party'&&S.party)title=PNAME[S.party.type];
   let win='',sub='';if(!$('#modal').classList.contains('hidden')){const sm=$('#mbox .mhead small'),h=$('#mbox .mhead h3');
     if(sm&&h&&/winner|tie|game shot|match over/i.test(sm.textContent)){win=h.textContent.replace('🏆','').trim();sub=sm.textContent}}
@@ -2506,7 +2548,7 @@ function tvvReady(){return!!(TVV.view!=='off'&&TVNET.code&&cam.on&&cam.Hinv&&vid
 // 2.20: the double the player at the oche is left on, when one dart can finish (40 = D20, 32 = D16, 50 = bull): the TV eases in on it
 function tvvZoom(){try{if(S.mode!=='game'||!S.match)return null;const m=S.match;if(m.over||m.pending||m.bull)return null;const st=deriveLeg(m),r=st.rem[st.cur];if(!PDO(m,st.cur))return null;
   if(r===50)return{x:0,y:0,n:25};if(r<2||r>40||r%2)return null;const n=r/2,a=SEG.indexOf(n)*18*Math.PI/180,rr=(R.dIn+R.dOut)/2;return{x:+(rr*Math.sin(a)).toFixed(1),y:+(rr*Math.cos(a)).toFixed(1),n}}catch{return null}}
-function tvvMarks(){try{const v=stripVisit();if(v.past&&!cam.awaitRemoval)return[];return v.darts.map((d,i)=>d&&d.x!=null&&!d.a?{x:d.x,y:d.y,n:d.n,m:d.m,l:d.label,i}:null).filter(Boolean)}catch{return[]}}
+function tvvMarks(){try{const v=stripVisit();if(v.past&&!cam.awaitRemoval&&!(v.turn&&botSeat(v.turn.p)))return[];return v.darts.map((d,i)=>d&&d.x!=null&&!d.a?{x:d.x,y:d.y,n:d.n,m:d.m,l:d.label,i}:null).filter(Boolean)}catch{return[]}}
 function tvvSend(d){if(!TVNET.code)return;d.id=Math.random().toString(36).slice(2);d.t=Date.now();const j=JSON.stringify(d);TVNET.relays.forEach(r=>r.pub(TV_TOPIC+TVNET.code+'/rp',j,false,false))}
 function tvvMsg(p){let d;try{d=JSON.parse(p)}catch{return}if(!d||!d.id||!d.tv||TVV.seen.has(d.id))return;TVV.seen.add(d.id);if(TVV.seen.size>300)TVV.seen=new Set([d.id]);
   if(d.k==='hi')tvvOffer(d.tv);
@@ -2560,7 +2602,7 @@ function tvrKeep(){if(!TVV.pcs.size){while(TVR.ring.length)TVR.pool.push(TVR.rin
   const c=TVR.pool.pop()||document.createElement('canvas');c.width=c.height=TVV_PX;c.getContext('2d').drawImage(TVV.out,0,0);const now=performance.now();TVR.ring.push({c,t:now});
   while(TVR.ring.length>2&&now-TVR.ring[0].t>TVR.KEEP)TVR.pool.push(TVR.ring.shift().c)}
 const tvrPx=(x,y)=>[(x+TVV_MM)/(2*TVV_MM)*TVV_PX,(TVV_MM-y)/(2*TVV_MM)*TVV_PX];
-function tvvReplay(darts,cap){try{if(TVR.on||!TVV.out||!TVV.pcs.size||TVR.ring.length<4)return false;const ds=(darts||[]).filter(d=>d&&d.x!=null&&!d.a);if(!ds.length)return false;
+function tvvReplay(darts,cap){try{if(TVR.on||!TVV.out||!TVV.pcs.size||TVR.ring.length<4)return false;const ds=(darts||[]).filter(d=>d&&d.x!=null&&!d.a);if(!ds.length||ds.some(d=>d.bot))return false;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const d of ds){const[px,py]=tvrPx(d.x,d.y);x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
   const side=Math.min(TVV_PX,Math.max(x1-x0,y1-y0)+TVV_PX*.2,TVV_PX*.4),cx=Math.min(TVV_PX-side/2,Math.max(side/2,(x0+x1)/2)),cy=Math.min(TVV_PX-side/2,Math.max(side/2,(y0+y1)/2));
   const fr=TVR.ring.splice(0),vis=stripVisit().darts;
@@ -2657,7 +2699,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='3.10.1',APP_DATE='27 Dec 2026';
+const APP_VERSION='4.0',APP_DATE='27 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -2685,7 +2727,7 @@ function legModal(){const m=S.match,p=m.pending.p,st=deriveLeg(m),t=st.last;cons
 function matchModal(p){const m=S.match;
   const rows=m.players.map((pl,i)=>{const s=playerStats(m,i);return`<tr><td style="text-align:left">${esc(pl.name).toUpperCase()}</td>${SETS(m)?`<td>${pl.sets||0}</td>`:''}<td>${SETS(m)?(pl.legsTotal||0):pl.legs}</td><td>${s.avg.toFixed(1)}</td><td>${s.best}</td><td>${s.darts}</td></tr>`}).join('');
   $('#mbox').innerHTML=`<div class="mhead"><small>Match over</small><h3 class="ol">🏆 ${esc(m.players[p].name)}</h3></div>
-   <div class="mbody"><table class="mt"><tr><th style="text-align:left">Player</th>${SETS(m)?'<th>Sets</th>':''}<th>Legs</th><th>PPR</th><th>Best</th><th>Darts</th></tr>${rows}</table>${pbAll(m).map(x=>`<div class="pbl"><b>${esc(x.name)}</b> personal best ${x.what}: <b>${pbNum(x)}</b> (was ${pbWas(x)})</div>`).join('')}</div>
+   <div class="mbody"><table class="mt"><tr><th style="text-align:left">Player</th>${SETS(m)?'<th>Sets</th>':''}<th>Legs</th><th>PPR</th><th>Best</th><th>Darts</th></tr>${rows}</table>${pbAll(m).map(x=>`<div class="pbl"><b>${esc(x.name)}</b> personal best ${x.what}: <b>${pbNum(x)}</b> (was ${pbWas(x)})</div>`).join('')}${badgeLines(m)}</div>
    <button class="cta ghost mheat" id="mHeat">Heat map</button><div class="mbtns">${m.ko?'<button id="mStats">Stats</button><button id="mKO">'+(KO&&LG(KO)?'Back to the table':'Back to the draw')+'</button>':'<button id="mHome">Home</button><button id="mStats">Stats</button><button id="mRe">Rematch</button>'}</div>`;
   $('#modal').classList.remove('hidden');
   hlMatch(()=>matchModal(p));
@@ -2832,9 +2874,9 @@ function renderLeague(k){const nx=koNext(k),done=k.fix.filter(x=>x.w).length;$('
 function koPlay(){const k=KO,nx=koNext(k);if(!nx)return;const x=koX(k,nx.r,nx.i),tag={id:k.id,r:nx.r,i:nx.i};
   const m0=store.get('oche.match',null);if(m0&&!m0.over&&m0.ko&&m0.ko.id===k.id&&m0.ko.r===nx.r&&m0.ko.i===nx.i){S.match=m0;S.mode='game';openPlay();return}
   say(`${koRound1(k,nx.r)}. ${x.a} versus ${x.b}.`,{rate:.95});
-  if(k.game==='cricket'){newParty('cricket',{players:[x.a,x.b]},{o:k.o.cr,ko:tag});return}
+  if(k.game==='cricket'){newParty('cricket',{players:[x.a,x.b]},{o:k.o.cr,ko:tag,walk:!LG(k)&&nx.r===k.rounds.length-1});return}
   const o=k.o,fin=!LG(k)&&nx.r===k.rounds.length-1&&o.longFinal;
-  newMatch(null,{players:[x.a,x.b],start:o.start,custom:o.start,doubleOut:o.doubleOut,legs:fin&&o.sets<=1?o.legs+1:o.legs,sets:fin&&o.sets>1?o.sets+1:o.sets,mode:'x01',hcap:o.hcap,hstart:o.hstart,hsingle:o.hsingle,hkid:o.hkid,bulloff:o.bulloff,ko:tag})}
+  newMatch(null,{players:[x.a,x.b],start:o.start,custom:o.start,doubleOut:o.doubleOut,legs:fin&&o.sets<=1?o.legs+1:o.legs,sets:fin&&o.sets>1?o.sets+1:o.sets,mode:'x01',hcap:o.hcap,hstart:o.hstart,hsingle:o.hsingle,hkid:o.hkid,bulloff:o.bulloff,ko:tag,walk:!LG(k)&&nx.r===k.rounds.length-1})}
 $('#koBack').onclick=()=>goHome('play');
 $('#koSpk').onclick=()=>{setVoice(!VOICE.on);toast(VOICE.on?'Caller on':'Caller muted');$('#koSpk').classList.toggle('off',!VOICE.on);if(VOICE.on)say('Game on!')};
 
@@ -2857,6 +2899,7 @@ function partyRecord(pm){if(!PNAME[pm.type])return;const s=pDerive(pm),n=pm.play
     DATA.games.push(g)});saveData()}
 function gamesDrop(id){if(DATA.games.some(g=>g.game===id)){DATA.games=DATA.games.filter(g=>g.game!==id);saveData()}}
 // Killer: replay the game to count, per player, darts to become a killer, lives taken, players knocked out and finishing place
+function killerSave(km){const b0=badgeSnap(km.players);km.newB=null;try{killerRecord(km)}catch{}setTimeout(()=>{if(km.over){badgeNew(b0,km.players,km);if(km.newB&&S.killer===km&&!$('#modal').classList.contains('hidden')&&$('#kmNew'))killerModal()}},0)}
 function killerRecord(km){const st=kDerive(km),n=km.players.length,P=km.players.map(()=>({nd:0,toK:null,taken:0,kos:0,self:0,darts:[]})),outOrder=[];
   for(const t of km.turns){const p=t.p;t.darts.forEach((d,j)=>{const fx=(t.fx||[])[j];if(fx==null)return;const me=P[p];me.nd++;me.darts.push(rec(d));const dmg=km.mult?d.m:1;
     if(fx==='KILLER'&&me.toK==null)me.toK=me.nd;
@@ -2982,6 +3025,195 @@ function histModal(r){const rep=histReport(r);
    <div class="mbody">${body}</div><div class="mbtns"><button id="hmClose">Close</button><button id="hmShare">Share</button></div>`;
   $('#modal').classList.remove('hidden');$('#hmClose').onclick=hideModal;$('#hmShare').onclick=()=>histShare(rep)}
 
+/* ================= COMPUTER OPPONENT (4.0) =================
+   A player called "Computer 45" is the computer, playing at about a 45 average; "My average" plays at the average of the first
+   person in the match. The name is all there is to it, so rematches, knockouts, resuming and the stats need nothing extra.
+   It aims at the same finishes the app suggests to people, and every dart lands off its target by a random amount (a bell
+   curve): the wider the spread, the lower the average. BOT_MM is that spread in millimetres, measured by playing thousands of legs. */
+const BOT_LEVELS=[[25,'Beginner'],[35,'Improver'],[45,'Pub player'],[60,'League player'],[75,'County player'],[95,'Pro']];
+const BOT_MM=[[12,65],[15,55],[18.5,46],[22,39],[26,33],[30.5,28],[34.5,24],[41,20],[48,17],[56.5,14],[64.5,12],[75,10],[87,8],[104,6],[127,4]],BOT_DEF=35;
+const BOT={t:0,wait:0,first:1700,next:1250};
+const botIs=n=>!!botOf(n),botNoStats=n=>botIs(n)||/^player \d+$/i.test(n);
+function botMM(avg){const T=BOT_MM;if(avg<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(avg<=T[i][0]){const[a,s]=T[i-1],[b,q]=T[i],k=(avg-a)/(b-a);return Math.exp(Math.log(s)*(1-k)+Math.log(q)*k)}return T[T.length-1][1]}
+// the average "My average" plays at: the first person in the line-up with enough finished legs
+function botMine(names){for(const n of names){if(botIs(n))continue;const r=fairRate(n);if(r)return Math.round(r.avg*10)/10}return 0}
+const botGame=()=>S.mode==='game'?S.match:S.mode==='killer'?S.killer:S.mode==='party'?S.party:null;
+const botName=(g,p)=>{const x=g&&g.players[p];return x==null?'':x.name||x};
+const botSeat=p=>botIs(botName(botGame(),p));
+// whose turn is it? The seat number when the computer is to throw, otherwise -1
+function botTurn(){const g=botGame();if(!g||g.over)return -1;let p;
+  if(S.mode==='game'){if(g.pending)return -1;p=g.bull?bullCur(g):deriveLeg(g).cur}
+  else if(S.mode==='killer'){const s=kDerive(g);p=s.assigning?s.assignP:s.cur}else p=pDerive(g).cur;
+  return p!=null&&botSeat(p)?p:-1}
+function botSkill(g){if(!g.botAvg){const b=g.players.map((x,i)=>botOf(botName(g,i))).find(Boolean);g.botAvg=b&&b.avg||botMine(g.players.map((x,i)=>botName(g,i)))||BOT_DEF}return g.botAvg}
+// what it aims at: {n,m} as on the checkout routes (n 25 is the bull)
+function botAim(g,p){const T20={n:20,m:3},top=a=>a[Math.floor(Math.random()*a.length)];
+  if(S.mode==='game'){if(g.bull)return{n:25,m:2};const st=deriveLeg(g),left=3-(st.open?st.open.darts.length:0),rem=st.rem[p],dbl=PDO(g,p);if(rem>170)return T20;
+    const r=checkout(rem,left,dbl);if(r)return r.route[0];const s=setupHint(rem,left,dbl);return s?s.t:T20}
+  if(S.mode==='killer'){const s=kDerive(g);if(s.assigning)return{n:top([...Array(20)].map((_,i)=>i+1).filter(n=>!s.nums.includes(n))),m:1};
+    if(!s.killer[p])return{n:s.nums[p],m:3};const v=s.nums.map((n,i)=>i).filter(i=>i!==p&&!s.out[i]),most=Math.max(...v.map(i=>s.lives[i]));return{n:s.nums[v.find(i=>s.lives[i]===most)],m:3}}
+  const s=pDerive(g),T=g.type;
+  if(T==='atc')return{n:s.target[p],m:s.target[p]===25?2:1};
+  if(T==='shanghai')return{n:Math.min(s.round,s.rounds),m:3};
+  if(T==='bobs')return{n:s.tgt,m:2};
+  if(T==='halveit')return s.tgt==='D'?{n:16,m:2}:s.tgt==='T'?T20:s.tgt==='B'?{n:25,m:2}:{n:s.tgt,m:3};
+  if(T==='cricket'){const mk=(q,x)=>(s.marks[q][x]||0)>=3,open=CRK.filter(x=>!mk(p,x)),sc=CRK.filter(x=>mk(p,x)&&g.players.some((_,q)=>q!==p&&!mk(q,x))),rest=s.score.filter((_,q)=>q!==p);
+    const behind=g.o.score==='cut'?s.score[p]>Math.min(...rest):g.o.score==='std'&&s.score[p]<Math.max(...rest),n=(behind||!open.length)&&sc.length?sc[0]:open[0]||25;return{n,m:n===25?2:3}}
+  return T20}
+function botDart(t,mm){const r=t.n===25?0:t.m===3?103:t.m===2?166:134,a=SEG.indexOf(t.n)*Math.PI/10,g=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random())*mm;
+  const x=(r?r*Math.sin(a):0)+g(),y=(r?r*Math.cos(a):0)+g(),[n,m]=scoreAt(x,y),d=mkDart(n,m,x,y,false);d.bot=1;return d}
+function botThrow(){const g=botGame(),p=botTurn();if(p<0)return false;BOT.wait=0;addDart(botDart(botAim(g,p),botMM(botSkill(g))));
+  // nothing of the computer's is in the real board, so the camera has no darts to wait for
+  if(cam.on){cam.awaitRemoval=false;const v=stripVisit();cam.showLast=!v.turn;renderPlay()}return true}
+// after a pause it throws, once the caller has finished and nothing is in the way: a dart being changed, darts still in the board, a pop-up
+function botBusy(){return !!(WALK.on||S.edit||document.hidden||(cam.on&&cam.awaitRemoval)||!$('#modal').classList.contains('hidden')||$('#play').classList.contains('hidden'))}
+function botSoon(){if(BOT.t||TVM||botTurn()<0)return;const o=(()=>{try{return stripVisit()}catch{return{}}})();
+  const wait=o.turn&&!o.past&&botSeat(o.turn.p)?BOT.next:BOT.first;let since=Date.now();
+  const go=()=>{BOT.t=0;if(!botGame()||botTurn()<0)return;const now=Date.now();if(botBusy())since=now;else if(now-since>=wait&&(!SAY.cur||now-since>wait+3000)){botThrow();return}BOT.t=setTimeout(go,200)};BOT.t=setTimeout(go,200)}
+// Next while the computer is throwing: it throws the rest of its darts at once
+function botRush(){if(botTurn()<0)return false;const p=botTurn(),g=botGame();for(let i=0;i<3&&botTurn()===p&&botGame()===g;i++){const n=g.turns?g.turns.length:g.leg.turns.length;botThrow();const a=turnsArr(),t=a&&a[a.length-1];if(!t||t.done||(i&&a.length>n))break}return true}
+// Undo goes back to your own last dart: the computer's visits since then go first. True when there was nothing of yours to take back
+function botBack(a){let i=a.length;if(!i||!botSeat(a[i-1].p))return false;while(i&&botSeat(a[i-1].p))i--;a.length=i;return !i}
+function botOptions(cur){const avg=botMine(S.setup.players.map((p,i)=>canonName(p,'Player '+(i+1)))),L=BOT_LEVELS.map(([a,n])=>['Computer '+a,`${n} · ${a} average`]);
+  L.push(['My average',avg?`My own average · ${avg.toFixed(1)}`:`My own average · needs ${FAIR_MIN} finished legs`]);if(!L.some(x=>x[0].toLowerCase()===cur.toLowerCase()))L.push([cur,cur]);
+  return L.map(([v,t])=>`<option value="${esc(v)}"${v.toLowerCase()===cur.toLowerCase()?' selected':''}>${esc(t)}</option>`).join('')}
+const BOT_SVG='<svg class="botic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4.500M9 13v1.500M15 13v1.500M1.500 12v3M22.500 12v3"/><circle cx="12" cy="3.500" r="1"/></svg>';
+function botRow(i,p){return`<span class="botn">${BOT_SVG}Computer</span>`}
+function botLevel(i,p){return`<div class="hline"><select class="hsel botl" data-bl="${i}" aria-label="How good the computer is">${botOptions(p)}</select></div>`}
+function botAdd(){const P=S.setup.players;if(P.some(botIs))return;let i=-1;if(P.length>1)P.forEach((x,k)=>{if(!normName(x)||/^player \d+$/i.test(normName(x)))i=k});
+  const n=store.get('oche.bot','Computer 35');if(i>=0)P[i]=n;else if(P.length<maxPlayers())P.push(n);else{toast(maxPlayers()+' players at most','bust');return}saveSetup();renderHome()}
+$('#botBtn').innerHTML=BOT_SVG+'Play the computer';$('#botBtn').onclick=botAdd;
+// before a game: somebody has to play against it, and "My average" needs an average
+function botCheck(){const P=S.setup.players;if(P.some(x=>!botIs(x))){if(P.some(x=>{const b=botOf(x);return b&&b.mine})&&!botMine(P.map((p,i)=>canonName(p,'Player '+(i+1)))))toast(`No average yet: the computer plays at ${BOT_DEF} until you have ${FAIR_MIN} finished X01 legs`,'',4000);return true}
+  toast('Add yourself to play against the computer','bust',3000);return false}
+
+/* ================= PLAYER PROFILES AND WALK-ONS (4.0) =================
+   Both optional: a photo and a walk-on name, kept on this device under the player's main name. When anyone in a match has
+   either, the players are introduced on the device and the TV before the first dart. */
+let PROF=store.get('oche.prof',{})||{};
+const profKey=n=>String(SN(normName(n))).toLowerCase(),profOf=n=>PROF[profKey(n)]||{};
+function profSave(){store.set('oche.prof',PROF);return JSON.stringify(store.get('oche.prof',null))===JSON.stringify(PROF)}
+function profPut(n,o){const k=profKey(n),was=PROF[k],x=Object.assign({},was,o);if(!x.nick)delete x.nick;if(!x.pic)delete x.pic;if(x.nick||x.pic)PROF[k]=x;else delete PROF[k];
+  if(profSave())return true;if(was)PROF[k]=was;else delete PROF[k];profSave();toast('No room left on this device for that','bust',3000);return false}
+// a renamed or linked player keeps their photo
+function profMove(from,to){const a=normName(from).toLowerCase(),b=normName(to).toLowerCase();if(a===b||!PROF[a])return;PROF[b]=Object.assign({},PROF[a],PROF[b]);delete PROF[a];profSave()}
+const picOK=s=>typeof s==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s)&&s.length<60000;
+const face=(n,cls='')=>{const p=profOf(n).pic;return`<span class="face ${cls}">${botIs(n)?BOT_SVG:picOK(p)?`<img src="${p}" alt="">`:esc((normName(n)||'?').charAt(0).toUpperCase())}</span>`};
+// cut a picture down to a small square (from a little above the middle, where faces are)
+function picSmall(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('picture'))};
+  im.onload=()=>{try{const s=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=320;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,320,320);g.imageSmoothingQuality='high';
+    g.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)*.35,s,s,0,0,320,320);let q=.82,d;do{d=c.toDataURL('image/jpeg',q);q-=.12}while(d.length>40000&&q>.3);ok(d)}catch(e){no(e)}finally{URL.revokeObjectURL(u)}};im.src=u})}
+function profModal(name,back){const p=profOf(name);
+  $('#mbox').innerHTML=`<div class="mhead"><small>Photo and walk-on</small><h3 class="ol">${esc(name)}</h3></div>
+   <div class="mbody plbox pfbox">${face(name,'big')}
+    <div class="vrow pfb"><button class="sbtn" id="pfPick">${p.pic?'Change photo':'Add a photo'}</button>${p.pic?'<button class="sbtn" id="pfDrop">Remove</button>':''}</div><input type="file" id="pfFile" accept="image/*" class="hidden" aria-label="Photo">
+    <div class="flabel">Walk-on name</div><input id="pfNick" value="${esc(p.nick||'')}" maxlength="28" placeholder="e.g. The Flying Scotsman" aria-label="Walk-on name">
+    <p class="chint">Both are up to you. With either one, ${esc(name)} is introduced on the TV before a match.</p>
+    <p class="chint">Photos stay on this device, and go to your TV scrambled so nobody else can see them.</p></div>
+   <div class="mbtns"><button id="pfDone">Done</button></div>`;
+  $('#modal').classList.remove('hidden');const nick=()=>{const v=normName($('#pfNick').value);if(v!==(profOf(name).nick||''))profPut(name,{nick:v})};
+  $('#pfPick').onclick=()=>$('#pfFile').click();if($('#pfDrop'))$('#pfDrop').onclick=()=>{nick();profPut(name,{pic:''});profModal(name,back)};
+  $('#pfFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;nick();try{const d=await picSmall(f);profPut(name,{pic:d})}catch{toast("That picture couldn't be opened",'bust',3000)}if($('#pfDone'))profModal(name,back)};
+  $('#pfDone').onclick=()=>{nick();back()}}
+const WALK={on:false,t:0,i:0,L:[],then:null,ms:4600,want:store.get('oche.walk',true)};
+function walkFacts(n){const b=botOf(n);if(b)return[['Plays at',(b.avg||botSkill(botGame()))+' average']];const low=String(SN(n)).toLowerCase(),L=DATA.legs.filter(l=>String(l.player).toLowerCase()===low),F=[],r=fairRate(n);
+  if(r)F.push(['Average',r.avg.toFixed(1)]);const hi=Math.max(0,...L.map(l=>l.co||0));if(hi)F.push(['Best finish',hi]);const w=DATA.matches.filter(x=>String(x.winner).toLowerCase()===low).length;if(w)F.push(['Matches won',w]);return F}
+// then() starts the game: straight away when there is nobody to introduce, otherwise after the walk-ons (or a tap on Skip)
+function walkOn(names,ok,then){walkStop();if(!WALK.want||!ok||names.length>4||!names.some(n=>!botIs(n)&&(profOf(n).nick||profOf(n).pic))){then();return}
+  WALK.on=true;WALK.L=names;WALK.then=then;WALK.i=0;picsToTV(names);walkShow()}
+function walkShow(){const n=WALK.L[WALK.i];if(n==null){walkEnd();return}const p=profOf(n),F=walkFacts(n),el=$('#walk');
+  el.innerHTML=`<div class="wkc">${face(n,'huge')}<div class="wkt">${p.nick?`<span class="wkn">“${esc(p.nick)}”</span>`:''}<b class="wkb">${esc(n)}</b>${F.length?`<div class="wkf">${F.map(([a,b])=>`<span><small>${a}</small>${esc(String(b))}</span>`).join('')}</div>`:''}</div></div><button class="wks" id="walkSkip">Skip</button>`;
+  el.classList.remove('hidden');const b=el.querySelector('.wkb');fitText(b);tvEvent({type:'walk',name:n,nick:p.nick||'',key:profKey(n),pic:p.pic?1:0,bot:botIs(n)?1:0,facts:F,ms:WALK.ms});
+  say(`${WALK.i?(WALK.i===WALK.L.length-1&&WALK.L.length>1?'And now, ':'Next, '):'Please welcome, '}${p.nick?p.nick+', ':''}${n}!`,{rate:.92,pitch:1.05});
+  clearTimeout(WALK.t);WALK.t=setTimeout(()=>{WALK.i++;walkShow()},WALK.ms)}
+function walkStop(){clearTimeout(WALK.t);const was=WALK.on,f=WALK.then;WALK.on=false;WALK.then=null;const el=$('#walk');el.classList.add('hidden');el.innerHTML='';if(was)tvEvent({type:'walkend'});return was?f:null}
+function walkEnd(){const f=walkStop();if(f)f()}
+$('#walk').onclick=walkEnd;
+$('#setWalk').onclick=()=>{WALK.want=!WALK.want;store.set('oche.walk',WALK.want);renderSettings()};
+/* Photos for the TV. A TV window on this device gets them directly. A linked TV is reached through public relays, so there each
+   photo is scrambled with a key only that TV can work out (ECDH, then AES-GCM): the TV page posts its public half with its status.
+   A TV whose browser can't do that shows the player's initial instead. */
+const b64of=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function picSeal(pic,pk){const c=crypto.subtle,A={name:'ECDH',namedCurve:'P-256'},k=await c.generateKey(A,false,['deriveKey']),tv=await c.importKey('raw',unb64(pk),A,false,[]);
+  const key=await c.deriveKey({name:'ECDH',public:tv},k.privateKey,{name:'AES-GCM',length:256},false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+  return{e:b64of(await c.exportKey('raw',k.publicKey)),iv:b64of(iv),d:b64of(await c.encrypt({name:'AES-GCM',iv},key,unb64(pic.split(',')[1])))}}
+async function picsToTV(names){for(const n of names){const pic=profOf(n).pic;if(!picOK(pic))continue;const o={k:'pic',id:Date.now()+Math.random(),t:Date.now(),key:profKey(n)};
+    try{TVCH&&TVCH.postMessage(Object.assign({src:pic},o))}catch{}
+    const pk=TVNET.code&&TVNET.tvStat&&TVNET.tvStat.pk;if(pk&&window.crypto&&crypto.subtle)try{tvNetSend(Object.assign(await picSeal(pic,pk),o,{id:o.id+1}),true)}catch(e){console.warn('photo not sent',e)}}}
+
+/* ================= BADGES AND THE MONTHLY TABLE (4.0) =================
+   Worked out from the saved legs and results, like personal bests, so Undo, renaming and restoring a backup need nothing extra.
+   Only when old legs are dropped to save space are the badges written down (DATA.bdg), so nobody loses one. */
+const BADGES=[
+  ['win1','First win','Win a match against somebody'],['str3','Hat-trick','Win 3 matches in a row'],['str5','On fire','Win 5 matches in a row'],['str10','Unstoppable','Win 10 matches in a row'],
+  ['ton','First ton','Score 100 or more in a visit'],['t140','Big visit','Score 140 or more in a visit'],['max','Maximum','Hit a 180'],['bull3','Bull run','All three darts of a visit in the 25 or bull'],
+  ['tonf','Ton-plus finish','Check out 100 or more'],['fish','Big Fish','Check out 170'],['bullf','Bullseye finish','Win a leg on the bull'],['one','One dart','Win a leg with the first dart of a visit'],
+  ['d45','Quick leg','Win a leg of 501 in 45 darts or fewer'],['d30','Flying leg','Win a leg of 501 in 30 darts or fewer'],['a40','Forty club','Average 40 or more in a match'],['a60','Sixty club','Average 60 or more in a match'],
+  ['steal','Smash and grab','Win a match with the lower average'],['cpu','Beat the machine','Win a match against the computer'],['me','Better than ever','Beat “My average”'],['all','All-rounder','Win at X01, Cricket and Killer'],
+  ['l10','Ten legs','Win 10 legs against others'],['l100','Hundred legs','Win 100 legs against others'],['days','Regular','Play on 10 different days'],['cup','Champion','Win a knockout or a league'],['month','Month winner','Finish a month top of the table']];
+const MEDAL_SVG='<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M13 2h9l4 17h-7zM35 2h-9l-4 17h7z" fill="var(--red)" stroke="currentColor" stroke-width="1.500"/><circle cx="24" cy="36" r="17" fill="var(--gold)" stroke="currentColor" stroke-width="2"/><path d="M24 25.500l3.200 6.700 7.300.9-5.400 5 1.400 7.300-6.500-3.600-6.500 3.600 1.400-7.300-5.400-5 7.300-.9z" fill="var(--ink)"/></svg>';
+const BC={sig:'',by:{},res:null,champ:null};
+function bcFresh(){const e=a=>{const x=a[a.length-1];return a.length+':'+(x?x.id+'/'+x.date+'/'+(x.player||x.winner||''):'')},s=[DATA.legs,DATA.matches,DATA.games,DATA.kos].map(e).join('|')+new Date().toDateString();if(s!==BC.sig){BC.sig=s;BC.by={};BC.res=BC.champ=null}}
+const lowOf=n=>String(n).toLowerCase();
+// every finished match and game between two or more players, oldest first
+function results(){bcFresh();if(BC.res)return BC.res;const R=[],G={};
+  for(const m of DATA.matches)R.push({id:m.id,x01:1,type:'x01',date:m.date||0,names:m.players,win:m.winner});
+  for(const g of DATA.games){if(!g.multi)continue;(G[g.game]=G[g.game]||[]).push(g)}
+  for(const id in G){const L=G[id],w=L.filter(g=>g.won),t=L.filter(g=>g.tie);R.push({id,type:L[0].type,date:L[0].date||0,names:L.map(g=>g.player),win:w.length?w[0].player:null,tie:t.map(g=>g.player)})}
+  for(const r of R)r.real=r.names.filter(n=>!botIs(n)).length>1;return BC.res=R.sort((a,b)=>a.date-b.date)}
+const monKey=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()},monName=k=>new Date(Math.floor(k/12),k%12,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+/* The monthly table: 1 point for playing, 2 more for winning (1 more each for a tie). Games against the computer don't count,
+   nor do names left as "Player 1". Level on points: more wins, then the better X01 average. */
+function monthTable(k){const T={},at=n=>T[lowOf(n)]=T[lowOf(n)]||{name:n,p:0,w:0,pts:0,sc:0,nd:0,b180:0},ids=new Set();
+  for(const r of results()){if(!r.real||monKey(r.date)!==k)continue;if(r.x01)ids.add(r.id);for(const n of r.names){if(botNoStats(n))continue;const o=at(n);o.p++;o.pts++;if(r.win&&lowOf(r.win)===lowOf(n)){o.w++;o.pts+=2}else if(r.tie&&r.tie.some(x=>lowOf(x)===lowOf(n)))o.pts++}}
+  for(const l of DATA.legs)if(ids.has(l.match)){const o=T[lowOf(l.player)];if(o){o.sc+=l.scored||0;o.nd+=l.nd||0;o.b180+=(l.b&&l.b[180])||0}}
+  const L=Object.values(T);for(const o of L)o.avg=o.nd?o.sc/o.nd*3:0;return L.sort((a,b)=>b.pts-a.pts||b.w-a.w||b.avg-a.avg||a.name.localeCompare(b.name))}
+const seasonMonths=()=>[...new Set(results().filter(r=>r.real&&r.names.some(n=>!botNoStats(n))).map(r=>monKey(r.date)))].sort((a,b)=>a-b);
+function monthChamps(){bcFresh();if(BC.champ)return BC.champ;const now=monKey(Date.now()),C=[];for(const k of seasonMonths())if(k<now){const T=monthTable(k);if(T.length>1&&T[0].w)C.push({k,name:T[0].name})}return BC.champ=C}
+// the badges a player has: {id: the day it was won}
+function badgesOf(name){bcFresh();const me=lowOf(SN(name));if(BC.by[me])return BC.by[me];const B=Object.assign({},(DATA.bdg||{})[me]),give=(id,d)=>{if(!B[id]||d<B[id])B[id]=d||1};
+  if(botNoStats(me))return BC.by[me]={};
+  let won=0;const days=new Set(),M={};
+  for(const l of DATA.legs.filter(l=>lowOf(l.player)===me).sort((a,b)=>(a.date||0)-(b.date||0))){const D=l.darts||[],d=l.date||1;days.add(new Date(d).toDateString());if(days.size>=10)give('days',d);
+    let rem=l.start||501,v=[],s=0;for(const x of D){v.push(x);s+=x.v;const r=rem-s,bust=r<0||(l.dbl&&(r===1||(r===0&&!/^D/.test(x.k))));if(!bust&&r&&v.length<3)continue;
+      if(!bust){if(s>=100)give('ton',d);if(s>=140)give('t140',d);if(s===180)give('max',d);if(v.length===3&&v.every(q=>q.k==='SB'||q.k==='DB'))give('bull3',d);
+        if(!r&&l.won){if(s>=100)give('tonf',d);if(s===170)give('fish',d);if(x.k==='DB')give('bullf',d);if(v.length===1)give('one',d)}rem=r}v=[];s=0}
+    if(l.won&&l.start===501&&l.dbl&&l.nd<=45)give('d45',d);if(l.won&&l.start===501&&l.dbl&&l.nd<=30)give('d30',d);
+    if(l.won&&l.multi&&l.match){won++;if(won>=10)give('l10',d);if(won>=100)give('l100',d)}
+    if(l.multi&&l.match){const o=M[l.match]=M[l.match]||{s:0,n:0};o.s+=l.scored||0;o.n+=l.nd||0}}
+  const mine=results().filter(r=>r.names.some(n=>lowOf(n)===me)),avgs=id=>{const A={};for(const l of DATA.legs)if(l.match===id){const o=A[lowOf(l.player)]=A[lowOf(l.player)]||{s:0,n:0};o.s+=l.scored||0;o.n+=l.nd||0}return A},ty=new Set();let run=0;
+  for(const r of mine){const w=!!r.win&&lowOf(r.win)===me,d=r.date||1;days.add(new Date(d).toDateString());if(days.size>=10)give('days',d);const a=r.x01&&M[r.id];
+    if(a&&a.n>=15){if(a.s/a.n*3>=40)give('a40',d);if(a.s/a.n*3>=60)give('a60',d)}
+    if(w&&!r.real){give('cpu',d);if(r.names.some(n=>{const b=botOf(n);return b&&b.mine}))give('me',d)}
+    if(!r.real)continue;if(!w){run=0;continue}run++;give('win1',d);if(run>=3)give('str3',d);if(run>=5)give('str5',d);if(run>=10)give('str10',d);ty.add(r.type);if(['x01','cricket','killer'].every(x=>ty.has(x)))give('all',d);
+    if(a&&a.n){const A=avgs(r.id),o=Object.keys(A).filter(k=>k!==me&&A[k].n);if(o.length&&o.every(k=>A[k].s/A[k].n>a.s/a.n))give('steal',d)}}
+  for(const k of DATA.kos)if(k.champ&&lowOf(k.champ)===me)give('cup',k.date);
+  for(const c of monthChamps())if(lowOf(c.name)===me)give('month',new Date(Math.floor(c.k/12),c.k%12+1,0,12).getTime());
+  return BC.by[me]=B}
+const badgeSnap=N=>N.map(n=>botNoStats(n)?null:Object.keys(badgesOf(n)));
+// after a leg or a game is saved: which badges are new? Said, shown on the TV, and kept on the game for its last card
+function badgeNew(snap,N,g){const out=[];try{N.forEach((n,i)=>{if(!snap[i])return;for(const id of Object.keys(badgesOf(n)))if(!snap[i].includes(id)){const b=BADGES.find(x=>x[0]===id);if(b)out.push({name:n,id,title:b[1],how:b[2]})}});
+    if(!out.length)return out;g.newB=(g.newB||[]).concat(out);toast(out.length===1?`New badge: ${out[0].title}`:`${out.length} new badges`,'ton',3500);
+    for(const b of out.slice(0,4))tvEvent({type:'badge',name:b.name,title:b.title,how:b.how});for(const b of out.slice(0,2))say(`New badge for ${b.name}: ${b.title}!`,{rate:.95})}catch(e){console.error(e)}return out}
+const badgeLines=g=>(g.newB||[]).map(b=>`<div class="bdl">${MEDAL_SVG}<span><b>${esc(b.name)}</b> new badge: <b>${esc(b.title)}</b></span></div>`).join('');
+// before old legs are dropped: write the badges down
+function badgeKeep(){try{const B=DATA.bdg=DATA.bdg||{};for(const n of stPlayers()){const b=badgesOf(n);if(Object.keys(b).length)B[lowOf(n)]=Object.assign({},b)}}catch(e){console.error(e)}}
+function badgeMove(from,to){const B=DATA.bdg,a=lowOf(from),b=lowOf(to);BC.sig='';if(!B||a===b||!B[a])return;const o=B[b]=B[b]||{};for(const k in B[a])if(!o[k]||B[a][k]<o[k])o[k]=B[a][k];delete B[a]}
+function renderBadges(){const n=S.st.player,c=$('#badgeCard');c.classList.toggle('hidden',!n||botNoStats(n));if(!n||botNoStats(n))return;const B=badgesOf(n),got=BADGES.filter(b=>B[b[0]]).sort((a,b)=>B[b[0]]-B[a[0]]),rest=BADGES.filter(b=>!B[b[0]]);
+  $('#badgeN').textContent=`${got.length} of ${BADGES.length}`;$('#badgeList').innerHTML=got.concat(rest).map(([id,t,h])=>`<div class="bdg${B[id]?' got':''}">${MEDAL_SVG}<span><b>${t}</b><small>${h}</small>${B[id]>1?`<small class="bdd">${histDate(B[id])}</small>`:''}</span></div>`).join('')}
+const SEA={k:null,all:false,tv:false};
+function seaTable(k,tv,all){const T=monthTable(k),L=tv?T.slice(0,8):all?T:T.slice(0,5),past=k<monKey(Date.now());
+  return{T,html:`<table class="lgt seat"><thead><tr><th class="pos">#</th><th class="nm">Player</th><th title="Played">P</th><th title="Won">W</th><th title="X01 average">Avg</th><th title="180s">180s</th><th class="pts">Pts</th></tr></thead><tbody>${L.map((r,i)=>`<tr class="${i===0&&T[0].w?(past?'champ':'lead'):''}"><td class="pos">${i+1}</td><td class="nm"><span>${esc(r.name)}</span></td><td>${r.p}</td><td>${r.w}</td><td>${r.avg?r.avg.toFixed(1):'–'}</td><td>${r.b180}</td><td class="pts">${r.pts}</td></tr>`).join('')}</tbody></table>`}}
+function renderSeason(){const M=seasonMonths(),now=monKey(Date.now()),c=$('#seaCard');c.classList.toggle('hidden',!M.length);if(!M.length){SEA.tv=false;return}if(!M.includes(now))M.push(now);if(!M.includes(SEA.k))SEA.k=now;
+  const i=M.indexOf(SEA.k),o=seaTable(SEA.k,false,SEA.all),past=SEA.k<now;$('#seaName').textContent=monName(SEA.k);$('#seaPrev').disabled=i<=0;$('#seaNext').disabled=i>=M.length-1;
+  $('#seaBody').innerHTML=o.T.length?`${past&&o.T[0].w&&o.T.length>1?`<p class="seaw">${MEDAL_SVG}<span><b>${esc(o.T[0].name)}</b> won the month</span></p>`:''}<div class="lgtw">${o.html}</div>${o.T.length>5?`<button class="linkbtn" id="seaAll">${SEA.all?'Show the top 5':'Show all '+o.T.length}</button>`:''}`:'<p class="chint setnote">Nobody has played a match yet this month.</p>';
+  if($('#seaAll'))$('#seaAll').onclick=()=>{SEA.all=!SEA.all;renderSeason()};$('#seaTV').classList.toggle('hidden',!o.T.length);$('#seaTV').textContent=SEA.tv?'Take it off the TV':'Show it on the TV';
+  $('#seaPrev').onclick=()=>{SEA.k=M[i-1];renderSeason();tvSoon()};$('#seaNext').onclick=()=>{SEA.k=M[i+1];renderSeason();tvSoon()}}
+$('#seaTV').onclick=()=>{if(!TVNET.code&&!SEA.tv){$('#tvBtn').click();return}SEA.tv=!SEA.tv;renderSeason();if(!SEA.tv)tvPost();else tvSoon()};
+// the table is on the TV only while the Stats tab is open
+function seaLive(){return SEA.tv&&S.home==='stats'&&!$('#home').classList.contains('hidden')}
+function seaSnap(){return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:'Monthly table',ko:{html:`<div class="konext champ"><small>Monthly table</small><div class="cname">${esc(monName(SEA.k))}</div></div><div class="league tv sea"><div class="lgtw">${seaTable(SEA.k,true).html}</div><p class="sean">1 point for playing, 2 more for a win</p></div>`,champ:'',league:true}}}
+
 /* ================= SETTINGS ================= */
 function renderSettings(){renderVoice();
   $('#setTv').textContent=TVNET.code?(tvNetUp()?`linked to TV ${TVNET.code.slice(0,3)} ${TVNET.code.slice(3)}`:`TV ${TVNET.code.slice(0,3)} ${TVNET.code.slice(3)}, connecting`):'not linked';
@@ -2992,13 +3224,14 @@ function renderSettings(){renderVoice();
   $('#setMicRow').classList.toggle('hidden',!SRX);$('#setMic').classList.toggle('on',!!MIC.want);$('#setMicAskRow').classList.toggle('hidden',!SRX);$('#setMicAsk').classList.toggle('on',!!MIC.ask);
   const days=BK.last?Math.round((Date.now()-BK.last)/864e5):null,nw=bkCount()-(BK.n||0);
   $('#setBk').textContent=(BK.last?`Last backup ${days===0?'today':days===1?'yesterday':days+' days ago'}`:'No backup yet')+(nw>0?` · ${nw} new game${nw===1?'':'s'} since`:'')+'.';
-  $('#appVer').textContent=`${APP_VERSION} · ${APP_DATE}`;renderSetPlayers()}
+  $('#appVer').textContent=`${APP_VERSION} · ${APP_DATE}`;$('#setWalk').classList.toggle('on',!!WALK.want);renderSetPlayers()}
 function renderSetPlayers(){const el=$('#setPlayers');if(!el)return;const P=pastPlayers();
-  el.innerHTML=P.length?P.map(o=>{const aka=akaOf(o.name),n=o.legs+o.prac+(o.games||0);return`<button class="plrow" data-n="${esc(o.name)}"><span><b>${esc(o.name)}</b><small>${aka.length?'also '+esc(aka.join(', ')):'no nicknames'} · ${n} game${n===1?'':'s'}</small></span><i>›</i></button>`}).join(''):'<p class="chint setnote">Players appear here after their first game.</p>'}
+  el.innerHTML=P.length?P.map(o=>{const aka=akaOf(o.name),n=o.legs+o.prac+(o.games||0);return`<button class="plrow" data-n="${esc(o.name)}">${face(o.name)}<span><b>${esc(o.name)}</b><small>${aka.length?'also '+esc(aka.join(', ')):'no nicknames'} · ${n} game${n===1?'':'s'}</small></span><i>›</i></button>`}).join(''):'<p class="chint setnote">Players appear here after their first game.</p>'}
 let plArm=null;
 function editPlayer(name){const aka=akaOf(name),others=pastPlayers().filter(o=>o.name!==name);plArm=null;
   $('#mbox').innerHTML=`<div class="mhead"><small>Player</small><h3 class="ol">${esc(name)}</h3></div>
    <div class="mbody plbox">
+    <div class="vrow pfb">${face(name)}<button class="sbtn" id="plProf">Photo and walk-on name</button></div>
     <div class="flabel">Main name</div><div class="vrow"><input id="plName" value="${esc(name)}" maxlength="14"><button class="sbtn" id="plRename">Rename</button></div>
     <div class="flabel">Also plays as</div>
     <div class="chips" id="plAka">${aka.length?aka.map(a=>`<span class="chip2">${esc(a)}<button data-u="${esc(a)}" aria-label="Unlink ${esc(a)}">×</button></span>`).join(''):'<span class="chint">No nicknames yet.</span>'}</div>
@@ -3009,7 +3242,7 @@ function editPlayer(name){const aka=akaOf(name),others=pastPlayers().filter(o=>o
    <div class="mbtns"><button id="plDone">Done</button></div>`;
   $('#modal').classList.remove('hidden');
   const msg=t=>{$('#plMsg').textContent=t};
-  $('#plDone').onclick=()=>{hideModal();renderSettings();renderHome()};
+  $('#plDone').onclick=()=>{hideModal();renderSettings();renderHome()};$('#plProf').onclick=()=>profModal(name,()=>editPlayer(name));
   $('#plRename').onclick=()=>{const nw=normName($('#plName').value);if(!nw||nw===name)return;const clash=pastPlayers().some(o=>o.name.toLowerCase()===nw.toLowerCase()&&o.name!==name);
     renamePlayer(name,nw);toast(clash?`${name} merged into ${nw}`:`Renamed to ${nw}`);editPlayer(clash?pastPlayers().find(o=>o.name.toLowerCase()===nw.toLowerCase()).name:nw)};
   $('#plAdd').onclick=()=>{const nk=normName($('#plNick').value);if(!nk)return;if(nk.toLowerCase()===name.toLowerCase()){msg("That's already the main name.");return}
@@ -3029,7 +3262,7 @@ $('#setMic').onclick=()=>{MIC.want=!MIC.want;store.set('oche.mic',MIC.want);rend
 $('#setUpd').onclick=async()=>{if(!/^https?:/.test(location.protocol)){toast('Updates are checked online');return}if(updVer){$('#updbar').click();return}updLast=0;const b=$('#setUpd');b.textContent='Checking…';await checkUpdate();b.textContent='Check for update';toast(updVer?`Version ${updVer} is ready: tap the banner to update`:`You have the latest version (${APP_VERSION})`)};
 $('#stToSet').onclick=()=>setHome('settings');
 /* ================= STATS ================= */
-function stPlayers(){return[...new Set([...DATA.legs.map(l=>l.player),...DATA.prac.filter(s=>s.darts.length).map(s=>s.player),...(DATA.games||[]).map(g=>g.player)])]}
+function stPlayers(){return[...new Set([...DATA.legs.map(l=>l.player),...DATA.prac.filter(s=>s.darts.length).map(s=>s.player),...(DATA.games||[]).map(g=>g.player)])].filter(n=>!botOf(n))}
 function aggLegs(L){const a={n:L.length,nd:0,sc:0,f9s:0,f9d:0,dAtt:0,dHit:0,won:0,multi:0,b:{60:0,100:0,140:0,180:0},best:0,bestF9:0,hi:0,fewest:0,coSum:0,coN:0};
   for(const l of L){a.nd+=l.nd;a.sc+=l.scored;a.f9s+=l.f9s;a.f9d+=l.f9d;a.dAtt+=l.dAtt;a.dHit+=l.dHit;if(l.multi){a.multi++;if(l.won)a.won++}
     for(const k in a.b)a.b[k]+=l.b[k]||0;if(l.nd)a.best=Math.max(a.best,l.scored/l.nd*3);if(l.f9d)a.bestF9=Math.max(a.bestF9,l.f9s/l.f9d*3);
@@ -3040,7 +3273,7 @@ async function saveFile(name,text,type){const f=new File([text],name,{type});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}
   try{const a=document.createElement('a'),url=URL.createObjectURL(f);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Saved to Downloads');return true}catch{toast("Couldn't save here",'bust');return false}}
 function doBackup(){const d=new Date(),pad=n=>String(n).padStart(2,'0'),name=`jimsbar-stats-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
-  return saveFile(name,JSON.stringify({app:'jimsbar',v:1,saved:d.toISOString(),legs:DATA.legs,prac:DATA.prac,matches:DATA.matches,games:DATA.games,kos:DATA.kos,pool:DATA.pmatches,alias:DATA.alias}),'application/json').then(ok=>{if(ok){BK.last=Date.now();BK.n=bkCount();BK.snooze=0;store.set('oche.bk',BK);bkCheck()}return ok})}
+  return saveFile(name,JSON.stringify({app:'jimsbar',v:1,saved:d.toISOString(),legs:DATA.legs,prac:DATA.prac,matches:DATA.matches,games:DATA.games,kos:DATA.kos,pool:DATA.pmatches,alias:DATA.alias,bdg:DATA.bdg,prof:PROF}),'application/json').then(ok=>{if(ok){BK.last=Date.now();BK.n=bkCount();BK.snooze=0;store.set('oche.bk',BK);bkCheck()}return ok})}
 $('#stBackup').onclick=()=>doBackup();
 // ---- a gentle monthly nudge to back up: only when there's something new, never mid-game, "Later" waits a week ----
 const BK_DAY=864e5,BK_EVERY=30*BK_DAY,BK_SNOOZE=7*BK_DAY,BK_MIN=5;
@@ -3241,14 +3474,17 @@ $('#stFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';i
     if(j.alias&&typeof j.alias==='object')for(const k in j.alias)if(!DATA.alias[k])DATA.alias[k]=j.alias[k];
     if(Array.isArray(j.kos)){const ki=new Set(DATA.kos.map(x=>x.id));for(const r of j.kos)if(r&&r.id&&!ki.has(r.id)){DATA.kos.push(r);ki.add(r.id)}}
     let npm=0;if(Array.isArray(j.pool)){const pi=new Set(DATA.pmatches.map(x=>x.id));for(const r of j.pool)if(r&&r.id&&Array.isArray(r.sides)&&Array.isArray(r.fr)&&!pi.has(r.id)){DATA.pmatches.push(r);pi.add(r.id);npm++}DATA.pmatches.sort((a,b)=>(a.date||0)-(b.date||0))}
-    DATA.legs.sort((a,b)=>(a.date||0)-(b.date||0));DATA.prac.sort((a,b)=>(a.date||0)-(b.date||0));saveData();S.st.player=null;renderStats();renderHome();
+    v4Restore(j);DATA.legs.sort((a,b)=>(a.date||0)-(b.date||0));DATA.prac.sort((a,b)=>(a.date||0)-(b.date||0));saveData();S.st.player=null;renderStats();renderHome();
     toast(nl+np+ng+npm?`Restored ${nl} leg${nl===1?'':'s'}, ${np} practice session${np===1?'':'s'}${ng?` and ${ng} other game result${ng===1?'':'s'}`:''}${npm?` · ${npm} pool match${npm===1?'':'es'}`:''}`:'Nothing new in that backup','',3500)}
   catch{toast("That file isn't a @JimsPerfectBar stats backup",'bust',3000)}};
+// 4.0: badges and profiles from a backup, only where this device has none
+function v4Restore(j){BC.sig='';if(j.bdg&&typeof j.bdg==='object'){const B=DATA.bdg=DATA.bdg||{};for(const n in j.bdg){const o=B[n]=B[n]||{};for(const[k]of BADGES){const d=+j.bdg[n][k];if(d&&(!o[k]||d<o[k]))o[k]=d}}}
+  if(j.prof&&typeof j.prof==='object')for(const n in j.prof)if(!PROF[n]&&j.prof[n]){const p=j.prof[n],o={};if(p.nick)o.nick=normName(String(p.nick)).slice(0,28);if(picOK(p.pic))o.pic=p.pic;if((o.nick||o.pic)&&!profPut(n,o))break}}
 function renderStats(){const names=stPlayers(),st=S.st;
   if(!st.player||!names.includes(st.player))st.player=names[0]||null;
   $('#stPlayer').innerHTML=names.length?names.map(n=>`<option ${n===st.player?'selected':''}>${esc(n)}</option>`).join(''):'<option>No stats yet</option>';
   {const a=st.player?akaOf(st.player):[];$('#stAka').textContent=a.length?'Also plays as '+a.join(', '):'';}
-  try{renderHistory()}catch(e){console.error(e)}
+  try{renderHistory();renderSeason();renderBadges()}catch(e){console.error(e)}
   $$('#stView button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.view));
   $$('#stRecent button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.recent));
   const isX=['all','501','301'].includes(st.mode);$$('#stMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===(isX?'x01':st.mode)));
@@ -3327,7 +3563,7 @@ $('#stStart').onclick=e=>{const v=e.target.dataset.v;if(v){S.st.mode=v;renderSta
 let clearArm=0;
 $('#stClear').onclick=e=>{const pl=S.st.player;if(!pl)return;
   if(Date.now()-clearArm>3000){clearArm=Date.now();e.target.textContent='Tap again to delete '+pl+"'s stats";setTimeout(()=>e.target.textContent="Clear this player's stats",3000);return}
-  DATA.legs=DATA.legs.filter(l=>l.player!==pl);DATA.prac=DATA.prac.filter(s=>s.player!==pl);DATA.games=DATA.games.filter(g=>g.player!==pl);saveData();e.target.textContent="Clear this player's stats";S.st.player=null;renderStats()};
+  DATA.legs=DATA.legs.filter(l=>l.player!==pl);DATA.prac=DATA.prac.filter(s=>s.player!==pl);DATA.games=DATA.games.filter(g=>g.player!==pl);if(DATA.bdg)delete DATA.bdg[pl.toLowerCase()];BC.sig='';saveData();e.target.textContent="Clear this player's stats";S.st.player=null;renderStats()};
 addEventListener('resize',()=>{if(S.home==='stats'&&!$('#home').classList.contains('hidden')&&S.st.view==='heat')renderStats()});
 function renderChart(){let h='';for(let s=170;s>=2;s--){const r=checkout(s,3,true);h+=`<div class="${r?'':'bogey'}"><b>${s}</b><span>${r?r.route.map(tLabel).join(' '):'—'}</span></div>`}$('#chartList').innerHTML=h}
 
@@ -4371,6 +4607,7 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
     else{if(REC.on&&performance.now()-(cam.waitLog||0)>3000){cam.waitLog=performance.now();const b=bestBlob(e.ch);rlog('wait',{c:e.c,blob:b?b.length:0,minDart:Math.round(minDart),feet:(cam.foot||[]).filter(P=>P.length&&!looksEmpty(P,f,thr)).length,of:(cam.foot||[]).length})}
       if(!teaching&&cam.waitMoved&&cam.still>=17&&!cam.nudged){cam.nudged=true;rlog('nudge');$('#bannerTxt').textContent='Darts out? Tap Done';$('#banner').classList.add('nudge')}
       if(!teaching&&e.c<cam.N*.25)lookAgain(f);if(!cam.waitRef)cam.waitRef=cam.ref;cam.ref=f;if(cam.still>=14)calWatch(f)}return}
+  if(!teaching&&(WALK.on||botTurn()>=0))return;// 4.0: the computer is throwing: anything that lands now is looked at when it has finished
   if(!teaching&&!cam.auto){cam.ref=f;return}
   const refA=alignTo(cam.ref,f),r=changeMask(f,refA,thr),minPx=Math.max(6,cam.N*.0004);cam.tipCtx={f,a:refA,thr};
   // most of the picture changed at once: the camera was knocked (or the light changed), not a dart
@@ -4448,7 +4685,7 @@ const hlMime=()=>['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','v
 // a visit is a turn object, or in practice (one long list of darts) the place it starts: {prac,base}
 const hlDarts=r=>r.prac?r.prac.darts.slice(r.base,r.base+3):r.darts;
 const hlDone=r=>{const d=hlDarts(r);return d.length>=3||!!r.bust||!!r.checkout};
-function hlOpen(){if(S.mode==='game')return S.match&&!S.match.bull?deriveLeg(S.match).open:null;
+function hlOpen(){if(botTurn()>=0)return null;if(S.mode==='game')return S.match&&!S.match.bull?deriveLeg(S.match).open:null;
   if(S.mode==='party')return S.party&&S.party.type==='countup'?pDerive(S.party).open||null:null;
   if(S.mode==='practice'&&S.practice){const n=S.practice.darts.length,k=n%3;return k?(HL.ref&&HL.ref.prac===S.practice&&HL.ref.base===n-k?HL.ref:HL.skip&&HL.skip.prac===S.practice&&HL.skip.base===n-k?HL.skip:{prac:S.practice,base:n-k}):null}return null}
 // what the visit was: a 180, a big finish, or null
