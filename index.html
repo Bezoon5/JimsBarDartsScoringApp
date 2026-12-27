@@ -478,6 +478,11 @@ body:has(#play.fixing) #ccall{display:none}
 /* 3.0.1: bigger, and at the bottom of the scoreboard (ccPlace sets top and left), clear of the dart boxes, the keys and Undo / Next */
 .ccall{position:fixed;left:8px;top:58px;width:min(560px,calc(100vw - 16px));z-index:61;background:var(--black);border:3px solid var(--gold);border-radius:16px;padding:10px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px #000c}
 .ccall.hidden{display:none}
+/* 3.9: camera check and the visit check */
+.cf-chk{margin:6px 0 8px;padding:8px 10px;border-radius:10px;background:#0006;border:1px solid #fff3;font-size:14px;line-height:1.35}.cf-chk.hidden{display:none}
+.cf-chk b{display:block;color:var(--gold);margin-bottom:3px}.cf-chk .ok{color:#5fd39a}.cf-chk li{margin:3px 0 3px 18px}.cf-chk li.bad::marker{color:#ff6b6b}.cf-chk li small{display:block;opacity:.8}
+.cf-chk ul{margin:2px 0;padding-left:4px}.cf-chk li{font-size:15px}.cf-chk button{margin-top:6px;padding:5px 12px;border:1px solid var(--gold);border-radius:8px;background:transparent;color:inherit}.mrkeep{display:flex;gap:8px;align-items:center;font-weight:400}
+.ccall.vc .cc-b button{font-size:30px}.ccall.vc .cc-b button.doubt{outline:3px solid #ffb020;outline-offset:2px}.ccall.vc .cc-b button.ok2{flex:0 0 auto;min-width:64px;background:#2b2b2b;color:#eee;font-size:26px}
 .ccall canvas{width:var(--ccz,124px);height:var(--ccz,124px);border-radius:12px;border:2px solid var(--gold);flex:0 0 auto;background:#222}
 .cc-r{flex:1;min-width:0}
 .cc-t{color:var(--gold);font-size:16px;font-weight:700;line-height:1.2;margin-bottom:9px}.cc-t span{display:block;color:var(--cream);font-size:.86em}
@@ -1292,6 +1297,7 @@ html.sp-pool .dartsonly{display:none}
     </div>
     <div id="cfLive" class="hidden">
       <div class="cf-visit" id="cfVisit"></div>
+      <div class="cf-chk hidden" id="cfChk"></div>
       <div class="cf-btns">
         <button id="cfAuto">Auto: on</button><button id="cfOut">Darts out</button><button id="cfUndo">Undo</button>
         <button id="cfTeach" class="go">Teach accuracy</button><button id="cfRecal">Recalibrate</button><button id="cfAdjust">Adjust points</button>
@@ -1305,6 +1311,11 @@ html.sp-pool .dartsonly{display:none}
         <select id="camClose"><option value="often">Often</option><option value="normal">Normal</option><option value="never">Never</option></select>
         <label>Teach-mode correction</label>
         <div class="offrow"><span id="offTxt"></span><button id="offReset">Reset</button></div>
+        <label for="camVcheck">Visit check after the third dart</label>
+        <select id="camVcheck"><option value="on">On: all three darts on the board picture</option><option value="off">Off</option></select>
+        <label>Pictures of corrected darts</label>
+        <div class="offrow"><span id="mrTxt"></span><button id="mrSend">Send</button><button id="mrClear">Clear</button></div>
+        <label class="mrkeep"><input type="checkbox" id="mrKeep"> Keep a picture of the board each time I correct a camera dart</label>
         <label>Learning from your corrections</label>
         <div class="offrow"><span id="learnTxt"></span><button id="learnReset">Reset</button></div>
       </details>
@@ -1881,6 +1892,7 @@ function replaceDart(i,d,how){hideCC();hurrahHide();const e=S.edit,v=e?editVisit
   else{if(d)t.darts[i]=d;else{t.darts.splice(i,1);delete t.cut}
     if(!t.darts.length){a.splice(v.k!=null?v.k:a.indexOf(t),1);gone=true}else{settle(a,a.indexOf(t));
       if(S.mode==='killer'&&a[a.length-1]!==t&&JSON.stringify(kDerive(S.killer).out)!==outs){fixLoad(b);S.edit=e;renderPlay();toast('That would change who was knocked out. Use Undo to go back to it','bust',3500);return}}}
+  if(o&&o.det&&how!=='look'&&how!=='ghost'&&(!d||d.label!==o.label||how==='tap'))mrNote(o,d,how);
   if(d&&o&&o.det&&how!=='look'){if(how==='tap'&&!d.a&&Math.hypot(d.x-o.x,d.y-o.y)>2)learnFrom(o,d,'tap');else if(!(o.n===d.n&&o.m===d.m))learnFrom(o,d,'fix')}
   S.fixes.push(b);if(S.fixes.length>20)S.fixes.shift();
   // the change can end the visit or open it again (a bust that wasn't): the camera waits for the darts to come out, or for the next dart
@@ -3720,7 +3732,7 @@ function takeout(f){const v=stripVisit(),n=v.past?0:v.darts.length;rlog('takeout
 // for a few seconds after, while nothing has landed and the picture is steady, keep it up to date
 // 2.29: the empty board as it was before the visit just cleared. Right after darts come out the board can still sway, or the last
 // dart can be pulled after Done was tapped: a change that only puts the board back the way it was then is not a new dart.
-function keepEmpty(){hideCC();CQ=[];if(cam.visitEmpty){cam.prevEmpty=cam.visitEmpty;cam.prevEmptyT=performance.now()}cam.visitEmpty=null;try{tvSoon()}catch{}}
+function keepEmpty(){hideCC();CQ=[];cam.vcDone=null;if(cam.visitEmpty){cam.prevEmpty=cam.visitEmpty;cam.prevEmptyT=performance.now()}cam.visitEmpty=null;try{tvSoon()}catch{}}
 function wasEmpty(P,f,thr){return!!(cam.prevEmpty&&performance.now()-(cam.prevEmptyT||0)<300000&&looksEmpty(P,f,thr,alignTo(cam.prevEmpty,f)))}
 function emptyRefresh(f){if(cam.before&&cam.before.length||cam.awaitRemoval||performance.now()-(cam.clearedAt||0)>9000)return;cam.empty=f;if(!cam.emptyNew){cam.emptyNew=1;rlog('empty',{})}}
 function boardLooksClear(e,f,thr,minDart){const b=bestBlob(e.ch);if(b&&b.length>=minDart)return false;
@@ -3776,6 +3788,95 @@ function tipHiC(raw,d,cA,cB,quiet){if(!raw||!d||!cA||!cB)return null;const r=cam
       const e=Math.max(-9,Math.min(25,v-F));sum+=e;if(e<=0){if(++gap*mm>3.5)break}else{gap=0}if(e>0&&sum>b){b=sum;be=s}}
     const sc=b-Math.abs(kk)*120-Math.abs(oo)*6;if(be!=null&&sc>bs){bs=sc;end=be;tl=o+k*s0+oo+(k+kk)*(be-s0)}}
   if(end==null||end*mm<-2.5)return null;const X=cx+dx*end-dy*tl,Y=cy+dy*end+dx*tl;if(!quiet)rlog('tip',{mm:+(end*mm).toFixed(1),F:+F.toFixed(0),sh:[sx,sy]});return[(X+.5)/kx-.5,(Y+.5)/ky-.5]}
+/* --- 3.9: camera set-up check ---
+   One look at the empty board with the calibration in place, to say what would make the camera miss or misread darts: part of
+   the board (or the room just past it, where a low dart's barrel and flight stick out) off the edge of the picture, the board
+   too small or seen too side-on, glare, too dark, or out of focus. It only reads one picture, so it costs nothing while playing.
+   Each problem: {k key, bad true (will cost darts) or false (worth a look), t what's wrong, fix what to do}. */
+const CHK={edge:24,barrel:60,px:6,small:300,flat:.45,glare:.05,glare2:.25,dark:55,soft:.12};
+function camCheck(){if(!cam.on||!cam.Hinv||!vid.videoWidth||!cam.roi||!cam.mask)return null;const out=[],vw=vid.videoWidth,vh=vid.videoHeight,k=cam.k||0;
+  const at=(r,a)=>{const[u,v]=toI(cam.Hinv,...pol(r,a),k);return[u*vw,v*vh]},side=(x,y)=>x<0?'left':x>vw?'right':y<0?'top':'bottom',num=a=>scoreAt(...pol(R.tIn+4,a))[0];
+  const offAt=r=>{const o=[];for(let a=0;a<360;a+=5){const[x,y]=at(r,a);if(x<0||y<0||x>vw||y>vh)o.push({a,s:side(x,y)})}return o};
+  const nums=o=>[...new Set(o.map(q=>num(q.a)))].slice(0,4).join(', '),where=o=>{const c={};o.forEach(q=>c[q.s]=(c[q.s]||0)+1);return Object.keys(c).sort((p,q)=>c[q]-c[p])[0]};
+  // a dart's barrel stands out from the board towards the camera: with the camera's position known, check the barrel of a dart in
+  // the double still shows (that's what the camera sees of a dart); without it, leave a margin round the board
+  const barrel=()=>{const o=[];for(let a=0;a<360;a+=5){const[x0,y0]=pol(R.dOut,a),[u,v]=poseUV(x0,y0,CHK.barrel),x=u*vw,y=v*vh;if(x<CHK.px||y<CHK.px||x>vw-CHK.px||y>vh-CHK.px)o.push({a,s:side(x<CHK.px?-1:x>vw-CHK.px?vw+1:x,y<CHK.px?-1:y>vh-CHK.px?vh+1:y)})}return o};
+  const cut=offAt(R.dOut),tight=cut.length?[]:cam.pose?barrel():offAt(R.dOut+CHK.edge);
+  if(cut.length)out.push({k:'cut',bad:true,t:`Part of the board is out of the picture (around the ${nums(cut)}, at the ${where(cut)})`,fix:'Aim the camera so the whole board fits, with a little room all round.'});
+  else if(tight.length)out.push({k:'tight',bad:false,t:`The board is right at the ${where(tight)} edge of the picture (around the ${nums(tight)})`,fix:'Darts there can be half out of view. Tilt the camera a little so there is a gap past the board.'});
+  // how big the board is and how side-on: the double ring's longest and shortest width across, in camera pixels
+  let lo=1e9,hi=0;for(let a=0;a<180;a+=5){const p=at(R.dOut,a),q=at(R.dOut,a+180),d=Math.hypot(p[0]-q[0],p[1]-q[1]);lo=Math.min(lo,d);hi=Math.max(hi,d)}
+  if(hi<CHK.small)out.push({k:'small',bad:true,t:'The board is small in the picture',fix:'Move the camera closer, or zoom in, so the board fills most of the picture.'});
+  if(lo/hi<CHK.flat)out.push({k:'angle',bad:true,t:'The camera sees the board very side-on',fix:'Move the camera round so it looks at the board more from the front.'});
+  // light and focus, on the board itself in the camera's working picture
+  const f=grab(),W=cam.W,H=cam.Hh;let n=0,sum=0,sum2=0,glare=0,lap=0;
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const[u,v]=uvOf(x,y),[bx,by]=toB(u,v);if(Math.hypot(bx,by)>R.dOut)continue;const q=(y*W+x)*4,l=lum(f,q);n++;sum+=l;sum2+=l*l;if(l>=248)glare++;
+    lap+=Math.abs(4*l-lum(f,q-4)-lum(f,q+4)-lum(f,q-W*4)-lum(f,q+W*4))}
+  if(n<100)return out;const mean=sum/n,sd=Math.sqrt(Math.max(1,sum2/n-mean*mean)),soft=lap/n/sd;cam.chkNums={glare:+(glare/n).toFixed(3),mean:Math.round(mean),soft:+soft.toFixed(3),size:Math.round(hi),flat:+(lo/hi).toFixed(2)};
+  if(glare/n>CHK.glare)out.push({k:'glare',bad:glare/n>CHK.glare2,t:'Part of the board is so bright it shows as plain white',fix:'Dim or soften the light, or move it, so no part of the board glares.'});
+  else if(mean<CHK.dark)out.push({k:'dark',bad:true,t:'The board is dark in the picture',fix:'Light the board more evenly, ideally from in front or all round.'});
+  if(soft<CHK.soft)out.push({k:'soft',bad:true,t:'The picture looks out of focus',fix:'Clean the lens, check the camera is focused on the board, and hold it steady.'});
+  rlog('camcheck',{...cam.chkNums,found:out.map(o=>o.k)});return out}
+// what the check found, on the camera screen, and once as a note if it found something worth fixing
+function chkRender(){const e=$('#cfChk');if(!e)return;const r=cam.chk;if(r==null){e.classList.add('hidden');return}e.classList.remove('hidden');
+  e.innerHTML=r.length?`<b>Camera check</b><ul>${r.map(o=>`<li class="${o.bad?'bad':''}">${o.t}<small>${o.fix}</small></li>`).join('')}</ul><button id="chkAgain">Check again</button>`
+    :`<b>Camera check</b><span class="ok">✓ The whole board is in view, sharp and evenly lit.</span> <button id="chkAgain">Check again</button>`;
+  $('#chkAgain').onclick=()=>{cam.chk=camCheck();chkRender()}}
+function chkSoon(ms=3000){clearTimeout(cam.chkT);cam.chkT=setTimeout(()=>{if(!cam.on||(cam.before&&cam.before.length)||cam.awaitRemoval)return;cam.chk=camCheck();chkRender();
+  const r=cam.chk||[],bad=r.filter(o=>o.bad||o.k==='tight');if(bad.length)toast('📷 Camera check: '+bad[0].t.replace(/ \(.*\)$/,'')+(r.length>1?` (+${r.length-1} more)`:'')+' — see the camera screen','',6000)},ms)}
+
+/* --- 3.9: pictures of corrected darts ---
+   Each dart the camera scores keeps two full-size pictures of the board, from just before and just after it landed (the last
+   six darts only). When you put one of them right, those two pictures and both scores are saved on this device, with no tap
+   and nothing to slow the game. Settings shows how many are kept; Send shares them as one file, for tuning the camera. */
+const MR={max:60,keep:store.get('oche.mrKeep',true),n:null,db:null};
+function mrDB(){return MR.db||(MR.db=new Promise((ok,no)=>{const r=indexedDB.open('oche.misreads',1);r.onupgradeneeded=()=>r.result.createObjectStore('r',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).catch(e=>{MR.db=null;throw e}))}
+async function mrTx(mode,fn){const db=await mrDB();return new Promise((ok,no)=>{const t=db.transaction('r',mode),q=fn(t.objectStore('r'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})}
+function snapCopy(key){const i=HI.f.indexOf(key);if(i<0||!HI.cv[i])return null;const s0=HI.cv[i],c=document.createElement('canvas');c.width=s0.width;c.height=s0.height;c.getContext('2d').drawImage(s0,0,0);return c}
+function snapKeep(d,o,ref,now){if(!MR.keep||!window.indexedDB)return;const b=snapCopy(ref),a=snapCopy(now);if(!b||!a)return;(cam.snaps=cam.snaps||[]).push({d,b,a,det:{label:d.label,x:+o.x.toFixed(1),y:+o.y.toFixed(1),u:+o.u.toFixed(4),v:+o.v.toFixed(4),px:o.n},t:Date.now()});if(cam.snaps.length>6)cam.snaps.shift()}
+const mrJpg=c=>new Promise(ok=>{try{c.toBlob(b=>ok(b),'image/jpeg',.85)}catch{ok(null)}});
+// a camera dart was changed by the player (o the camera's dart, d what it is now, or null if taken out)
+function mrNote(o,d,how){if(!MR.keep||!o||!window.indexedDB)return;const s0=(cam.snaps||[]).find(q=>q.d===o);if(!s0)return;s0.d=d||null;const to=d?d.label:'none';
+  if(s0.id){mrTx('readwrite',S0=>{const g=S0.get(s0.id);g.onsuccess=()=>{if(g.result){g.result.to=to;g.result.tx=d&&!d.a?d.x:null;g.result.ty=d&&!d.a?d.y:null;S0.put(g.result)}}}).catch(()=>{});return}
+  s0.id='m'+Date.now()+Math.random().toString(36).slice(2,6);const rec={id:s0.id,at:s0.t,v:APP_VERSION,mode:S.mode,from:s0.det.label,to,how:how||'key',det:s0.det,tx:d&&!d.a?d.x:null,ty:d&&!d.a?d.y:null};
+  Promise.all([mrJpg(s0.b),mrJpg(s0.a)]).then(([b,a])=>{if(!b||!a)return;rec.before=b;rec.after=a;return mrTx('readwrite',S0=>S0.put(rec)).then(mrTrim)}).catch(()=>{})}
+async function mrTrim(){try{const keys=(await mrTx('readonly',S0=>S0.getAllKeys()))||[];if(keys.length>MR.max){const old=keys.sort().slice(0,keys.length-MR.max);await mrTx('readwrite',S0=>{old.forEach(k=>S0.delete(k))})}MR.n=Math.min(keys.length,MR.max)}catch{}mrRender()}
+async function mrCount(){try{MR.n=(await mrTx('readonly',S0=>S0.count()))||0}catch{MR.n=null}mrRender()}
+function mrRender(){const t=$('#mrTxt');if(!t)return;$('#mrKeep').checked=MR.keep;t.textContent=MR.n==null?(window.indexedDB?'…':'Not available in this browser'):MR.n?`${MR.n} kept on this device`:'None yet';$('#mrSend').disabled=$('#mrClear').disabled=!MR.n}
+const mrURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok(null);r.readAsDataURL(b)});
+async function mrSend(){let L=[];try{L=(await mrTx('readonly',S0=>S0.getAll()))||[]}catch{}if(!L.length){toast('No pictures kept yet');return}
+  const out={app:document.title,version:APP_VERSION,made:new Date().toISOString(),camera:{pts:cam.pts||null,H:cam.H||null,k:cam.k||0,ring:cam.ring||null,corr:cam.corr||null,video:vid.videoWidth?[vid.videoWidth,vid.videoHeight]:null,roi:cam.roi||null},
+    reports:await Promise.all(L.map(async r=>({...r,before:await mrURL(r.before),after:await mrURL(r.after)})))};
+  const day=new Date().toISOString().slice(0,10),f=new File([JSON.stringify(out)],`misreads-${day}.json`,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Camera misreads'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+$('#mrSend').onclick=()=>mrSend();
+$('#mrClear').onclick=async()=>{try{await mrTx('readwrite',S0=>S0.clear())}catch{}cam.snaps=[];MR.n=0;mrRender();toast('Pictures cleared')};
+$('#mrKeep').onchange=e=>{MR.keep=e.target.checked;store.set('oche.mrKeep',MR.keep);if(!MR.keep)cam.snaps=[];mrRender()};
+
+/* --- 3.9: visit check ---
+   Once a visit's three darts are in (with the camera on), the card at the bottom of the scoreboard shows the camera's picture of
+   them, straightened like the board, each dart numbered, and a box for each. A dart close to a wire, where the bed next door would
+   change the game, is ringed in amber. Tap a dart's box to change it, or ✓ (or just pull the darts) if they're right. It takes
+   the place of the close calls coming back one by one at the end of the visit, and never stops play. */
+cam.vcheck=store.get('oche.vcheck','on');
+function vcOn(){return cam.vcheck!=='off'&&cam.on&&!!S.mode}
+function vcKey(v){return v.turn||(v.base!=null?'b'+v.base:null)}
+function visitCheck(){if(CC&&!CC.visit)return false;if(S.edit||!vcOn()||(S.mode==='game'&&(S.match.pending||S.match.over)))return false;let v;try{v=ccVisit()}catch{return false}if(!v||!v.past||!v.darts.length||!v.darts.some(d=>d&&d.det))return false;
+  const key=vcKey(v);if(key&&cam.vcDone===key)return false;CQ=ccLeft();const doubt=new Set(CQ.map(q=>q.d));
+  const q={visit:true,key,o:[],darts:v.darts.slice(),doubt};CC=q;$('#ccall').classList.add('vc');
+  const nd=v.darts.filter(d=>doubt.has(d)).length;$('#ccT').innerHTML=`Visit check${nd?`<span>${nd>1?nd+' darts are':'Dart '+(v.darts.findIndex(d=>doubt.has(d))+1)+' is'} close to a wire: tap to change</span>`:'<span>Tap a dart to change it</span>'}`;
+  $('#ccB').innerHTML=v.darts.map((d,k)=>`<button data-k="${k+1}" class="m${d.m||0}${doubt.has(d)?' doubt':''}">${d.label}<small>Dart ${k+1}${doubt.has(d)?' ⚠':''}</small></button>`).join('')+'<button data-k="0" class="ok2" aria-label="All right">✓</button>';
+  $('#ccB').classList.remove('three');try{vcDraw($('#ccZoom'),v.darts,doubt)}catch{const c=$('#ccZoom').getContext('2d');c.fillStyle='#222';c.fillRect(0,0,400,400)}
+  $('#ccall').classList.remove('hidden');ccPlace();return true}
+function vcAnswer(k){const q=CC;hideCC();if(!q)return;if(!k){cam.vcDone=q.key;return}let v;try{v=ccVisit()}catch{return}const i=k-1,d=q.darts[i];if(v.darts[i]!==d)return;
+  const e=refOf(v,i);if(e){cam.vcDone=null;openFix(e)}}
+// the camera's picture around the visit's darts, straightened (20 at the top), with each dart numbered
+function vcDraw(cv,darts,doubt){const P=darts.map((d,i)=>({d,i})).filter(o=>o.d&&o.d.x!=null&&!o.d.a);if(!P.length)throw 0;
+  const cx=P.reduce((a,o)=>a+o.d.x,0)/P.length,cy=P.reduce((a,o)=>a+o.d.y,0)/P.length,far=Math.max(...P.map(o=>Math.hypot(o.d.x-cx,o.d.y-cy))),mm=Math.max(24,Math.min(95,far+16));
+  ccDraw(cv,cx,cy,[],mm,true);const c=cv.getContext('2d'),N=cv.width,k=N/2/mm;c.setTransform(1,0,0,1,0,0);c.textAlign='center';c.textBaseline='middle';c.font=`700 ${Math.round(N*.075)}px system-ui,sans-serif`;
+  for(const o of P){const X=N/2+(o.d.x-cx)*k,Y=N/2-(o.d.y-cy)*k,r=N*.055,dt=doubt.has(o.d);c.lineWidth=N*.012;c.fillStyle=dt?'#ffb020':'#fff';c.strokeStyle='#000';c.beginPath();c.arc(X,Y,r,0,7);c.fill();c.stroke();
+    c.fillStyle='#000';c.fillText(String(o.i+1),X,Y+1)}}
 /* --- 3.6: several looks at each dart ---
    The camera's picture is grainy, so one look at the thin steel point can put its end a millimetre or two out: enough to
    land on the wrong side of a wire. Each dart the camera scores keeps the full-size picture from just before it landed, and
@@ -3905,7 +4006,7 @@ function ccState(){if(S.mode==='game'){const s=deriveLeg(S.match);return JSON.st
 function ccMatters(t,i,d2){if(!t)return true;const d=t.darts[i],a=ccState();t.darts[i]=d2;const b=ccState();t.darts[i]=d;ccState();return a!==b}
 let CC=null;// the open card: {d the dart, o [camera's pick, the bed next door, and a third where two wires meet], img its picture, mm}
 let CQ=[];// this visit's close calls still waiting for an answer: they come back once the visit is in, until the darts are pulled
-function hideCC(){CC=null;$('#ccall').classList.add('hidden')}
+function hideCC(){CC=null;$('#ccall').classList.add('hidden');$('#ccall').classList.remove('vc')}
 function offerCloseCall(d,x,y){if(cam.close==='never'||(S.mode==='game'&&S.match.bull))return;
   const t=ccTurn(),i=t?t.darts.indexOf(d):S.mode==='practice'?S.practice.darts.indexOf(d):-1;if(i<0)return;
   const o=[d],W=[];for(const w of wiresNear(x,y,closeMargin(x,y))){const d2=mkDart(...scoreAt(...w.p),w.p[0],w.p[1],false);d2.cc=1;if(!ccMatters(t,i,d2))continue;o.push(d2);W.push(w)}
@@ -3920,7 +4021,7 @@ function ccOpen(q){CC=q;const v=ccVisit(),i=v.darts.indexOf(q.d),more=CQ.length-
   $('#ccB').innerHTML=q.o.map((d,k)=>`<button data-k="${k}" class="m${d.m||0}${k?'':' pick'}">${d.label}<small>${k?'Switch':'Scored'}</small></button>`).join('');$('#ccB').classList.toggle('three',q.o.length>2);
   const c=$('#ccZoom').getContext('2d');c.clearRect(0,0,400,400);c.drawImage(q.img,0,0);$('#ccall').classList.remove('hidden');ccPlace()}
 // show the next close call of this visit that has no answer yet, if there is one
-function showCC(){if(CC||S.edit||!S.mode||cam.close==='never'||!cam.on)return;CQ=ccLeft();if(CQ.length)ccOpen(CQ[0])}
+function showCC(){if(CC||S.edit||!S.mode||!cam.on)return;if(visitCheck())return;if(cam.close==='never')return;CQ=ccLeft();if(CQ.length)ccOpen(CQ[0])}
 // put the card at the bottom of the scoreboard; left of the game shot box when that is up, above the buttons on the full camera screen
 function ccPlace(){const e=$('#ccall');if(e.classList.contains('hidden'))return;const W=innerWidth,H=innerHeight,wide=W>H&&W>=700,won=!$('#modal').classList.contains('hidden'),full=cam.view==='full',b=$('#play>.board').getBoundingClientRect(),st=$('#strip').getBoundingClientRect(),mb=$('#mbox').getBoundingClientRect();
   e.classList.remove('tall');e.style.width='';let x,bot,top=0;
@@ -3931,21 +4032,21 @@ function ccPlace(){const e=$('#ccall');if(e.classList.contains('hidden'))return;
   const h=e.offsetHeight,y=Math.min(Math.max(top,bot-h),H-h-4);e.style.left=Math.max(6,x)+'px';e.style.top=y+'px';bannerPlace()}
 addEventListener('resize',()=>requestAnimationFrame(ccPlace));
 new MutationObserver(()=>ccPlace()).observe($('#modal'),{attributes:true,attributeFilter:['class']});
-$('#ccB').onclick=e=>{const b=e.target.closest('button');if(b)ccAnswer(+b.dataset.k)};
+$('#ccB').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(CC&&CC.visit)vcAnswer(+b.dataset.k);else ccAnswer(+b.dataset.k)};
 // the live picture around the tip, turned so 20 is at the top like the board, with the wires drawn in and the close ones marked
-function ccDraw(cv,x,y,hot){const c=cv.getContext('2d'),N=cv.width,mm=20,k=N/2/mm;c.setTransform(1,0,0,1,0,0);c.fillStyle='#222';c.fillRect(0,0,N,N);if(!cam.Hinv||!vid.videoWidth)return;
+function ccDraw(cv,x,y,hot,mm=20,plain){const c=cv.getContext('2d'),N=cv.width,k=N/2/mm;c.setTransform(1,0,0,1,0,0);c.fillStyle='#222';c.fillRect(0,0,N,N);if(!cam.Hinv||!vid.videoWidth)return;
   const px=(a,b)=>{const[u,v]=toI(cam.Hinv,a,b);return[u*vid.videoWidth,v*vid.videoHeight]},o=px(x,y),e=px(x+5,y),n=px(x,y+5);
   const a=(e[0]-o[0])/5,b=(n[0]-o[0])/5,p=(e[1]-o[1])/5,q=(n[1]-o[1])/5,D=a*q-b*p;if(Math.abs(D)<1e-9)return;
   const A=k*q/D,C=-k*b/D,B=k*p/D,E=-k*a/D;// picture pixels to card pixels (y up on the board is up on the card)
   const m=(u,v)=>[N/2+A*(u-o[0])+C*(v-o[1]),N/2+B*(u-o[0])+E*(v-o[1])];
   const[ox,oy]=m(0,0);c.setTransform(A,B,C,E,ox,oy);c.drawImage(vid,0,0);c.setTransform(1,0,0,1,0,0);
   const line=(pts,hot)=>{for(const[lw,col]of hot?[[13,'#000a'],[7,'#ffe100']]:[[2.5,'#ffffff8c']]){c.lineWidth=lw;c.strokeStyle=col;c.beginPath();pts.forEach((z,i)=>{const t=m(...px(...z));i?c.lineTo(...t):c.moveTo(...t)});c.stroke()}};
-  const ring=(r0,hot)=>{const a0=Math.atan2(x,y),h=Math.min(Math.PI,40/r0),P=[];for(let i=-24;i<=24;i++){const t=a0+h*i/24;P.push([r0*Math.sin(t),r0*Math.cos(t)])}line(P,hot)};
-  const spoke=(deg,hot)=>{const t=deg*Math.PI/180,r=Math.hypot(x,y),r0=Math.max(R.outer,r-40),r1=Math.min(R.dOut,r+40);if(r1>r0)line([[r0*Math.sin(t),r0*Math.cos(t)],[r1*Math.sin(t),r1*Math.cos(t)]],hot)};
+  const ring=(r0,hot)=>{const a0=Math.atan2(x,y),h=Math.min(Math.PI,(mm*2)/Math.max(1,r0)),P=[];for(let i=-24;i<=24;i++){const t=a0+h*i/24;P.push([r0*Math.sin(t),r0*Math.cos(t)])}line(P,hot)};
+  const spoke=(deg,hot)=>{const t=deg*Math.PI/180,r=Math.hypot(x,y),r0=Math.max(R.outer,r-mm*2),r1=Math.min(R.dOut,r+mm*2);if(r1>r0)line([[r0*Math.sin(t),r0*Math.cos(t)],[r1*Math.sin(t),r1*Math.cos(t)]],hot)};
   for(const r0 of[R.bull,R.outer,R.tIn,R.tOut,R.dIn,R.dOut])if(!hot.some(w=>w.r===r0))ring(r0);for(let i=0;i<20;i++)spoke(i*18+9);
-  for(const w of hot)w.r!=null?ring(w.r,1):spoke(w.a,1);
+  for(const w of hot)w.r!=null?ring(w.r,1):spoke(w.a,1);if(plain)return;
   for(const[lw,col]of[[12,'#000'],[5,'#ff3b3b']]){c.lineWidth=lw;c.strokeStyle=col;c.beginPath();c.arc(N/2,N/2,16,0,7);c.stroke()}}
-function ccAnswer(k,how){const q=CC;hideCC();if(!q)return;CQ=CQ.filter(z=>z!==q);if(!k){learnFrom(q.d,q.d,'confirm');if(ccVisit().past)showCC();return}
+function ccAnswer(k,how){if(CC&&CC.visit){vcAnswer(k?1:0);return}const q=CC;hideCC();if(!q)return;CQ=CQ.filter(z=>z!==q);if(!k){learnFrom(q.d,q.d,'confirm');if(ccVisit().past)showCC();return}
   // the camera's pick may have won the leg or the game: take that back first, then change the dart
   const m=S.match,km=S.killer,pm=S.party,t=ccTurn();if(t&&!t.darts.includes(q.d))return;
   if(S.mode==='game'&&m.pending){m.pending=null;hideModal();cam.awaitRemoval=true}
@@ -4060,11 +4161,11 @@ function renderCF(){const st=cam.stage;$('#cfCal').classList.toggle('hidden',!(s
     $('#cfTxt').innerHTML=`<b>Check the gold rings sit on your board.</b> Drag any point to fine-tune.<div class="gnudge">Grid size <button data-g="s-">−</button><button data-g="s+">+</button> Turn <button data-g="r-">↺</button><button data-g="r+">↻</button></div>${cam.snapMsg?`<div style="margin-top:4px;color:#5fd39a">${cam.snapMsg}</div>`:''}<div style="margin-top:4px">${qualityText(F.q)}${Math.abs(F.k)>=.01?`<br><span style="color:#d8bf87">Lens bend corrected (${(Math.abs(F.k)*100).toFixed(0)}%)</span>`:''}</div>`;
     $('#cfCalBtns').innerHTML=`<button id="cbRedo">Redo all</button><button id="cbSnap">Snap to board</button><button id="cbGood" class="go">Looks good</button>`;
     $('#cbRedo').onclick=()=>{cam.calib=[];cam.ring=null;cam.stage='points';renderCF()};$('#cbSnap').onclick=()=>{cam.snapMsg='Fine-tuning to your board…';renderCF();setTimeout(runSnap,60)};
-    $('#cbGood').onclick=()=>{cam.calPend=null;const F=fitCal(cam.calib),H=F.H;if(!H){toast('Points look wrong — redo','bust');return}rlog('calibrated',{pts:cam.calib,H,k:F.k,q:F.q});LEARN.s=[];learnSave();learnCheck(false);calApply();calRefReset();cam.calWant=true;toast('Calibrated ✓');minimise()};
+    $('#cbGood').onclick=()=>{cam.calPend=null;const F=fitCal(cam.calib),H=F.H;if(!H){toast('Points look wrong — redo','bust');return}rlog('calibrated',{pts:cam.calib,H,k:F.k,q:F.q});LEARN.s=[];learnSave();learnCheck(false);calApply();calRefReset();cam.calWant=true;toast('Calibrated ✓');minimise();chkSoon(2500)};
     cfMsg(null);
   }else if(st==='teach'){renderTeach()}
   else{cfMsg(cam.auto?'Watching for darts. Tap a dart on the video to score it by hand.':'Auto-detect is off. Tap each dart on the video to score it.');renderCFVisit()}
-  $('#cfAuto').textContent='Auto: '+(cam.auto?'on':'off');$('#camSens').value=cam.sens;$('#sensVal').textContent=cam.sens;$('#camTip').value=cam.tip;$('#camClose').value=cam.close;
+  $('#cfAuto').textContent='Auto: '+(cam.auto?'on':'off');$('#camSens').value=cam.sens;$('#camVcheck').value=cam.vcheck==='off'?'off':'on';chkRender();if(MR.n==null)mrCount();else mrRender();$('#sensVal').textContent=cam.sens;$('#camTip').value=cam.tip;$('#camClose').value=cam.close;
   {const st=LEARN.stat||{n:0};$('#learnTxt').textContent=!st.n?'Nothing yet — tap a wrong camera dart to fix it and the camera learns':
     LEARN.on?`On · ${st.n} correction${st.n>1?'s':''} · would have fixed ${st.neu-st.raw} of them`:`${st.n} correction${st.n>1?'s':''} so far · waiting for a clear pattern before adjusting`}
   $('#offTxt').textContent=cam.corr?`Learned correction active (shift ${Math.hypot(cam.corr.tx,cam.corr.ty).toFixed(1)} mm, scale ${cam.corr.a.toFixed(3)})`:'Not taught yet — tap Teach accuracy';}
@@ -4152,12 +4253,12 @@ async function camStart(){
   await new Promise(r=>{if(vid.videoWidth)r();else vid.onloadedmetadata=()=>r()});
   cam.on=true;setH(cam.H,false);cam.calRef=undefined;setTimeout(lockExposure,2500);
   clearInterval(cam.timer);HL.lastTick=0;cam.timer=setInterval(hlTimed,250);cancelAnimationFrame(cam.raf);cam.raf=requestAnimationFrame(draw);return true}
-function camStop(){cam.calPend=null;cam.waitRef=null;tvvStopAll();hideMoved();if(REC.on)recStop();clearInterval(cam.timer);cancelAnimationFrame(cam.raf);if(cam.stream)cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null;cam.on=false;cam.awaitRemoval=false;cam.view='none';cam.stage=null;cam.teach=null;vid.srcObject=null;$('#camFull').classList.add('hidden');hideCC();updateCamUI()}
+function camStop(){cam.calPend=null;clearTimeout(cam.chkT);cam.chk=null;cam.snaps=[];cam.waitRef=null;tvvStopAll();hideMoved();if(REC.on)recStop();clearInterval(cam.timer);cancelAnimationFrame(cam.raf);if(cam.stream)cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null;cam.on=false;cam.awaitRemoval=false;cam.view='none';cam.stage=null;cam.teach=null;vid.srcObject=null;$('#camFull').classList.add('hidden');hideCC();updateCamUI()}
 // 3.1: the camera starts off each time the app is opened. Once it's been used, a new match or game turns it back on by itself
 // (with the saved calibration) until you tap Stop or close the app.
 let camWanted=false;
 async function camResume(){if(!camWanted||cam.on||cam.resuming||!S.mode)return;cam.resuming=true;try{if(!(await camStart()))return;
-    if(cam.H&&cam.pts&&cam.pts.length>=4){cam.stage='live';minimise();toast('📷 Camera on','',2000)}else{openFull('points');afterCamReady()}}
+    if(cam.H&&cam.pts&&cam.pts.length>=4){cam.stage='live';minimise();toast('📷 Camera on','',2000);chkSoon()}else{openFull('points');afterCamReady()}}
   catch{}finally{cam.resuming=false}}
 function afterCamReady(){cam.calib=cam.pts?cam.pts.map(p=>({...p})):[];cam.stage=cam.calib.length>=4?'adjust':'points';renderCF()}
 $('#camBtn').onclick=async()=>{if(cam.on){openFull('live');return}cam.calib=[];openFull('points');if(await camStart())afterCamReady()};
@@ -4197,6 +4298,7 @@ $('#cfOut').onclick=()=>cleared();
 $('#camSens').oninput=e=>{cam.sens=+e.target.value;store.set('oche.sens',cam.sens);$('#sensVal').textContent=cam.sens};
 $('#camTip').onchange=e=>{cam.tip=e.target.value;store.set('oche.tip',cam.tip)};
 $('#camClose').onchange=e=>setClose(e.target.value);
+$('#camVcheck').onchange=e=>{cam.vcheck=e.target.value;store.set('oche.vcheck',cam.vcheck);if(cam.vcheck==='off'&&CC&&CC.visit)hideCC()};
 $('#learnReset').onclick=()=>{LEARN.s=[];learnSave();learnCheck(false);renderCF();toast('Learning cleared')};
 $('#offReset').onclick=()=>{cam.corr=null;store.del(kk('oche.corr'));renderCF();toast('Correction cleared')};
 function cleared(){rlog('cleared',{auto:false});keepEmpty();cam.awaitRemoval=false;cam.showLast=true;cam.foot=[];cam.before=[];cam.looks=[];cam.clearedAt=performance.now();cam.emptyNew=0;if(cam.prev){cam.ref=cam.empty=cam.prev}updateCamUI();renderPlay()}
@@ -4323,9 +4425,9 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
     const det={x,y};if(LEARN.on){const[dx,dy]=learnShift(x,y);x+=dx;y+=dy}
     const[num,mu]=scoreAt(x,y),d=mkDart(num,mu,x,y,false);d.det=det;cam.lastDet={x,y,t:Date.now()};cam.waitMoved=false;cam.nudged=false;if(o===found[0])hideCC();
     rlog('det',{label:d.label,x:+x.toFixed(1),y:+y.toFixed(1),u:+o.u.toFixed(4),v:+o.v.toFixed(4),px:o.n,of:found.length});
-    addDart(d);if(o.lk&&!o.pair)lookStart(d,o,prevRef);offerCloseCall(d,x,y);if(!CC||CC.d!==d)toast('📷 '+d.label+' — tap it to correct','',4000);
+    addDart(d);if(o.lk&&!o.pair)lookStart(d,o,prevRef);snapKeep(d,o,prevRef,f);offerCloseCall(d,x,y);if(!CC||CC.d!==d)toast('📷 '+d.label+' — tap it to correct','',4000);
     {const alt=nearestAlt(x,y,1.5);if(alt){const[n2,m2]=scoreAt(alt[0],alt[1]);if(n2!==d.n||m2!==d.m)tvvReplay([d],'Close call: '+d.label)}}}
-  if(CQ.length&&stripVisit().past){hideCC();showCC()}}
+  if(stripVisit().past&&(CQ.length||vcOn())){hideCC();showCC()}}
 /* ================= HIGHLIGHTS (3.8) =================
    A 180 or a big finish is kept as a short video. It has to cost the scoring nothing, so:
    - the browser's own video recorder takes the camera stream (the iPad does that in hardware); no pictures are copied by the app;
