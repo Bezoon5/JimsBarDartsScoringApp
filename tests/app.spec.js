@@ -1761,3 +1761,90 @@ test.describe('3.1: phantom darts, a knocked camera, keeping the camera on, and 
     expect(await tf()).toContain('scale(1.5)');
   });
 });
+
+test.describe('3.4: Done clear of the keys, and camera set-up on a phone held sideways', () => {
+  const SIZES = [[1180, 740], [1366, 950], [820, 1100], [844, 390], [667, 331], [390, 664]];
+  // three darts in with the camera on, waiting for them to come out
+  const waiting = (p) => p.evaluate(() => {
+    newMatch(null, { players: ['Ann', 'Alexandra'], start: 501, custom: 501, doubleOut: true, legs: 3, sets: 1, mode: 'x01' });
+    cam.on = true; cam.auto = true; cam.view = 'mini';
+    for (const [n, m] of [[20, 3], [20, 1], [5, 1]]) addDart(mkDart(n, m));
+  });
+
+  test('"Pull your darts" never lies over a key, Undo or Next', async ({ page: p }) => {
+    await openApp(p);
+    for (const [width, height] of SIZES) {
+      await p.setViewportSize({ width, height });
+      await waiting(p);
+      await expect(p.locator('#banner')).toBeVisible();
+      const hit = await p.evaluate(() => {
+        const R = (e) => e.getBoundingClientRect(), b = R($('#banner'));
+        return $$('#play .inp button, #strip .dslot').filter((k) => { const r = R(k); return r.width && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top; }).length;
+      });
+      expect(hit, `${width}x${height}`).toBe(0);
+    }
+  });
+
+  test('tapping Done twice takes the darts out once and scores nothing', async ({ page: p }) => {
+    await openApp(p);
+    await waiting(p);
+    const box = await p.locator('#bannerBtn').boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    await p.mouse.click(x, y); await p.mouse.click(x, y);
+    const r = await p.evaluate(() => ({ wait: cam.awaitRemoval, turns: S.match.leg.turns.length, edit: S.edit || null }));
+    expect(r).toEqual({ wait: false, turns: 1, edit: null });
+  });
+
+  test('tapping Darts out twice does not give the next player three misses', async ({ page: p }) => {
+    await openApp(p);
+    await waiting(p);
+    const r = await p.evaluate(() => {
+      $('#nextBtn').click(); $('#nextBtn').click();
+      const twice = S.match.leg.turns.length;
+      cam.clearedAt -= 600; $('#nextBtn').click();
+      return { twice, later: S.match.leg.turns.length };
+    });
+    expect(r).toEqual({ twice: 1, later: 2 });
+  });
+
+  test('Done stays away while a dart is being changed', async ({ page: p }) => {
+    await openApp(p);
+    await waiting(p);
+    await p.locator('#strip .dslot[data-i="0"]').click();
+    await expect(p.locator('#fix')).toBeVisible();
+    await expect(p.locator('#banner')).toBeHidden();
+    await p.evaluate(() => closeFix());
+    await expect(p.locator('#banner')).toBeVisible();
+  });
+
+  test('on a phone held sideways the steps sit beside the picture, with the buttons in sight', async ({ page: p }) => {
+    await openApp(p);
+    for (const [width, height] of [[844, 390], [667, 331]]) {
+      await p.setViewportSize({ width, height });
+      for (const stage of ['points', 'adjust', 'teach']) {
+        const r = await p.evaluate((stage) => {
+          cam.on = true; cam.snapped = true;
+          const at = (a) => ({ u: .5 + .3 * Math.sin(a * Math.PI / 180), v: .5 - .3 * Math.cos(a * Math.PI / 180) });
+          cam.calib = stage === 'points' ? [] : CALPTS.map((c, i) => Object.assign(c.bull ? { u: .5, v: .5 } : at(c.a), { i }));
+          if (stage === 'teach') cam.teach = { i: 0, samples: [], waiting: false, started: true };
+          openFull(stage);
+          const R = (s) => $(s).getBoundingClientRect(), g = R('#cfStage'), q = R('.cf-panel');
+          const btns = $$('.cf-panel .cf-btns button').filter((b) => b.offsetWidth).map((b) => b.getBoundingClientRect());
+          const o = { tall: g.height / innerHeight, wide: g.width / innerWidth, beside: q.left >= g.right - 1, msg: $('#cfMsg').offsetHeight, low: Math.max(...btns.map((b) => b.bottom)) <= innerHeight, n: btns.length };
+          cam.on = false; cam.teach = null; $('#camFull').classList.add('hidden'); cam.view = 'none';
+          return o;
+        }, stage);
+        expect(r, `${stage} ${width}x${height}`).toMatchObject({ tall: 1, beside: true, msg: 0, low: true });
+        expect(r.wide).toBeGreaterThan(.65);
+        expect(r.n).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  test('a camera error still shows on a phone held sideways', async ({ page: p }) => {
+    await openApp(p);
+    await p.setViewportSize({ width: 844, height: 390 });
+    await p.evaluate(() => { cam.on = false; openFull('points'); cfMsg('Camera blocked'); });
+    await expect(p.locator('#cfMsg')).toBeVisible();
+  });
+});
