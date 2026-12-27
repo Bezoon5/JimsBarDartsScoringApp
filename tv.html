@@ -881,6 +881,36 @@ body.cam #tvStage.bc .bc-board{display:none!important}body.cam #tvStage.bc{width
 .fbadge{-webkit-flex-direction:row;flex-direction:row;background:rgba(0,0,0,.82);color:var(--cream)}.bgi{-webkit-flex:0 0 auto;flex:0 0 auto;margin-right:4vw;-webkit-animation:zoom .55s cubic-bezier(.2,1.6,.4,1) both;animation:zoom .55s cubic-bezier(.2,1.6,.4,1) both}.bgi svg{display:block;width:36vh;height:42vh}
 .bgt{max-width:56vw;-webkit-animation:rise .45s .25s both;animation:rise .45s .25s both}.bgt small{display:block;font-size:5vh;font-weight:700;color:var(--gold)}.bgt b{display:block;font-family:var(--fd);font-weight:400;font-size:12vh;line-height:1.05;margin:1vh 0}.bgt span{font-size:4.600vh;font-weight:700}
 #tvStage.ko .league.tv.sea{display:block}#tvStage.ko .sea .lgt{font-size:34px}#tvStage.ko .sea .lgt td{padding:12px 8px}#tvStage.ko .league.tv.sea .lgt th{font-size:20px}#tvStage.ko .league.tv.sea .lgt td.pts{font-size:40px}.sean{margin:14px 0 0;text-align:center;font-size:22px;font-weight:700;color:var(--gold)}
+/* === 4.1: ROWS on the TV: the score inside the dartboard, the darts on the left, who is next on the right.
+   Used when the scorer shows the Rows screen. With the live board video on, the layout beside the video stays as it was. === */
+#bcRows{display:none}
+#tvStage.brw .bc-board,#tvStage.brw #bcRight{display:none}#tvStage.brw #bcRows{display:block;position:relative;width:100%;height:640px}
+body.cam #tvStage.brw #bcRight{display:flex}body.cam #tvStage.brw #bcRows{display:none}
+#bcRows{--rp:var(--black);--rl:var(--cream);--rli:var(--ink);--rt:var(--cream);--rm:var(--sub1);--ra:var(--goldl);--rtb:var(--red);--rdb:var(--dbl);color:var(--rt);background:radial-gradient(circle at 50% 50%,var(--red),var(--red3) 75%)}
+.bw-t{position:absolute;left:0;right:0;top:12px;padding:0 24px;font-size:20px;font-weight:700}.bw-t b{font-family:var(--fd);font-weight:400;font-size:40px;line-height:1}.bw-t span{float:right;padding-top:12px}
+.bw-d{position:absolute;left:50%;top:50%;width:596px;height:596px;margin:-298px 0 0 -298px}.bw-d>svg{width:596px;height:596px;display:block}
+.bw-d .bk{fill:var(--rp)}.bw-d .rs{fill:var(--rm);opacity:.34}.bw-d .rk{fill:var(--rm);opacity:.1}.bw-d .r3{fill:var(--rtb);opacity:.78}.bw-d .r2{fill:var(--rdb);opacity:.5}
+.bw-d text{font-family:var(--fd);font-size:21px;fill:var(--rm);text-anchor:middle}.bw-d text.hi{fill:var(--rt)}
+.bw-d .hit{fill:var(--rl)}.bw-d .dot{fill:var(--rli)}.bw-d .aim{fill:var(--ra);stroke:var(--rt);stroke-width:5;-webkit-animation:tgtp 1.1s ease-in-out infinite;animation:tgtp 1.1s ease-in-out infinite}.bw-d .then{fill:none;stroke:var(--ra);stroke-width:5}
+.bw-h{position:absolute;left:112px;right:112px;top:150px;text-align:center}
+.bw-n{display:inline-block;max-width:320px;box-sizing:border-box;padding:3px 24px 5px;border-radius:9px;background:var(--rl);color:var(--rli);font-size:38px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bw-s{font-family:var(--fd);font-size:184px;line-height:1.02;color:var(--ra)}.bw-s.l4{font-size:140px;line-height:1.34}
+.bw-u{font-size:26px;font-weight:700;color:var(--rt);line-height:1.2}.bw-u.brk{color:var(--ra);font-size:32px}
+.bw-p{position:absolute;top:76px;bottom:20px;width:276px;box-sizing:border-box;border-radius:12px;background:var(--rp);padding:16px 18px;text-align:center}.bw-p.l{left:20px}.bw-p.r{right:20px}
+.bw-c{font-size:24px;font-weight:700;line-height:1.2;margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bw-b{height:92px;line-height:88px;margin-bottom:10px;box-sizing:border-box;border-radius:10px;border:3px solid transparent;background:rgba(127,127,127,.16);font-family:var(--fd);font-size:54px;white-space:nowrap}
+.bw-b i{font:600 20px var(--ft);margin-right:10px;vertical-align:12px}
+.bw-b.m1{background:var(--rl);color:var(--rli)}.bw-b.m2{background:var(--rdb);color:var(--ink)}.bw-b.m3{background:var(--rtb);color:var(--cream);border-color:var(--gold)}.bw-b.aim{background:none;border-color:var(--ra);color:var(--ra)}.bw-b.then{background:none;border:3px dashed var(--rm)}
+.bw-k{font-size:21px;font-weight:600;line-height:1.5}.bw-k b{font-weight:700}
+.bw-k .chg,.bw-l .chg{background:none}
+.bw-o1{font-family:var(--fd);font-size:112px;line-height:1.25}.bw-p.r .bw-c.big{font-size:36px;margin:14px 0 0}
+.bw-l{height:58px;line-height:58px;margin-bottom:7px;padding:0 12px;border-radius:9px;background:rgba(127,127,127,.16);text-align:left;white-space:nowrap;overflow:hidden;font-size:23px;font-weight:700}.bw-l b{float:right;font-family:var(--fd);font-weight:400;font-size:36px;margin-left:8px}
+html[data-theme="arena"] #bcRows{--rp:#2B2F3A;--ra:#7CCBEC;--rm:#BAC0D0;--rtb:#6A22D8;background:radial-gradient(circle at 0 0,#5C86FF,rgba(92,134,255,0) 60%),radial-gradient(circle at 60% 110%,#7A25E8,rgba(122,37,232,0) 60%),#2137DD}
+html[data-theme="champs"] #bcRows{--rl:#FFE500;--rt:#FFE500;--rm:#AFCDBA}html[data-theme="champs"] .bw-b.m3{color:#FFE500}html[data-theme="ukflag"] #bcRows{--ra:#fff}html[data-theme="bull"] #bcRows{--ra:#FFD21F}html[data-theme="board"] #bcRows{--rtb:#D7261E;--ra:#F4EEDD}
+html[data-theme="chalk"] .bw-s,html[data-theme="chalk"] .bw-b,html[data-theme="chalk"] .bw-o1,html[data-theme="chalk"] .bw-l b,html[data-theme="chalk"] .bw-t b{-webkit-text-stroke:.022em currentColor}html[data-theme="chalk"] .bw-b i{-webkit-text-stroke:0}
+html[data-theme="ios"] #bcRows{--rp:#fff;--rl:var(--tint);--rli:#fff;--rt:#000;--rm:#636369;--ra:#000;--rtb:#FF3B30;--rdb:#34C759;background:none}html[data-theme="ios"] .bw-p{border-radius:28px}html[data-theme="ios"] .bw-b{border-radius:18px}html[data-theme="ios"] .bw-d .aim{fill:var(--tint)}html[data-theme="ios"] .bw-d .then{stroke:var(--tint)}html[data-theme="ios"] .bw-b.m1{background:#E9E9EE;color:#000}html[data-theme="ios"] .bw-b.m2,html[data-theme="ios"] .bw-b.m3{border-color:transparent;color:#fff}html[data-theme="ios"] .bw-b.m3{background:#B3000F}html[data-theme="ios"] .bw-b.m2{background:#1B7431}html[data-theme="ios"] .bw-b.aim{border-color:var(--tint);color:var(--tint)}
+#bcRows{--rm:#c9b48a;--rdb:#1F6F3F;--ra:#d8bf87;background:radial-gradient(circle at 50% 50%,#4A2A14,#1E120B 80%)}.bw-b.m2{color:var(--cream)}
+/* === end of rows === */
 </style>
 </head>
 <body>
@@ -1023,7 +1053,7 @@ function got(d){if(!d||!d.id||S.seen[d.id])return;S.seen[d.id]=1;if(++S.nseen>30
   if(d.ko){koView(d.ko);return}
   if(d.pool){poolView(d.pool);return}
   if(d.bj){bjView(d.bj);return}
-  if(d.x){bcast(d.x);return}
+  S.rows=d.scr==='rows';if(d.x){bcast(d.x);return}
   var b=$('tvBoard');b.className=d.bcls;b.innerHTML=d.board;
   var n=b.querySelectorAll('.pn,.kcard').length,isK=/kboard/.test(d.bcls);
   var cols=isK?(n<=2?Math.max(1,n):n<=4?2:n<=6?3:4):(n<=4?Math.max(1,n):Math.ceil(n/2));
@@ -1101,7 +1131,7 @@ function koView(k){S.pre=false;clearTimeout(S.statsT);hideStats();hideH2H();$('t
   fit()}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 // ---------- broadcast view (X01) ----------
-function bcast(x){var st=$('tvStage');st.className='wide bc';$('tvWin').className='hidden';S.pre=!!(x.h2h||x.bull);if(S.pre){clearTimeout(S.statsT);hideStats()}if(x.h2h)showH2H(x.h2h);else hideH2H();if(x.bull){bullView(x);return}
+function bcast(x){var st=$('tvStage');st.className='wide bc'+(S.rows&&!x.bull?' brw':'');$('tvWin').className='hidden';S.pre=!!(x.h2h||x.bull);if(S.pre){clearTimeout(S.statsT);hideStats()}if(x.h2h)showH2H(x.h2h);else hideH2H();if(x.bull){bullView(x);return}
   var i,p,n=x.players.length,h='';
   h+='<div class="bc-title"><b>'+x.start+'</b><span>'+(x.sets?'SET '+x.setNo+' · LEG '+x.legNo+' · FIRST TO '+x.setsToWin+' SETS ('+x.legsToWin+' LEGS)':(x.legsToWin>1?'LEG '+x.legNo+' · FIRST TO '+x.legsToWin+' LEGS':'SINGLE LEG'))+(x.dbl?'':' · STRAIGHT OUT')+'</span></div>';
   h+='<table class="sb'+(n>4?' many':n>2?' mid':'')+'"><tr class="hd"><td></td><td></td>'+(x.sets?'<td>SETS</td>':'')+'<td>'+(x.sets?'LEGS':(x.legsToWin>1?'LEGS':''))+'</td><td></td></tr>';
@@ -1124,8 +1154,41 @@ function bcast(x){var st=$('tvStage');st.className='wide bc';$('tvWin').classNam
     svg+='<g transform="translate('+q.x+','+(-q.y)+')"><g class="dm'+(nw?' new':'')+'"><circle r="11" class="dmc"/><text y="1" text-anchor="middle" dominant-baseline="central" class="dmt">'+(i+1)+'</text></g></g>'}}
   g.innerHTML=svg;$('bcTgt').innerHTML=x.route&&x.route.length?bedPath(x.route[0]):'';S.lastLeg=x.leg;S.lastN=v?v.darts.length:0;
   var nmt=document.querySelectorAll('#bcRight .nmt');for(i=0;i<nmt.length;i++){var e=nmt[i];e.style.fontSize='';var f=parseFloat(window.getComputedStyle(e).fontSize)||40;while(e.scrollWidth>e.clientWidth+1&&f>16){f-=2;e.style.fontSize=f+'px'}}
+  if(S.rows)bcRows(x);
   if(v&&v.open&&x.thrown>0)hideStats();
   fit()}
+// ---------- 4.1: the Rows screen on the TV. Plain ES5 for older TVs. ----------
+function dialTV(hits,aims){var SG=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],s='<circle class="bk" r="249"/>',top='',hot={},cnt={},i,j,b;
+  function bed(l){return l==='Bull'?{n:25,m:2}:l==='25'?{n:25,m:1}:l.charAt(0)==='T'?{n:+l.slice(1),m:3}:l.charAt(0)==='D'?{n:+l.slice(1),m:2}:{n:+l,m:1}}
+  function pt(r,a){a=a*Math.PI/180;return(r*Math.sin(a)).toFixed(1)+' '+(-r*Math.cos(a)).toFixed(1)}
+  function ring(m,ix,c){var r1=m===3?156:m===2?204:176,r2=m===3?174:m===2?222:202,a=ix*18-8.6,z=ix*18+8.6;return'<path class="'+c+'" d="M'+pt(r2,a)+'A'+r2+' '+r2+' 0 0 1 '+pt(r2,z)+'L'+pt(r1,z)+'A'+r1+' '+r1+' 0 0 0 '+pt(r1,a)+'Z"/>'}
+  function hub(m,c){return'<circle r="'+(m===2?146:152)+'" style="fill:none;stroke:'+(c==='hit'?'var(--rl)':'var(--ra)')+';stroke-width:'+(c==='then'?5:9)+'"/>'}
+  function at(n){for(var q=0;q<20;q++)if(SG[q]===n)return q;return-1}
+  for(i=0;i<hits.length;i++)hits[i]=bed(hits[i]);for(i=0;i<aims.length;i++)aims[i]=bed(aims[i]);
+  var all=hits.concat(aims);for(i=0;i<all.length;i++)hot[all[i].n]=1;
+  for(i=0;i<20;i++){var ev=i%2===0,tp=pt(236,i*18).split(' ');s+=ring(2,i,ev?'r3':'r2')+ring(1,i,ev?'rk':'rs')+ring(3,i,ev?'r3':'r2')+'<text x="'+tp[0]+'" y="'+(+tp[1]+7)+'"'+(hot[SG[i]]?' class="hi"':'')+'>'+SG[i]+'</text>'}
+  for(i=0;i<hits.length;i++){b=hits[i];if(b.n===25){top+=hub(b.m,'hit');continue}j=at(b.n);if(j<0)continue;var k=b.n+'.'+b.m;cnt[k]=(cnt[k]||0)+1;if(cnt[k]===1)top+=ring(b.m,j,'hit')}
+  for(k in cnt){var nm=k.split('.'),r=nm[1]==='3'?165:nm[1]==='2'?213:189;for(j=0;j<cnt[k];j++){var c=pt(r,at(+nm[0])*18+(j-(cnt[k]-1)/2)*4.6).split(' ');top+='<circle class="dot" cx="'+c[0]+'" cy="'+c[1]+'" r="5.5"/>'}}
+  for(i=aims.length-1;i>=0;i--){b=aims[i];if(b.n===25)top+=hub(b.m,i?'then':'aim');else if(at(b.n)>=0)top+=ring(b.m,at(b.n),i?'then':'aim')}
+  return'<svg viewBox="-250 -250 500 500" xmlns="http://www.w3.org/2000/svg">'+s+top+'</svg>'}
+function bcRows(x){var el=$('bcRows'),i,h,n=x.players.length,p=x.players[x.cur],v=x.visit,open=!!(v&&v.open),live=!x.over&&!x.done,route=live&&x.route||[],hits=[],bx='';
+  if(!el){el=document.createElement('div');el.id='bcRows';$('bc').appendChild(el)}
+  function legs(q){return x.sets?q.sets+(q.sets===1?' set, ':' sets, ')+q.legs+(q.legs===1?' leg':' legs'):x.legsToWin>1?q.legs+(q.legs===1?' leg':' legs'):''}
+  function st(q){return'<div class="bw-k">Average <b>'+q.avg.toFixed(1)+'</b><br>Best visit <b>'+(q.best||'\u2013')+'</b>'+(x.dbl&&!q.single?'<br>Checkouts <b>'+(q.co==null?'\u2013':q.co+'%')+'</b>':'')+'</div>'}
+  if(open)for(i=0;i<v.darts.length;i++)if(v.darts[i].m)hits.push(v.darts[i].l);
+  var dk=v?v.darts.length:0,show=v&&(open||!live||!route.length);
+  for(i=0;i<3;i++){if(show&&i<dk){var d=v.darts[i];bx+='<div class="bw-b m'+(d.m||0)+'">'+esc(d.l)+'</div>'}
+    else{var a=show&&!open?null:route[i-(show?dk:0)],k=i-(show?dk:0);bx+=a?'<div class="bw-b '+(k?'then':'aim')+'"><i>'+(k?'Then':'Aim')+'</i>'+esc(a)+'</div>':'<div class="bw-b"></div>'}}
+  var who=v&&x.players[v.p]?x.players[v.p].name:'',cap=!show?esc(p.name)+' needs':open?'This visit':esc(who)+', last visit';
+  var sub=x.over||x.done?'Game shot':x.brk===x.cur&&!x.thrown?'Break of throw':open?v.total+' scored':live&&p.rem<=170&&!x.route&&x.dbl&&!p.single&&!x.thrown?'No outshot':legs(p)||'To throw';
+  h='<div class="bw-t"><b>'+x.start+'</b><span>'+(x.sets?'Set '+x.setNo+', leg '+x.legNo+', first to '+x.setsToWin+' sets':x.legsToWin>1?'Leg '+x.legNo+', first to '+x.legsToWin:'Single leg')+(x.dbl?'':', straight out')+'</span></div>';
+  h+='<div class="bw-p l"><div class="bw-c">'+cap+'</div>'+bx+'<div class="bw-c">'+(show?(v.total==='BUST'?'Bust':v.total+' scored'):'&nbsp;')+'</div>'+st(p)+'</div>';
+  h+='<div class="bw-d">'+dialTV(hits,route.slice())+'<div class="bw-h"><div class="bw-n"'+(p.name.length>13?' style="font-size:28px"':'')+'>'+esc(p.name)+'</div><div class="bw-s'+(p.rem>999?' l4':'')+'">'+p.rem+'</div><div class="bw-u'+(sub==='Break of throw'?' brk':'')+'">'+sub+'</div></div></div>';
+  h+='<div class="bw-p r">';
+  if(n===2){var o=x.players[1-x.cur];h+='<div class="bw-c big">'+esc(o.name)+'</div><div class="bw-o1">'+o.rem+'</div><div class="bw-k" style="min-height:74px">'+(x.brk===1-x.cur&&!x.thrown?'<b>Break of throw</b><br>':'')+(legs(o)?legs(o)+'<br>':'')+(o.last!=null?'Last visit <b>'+(o.last==='BUST'?'Bust':o.last)+'</b>':'Up next')+'</div><div style="height:30px"></div>'+st(o)}
+  else if(n>2){h+='<div class="bw-c">Up next</div>';for(i=1;i<n;i++){var q=x.players[(x.cur+i)%n];h+='<div class="bw-l"><b>'+q.rem+'</b>'+esc(q.name)+'</div>'}}
+  else h+='<div class="bw-c big">Legs</div><div class="bw-o1">'+p.legs+'</div><div class="bw-k">Last visit <b>'+(p.last==null?'\u2013':p.last==='BUST'?'Bust':p.last)+'</b></div>';
+  el.innerHTML=h+'</div>'}
 // ---------- 2.33: live stats bar: average, best visit, checkout %, last visit. A number that just changed flashes. ----------
 function sbar(p,x){var c=[],k,i,h='',prev=S.sb[p.name]||{},now={};
   c.push(['avg','AVG',p.avg.toFixed(1)]);if(p.best!=null)c.push(['best','BEST',p.best||'\u2013']);
@@ -1399,9 +1462,9 @@ window.addEventListener('storage',function(e){if(e.key===P+'tv'||e.key===P+'tvca
 $('tvFull').onclick=function(){var el=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
 window.addEventListener('mousemove',function(){tv.className=tv.className.replace(/\s*mouse/,'')+' mouse';clearTimeout(S.mouseT);S.mouseT=setTimeout(function(){tv.className=tv.className.replace(/\s*mouse/,'')},2500)});
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
-$('tvUA').textContent='Version 4.0 \u00b7 '+navigator.userAgent;
+$('tvUA').textContent='Version 4.1 \u00b7 '+navigator.userAgent;
 // new version: the TV can't be tapped, so it reloads itself as soon as it's idle (between games)
-var VER='4.0',upd=null;
+var VER='4.1',upd=null;
 function vnum(v){var a=String(v||'').split('.'),o=[];for(var i=0;i<a.length;i++)o.push(parseInt(a[i],10)||0);return o}
 function vnewer(a,b){var x=vnum(a),y=vnum(b),n=Math.max(x.length,y.length);for(var i=0;i<n;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 function updGo(){if(upd&&/\bidle\b/.test(tv.className))location.replace(location.pathname+'?tv='+code+'&v='+encodeURIComponent(upd))}

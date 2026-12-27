@@ -44,7 +44,7 @@ test('a friend joins with the code, and each device scores only its own player',
   await darts(a, [[1, 1]]); await a.locator('#nextBtn').click(); expect(await legs(a)).toBe('0:T20,T20,T20');
   await darts(b, [[19, 1]]); await b.locator('#nextBtn').click();
   await both(a, b, '0:T20,T20,T20 1:19,Miss,Miss');
-  await expect(a.locator('#board')).toContainText('482'); await expect(b.locator('#board')).toContainText('321');
+  await expect(a.locator('#play')).toContainText('482'); await expect(b.locator('#play')).toContainText('321');
 });
 
 test('Undo takes back your own dart at both ends, never the other player\'s; the same for changing a dart', async ({ browser }) => {
@@ -113,4 +113,12 @@ test('both devices show the match on their own TV, and an ordinary game stops li
   for (const p of [a, b]) { const s = await p.evaluate(() => JSON.stringify(tvSnap())); expect(s).toContain('441'); expect(s).toContain('501'); }
   expect(await a.evaluate(() => { goHome('play'); newMatch(); return [RP.on, !!S.match.rp]; })).toEqual([false, false]);
   await expect(a.locator('#rpPill')).toBeHidden();
+});
+
+test('Clear and the Undo after it reach the friend; nobody can clear the other player\'s visit', async ({ browser }) => {
+  const { a, b } = await pair(browser); await darts(a, ONE); await both(a, b, '0:20,20,20');
+  await b.evaluate(() => clearVisit()); await both(a, b, '0:20,20,20');
+  await a.evaluate(() => clearVisit()); await both(a, b, '');
+  await a.locator('#undoBtn').click(); await both(a, b, '0:20,20,20');
+  await darts(b, [[19, 1]]); await both(a, b, '0:20,20,20 1:19'); await a.evaluate(() => clearVisit()); await both(a, b, '0:20,20,20 1:19'); await same(a, b);
 });

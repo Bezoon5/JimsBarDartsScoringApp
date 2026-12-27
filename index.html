@@ -990,13 +990,157 @@ html.sp-pool .dartsonly{display:none}
 .bdg:not(.got) svg{filter:grayscale(1);opacity:.3}.bdg:not(.got) b{color:var(--mute)}
 .plrow .face{flex:0 0 42px;margin-right:12px}
 .bdl{margin-top:8px;font-size:16px;line-height:1.35;display:flex;align-items:center;justify-content:center;gap:8px}.bdl svg{width:22px;height:26px;flex:0 0 auto}
+/* === 4.1: ROWS, the standard game screen. The score sits in the middle of a dartboard, the keypad has one row per
+   number (single, double, treble side by side), and nothing pops up over the keys, the dart boxes or the scores.
+   Everything here is under html[data-scr="rows"]; Settings, Game screen, Classic brings the earlier screen back untouched. === */
+.krw,.krm,.clr,.opps,.setscr svg{display:none}
+html[data-scr="rows"]{--rs:radial-gradient(120% 90% at 30% 0,var(--red),var(--red3) 75%);--rp:var(--black);--rl:var(--cream);--rli:var(--ink);--rt:var(--cream);--rm:var(--sub1,#c9b48a);--ra:var(--goldl);--rnb:var(--goldl);--rni:var(--ink);--rtb:var(--red);--rdb:var(--dbl);--rln:var(--gold);--rr:9px}
+html[data-scr="rows"] #play{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);background:var(--rs)}
+html[data-scr="rows"] #play>.ptop{grid-column:1/-1;grid-row:1}html[data-scr="rows"] #play>.cambar{grid-column:1/-1;grid-row:2;padding:4px 8px}
+html[data-scr="rows"] #play>.cambar .cthumb{height:46px;flex-basis:78px;width:78px}
+html[data-scr="rows"] #play>#board{grid-column:1;grid-row:3;background:none;overflow:visible;max-height:none;border:none}
+html[data-scr="rows"] #play>#opps{grid-column:2;grid-row:3}
+html[data-scr="rows"] #play>#board:not(.rows){grid-column:1/-1}html[data-scr="rows"] #play>#board:not(.rows)+#opps{display:none}
+html[data-scr="rows"] #play>#strip,html[data-scr="rows"] #play>.inp{grid-column:1/-1}html[data-scr="rows"] #play>#strip{grid-row:4}
+html[data-scr="rows"] #play>.fix{grid-column:1/-1;grid-row:3/5;background:var(--rp);border:none;margin:8px;border-radius:12px}
+html[data-scr="rows"] #play>.inp{grid-row:5;background:var(--rp);border:none;border-top:2px solid var(--rln);padding:6px 5px 0}
+html[data-scr="rows"] #play.fixing>#opps,html[data-scr="rows"] #play.fixing>#board.board,html[data-scr="rows"] #play.fixing>#strip.strip{display:none}
+/* the dial */
+html[data-scr="rows"] #play>#board.rows{--dz:clamp(120px,24vh,330px);width:var(--dz);height:var(--dz);margin:8px 0 0 10px;position:relative;display:block}
+.rdial{position:absolute;left:50%;top:50%;width:var(--dz);height:var(--dz);transform:translate(-50%,-50%)}
+.rdial>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rdial .bk{fill:var(--rp)}.rdial .rs{fill:var(--rm);opacity:.34}.rdial .rk{fill:var(--rm);opacity:.1}.rdial .r3{fill:var(--rtb);opacity:.78}.rdial .r2{fill:var(--rdb);opacity:.5}
+.rdial text{font-family:var(--fd);font-size:20px;fill:var(--rm);text-anchor:middle;dominant-baseline:central}.rdial text.hi{fill:var(--rt)}
+.rdial .hit{fill:var(--rl);opacity:1}.rdial .dot{fill:var(--rli);stroke:none}
+.rdial .aim{fill:var(--ra);stroke:var(--rt);stroke-width:5;opacity:1}.rdial .then{fill:none;stroke:var(--ra);stroke-width:5}
+.rdial.sm text{display:none}.rdial.sm text.hi{display:block;font-size:30px}html[data-scr="rows"] #play #board .rdial.sm .pname{max-width:100%}.rdial.sm .aim,.rdial.sm .then{stroke-width:9}
+html[data-scr="rows"] #play #board .rhub{position:absolute;inset:17%;border-radius:50%;background:none;border:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--dz)*.008);min-width:0;padding:0;overflow:visible}
+html[data-scr="rows"] #play #board .rhub::before,html[data-scr="rows"] #play #board .rhub::after{display:none}
+html[data-scr="rows"] #play #board .rhub .pname{max-width:86%;background:var(--rl);color:var(--rli);border-radius:var(--rr);padding:.12em .7em;font-size:max(14px,calc(var(--dz)*.058));line-height:1.25;font-weight:700;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;text-transform:none}
+html[data-scr="rows"] #play #board .rhub .prem{position:static;color:var(--ra);font-size:calc(var(--dz)*.3);line-height:1;opacity:1;margin:0;padding:0;text-align:center;width:auto;flex:none}
+html[data-scr="rows"] #play #board .rhub .prem.l4{font-size:calc(var(--dz)*.25)}html[data-scr="rows"] #play #board .rhub .prem svg{width:.8em;height:.8em}
+html[data-scr="rows"] #play #board .rhub .rsub{color:var(--rt);font-size:max(12px,calc(var(--dz)*.036));font-weight:600;line-height:1.15;text-align:center;max-width:84%}
+.rc{position:absolute;display:none;flex-direction:column;color:var(--rt);font-size:clamp(13px,1.5vw,18px);font-weight:600;line-height:1.15}.rc b{font-family:var(--fd);font-weight:400;font-size:1.75em}
+.rc.c0,.rc.c1{top:0}.rc.c2,.rc.c3{bottom:0;flex-direction:column-reverse}.rc.c0,.rc.c2{left:0}.rc.c1,.rc.c3{right:0;text-align:right}
+/* who else is playing */
+html[data-scr="rows"] #play>#opps{display:flex;flex-direction:column;gap:5px;margin:8px 10px 0;min-width:0;min-height:0;overflow:hidden}
+html[data-scr="rows"] #play>#opps .pn{flex:1 1 0;min-height:0;min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;background:var(--rp);color:var(--rt);border:none;border-radius:var(--rr);padding:0 12px;box-shadow:none}
+html[data-scr="rows"] #play>#opps .pn::before,html[data-scr="rows"] #play>#opps .pn::after{display:none}
+html[data-scr="rows"] #play>#opps .on2{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.15}
+html[data-scr="rows"] #play>#opps .pname{font-size:18px;color:var(--rt);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none;font-weight:700;padding:0;line-height:1.2}
+html[data-scr="rows"] #play>#opps .plast,html[data-scr="rows"] #play>#opps .osub{font-size:13px;color:var(--rm);font-weight:600;background:none;border:none;padding:0;display:block;text-align:left;text-transform:none;letter-spacing:0;white-space:nowrap}
+.oln{display:flex;flex-wrap:wrap;gap:0 9px;max-width:100%}
+html[data-scr="rows"] #play>#opps .prem{position:static;color:var(--rt);font-size:34px;line-height:1;margin:0;padding:0;opacity:1;flex:none;width:auto}
+html[data-scr="rows"] #play>#opps .win{background:var(--rl)}html[data-scr="rows"] #play>#opps .win *{color:var(--rli);text-shadow:none}
+html[data-scr="rows"] #play>#opps.n3 .pname{font-size:16px}html[data-scr="rows"] #play>#opps.n3 .prem{font-size:26px}
+html[data-scr="rows"] #play>#opps.n5{gap:2px}html[data-scr="rows"] #play>#opps.n5 .pname{font-size:14px}html[data-scr="rows"] #play>#opps.n5 .prem{font-size:19px}html[data-scr="rows"] #play>#opps.n5 .plast,html[data-scr="rows"] #play>#opps.n5 .osub{display:none}
+html[data-scr="rows"] #play>#opps .rme{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:0 10px;color:var(--rt);font-size:13px;font-weight:600;line-height:1.3;padding:1px 2px}
+html[data-scr="rows"] #play>#opps:not(.n0) .rme span:nth-child(n+4){display:none}
+html[data-scr="rows"] #play>#opps.n0 .rme{flex:1;flex-direction:column;justify-content:center;font-size:17px;gap:4px;background:var(--rp);border-radius:var(--rr);padding:6px 14px}
+@media not all and (orientation:landscape) and (min-width:700px){
+  html[data-scr="rows"] #play>#opps.n1 .pn{flex-direction:column;justify-content:center;gap:5px}html[data-scr="rows"] #play>#opps.n1 .on2{align-items:center}html[data-scr="rows"] #play>#opps.n1 .oln{justify-content:center}html[data-scr="rows"] #play>#opps.n1 .prem{font-size:clamp(32px,6.2vh,80px)}html[data-scr="rows"] #play>#opps.n1 .on2{flex:none;max-width:100%}html[data-scr="rows"] #play>#opps .rme{line-height:1.2}
+}
+/* three dart boxes that never change height, so the keys under them never move */
+html[data-scr="rows"] #play>#strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:48px 26px;gap:4px 7px;height:auto;min-height:0;padding:7px 10px 5px;background:none;border:none;align-items:stretch}
+html[data-scr="rows"] #play>#strip.past{grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,.85fr))}
+html[data-scr="rows"] #play>#strip .dslot{width:auto;max-width:none;height:100%;min-width:0;font-size:29px;gap:6px;border-radius:var(--rr);opacity:1}
+html[data-scr="rows"] #play>#strip .dslot:not([data-i]):not(.aim){background:var(--rp);border:2px solid transparent}
+html[data-scr="rows"] #play>#strip .dslot.aim{background:var(--rp);color:var(--ra);border:3px solid var(--ra);font-size:29px}
+html[data-scr="rows"] #play>#strip .dslot.aim~.dslot.aim{border:2px dashed var(--rm);color:var(--rt)}
+html[data-scr="rows"] #play>#strip .dslot::before{font-family:var(--ft);font-size:13px;font-weight:600;letter-spacing:0;text-shadow:none;-webkit-text-stroke:0}
+html[data-scr="rows"] #play>#strip .dslot.aim::before{content:"Aim"}html[data-scr="rows"] #play>#strip .dslot.aim~.dslot.aim::before{content:"Then"}
+html[data-scr="rows"] #play>#strip .dslot.new{animation:rnew .3s ease-out}@keyframes rnew{0%{transform:scale(1.12);filter:brightness(1.5)}100%{transform:none}}
+html[data-scr="rows"] #play>#strip .pwho{width:auto;max-width:none;justify-content:center}html[data-scr="rows"] #play>#strip .pwho b{font-size:16px;text-transform:none;color:var(--rt)}html[data-scr="rows"] #play>#strip .pwho b i,html[data-scr="rows"] #play>#strip .pwho small{color:var(--rt);text-transform:none;letter-spacing:0;font-size:12px}html[data-scr="rows"] #play>#strip .pwho b i{font-size:1em}
+html[data-scr="rows"] #play>#strip .stripcap{position:static;grid-column:1/-1;grid-row:2;align-self:center;text-align:center;font-size:14px;color:var(--rt);text-transform:none;letter-spacing:0;padding:0;margin:0;width:auto}
+html[data-scr="rows"] #play>#strip:has(.fixlast) .stripcap{grid-column:2/-1;text-align:right}
+html[data-scr="rows"] #play>#strip .fixlast{position:static;grid-column:1;grid-row:2;align-self:center;justify-self:start;height:25px;background:var(--rp);color:var(--rt);border:none}
+html[data-scr="rows"] #play>#strip .nextup{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;padding:0 8px;font-size:14px;letter-spacing:0;text-transform:none;background:none;border:none;color:var(--rt);gap:7px;animation:none}
+html[data-scr="rows"] #play>#strip .nextup b{font-size:17px}html[data-scr="rows"] #play>#strip .nextup .need{font-size:14px;gap:4px}html[data-scr="rows"] #play>#strip .nextup em{font-size:16px;background:var(--rp);color:var(--ra)}html[data-scr="rows"] #play>#strip .nxa{border-left-color:currentColor}
+html[data-scr="rows"] #play>#strip .kassign{grid-column:1/-1;grid-row:1/3;align-self:center;color:var(--rt)}
+/* one row per number */
+html[data-scr="rows"] .kp>:not(.krw):not(.krm){display:none!important}
+html[data-scr="rows"] .kp{gap:7px}
+html[data-scr="rows"] .krw{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+html[data-scr="rows"] .krc{display:grid;min-height:0;min-width:0;grid-template-rows:repeat(6,minmax(0,1.2fr)) repeat(4,minmax(0,1fr));gap:3px}
+html[data-scr="rows"] .kro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;min-height:0}
+html[data-scr="rows"] .krm{flex:0 0 clamp(32px,6vh,62px);display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+html[data-scr="rows"] #play .kp .k{border-width:0;font-size:clamp(16px,min(5.4vw,2.9vh),30px);border-radius:0;touch-action:manipulation}
+html[data-scr="rows"] #play .kro .k.d,html[data-scr="rows"] #play .kro .k.t{font-size:clamp(15px,min(4.9vw,2.6vh),27px)}
+html[data-scr="rows"] #play .kro .k:first-child{border-radius:var(--rr) 0 0 var(--rr)}html[data-scr="rows"] #play .kro .k:last-child{border-radius:0 var(--rr) var(--rr) 0}html[data-scr="rows"] #play .krm .k{border-radius:var(--rr)}
+html[data-scr="rows"] #play .k.kbust{opacity:.36}
+html[data-scr="rows"] #play .k.kaim{box-shadow:inset 0 0 0 3px var(--rt),inset 0 0 0 5px var(--rp);z-index:1}html[data-scr="rows"] #play .k.s.kaim,html[data-scr="rows"] #play .k.d.kaim{box-shadow:none;outline:3px solid var(--rli);outline-offset:-6px}
+html[data-scr="rows"] #play .k.flash{filter:none;background:var(--rnb);color:var(--rni);text-shadow:none;transform:scale(1.06);z-index:2}
+html[data-scr="rows"] #play.crmode .krw{grid-template-columns:1fr}html[data-scr="rows"] #play.crmode .krc+.krc,html[data-scr="rows"] #play.crmode .kro.lo{display:none}html[data-scr="rows"] #play.crmode .krc{grid-template-rows:repeat(6,minmax(0,1fr))}
+html[data-scr="rows"] #play.crmode .kro{gap:3px}html[data-scr="rows"] #play.crmode .kp .k{font-size:clamp(19px,min(7vw,3.6vh),38px)}
+/* the computer is throwing: the keys wait */
+html[data-scr="rows"] #play.botup .kp{opacity:.45}
+/* Undo and Next: the one place for Next player, Done and Darts out */
+html[data-scr="rows"] #play .bot{border:none;background:none;gap:7px;padding-top:7px;padding-bottom:calc(6px + env(safe-area-inset-bottom));height:clamp(44px,7.4vh,74px)}
+html[data-scr="rows"] #play .bot .undo{border:none;border-radius:var(--rr);background:var(--char2);color:var(--rt)}html[data-scr="rows"] #play .bot .undo svg path{stroke:currentColor!important}
+html[data-scr="rows"] #play .bot .next{border-radius:var(--rr);background:var(--rnb);color:var(--rni);text-shadow:none;font-size:clamp(23px,min(6.6vw,4vh),36px)}
+html[data-scr="rows"] #play .bot .next.out{outline:3px solid var(--rt);outline-offset:-6px}html[data-scr="rows"] #play .bot .next.nudge{animation:rnudge 1.1s ease-in-out infinite}@keyframes rnudge{50%{filter:brightness(1.25);transform:scale(.97)}}
+/* Undo, clear the visit, Next: three buttons of one size */
+html[data-scr="rows"] #play .bot .undo,html[data-scr="rows"] #play .bot .clr,html[data-scr="rows"] #play .bot .next{flex:1 1 100%;min-width:0;padding:0;border:none;margin:0;box-sizing:border-box}html[data-scr="rows"] #play .beerslot{flex-shrink:0}
+html[data-scr="rows"] #play .bot .clr{display:flex;align-items:center;justify-content:center;border-radius:var(--rr);background:var(--char2);color:var(--rt)}html[data-scr="rows"] #play .bot .clr svg{width:clamp(30px,5vh,46px);height:clamp(30px,5vh,46px)}
+html[data-scr="rows"] #play.fixing .bot .clr,html[data-scr="rows"] #play .bot .clr:disabled{opacity:.35}
+html[data-scr="rows"] #play .bot .next{white-space:normal;line-height:1.05;font-size:clamp(17px,min(5vw,3.1vh),27px)!important}html[data-scr="rows"] #play .bot .undo{font-size:clamp(15px,min(4.2vw,2.6vh),20px)}
+html[data-scr="rows"] .banner{display:none}
+html[data-scr="rows"] .cammoved{bottom:auto;top:calc(env(safe-area-inset-top) + 4px);z-index:61}
+html[data-scr="rows"] .vcard{top:calc(env(safe-area-inset-top) + 4px)}html[data-scr="rows"] .heard{top:calc(env(safe-area-inset-top) + 8px)}
+html[data-scr="rows"] #play .k.x,html[data-scr="rows"] #play .krm .k,html[data-scr="rows"] #play .bot button,html[data-scr="rows"] #play .fixlast{text-transform:none;letter-spacing:0}
+@media (max-width:480px){html[data-scr="rows"] .ptitle small{display:block;margin:0;font-size:11px;line-height:1.1}html[data-scr="rows"] #playTitle{font-size:21px;line-height:1}}
+/* in the other games the number to go for is outlined; in cricket the numbers that are finished with fade instead */
+html[data-scr="rows"] #play .k.kmine{box-shadow:none!important;outline:3px solid var(--rli);outline-offset:-6px}html[data-scr="rows"] #play .k.t.kmine{outline-color:var(--rt)}
+html[data-scr="rows"] #play.crmode .k.kmine{outline:none}html[data-scr="rows"] #play.crmode .k:not(.kmine):not(.ktarget):not(.x){opacity:.36}
+/* cricket and killer keep their tables, in the same dress */
+html[data-scr="rows"] #play>#board.kboard{padding:8px 10px 0;gap:6px;align-content:start;overflow-y:auto;max-height:36vh}html[data-scr="rows"] #play>#board.crboard{padding:6px 8px 0}
+html[data-scr="rows"] #play .kcard{background:var(--rp);border:none;color:var(--rt)}html[data-scr="rows"] #play .kcard.on{background:var(--rl);color:var(--rli)}html[data-scr="rows"] #play .kcard.on .kname{color:var(--rli)}
+html[data-scr="rows"] #play .kcard .knum{border-color:var(--rln)}
+html[data-scr="rows"] #play .crt td{background:var(--rp);color:var(--rt)}html[data-scr="rows"] #play .crt th.on{background:var(--rl);color:var(--rli)}html[data-scr="rows"] #play .crt td.on{background:color-mix(in srgb,var(--rl) 20%,var(--rp))}
+@media not all and (orientation:landscape) and (min-width:700px){html[data-scr="rows"] #play>#board.crboard .crt td,html[data-scr="rows"] #play.crmode .crt tr.crpts td{height:clamp(19px,3.1vh,46px)}}
+@media (max-height:700px) and (max-width:699px){html[data-scr="rows"] #play>#strip{grid-template-rows:46px 22px;gap:2px 7px;padding-top:5px;padding-bottom:2px}html[data-scr="rows"] #play>#strip .dslot,html[data-scr="rows"] #play>#strip .dslot.aim{font-size:27px}html[data-scr="rows"] .kp{gap:5px}html[data-scr="rows"] .krc{gap:2px}html[data-scr="rows"] #play .kp .k{font-size:min(17px,2.5vh)}html[data-scr="rows"] #play .kro .k.d,html[data-scr="rows"] #play .kro .k.t{font-size:min(15.5px,2.3vh)}html[data-scr="rows"] #play>.inp{padding-top:5px}html[data-scr="rows"] #play>.ptop{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:4px}}
+@media (max-width:699px){html[data-scr="rows"] .cstat b{display:none}html[data-scr="rows"] .ccall{--ccz:70px;padding:8px;gap:10px}html[data-scr="rows"] .cc-t{font-size:14px;margin-bottom:5px}html[data-scr="rows"] .cc-b button{min-height:46px;font-size:23px;padding:3px 4px}html[data-scr="rows"] .cc-b button small{display:inline;font-size:12px;margin-left:5px}
+  html[data-scr="rows"] #play:has(>.cambar:not(.hidden))>.board.rows{--dz:clamp(112px,19vh,170px)}}
+/* sideways: dartboard, dart boxes and the others on the left, the keypad on the right at full height */
+@media (orientation:landscape) and (min-width:700px){
+  html[data-scr="rows"] #play{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto minmax(0,1fr) auto auto var(--cch,0px);column-gap:14px}
+  html[data-scr="rows"] #play>.cambar{grid-column:1;border:none;background:var(--rp);border-radius:12px;margin:10px 0 0 14px}
+  html[data-scr="rows"] #play>.inp{grid-column:2;grid-row:2/7;margin:12px 14px 14px 0;padding:10px 10px 0;border:none;border-radius:14px}
+  html[data-scr="rows"] #play>#board,html[data-scr="rows"] #play>#board:not(.rows){grid-column:1;grid-row:3}
+  html[data-scr="rows"] #play>#board.rows{width:auto;height:auto;margin:12px 4px 0 18px;min-height:0;--dz:min(100%,60vh)}
+  html[data-scr="rows"] #play>#board.kboard{max-height:none;padding:12px 0 0 14px}html[data-scr="rows"] #play>#board.crboard{padding:10px 0 0 14px;overflow:auto}html[data-scr="rows"] #play>#board.crboard .crt{height:100%}html[data-scr="rows"] #play>#board.crboard .crt th{height:46px}
+  html[data-scr="rows"] #play>#board.kboard:not(.kmany){grid-auto-rows:minmax(auto,150px)}
+  html[data-scr="rows"] #play>#strip{grid-column:1;grid-row:4;grid-template-rows:clamp(48px,9.4vh,84px) clamp(24px,4vh,34px);gap:5px 12px;padding:8px 0 8px 14px}
+  html[data-scr="rows"] #play>#strip .dslot,html[data-scr="rows"] #play>#strip .dslot.aim{font-size:clamp(28px,5.4vh,46px)}html[data-scr="rows"] #play>#strip .dslot::before{font-size:clamp(13px,2vh,17px)}
+  html[data-scr="rows"] #play>#strip .stripcap,html[data-scr="rows"] #play>#strip .nextup,html[data-scr="rows"] #play>#strip .nextup .need{font-size:clamp(14px,2.2vh,18px)}html[data-scr="rows"] #play>#strip .nextup b{font-size:clamp(17px,3vh,24px)}html[data-scr="rows"] #play>#strip .nextup em{font-size:clamp(16px,2.7vh,22px)}
+  html[data-scr="rows"] #play>#strip .fixlast{height:clamp(24px,4vh,32px);font-size:14px}html[data-scr="rows"] #play>#strip .pwho b{font-size:clamp(16px,2.6vh,22px)}html[data-scr="rows"] #play>#strip .pwho small{font-size:13px}
+  html[data-scr="rows"] #play>#opps{grid-column:1;grid-row:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 14px 14px;height:clamp(46px,10vh,86px)}
+  html[data-scr="rows"] #play>#opps.n0{display:none}html[data-scr="rows"] #play>#opps .rme{display:none}
+  html[data-scr="rows"] #play>#opps .pn{padding:0 16px}html[data-scr="rows"] #play>#opps .pname{font-size:clamp(17px,2.8vh,24px)}html[data-scr="rows"] #play>#opps .prem{font-size:clamp(28px,6vh,52px)}html[data-scr="rows"] #play>#opps .plast,html[data-scr="rows"] #play>#opps .osub{font-size:14px}
+  html[data-scr="rows"] #play>#opps.n3 .pname{font-size:18px}html[data-scr="rows"] #play>#opps.n3 .prem{font-size:32px}
+  html[data-scr="rows"] #play>#opps.n5{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}html[data-scr="rows"] #play>#opps.n5 .pn{padding:0 9px}html[data-scr="rows"] #play>#opps.n5 .pname{font-size:15px}html[data-scr="rows"] #play>#opps.n5 .prem{font-size:22px}
+  .rc{display:flex}
+  html[data-scr="rows"] #play>.fix{grid-column:1;grid-row:3/6;margin:12px 0 14px 14px;border-radius:14px}
+  html[data-scr="rows"] .krc{gap:4px}html[data-scr="rows"] .krw{gap:12px}html[data-scr="rows"] .kp{gap:9px}
+  html[data-scr="rows"] #play .kp .k{font-size:clamp(16px,min(2.4vw,3.8vh),32px)}html[data-scr="rows"] #play .kro .k.d,html[data-scr="rows"] #play .kro .k.t{font-size:clamp(15px,min(2.1vw,3.4vh),28px)}
+  html[data-scr="rows"] .krm{flex-basis:clamp(30px,7vh,62px)}html[data-scr="rows"] #play .bot{padding-bottom:10px;height:clamp(38px,8vh,70px)}
+  html[data-scr="rows"] .cammoved{right:auto;width:calc(48% - 8px)}
+}
+@media (orientation:landscape) and (max-height:500px){.rc{font-size:11px}html[data-scr="rows"] #play>.inp{margin:6px 8px 6px 0;padding:6px 6px 0}html[data-scr="rows"] .krc{gap:2px}html[data-scr="rows"] .kp{gap:5px}html[data-scr="rows"] #play .bot{padding:5px 0}html[data-scr="rows"] #play>#board.rows{margin-top:6px}html[data-scr="rows"] #play>#strip{padding:4px 0 3px 14px;gap:2px 8px}html[data-scr="rows"] #play>#opps{margin-bottom:6px;height:38px}html[data-scr="rows"] #play>#opps .plast,html[data-scr="rows"] #play>#opps .osub{display:none}html[data-scr="rows"] #play>#opps.n5{gap:2px 4px}html[data-scr="rows"] #play>#opps.n5 .pn{padding:0 6px;gap:3px}html[data-scr="rows"] #play>#opps.n5 .pname{font-size:12px}html[data-scr="rows"] #play>#opps.n5 .prem{font-size:15px}html[data-scr="rows"] #play>.cambar{margin-top:5px}html[data-scr="rows"] #play>.cambar .cthumb{height:32px}html[data-scr="rows"] .cstat b{display:none}}
+@media (prefers-reduced-motion:reduce){html[data-scr="rows"] #play>#strip .dslot.new,html[data-scr="rows"] #play .bot .next.nudge{animation:none}html[data-scr="rows"] #play .k.flash{transform:none}}
+html[data-scr="rows"][data-theme="chalk"] #play .prem{-webkit-text-stroke:.026em currentColor}html[data-scr="rows"][data-theme="chalk"] .rc b,html[data-scr="rows"][data-theme="chalk"] .rdial text{-webkit-text-stroke:.02em currentColor}
+html[data-scr="rows"]{--rs:radial-gradient(90% 70% at 50% 20%,#4A2A14,#1E120B 80%);--rdb:#1F6F3F;--ra:#d8bf87;--rnb:#d8bf87}
+html[data-scr="rows"] #play .kp .k.d{background:#1F6F3F;color:var(--cream)}
+html[data-scr="rows"] #play>#strip .dslot.m2{background:#1F6F3F;color:var(--cream)}
+html[data-scr="rows"] #play .kp .k.d.kaim,html[data-scr="rows"] #play .kp .k.d.kmine{outline-color:var(--cream)}
+/* === end of rows === */
 /* ===== 4.2: remote play ===== */
 #rpBtn{margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}#rpBtn .botic{width:22px;height:22px}#rpBtn.hidden{display:none}
 .rpbox input{width:100%;text-align:center;font-size:18px}#mbox .rpbox .flabel{margin:16px 0 6px}#mbox .rpbox .flabel:first-child{margin-top:0}#mbox .rpbox .chint{margin-top:10px}.rpbox .cta{font-size:24px}
 .rpcode{font-family:var(--fd);font-size:38px;line-height:1.2;letter-spacing:.06em;text-align:center;color:var(--ink);-webkit-user-select:text;user-select:text;margin:2px 0 8px;white-space:nowrap}
 .rpjoin{display:flex;gap:8px}.rpjoin input{flex:1 1 0;min-width:0;text-transform:uppercase}.rpjoin .sbtn{flex:0 0 auto;margin:0}
 .mbtns button:disabled{opacity:.4}
-#rpPill{position:fixed;left:50%;bottom:calc(max(9vh,60px) + 14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;width:max-content;max-width:92vw;padding:8px 16px;border-radius:99px;background:var(--black);color:var(--cream);border:2px solid var(--gold);font-size:15px;font-weight:700;text-align:center;pointer-events:none}#rpPill.hidden{display:none}
+#rpPill{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;width:max-content;max-width:92vw;padding:8px 16px;border-radius:99px;background:var(--black);color:var(--cream);border:2px solid var(--gold);font-size:15px;font-weight:700;text-align:center;pointer-events:none}#rpPill.hidden{display:none}
 </style>
 </head>
 <body>
@@ -1166,6 +1310,9 @@ html.sp-pool .dartsonly{display:none}
     </div>
     <div class="gcard dartsonly">
       <div class="glabel">Scoring</div>
+      <div class="flabel">Game screen</div>
+      <div class="seg2 txtseg" id="setScr" role="group" aria-label="Game screen"><button data-v="rows">Rows</button><button data-v="classic">Classic</button></div>
+      <p class="chint setnote">Rows has one line for each number, with single, double and treble side by side, and your score inside a dartboard. Classic is the earlier screen. The TV follows.</p>
       <div class="flabel">Enter darts with</div>
       <div class="seg2 txtseg" id="setInput"><button data-v="keypad">Keypad</button><button data-v="board">Board picture</button></div>
       <div class="lrow"><span>Zoom the board<small>magnify where you touch the board picture</small></span><button class="tog" id="setZoom" aria-label="Zoom the board"></button></div>
@@ -1264,10 +1411,11 @@ html.sp-pool .dartsonly{display:none}
   <div class="strip" id="strip"></div>
   <div class="fix" id="fix" role="group" aria-label="Change a dart"></div>
   <div class="board" id="board"></div>
+  <div class="opps" id="opps"></div>
   <div class="inp">
     <div class="kp" id="kp"></div>
     <div class="bpanel hidden" id="bp"><button class="chip" id="zoomToggle">Zoom: on</button><div id="boardTap" style="height:100%;display:flex;align-items:center;justify-content:center"></div></div>
-    <div class="bot"><i class="beerslot" aria-hidden="true"></i><button class="undo" id="undoBtn" aria-label="Undo"><svg viewBox="0 0 44 30"><path d="M14 4L4 13l10 9M5 13h22a11 8 0 0 1 0 16h-4" fill="none" stroke="#B3995D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button><button class="next ol" id="nextBtn">Next Player</button></div>
+    <div class="bot"><i class="beerslot" aria-hidden="true"></i><button class="undo" id="undoBtn" aria-label="Undo"><svg viewBox="0 0 44 30"><path d="M14 4L4 13l10 9M5 13h22a11 8 0 0 1 0 16h-4" fill="none" stroke="#B3995D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button><button class="clr" id="clrBtn" aria-label="Clear this visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><button class="next ol" id="nextBtn">Next Player</button></div>
   </div>
 </section>
 
@@ -2161,6 +2309,7 @@ function renderParty(){const pm=S.party,s=pDerive(pm),n=pm.players.length,board=
       if(T==='atc'){big=s.pos[i]>=s.len?TICK_SVG:s.target[i]===25?'B':s.target[i];info=`<div class="aprog"><i style="width:${Math.round(s.pos[i]/s.len*100)}%"></i></div><div class="asub">${s.pos[i]}/${s.len} · ${s.darts[i]} darts</div>`}
       else{big=s.score[i];info=`<div class="asub">${pm.turns.filter(t=>t.p===i&&t.done).length} of ${s.rounds} rounds</div>`}
       return`<div class="kcard ${on?'on':''} ${isW(i)?'win':''}"><div class="knum ol">${big}</div><div class="kinfo"><div class="kname">${esc(nm)}</div>${info}</div></div>`}).join('')}
+  if(isRows()&&T!=='cricket'){S.tvb=[board.className,board.innerHTML];rowsParty(pm,s,p,v)}
   let h='';for(let i=0;i<3;i++){const d=v.darts[i];if(d){const fx=v.turn.fx[i]||'';h+=`<div class="dslot m${d.m||0} ${v.past?'past':''}" data-i="${i}">${d.label}${fx?`<span class="tag">${esc(fx)}</span>`:''}</div>`}else h+=`<div class="dslot">${DART_SVG}</div>`}
   const openNums=CRK.filter(x=>(s.marks[p][x]||0)<3),scoring=CRK.filter(x=>(s.marks[p][x]||0)>=3&&pm.players.some((_,q)=>q!==p&&(s.marks[q][x]||0)<3));
   const cap=v.past?`${v.who}'s last visit · tap a dart to correct`:
@@ -2194,9 +2343,9 @@ function input(d,src){hideCC();if(WALK.on)walkEnd();
   rlog('input',{src:src||'key',label:d.label,x:d.a?null:d.x,y:d.a?null:d.y});
   if(src!=='cam'&&cam.on){cam.awaitRemoval=false;if(cam.prev)cam.ref=cam.prev}
   addDart(d);try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
-function addDart(d){if(WALK.on)walkEnd();hurrahHide();cam.showLast=false;S.fixes=[];if(S.edit&&S.edit.i==null)S.edit=null;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
-const nextFor=()=>(S.fixes=[],WALK.on)?walkEnd():botRush()?0:rpAway()?rpHold():(S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext());
-const undo=()=>{hideCC();hurrahHide();if(!S.edit&&rpNoUndo())return;if(S.edit&&!(S.edit.i==null&&S.fixes.length)){closeFix();return}if(S.fixes.length&&!(S.mode==='game'&&S.match.over)&&fixUndo())return;rlog('undo');try{const v=stripVisit(),ld=v.darts[v.darts.length-1];if(!v.past&&ld&&(ld.det||ld.cc)&&cam.before&&cam.before.length){cam.before.pop();if(cam.foot)cam.foot.pop();if(!cam.before.length)cam.visitEmpty=null}}catch{}S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
+function addDart(d){if(WALK.on)walkEnd();hurrahHide();cam.showLast=false;S.clr=null;S.fixes=[];if(S.edit&&S.edit.i==null)S.edit=null;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
+const nextFor=()=>(S.clr=null,S.fixes=[],WALK.on)?walkEnd():botRush()?0:rpAway()?rpHold():(S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext());
+const undo=()=>{hideCC();hurrahHide();if(S.clr&&unclear())return;if(!S.edit&&rpNoUndo())return;if(S.edit&&!(S.edit.i==null&&S.fixes.length)){closeFix();return}if(S.fixes.length&&!(S.mode==='game'&&S.match.over)&&fixUndo())return;rlog('undo');try{const v=stripVisit(),ld=v.darts[v.darts.length-1];if(!v.past&&ld&&(ld.det||ld.cc)&&cam.before&&cam.before.length){cam.before.pop();if(cam.foot)cam.foot.pop();if(!cam.before.length)cam.visitEmpty=null}}catch{}S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
 $('#undoBtn').onclick=undo;
 $('#nextBtn').onclick=nextTap;
 /* 2.33: once a visit is in (three darts, a bust, a checkout, or the darts pulled) the strip shows it as done and says
@@ -2216,7 +2365,7 @@ function stripDress(v,total){const sp=$('#strip');sp.classList.toggle('past',!!v
   if(u)sp.insertAdjacentHTML('beforeend',`<div class="nextup${fresh?' fresh':''}"><i class="nxa" aria-hidden="true"></i>${u.name?`<b>${esc(u.name)}</b> to throw`:'Ready for the next visit'}${u.need?`<span class="need">needs ${u.need}: ${u.route.map(x=>`<em>${x}</em>`).join(' ')}</span>`:u.x?`<span> · ${esc(u.x)}</span>`:''}</div>`)}
 function chgToast(d,wasPast){const u=wasPast?upNext():null;toast('Changed to '+d.label+(u&&u.name?' · '+u.name+' to throw':''),'',u&&u.name?2400:1500)}
 // with the camera waiting for the darts to come out, Next means "the darts are out", never three misses for the next player
-function nextTap(){hideCC();if(S.edit){closeFix();return}if(cam.on&&performance.now()-(cam.clearedAt||-1e9)<500)return;if(cam.on&&cam.awaitRemoval&&S.mode&&stripVisit().past){cleared();return}nextFor()}
+function nextTap(){hideCC();if(S.edit){closeFix();return}if(cam.on&&performance.now()-(cam.clearedAt||-1e9)<500)return;if(cam.on&&cam.awaitRemoval&&S.mode&&(isRows()||stripVisit().past)){cleared();return}nextFor()}
 
 /* ================= VOICE SCORING =================
    Optional. Tap the microphone to keep listening (hands-free), or hold it down, speak, and let go (push to talk).
@@ -2382,10 +2531,11 @@ function renderStrip(rem,dbl,showHint){const v=stripVisit(),darts=v.darts,left=3
 $('#strip').onclick=e=>{if(e.target.closest('.fixlast')){const a=turnsArr(),v=stripVisit();if(a)openFix(S.mode==='practice'?{base:v.base-3,i:null}:{t:a[a.length-(v.turn?2:1)],i:null});return}
   const s=e.target.closest('.dslot[data-i]');if(s)openFix(refOf(stripVisit(),+s.dataset.i))};
 // tapping a player's last score opens that visit
-$('#board').onclick=e=>{const b=e.target.closest('.plast'),pn=b&&b.closest('.pn'),a=turnsArr();if(!pn||!a||!a.length)return;
+$('#board').onclick=$('#opps').onclick=e=>{const b=e.target.closest('.plast')||e.target.closest('#opps .pn'),pn=b&&b.closest('.pn'),a=turnsArr();if(!pn||!a||!a.length)return;
   if(S.mode==='practice'){const n=a.length;if(n>=3)openFix({base:n-n%3-3,i:null});return}
   if(S.mode==='game'){const p=+pn.dataset.i,t=[...a].reverse().find(t=>t.p===p&&t.done);if(t)openFix({t,i:null})}};
-function renderPlay(){botSoon();renderFix();const board=$('#board');{const cr=S.mode==='party'&&S.party&&S.party.type==='cricket';$('#kp').classList.toggle('cr',cr);$('#play').classList.toggle('crmode',cr)}$('#playTitle').style.fontSize='';$$('#kp .k').forEach(k=>k.classList.remove('kmine','ktarget'));
+function renderPlay(){playDraw();rowsAfter()}
+function playDraw(){botSoon();S.tvb=null;S.aims=[];$$('#kp .kbust').forEach(k=>k.classList.remove('kbust'));$('#opps').innerHTML='';renderFix();const board=$('#board');{const cr=S.mode==='party'&&S.party&&S.party.type==='cricket';$('#kp').classList.toggle('cr',cr);$('#play').classList.toggle('crmode',cr)}$('#playTitle').style.fontSize='';$$('#kp .k').forEach(k=>k.classList.remove('kmine','ktarget'));
   if(S.mode==='killer'){renderKiller();if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'));return}
   if(S.mode==='party'){renderParty();if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'));return}
   if(S.mode==='game'&&S.match.bull){renderBull(S.match);if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'));return}
@@ -2400,6 +2550,7 @@ function renderPlay(){botSoon();renderFix();const board=$('#board');{const cr=S.
         <div class="prem ol">${st.rem[i]}</div></div><div class="pppr sbar"><span>PPR ${s.avg.toFixed(1)}</span><span>BEST ${s.best||'–'}</span>${PDO(m,i)?`<span>CO ${coTxt(coStats(m,i))}</span>`:p.single?'<span>SINGLES OUT</span>':''}${SETS(m)?`<span>SETS ${p.sets||0}</span><span>LEGS ${p.legs}</span>`:m.legsToWin>1?`<span>LEGS ${p.legs}</span>`:''}</div></div>`}).join('');
     board.querySelectorAll('.pn').forEach(pn=>{const inf=pn.querySelector('.pinfo'),nm=pn.querySelector('.pname');if(inf.scrollWidth>inf.clientWidth+1||nm.scrollWidth>nm.clientWidth+1)pn.classList.add('stack')});
     const act=board.querySelector('.pn.on');if(act&&S.flipCur!=null&&S.flipCur!==m.id+st.cur)act.classList.add('flip');S.flipCur=m.id+st.cur;if(act&&n>2)board.scrollTo({left:act.offsetLeft-(st.cur%2?board.clientWidth/2:0),behavior:'smooth'});
+    if(isRows()){S.tvb=[board.className,board.innerHTML];rowsGame(m,st)}
     renderStrip(st.rem[st.cur],PDO(m,st.cur),!m.pending&&!m.over);$('#nextBtn').textContent='Next player';
   }else{const p=S.practice,T=TARGETS[p.target]||TARGETS.free,d=p.darts,n=d.length;
     const tot=d.reduce((a,x)=>a+x.v,0),hits=d.filter(x=>T.hit(dkey(x))).length;const k=n%3,lastGrp=n>=3?d.slice(n-k-3,n-k):[];
@@ -2408,8 +2559,76 @@ function renderPlay(){botSoon();renderFix();const board=$('#board');{const cr=S.
       <div class="pname">${esc(p.player)}</div><div class="pname" style="font-size:18px;opacity:.85">${p.target==='free'?n+' DARTS':hits+' / '+n+' ON '+T.short.toUpperCase()}</div></div>
       <div class="prem ol">${p.target==='free'?(n?(tot/n*3).toFixed(0):0):(n?Math.round(hits/n*100):0)+'%'}</div></div>
       <div class="pppr">PPR ${n?(tot/n*3).toFixed(1):'0.0'} · TREBLES ${n?Math.round(d.filter(x=>x.m===3).length/n*100):0}%</div></div>`;
+    if(isRows()){S.tvb=[board.className,board.innerHTML];rowsPractice(p,T,p.target==='free'?(n?(tot/n*3).toFixed(0):0):(n?Math.round(hits/n*100):0)+'%',[['Average',n?(tot/n*3).toFixed(1):'0.0'],['Last visit',lastGrp.length?lastGrp.reduce((a,x)=>a+x.v,0):0],['Trebles',(n?Math.round(d.filter(x=>x.m===3).length/n*100):0)+'%'],p.target==='free'?['Darts',n]:['Hits',`${hits}/${n}`]])}
     renderStrip(0,true,false);$('#nextBtn').textContent='Next round'}
   if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'))}
+
+/* ================= 4.1: ROWS, THE STANDARD GAME SCREEN =================
+   Settings, Game screen: Rows (one row per number, the score inside a dartboard) or Classic (the screen up to 4.0).
+   The games themselves do not know which one is showing: they hand over the same scores and darts either way. */
+const isRows=()=>document.documentElement.dataset.scr==='rows';
+document.documentElement.dataset.scr=store.get('oche.screen','rows')==='classic'?'classic':'rows';
+function setScreen(v){v=v==='classic'?'classic':'rows';store.set('oche.screen',v);document.documentElement.dataset.scr=v;if(S.mode)renderPlay();$$('#setScr button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));try{tvSoon()}catch{}}
+$('#setScr').onclick=e=>{const b=e.target.closest('button');if(b)setScreen(b.dataset.v)};
+const bedOf=l=>l==='Bull'?{n:25,m:2}:l==='25'?{n:25,m:1}:{n:+String(l).replace(/^[DT]/,''),m:/^T/.test(l)?3:/^D/.test(l)?2:1};
+// the dartboard round the score: beds hit this visit are lit, the bed to aim for is filled, the one after it is outlined
+function dialSVG(hits,aims){const ring=(m,i,c,g=.4)=>{const[a,b]=m===3?[156,174]:m===2?[204,222]:[176,202];return`<path class="${c}" d="${sector(a,b,i*18-9+g,i*18+9-g)}"/>`},cnt={};let s='<circle class="bk" r="249"/>',top='';
+  const hot=new Set([...hits,...aims].filter(b=>b.n&&b.n<25).map(b=>b.n));
+  SEG.forEach((n,i)=>{const ev=i%2===0;s+=ring(2,i,ev?'r3':'r2')+ring(1,i,ev?'rk':'rs')+ring(3,i,ev?'r3':'r2');const[x,y]=P(236,i*18);s+=`<text x="${x}" y="${y}"${hot.has(n)?' class="hi"':''}>${n}</text>`});
+  const hub=(b,c)=>`<circle class="${c}" r="${b.m===2?146:152}" style="fill:none;stroke:${c==='hit'?'var(--rl)':'var(--ra)'};stroke-width:${c==='then'?5:9}"/>`;
+  hits.forEach(b=>{if(!b.n)return;if(b.n===25){top+=hub(b,'hit');return}const i=SEG.indexOf(b.n),k=b.n+'.'+b.m;cnt[k]=(cnt[k]||0)+1;if(cnt[k]===1)top+=ring(b.m,i,'hit')});
+  for(const k in cnt){const[n,m]=k.split('.').map(Number),r=m===3?165:m===2?213:189;for(let j=0;j<cnt[k];j++){const[x,y]=P(r,SEG.indexOf(n)*18+(j-(cnt[k]-1)/2)*4.6);top+=`<circle class="dot" cx="${x}" cy="${y}" r="5.5"/>`}}
+  aims.slice().reverse().forEach((b,j)=>{const c=j===aims.length-1?'aim':'then';top+=b.n===25?hub(b,c):ring(b.m,SEG.indexOf(b.n),c)});
+  return`<svg viewBox="-250 -250 500 500" aria-hidden="true">${s}${top}</svg>`}
+const visitBeds=v=>v.past?[]:v.darts.map(d=>({n:d.n,m:d.m||0}));
+// o: the player throwing {i,name,big,sub,stats:[[label,value]…]}, the others in throwing order [{i,name,big,sub,last,win}], aims [{n,m}]
+function rowsBoard(o,others,aims){const b=$('#board'),big=String(o.big),n=others.length;b.className='board rows';
+  b.innerHTML=`<div class="rdial">${dialSVG(visitBeds(stripVisit()),aims)}<div class="pn on rhub" data-i="${o.i}"><div class="pname">${esc(o.name)}${o.st?'<span class="pstart"></span>':''}</div><div class="prem ol${big.length>3&&!/</.test(big)?' l4':''}">${big}</div><div class="rsub">${o.sub||''}</div></div></div>`+o.stats.slice(0,4).map(([l,v],k)=>`<div class="rc c${k}"><b>${v}</b>${l}</div>`).join('');
+  const e=$('#opps');e.className='opps n'+(n>3?5:n>1?3:n);
+  e.innerHTML=others.map((p,k)=>`<div class="pn${p.win?' win':''}" data-i="${p.i}"><div class="on2"><div class="pname">${esc(p.name)}${p.st?'<span class="pstart"></span>':''}</div><div class="oln">${p.last!=null?`<button class="plast">Last visit ${p.last}</button>`:''}${p.sub||p.last==null&&!k?`<span class="osub">${p.sub||'Up next'}</span>`:''}</div></div><div class="prem ol">${p.big}</div></div>`).join('')+`<div class="rme">${o.stats.map(([l,v])=>`<span>${l} ${v}</span>`).join('')}</div>`;
+  S.aims=aims;rowsSize()}
+// the dartboard is as big as the room left for it
+function rowsSize(){const b=$('#board'),d=b.querySelector('.rdial');if(!d)return;if(innerWidth>innerHeight&&innerWidth>=700){d.style.setProperty('--dz','0px');const z=Math.floor(Math.min(b.clientWidth,b.clientHeight));d.style.setProperty('--dz',Math.max(90,z)+'px')}else d.style.removeProperty('--dz');d.classList.toggle('sm',d.offsetWidth<260);
+  const h=d.querySelector('.prem');if(h){h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize);const max=d.offsetWidth*.5;while(h.offsetWidth>max&&f>16){f-=2;h.style.setProperty('font-size',f+'px','important')}}}
+new ResizeObserver(()=>{if(isRows()&&S.mode)rowsSize()}).observe($('#board'));
+const dartsLeft=n=>`${n} dart${n===1?'':'s'} left`;
+const inOrder=(n,cur)=>Array.from({length:n-1},(_,k)=>(cur+1+k)%n);
+function rowsGame(m,st){const cur=st.cur,v=stripVisit(),dk=v.past?0:v.darts.length,rem=st.rem[cur],s=playerStats(m,cur),p=m.players[cur],dbl=PDO(m,cur),live=!m.pending&&!m.over;
+  const last=i=>{const t=[...m.leg.turns].reverse().find(t=>t.p===i&&t.done);return t?(t.bust?'BUST':turnSum(t)):null};
+  let aims=[];if(live&&rem<=170&&dk<3){const r=checkout(rem,3-dk,dbl);if(r)aims=r.route;else{const h=setupHint(rem,3-dk,dbl);if(h)aims=[h.t]}}
+  const legs=SETS(m)?`${p.sets||0} · ${p.legs}`:p.legs,stats=[['Average',s.avg.toFixed(1)],['Best visit',s.best||'–']];
+  if(m.legsToWin>1||SETS(m))stats.push([SETS(m)?'Sets · legs':'Legs won',legs]);else{const l=last(cur);stats.push(['Last visit',l==null?'–':l])}
+  stats.push(dbl?['Checkouts',coTxt(coStats(m,cur))]:['Finish','Any']);
+  rowsBoard({i:cur,name:p.name,st:cur===m.leg.starter,big:rem,sub:dk?`${v.darts.reduce((a,d)=>a+d.v,0)} scored<br>${dartsLeft(3-dk)}`:'To throw',stats},
+    inOrder(m.players.length,cur).map(i=>{const q=m.players[i],l=last(i),w=SETS(m)?`${q.sets||0} sets, ${q.legs} legs`:m.legsToWin>1?`${q.legs} leg${q.legs===1?'':'s'}`:'';return{i,name:q.name,st:i===m.leg.starter,big:st.rem[i],last:l,sub:w}}),aims);
+  // a score that would bust fades, but can still be tapped
+  if(live&&!S.edit)$$('#kp .krw .k,#kp .krm .k').forEach(k=>{const m=+k.dataset.m,left=rem-m*k.dataset.n;k.classList.toggle('kbust',left<0||(dbl&&(left===1||(left===0&&m!==2))))})}
+function rowsPractice(p,T,big,stats){rowsBoard({i:0,name:p.player,big,sub:T.name,stats},[],p.target==='free'?[]:SEG.concat(25).flatMap(n=>(n===25?[1,2]:[1,2,3]).filter(m=>T.hit(dkey(mkDart(n,m)))).map(m=>({n,m}))).slice(0,3))}
+function rowsParty(pm,s,p,v){const T=pm.type,n=pm.players.length,dk=v.past?0:v.darts.length,isW=i=>!!(pm.winner&&pm.winner.includes(i)),done=i=>pm.turns.filter(t=>t.p===i&&t.done).length;
+  const tgt=T==='atc'?s.target[p]:T==='shanghai'?Math.min(s.round,s.rounds):T==='bobs'||T==='halveit'?s.tgt:null,num=typeof tgt==='number'?tgt:tgt==='B'?25:null;
+  const val=i=>T==='atc'?(s.pos[i]>=s.len?TICK_SVG:s.target[i]===25?'B':s.target[i]):s.score[i];
+  const aims=pm.over||T==='countup'?[]:num===25?[{n:25,m:1}]:num?(T==='bobs'?[{n:num,m:2}]:[{n:num,m:3},{n:num,m:1},{n:num,m:2}]):[];
+  const goal=T==='countup'?'Score all you can':num===25?'Aim for the bull':T==='bobs'?`Aim for double ${num}`:num?`Aim for ${num}s`:T==='halveit'?`Aim for ${hiName(s.tgt)}`:'';
+  const stats=T==='atc'?[['Numbers done',`${s.pos[p]}/${s.len}`],['Darts',s.darts[p]]]:[['Round',`${Math.min(s.round,s.rounds)}/${s.rounds}`],['Darts left',3-dk]];
+  rowsBoard({i:p,name:pm.players[p],big:val(p),sub:T==='atc'?dartsLeft(3-dk):goal,stats},inOrder(n,p).map(i=>({i,name:pm.players[i],big:val(i),win:isW(i),sub:T==='atc'?`${s.pos[i]}/${s.len}, ${s.darts[i]} darts`:`${done(i)} of ${s.rounds} rounds`})),aims)}
+// after every redraw: which key to aim for, the box that has just filled, and Next as the one place for Done
+function rowsAfter(){$('#play').classList.toggle('botup',botTurn()>=0);if(!isRows()){$$('#kp .kbust').forEach(k=>k.classList.remove('kbust'));return}
+  const v=stripVisit(),n=v.past?3:v.darts.length,key=S.mode+(v.turn?(turnsArr()||[]).indexOf(v.turn):v.base||0)+'.'+n;
+  if(S.rowsKey!==key&&n&&S.rowsN!==key){const l=$$('#strip .dslot[data-i]');const e=l[v.darts.length-1];if(e)e.classList.add('new')}S.rowsKey=S.rowsN=key;
+  $$('#kp .kaim').forEach(k=>k.classList.remove('kaim'));const a=S.mode==='game'&&!S.edit&&S.aims&&S.aims[0];if(a&&$('#board').classList.contains('rows'))$$(`#kp .k[data-n="${a.n}"][data-m="${a.m}"]`).forEach(k=>k.classList.add('kaim'))}
+
+/* the big X: takes away every dart of the visit on show (up to three) and leaves earlier visits alone. Undo straight after brings them back. */
+function clearVisit(){const a=turnsArr(),m=S.match;if(S.edit||(S.mode==='game'&&(m.pending||m.over)))return;hideCC();
+  if(S.mode==='game'&&m.bull){undo();return}
+  if(S.clr&&S.clr.a===a){toast('Already cleared. Undo brings it back');return}
+  let t=null,n=0;if(S.mode==='practice')n=a.length%3||(a.length?3:0);else{for(let i=(a||[]).length-1;i>=0&&!t;i--)if(!botSeat(a[i].p))t=a[i];if(t&&!rpMine(t.p)){toast(`Only ${rpOther()} can clear that visit`);return}n=t?t.darts.length:0}
+  if(!n){toast('No darts to clear');return}
+  const was={a,all:a.slice(),each:S.mode==='practice'?null:a.map(x=>Object.assign({},x,{darts:x.darts.slice(),fx:x.fx&&x.fx.slice()})),wait:cam.awaitRemoval,n:0};
+  S.fixes=[];rlog('clear',{n});for(let i=0;i<n;i++)undo();was.n=a.length;S.clr=was;toast('Visit cleared. Undo brings it back','',2200)}
+function unclear(){const c=S.clr,a=turnsArr();S.clr=null;if(!c||c.a!==a||a.length!==c.n)return false;
+  a.length=0;c.all.forEach((x,i)=>a.push(c.each?Object.assign(x,c.each[i]):x));cam.awaitRemoval=!!(cam.on&&c.wait);S.edit=null;S.fixes=[];
+  if(S.mode==='game')persistGame();else if(S.mode==='practice')pracSave();renderPlay();toast('Darts brought back');return true}
+$('#clrBtn').onclick=clearVisit;
 
 /* input modes */
 function setInput(t){S.input=t;store.set('oche.input',t);$$('#inMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));
@@ -2424,7 +2643,10 @@ $('#inMode').onclick=e=>{const b=e.target.closest('button');const t=b&&b.dataset
     for(const row of [top,bot])h+=`<div class="kr kfull">`+row.map(n=>`<button class="k ${c}" data-n="${n}" data-m="${m}" aria-label="${['','Single','Double','Treble'][m]} ${n}">${n}</button>`).join('')+`</div>`;
     // cricket only needs 20 to 15 (plus 25 and Bull above), so it gets one roomy row a band
     h+=`<div class="kr kcr"><span class="kl ${b}" aria-hidden="true">${x}</span>`+[20,19,18,17,16,15].map(n=>`<button class="k ${c}" data-n="${n}" data-m="${m}" aria-label="${['','Single','Double','Treble'][m]} ${n}">${n}</button>`).join('')+`</div>`}
-  $('#kp').innerHTML=h})();
+  // Rows (4.1): one line per number, 20 to 11 and 10 to 1
+  const row=n=>`<div class="kro${n<15?' lo':''}">`+[['s',''],['d','D'],['t','T']].map(([c,l],i)=>`<button class="k ${c}" data-n="${n}" data-m="${i+1}" aria-label="${['Single','Double','Treble'][i]} ${n}">${l}${n}</button>`).join('')+'</div>';
+  const rows=`<div class="krw"><div class="krc">${top.map(row).join('')}</div><div class="krc">${bot.map(row).join('')}</div></div><div class="krm"><button class="k t" data-n="25" data-m="2">Bull</button><button class="k d" data-n="25" data-m="1">25</button><button class="k x" data-n="0" data-m="0">Miss</button></div>`;
+  $('#kp').innerHTML=h+rows})();
 $('#kp').addEventListener('click',e=>{const b=e.target.closest('.k');if(!b)return;b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),120);input(mkDart(+b.dataset.n,+b.dataset.m))});
 
 /* board tap */
@@ -2492,7 +2714,7 @@ function tvSnap(){if(!tvLive())return{k:'snap',id:Date.now()+Math.random(),t:Dat
   let title=$('#playTitle').innerHTML;if(S.mode==='party'&&S.party)title=PNAME[S.party.type];
   let win='',sub='';if(!$('#modal').classList.contains('hidden')){const sm=$('#mbox .mhead small'),h=$('#mbox .mhead h3');
     if(sm&&h&&/winner|tie|game shot|match over/i.test(sm.textContent)){win=h.textContent.replace('🏆','').trim();sub=sm.textContent}}
-  return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title,bcls:$('#board').className,board:$('#board').innerHTML,strip:$('#strip').innerHTML.replace(/<button class="fixlast">.*?<\/button>/,''),win,sub,x:S.mode==='game'&&S.match?tvX01(S.match):null}}
+  return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title,bcls:S.tvb?S.tvb[0]:$('#board').className,board:S.tvb?S.tvb[1]:$('#board').innerHTML,strip:$('#strip').innerHTML.replace(/<button class="fixlast">.*?<\/button>/,''),win,sub,scr:isRows()?'rows':'',x:S.mode==='game'&&S.match?tvX01(S.match):null}}
 function tvPost(){tvTimer=0;if(TVM)return;const d=tvSnap();d.cam=tvvReady()?TVV.view:0;if(d.cam){d.marks=tvvMarks();if(TVR.on)d.replay=1;else d.zoom=tvvZoom()}tvNetSend(d);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tv',JSON.stringify(d))}catch{}}
 function tvSoon(){if(!TVM&&!tvTimer)tvTimer=setTimeout(tvPost,60)}
 function tvCallPost(text,o={},speak=false){if(!tvLive()||!text)return;const d={k:'call',id:Date.now()+Math.random(),t:Date.now(),text:String(text),dart:!!(o.dart||o.quiet),rate:o.rate||0,pitch:o.pitch||0,speak:!!speak,vol:VOICE.vol};tvNetSend(d,true);try{TVCH&&TVCH.postMessage(d)}catch{}try{localStorage.setItem('oche.tvcall',JSON.stringify(d))}catch{}}
@@ -2709,7 +2931,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='4.0',APP_DATE='27 Dec 2026';
+const APP_VERSION='4.1',APP_DATE='27 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3228,7 +3450,7 @@ function seaSnap(){return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live
 function renderSettings(){renderVoice();
   $('#setTv').textContent=TVNET.code?(tvNetUp()?`linked to TV ${TVNET.code.slice(0,3)} ${TVNET.code.slice(3)}`:`TV ${TVNET.code.slice(0,3)} ${TVNET.code.slice(3)}, connecting`):'not linked';
   $('#setTvBtn').textContent=TVNET.code?'Manage':'Link a TV';
-  $$('#setInput button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.input));$('#setZoom').classList.toggle('on',!!S.zoom);
+  $$('#setScr button').forEach(b=>b.classList.toggle('on',b.dataset.v===document.documentElement.dataset.scr));$$('#setInput button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.input));$('#setZoom').classList.toggle('on',!!S.zoom);
   $$('#setClose button').forEach(b=>{b.classList.toggle('on',b.dataset.v===cam.close);b.setAttribute('aria-pressed',b.dataset.v===cam.close)});
   hlSettings();
   $('#setMicRow').classList.toggle('hidden',!SRX);$('#setMic').classList.toggle('on',!!MIC.want);$('#setMicAskRow').classList.toggle('hidden',!SRX);$('#setMicAsk').classList.toggle('on',!!MIC.ask);
@@ -4393,11 +4615,13 @@ function ccOpen(q){CC=q;const v=ccVisit(),i=v.darts.indexOf(q.d),more=CQ.length-
 // show the next close call of this visit that has no answer yet, if there is one
 function showCC(){if(CC||S.edit||!S.mode||!cam.on)return;if(visitCheck())return;if(cam.close==='never')return;CQ=ccLeft();if(CQ.length)ccOpen(CQ[0])}
 // put the card at the bottom of the scoreboard; left of the game shot box when that is up, above the buttons on the full camera screen
-function ccPlace(){const e=$('#ccall');if(e.classList.contains('hidden'))return;const W=innerWidth,H=innerHeight,wide=W>H&&W>=700,won=!$('#modal').classList.contains('hidden'),full=cam.view==='full',b=$('#play>.board').getBoundingClientRect(),st=$('#strip').getBoundingClientRect(),mb=$('#mbox').getBoundingClientRect();
+function ccPlace(){const e=$('#ccall'),pl=$('#play');pl.style.removeProperty('--cch');if(e.classList.contains('hidden'))return;const W=innerWidth,H=innerHeight,wide=W>H&&W>=700,won=!$('#modal').classList.contains('hidden'),full=cam.view==='full',b=$('#play>.board').getBoundingClientRect(),st=$('#strip').getBoundingClientRect(),mb=$('#mbox').getBoundingClientRect();
   e.classList.remove('tall');e.style.width='';let x,bot,top=0;
   if(full){const p=document.querySelector('.cf-panel').getBoundingClientRect(),g=$('#cfStage').getBoundingClientRect(),side=p.left>=g.right-1;if(side)e.style.width=Math.min(560,g.width-16)+'px';bot=(p.height&&!side?p.top:H)-10;x=g.left+(g.width-e.offsetWidth)/2}
   else if(won&&wide&&mb.left>=270){e.classList.add('tall');e.style.width=Math.min(420,mb.left-20)+'px';x=10;bot=H-34}
   else if(won){x=(W-e.offsetWidth)/2;const f=document.querySelector('#mbox .mbtns');bot=(f?f.getBoundingClientRect().top:H)-10}
+  else if(isRows()&&!wide){const c=$('#camBar').getBoundingClientRect();e.style.width=W-12+'px';x=6;top=c.height?c.top:b.top;bot=top+e.offsetHeight}
+  else if(isRows()){const w=st.width-14;e.style.width=w+'px';x=st.left+14;pl.style.setProperty('--cch',e.offsetHeight+16+'px');bot=H-14}
   else{const w=Math.min(b.width-16,wide?760:560);e.style.width=w+'px';x=b.left+(b.width-w)/2;bot=b.bottom-(wide?38:6);top=st.bottom+4}
   const h=e.offsetHeight,y=Math.min(Math.max(top,bot-h),H-h-4);e.style.left=Math.max(6,x)+'px';e.style.top=y+'px';bannerPlace()}
 addEventListener('resize',()=>requestAnimationFrame(ccPlace));
@@ -4604,7 +4828,7 @@ document.addEventListener('click',e=>{const w=bannerWas;if(!w||!e.isTrusted||per
 addEventListener('resize',()=>requestAnimationFrame(bannerPlace));
 function updateCamUI(){const on=cam.on&&cam.view==='mini';$('#camBar').classList.toggle('hidden',!on);$('#camBtn').classList.toggle('live',cam.on);
   if(on){$('#cstatT').textContent=cam.auto?'CAMERA · AUTO':'CAMERA · MANUAL';$('#cstat').textContent=cam.awaitRemoval?'Pull your darts':cam.auto?'Watching for darts':'Tap Expand to score on video'}
-  const b=cam.on&&cam.awaitRemoval&&S.mode;bannerShow(b&&!S.edit);if(b&&stripVisit().past)$('#nextBtn').textContent='Darts out';if(S.edit)$('#nextBtn').textContent='Done';$('#undoBtn').lastChild.textContent=S.edit&&S.edit.i!=null?'Cancel':S.fixes.length?'Undo fix':'Undo';$('#banner').classList.remove('nudge');cam.nudged=false;if(!cam.awaitRemoval)cam.waitMoved=false;
+  const b=cam.on&&cam.awaitRemoval&&S.mode;bannerShow(b&&!S.edit);if(b&&(isRows()||stripVisit().past))$('#nextBtn').textContent=isRows()?'Done':'Darts out';$('#nextBtn').classList.toggle('out',!!b&&!S.edit);$('#nextBtn').classList.remove('nudge');if(S.edit)$('#nextBtn').textContent='Done';$('#undoBtn').lastChild.textContent=S.edit&&S.edit.i!=null?'Cancel':S.fixes.length?'Undo fix':'Undo';$('#banner').classList.remove('nudge');cam.nudged=false;if(!cam.awaitRemoval)cam.waitMoved=false;
   if(b){let next='';if(S.mode==='game'){const m=S.match,st=deriveLeg(m);next=' — '+m.players[st.cur].name+' next'}else if(S.mode==='party'&&S.party.players.length>1){next=' — '+S.party.players[pDerive(S.party).cur]+' next'}else if(S.mode==='killer'){const st=kDerive(S.killer);next=' — '+S.killer.players[st.cur]+' next'}$('#bannerTxt').textContent='Pull your darts'+next}
   if(cam.view==='full')renderCFVisit();requestAnimationFrame(fitVideo)}
 function lockExposure(){try{const tr=cam.stream&&cam.stream.getVideoTracks()[0];if(!tr||!tr.getCapabilities)return;const c=tr.getCapabilities(),adv={};
@@ -4739,7 +4963,7 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
   if(waiting){const e=changeMask(f,cam.emptyA,thr);const how=e.c<Math.max(8,cam.N*.002)?'still':boardLooksClear(e,f,thr,minDart)?'board':(!teaching&&dartsGone(f,thr))?'spots':(!teaching&&cam.prevEmpty&&changeMask(f,alignTo(cam.prevEmpty,f),thr).c<Math.max(8,cam.N*.002))?'before':'';if(how){if(!teaching)keepEmpty();cam.foot=[];cam.before=[];cam.looks=[];cam.quiet=4;cam.ref=cam.empty=f;cam.clearedAt=performance.now();cam.emptyNew=0;rlog('cleared',{auto:true,how});cam.waitRef=null;calWatch(f);
       if(teaching){cam.teach.waiting=false;renderTeach()}else{cam.awaitRemoval=false;cam.showLast=true;updateCamUI();renderPlay();toast('Darts cleared · you can still fix the last visit until the next dart',"",3500)}if(!teaching)calPendRun()}
     else{if(REC.on&&performance.now()-(cam.waitLog||0)>3000){cam.waitLog=performance.now();const b=bestBlob(e.ch);rlog('wait',{c:e.c,blob:b?b.length:0,minDart:Math.round(minDart),feet:(cam.foot||[]).filter(P=>P.length&&!looksEmpty(P,f,thr)).length,of:(cam.foot||[]).length})}
-      if(!teaching&&cam.waitMoved&&cam.still>=17&&!cam.nudged){cam.nudged=true;rlog('nudge');$('#bannerTxt').textContent='Darts out? Tap Done';$('#banner').classList.add('nudge')}
+      if(!teaching&&cam.waitMoved&&cam.still>=17&&!cam.nudged){cam.nudged=true;rlog('nudge');$('#bannerTxt').textContent='Darts out? Tap Done';$('#banner').classList.add('nudge');$('#nextBtn').classList.add('nudge')}
       if(!teaching&&e.c<cam.N*.25)lookAgain(f);if(!cam.waitRef)cam.waitRef=cam.ref;cam.ref=f;if(cam.still>=14)calWatch(f)}return}
   if(!teaching&&(WALK.on||botTurn()>=0||rpAway()))return;// 4.0: the computer is throwing: anything that lands now is looked at when it has finished
   if(!teaching&&!cam.auto){cam.ref=f;return}
