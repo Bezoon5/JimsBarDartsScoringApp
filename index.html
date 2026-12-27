@@ -1006,7 +1006,7 @@ html[data-scr="rows"] #play>.fix{grid-column:1/-1;grid-row:3/5;background:var(--
 html[data-scr="rows"] #play>.inp{grid-row:5;background:var(--rp);border:none;border-top:2px solid var(--rln);padding:6px 5px 0}
 html[data-scr="rows"] #play.fixing>#opps,html[data-scr="rows"] #play.fixing>#board.board,html[data-scr="rows"] #play.fixing>#strip.strip{display:none}
 /* the dial */
-html[data-scr="rows"] #play>#board.rows{--dz:clamp(120px,24vh,330px);width:var(--dz);height:var(--dz);margin:8px 0 0 10px;position:relative;display:block}
+html[data-scr="rows"] #play>#board.rows{--dz:clamp(118px,18.4vh,250px);width:var(--dz);height:var(--dz);margin:8px 0 0 10px;position:relative;display:block}
 .rdial{position:absolute;left:50%;top:50%;width:var(--dz);height:var(--dz);transform:translate(-50%,-50%)}
 .rdial>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rdial .bk{fill:var(--rp)}.rdial .rs{fill:var(--rm);opacity:.34}.rdial .rk{fill:var(--rm);opacity:.1}.rdial .r3{fill:var(--rtb);opacity:.78}.rdial .r2{fill:var(--rdb);opacity:.5}
@@ -1038,8 +1038,9 @@ html[data-scr="rows"] #play>#opps .rme{flex:0 0 auto;display:flex;flex-wrap:wrap
 html[data-scr="rows"] #play>#opps:not(.n0) .rme span:nth-child(n+4){display:none}
 html[data-scr="rows"] #play>#opps.n0 .rme{flex:1;flex-direction:column;justify-content:center;font-size:17px;gap:4px;background:var(--rp);border-radius:var(--rr);padding:6px 14px}
 @media not all and (orientation:landscape) and (min-width:700px){
-  html[data-scr="rows"] #play>#opps.n1 .pn{flex-direction:column;justify-content:center;gap:5px}html[data-scr="rows"] #play>#opps.n1 .on2{align-items:center}html[data-scr="rows"] #play>#opps.n1 .oln{justify-content:center}html[data-scr="rows"] #play>#opps.n1 .prem{font-size:clamp(32px,6.2vh,80px)}html[data-scr="rows"] #play>#opps.n1 .on2{flex:none;max-width:100%}html[data-scr="rows"] #play>#opps .rme{line-height:1.2}
+  html[data-scr="rows"] #play>#opps.n1 .pn{flex-direction:column;justify-content:center;gap:5px}html[data-scr="rows"] #play>#opps.n1 .on2{align-items:center}html[data-scr="rows"] #play>#opps.n1 .oln{justify-content:center}html[data-scr="rows"] #play>#opps.n1 .prem{font-size:clamp(30px,5.4vh,80px)}html[data-scr="rows"] #play>#opps.n1 .on2{flex:none;max-width:100%}html[data-scr="rows"] #play>#opps .rme{line-height:1.2}
 }
+@media (min-width:700px) and (orientation:portrait){html[data-scr="rows"] #play>#board.rows{--dz:clamp(180px,22vh,310px)}}
 /* three dart boxes that never change height, so the keys under them never move */
 html[data-scr="rows"] #play>#strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:48px 26px;gap:4px 7px;height:auto;min-height:0;padding:7px 10px 5px;background:none;border:none;align-items:stretch}
 html[data-scr="rows"] #play>#strip.past{grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,.85fr))}
@@ -1061,11 +1062,11 @@ html[data-scr="rows"] #play>#strip .kassign{grid-column:1/-1;grid-row:1/3;align-
 html[data-scr="rows"] .kp>:not(.krw):not(.krm){display:none!important}
 html[data-scr="rows"] .kp{gap:7px}
 html[data-scr="rows"] .krw{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
-html[data-scr="rows"] .krc{display:grid;min-height:0;min-width:0;grid-template-rows:repeat(6,minmax(0,1.2fr)) repeat(4,minmax(0,1fr));gap:3px}
+html[data-scr="rows"] .krc{display:grid;min-height:0;min-width:0;grid-template-rows:repeat(10,minmax(0,1fr));gap:3px}
 html[data-scr="rows"] .kro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;min-height:0}
-html[data-scr="rows"] .krm{flex:0 0 clamp(32px,6vh,62px);display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-html[data-scr="rows"] #play .kp .k{border-width:0;font-size:clamp(16px,min(5.4vw,2.9vh),30px);border-radius:0;touch-action:manipulation}
-html[data-scr="rows"] #play .kro .k.d,html[data-scr="rows"] #play .kro .k.t{font-size:clamp(15px,min(4.9vw,2.6vh),27px)}
+html[data-scr="rows"] .krm{--mh:clamp(34px,6vh,62px);flex:none;height:var(--mh);display:flex;align-items:stretch;gap:6px}html[data-scr="rows"] .krm .k{flex:1 1 0;min-width:0;height:var(--mh)}
+html[data-scr="rows"] #play .kp .k{border-width:0;font-size:clamp(16px,min(6.3vw,3.3vh),40px);border-radius:0;touch-action:manipulation}
+html[data-scr="rows"] #play .kro .k.d,html[data-scr="rows"] #play .kro .k.t{font-size:clamp(15px,min(5.6vw,3vh),37px)}
 html[data-scr="rows"] #play .kro .k:first-child{border-radius:var(--rr) 0 0 var(--rr)}html[data-scr="rows"] #play .kro .k:last-child{border-radius:0 var(--rr) var(--rr) 0}html[data-scr="rows"] #play .krm .k{border-radius:var(--rr)}
 html[data-scr="rows"] #play .k.kbust{opacity:.36}
 html[data-scr="rows"] #play .k.kaim{box-shadow:inset 0 0 0 3px var(--rt),inset 0 0 0 5px var(--rp);z-index:1}html[data-scr="rows"] #play .k.s.kaim,html[data-scr="rows"] #play .k.d.kaim{box-shadow:none;outline:3px solid var(--rli);outline-offset:-6px}
@@ -1075,7 +1076,9 @@ html[data-scr="rows"] #play.crmode .kro{gap:3px}html[data-scr="rows"] #play.crmo
 /* the computer is throwing: the keys wait */
 html[data-scr="rows"] #play.botup .kp{opacity:.45}
 /* Undo and Next: the one place for Next player, Done and Darts out */
-html[data-scr="rows"] #play .bot{border:none;background:none;gap:7px;padding-top:7px;padding-bottom:calc(6px + env(safe-area-inset-bottom));height:clamp(44px,7.4vh,74px)}
+html[data-scr="rows"] #play .bot{border:none;background:none;gap:7px;padding-top:7px;padding-bottom:max(8px,calc(env(safe-area-inset-bottom) - 12px));height:clamp(44px,7.4vh,74px)}
+/* on the home screen the app has the whole screen; dvh can stay short there after the keyboard has been open */
+@media (display-mode:standalone){html[data-scr="rows"] #play{height:100vh}}
 html[data-scr="rows"] #play .bot .undo{border:none;border-radius:var(--rr);background:var(--char2);color:var(--rt)}html[data-scr="rows"] #play .bot .undo svg path{stroke:currentColor!important}
 html[data-scr="rows"] #play .bot .next{border-radius:var(--rr);background:var(--rnb);color:var(--rni);text-shadow:none;font-size:clamp(23px,min(6.6vw,4vh),36px)}
 html[data-scr="rows"] #play .bot .next.out{outline:3px solid var(--rt);outline-offset:-6px}html[data-scr="rows"] #play .bot .next.nudge{animation:rnudge 1.1s ease-in-out infinite}@keyframes rnudge{50%{filter:brightness(1.25);transform:scale(.97)}}
@@ -1099,11 +1102,12 @@ html[data-scr="rows"] #play .kcard .knum{border-color:var(--rln)}
 html[data-scr="rows"] #play .crt td{background:var(--rp);color:var(--rt)}html[data-scr="rows"] #play .crt th.on{background:var(--rl);color:var(--rli)}html[data-scr="rows"] #play .crt td.on{background:color-mix(in srgb,var(--rl) 20%,var(--rp))}
 @media not all and (orientation:landscape) and (min-width:700px){html[data-scr="rows"] #play>#board.crboard .crt td,html[data-scr="rows"] #play.crmode .crt tr.crpts td{height:clamp(19px,3.1vh,46px)}}
 @media (max-height:700px) and (max-width:699px){html[data-scr="rows"] #play>#strip{grid-template-rows:46px 22px;gap:2px 7px;padding-top:5px;padding-bottom:2px}html[data-scr="rows"] #play>#strip .dslot,html[data-scr="rows"] #play>#strip .dslot.aim{font-size:27px}html[data-scr="rows"] .kp{gap:5px}html[data-scr="rows"] .krc{gap:2px}html[data-scr="rows"] #play .kp .k{font-size:min(17px,2.5vh)}html[data-scr="rows"] #play .kro .k.d,html[data-scr="rows"] #play .kro .k.t{font-size:min(15.5px,2.3vh)}html[data-scr="rows"] #play>.inp{padding-top:5px}html[data-scr="rows"] #play>.ptop{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:4px}}
-@media (max-width:699px){html[data-scr="rows"] .cstat b{display:none}html[data-scr="rows"] .ccall{--ccz:70px;padding:8px;gap:10px}html[data-scr="rows"] .cc-t{font-size:14px;margin-bottom:5px}html[data-scr="rows"] .cc-b button{min-height:46px;font-size:23px;padding:3px 4px}html[data-scr="rows"] .cc-b button small{display:inline;font-size:12px;margin-left:5px}
-  html[data-scr="rows"] #play:has(>.cambar:not(.hidden))>.board.rows{--dz:clamp(112px,19vh,170px)}}
+@media (max-width:699px){html[data-scr="rows"] :is(#play.fixing,#play:has(>.cambar:not(.hidden))) .krw .kro .k{font-size:clamp(14px,min(5.2vw,2.35vh),21px)}html[data-scr="rows"] #play #board .rhub .pname{font-size:13px;padding:.12em .5em}
+  html[data-scr="rows"] .cstat b{display:none}html[data-scr="rows"] .ccall{--ccz:70px;padding:8px;gap:10px}html[data-scr="rows"] .cc-t{font-size:14px;margin-bottom:5px}html[data-scr="rows"] .cc-b button{min-height:46px;font-size:23px;padding:3px 4px}html[data-scr="rows"] .cc-b button small{display:inline;font-size:12px;margin-left:5px}
+  html[data-scr="rows"] #play:has(>.cambar:not(.hidden))>#board.rows{--dz:clamp(112px,16.6vh,160px)}}
 /* sideways: dartboard, dart boxes and the others on the left, the keypad on the right at full height */
 @media (orientation:landscape) and (min-width:700px){
-  html[data-scr="rows"] #play{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto minmax(0,1fr) auto auto var(--cch,0px);column-gap:14px}
+  html[data-scr="rows"] #play{grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);grid-template-rows:auto auto minmax(0,1fr) auto auto var(--cch,0px);column-gap:14px}
   html[data-scr="rows"] #play>.cambar{grid-column:1;border:none;background:var(--rp);border-radius:12px;margin:10px 0 0 14px}
   html[data-scr="rows"] #play>.inp{grid-column:2;grid-row:2/7;margin:12px 14px 14px 0;padding:10px 10px 0;border:none;border-radius:14px}
   html[data-scr="rows"] #play>#board,html[data-scr="rows"] #play>#board:not(.rows){grid-column:1;grid-row:3}
@@ -1122,17 +1126,17 @@ html[data-scr="rows"] #play .crt td{background:var(--rp);color:var(--rt)}html[da
   .rc{display:flex}
   html[data-scr="rows"] #play>.fix{grid-column:1;grid-row:3/6;margin:12px 0 14px 14px;border-radius:14px}
   html[data-scr="rows"] .krc{gap:4px}html[data-scr="rows"] .krw{gap:12px}html[data-scr="rows"] .kp{gap:9px}
-  html[data-scr="rows"] #play .kp .k{font-size:clamp(16px,min(2.4vw,3.8vh),32px)}html[data-scr="rows"] #play .kro .k.d,html[data-scr="rows"] #play .kro .k.t{font-size:clamp(15px,min(2.1vw,3.4vh),28px)}
-  html[data-scr="rows"] .krm{flex-basis:clamp(30px,7vh,62px)}html[data-scr="rows"] #play .bot{padding-bottom:10px;height:clamp(38px,8vh,70px)}
+  html[data-scr="rows"] #play .kp .k{font-size:clamp(16px,min(2.9vw,4.4vh),38px)}html[data-scr="rows"] #play .kro .k.d,html[data-scr="rows"] #play .kro .k.t{font-size:clamp(15px,min(2.5vw,3.9vh),33px)}
+  html[data-scr="rows"] .krm{--mh:clamp(30px,7vh,62px)}html[data-scr="rows"] #play .bot{padding-bottom:10px;height:clamp(38px,8vh,70px)}
   html[data-scr="rows"] .cammoved{right:auto;width:calc(48% - 8px)}
 }
 @media (orientation:landscape) and (max-height:500px){.rc{font-size:11px}html[data-scr="rows"] #play>.inp{margin:6px 8px 6px 0;padding:6px 6px 0}html[data-scr="rows"] .krc{gap:2px}html[data-scr="rows"] .kp{gap:5px}html[data-scr="rows"] #play .bot{padding:5px 0}html[data-scr="rows"] #play>#board.rows{margin-top:6px}html[data-scr="rows"] #play>#strip{padding:4px 0 3px 14px;gap:2px 8px}html[data-scr="rows"] #play>#opps{margin-bottom:6px;height:38px}html[data-scr="rows"] #play>#opps .plast,html[data-scr="rows"] #play>#opps .osub{display:none}html[data-scr="rows"] #play>#opps.n5{gap:2px 4px}html[data-scr="rows"] #play>#opps.n5 .pn{padding:0 6px;gap:3px}html[data-scr="rows"] #play>#opps.n5 .pname{font-size:12px}html[data-scr="rows"] #play>#opps.n5 .prem{font-size:15px}html[data-scr="rows"] #play>.cambar{margin-top:5px}html[data-scr="rows"] #play>.cambar .cthumb{height:32px}html[data-scr="rows"] .cstat b{display:none}}
 @media (prefers-reduced-motion:reduce){html[data-scr="rows"] #play>#strip .dslot.new,html[data-scr="rows"] #play .bot .next.nudge{animation:none}html[data-scr="rows"] #play .k.flash{transform:none}}
-html[data-scr="rows"][data-theme="chalk"] #play .prem{-webkit-text-stroke:.026em currentColor}html[data-scr="rows"][data-theme="chalk"] .rc b,html[data-scr="rows"][data-theme="chalk"] .rdial text{-webkit-text-stroke:.02em currentColor}
-html[data-scr="rows"]{--rs:radial-gradient(90% 70% at 50% 20%,#4A2A14,#1E120B 80%);--rdb:#1F6F3F;--ra:#d8bf87;--rnb:#d8bf87}
-html[data-scr="rows"] #play .kp .k.d{background:#1F6F3F;color:var(--cream)}
-html[data-scr="rows"] #play>#strip .dslot.m2{background:#1F6F3F;color:var(--cream)}
-html[data-scr="rows"] #play .kp .k.d.kaim,html[data-scr="rows"] #play .kp .k.d.kmine{outline-color:var(--cream)}
+html[data-scr="rows"][data-theme="chalk"] #play .prem{-webkit-text-stroke:max(.026em,1.1px) currentColor}html[data-scr="rows"][data-theme="chalk"] .rc b,html[data-scr="rows"][data-theme="chalk"] .rdial text{-webkit-text-stroke:.02em currentColor}
+/* Jim's colours only: red, gold, black and cream */
+html[data-scr="rows"]{--rdb:var(--gold)}
+html[data-scr="rows"] #play .kp .k.d{background:var(--gold);color:var(--ink)}
+html[data-scr="rows"] #play>#strip .dslot.m2{background:var(--gold);color:var(--ink)}
 /* === end of rows === */
 </style>
 </head>
@@ -2921,7 +2925,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='4.1',APP_DATE='27 Dec 2026';
+const APP_VERSION='4.1.1',APP_DATE='27 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;

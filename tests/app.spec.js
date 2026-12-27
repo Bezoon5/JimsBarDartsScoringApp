@@ -2308,3 +2308,17 @@ test.describe('4.1: the Rows game screen', () => {
     await expect(p.locator('#bcRows')).toBeHidden();
   });
 });
+
+// 4.1.1: from a real iPhone, where the Bull, 25, Miss row was squeezed thin with an empty band under it
+test('rows: the bottom keys fill their row and the keypad gets most of the screen', async ({ page }) => {
+  await openApp(page);
+  const r = await page.evaluate(() => {
+    setScreen('rows'); newMatch(null, { ...S.setup, players: ['Ann', 'Bob'] }); openPlay();
+    const box = (q) => document.querySelector(q).getBoundingClientRect();
+    const krm = box('#kp .krm'), miss = box('#kp .krm .k:last-child'), undo = box('#undoBtn');
+    return { krm: krm.height, miss: miss.height, gap: undo.top - miss.bottom, below: innerHeight - undo.bottom, row: box('#kp .kro').height, tall: innerHeight > innerWidth, dial: box('#board .rdial').height, h: innerHeight };
+  });
+  expect(Math.abs(r.krm - r.miss)).toBeLessThan(1);
+  expect(r.gap).toBeLessThan(20);
+  if (r.tall) { expect(r.dial).toBeLessThan(r.h * 0.2); expect(r.row).toBeGreaterThan(r.h * 0.034); }
+});
