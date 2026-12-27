@@ -1918,3 +1918,116 @@ test.describe('3.7: sharper point finding', () => {
     expect(D.map(d => d.label)).toEqual(['T1']);
   });
 });
+
+test.describe('highlights', () => {
+  // a pretend camera and recorder: enough for the app to decide when to record, what to keep and what to throw away
+  async function withCamera(p) {
+    await startGame(p);
+    await p.evaluate(() => {
+      window.made = [];
+      window.MediaRecorder = class {
+        static isTypeSupported(t) { return t === 'video/mp4'; }
+        constructor() { this.state = 'inactive'; this.mimeType = 'video/mp4'; made.push(this); }
+        start() { this.state = 'recording'; }
+        stop() { this.state = 'inactive'; if (this.ondataavailable) this.ondataavailable({ data: new Blob(['clip']) }); if (this.onstop) this.onstop(); }
+      };
+      Object.assign(cam, { on: true, stage: 'live', stream: {}, k: 0, H: [1, 0, 0, 0, 1, 0, 0, 0, 1], Hinv: [1, 0, 0, 0, 1, 0, 0, 0, 1], awaitRemoval: false, auto: true });
+      window.dart = (n, m) => { addDart(mkDart(n, m)); hlTick(); };
+      window.end = () => { if (HL.endAt) HL.endAt = 1; hlTick(); return HL.q; };
+      window.running = () => made.filter(r => r.state === 'recording').length;
+      window.startAt = v => { S.match.players.forEach(x => { x.start = v; }); hlDrop(); HL.skip = null; hlTick(); };
+      HL.list = []; hlTick();
+    });
+  }
+
+  test('a 180 is kept, with the player, the date and the darts', async ({ page: p }) => {
+    await withCamera(p);
+    const r = await p.evaluate(async () => {
+      const armed = running(); dart(20, 3); dart(20, 3); dart(20, 3); await end();
+      return { armed, after: running(), list: HL.list.map(m => ({ kind: m.kind, score: m.score, name: m.name, darts: m.darts.map(d => d.label).join(' '), times: m.times.length })), who: S.match.players[0].name, stored: !!(await hlClip(HL.list[0].id)).raw };
+    });
+    expect(r).toMatchObject({ armed: 1, after: 0, stored: true });
+    expect(r.list).toEqual([{ kind: '180', score: 180, name: r.who, darts: 'T20 T20 T20', times: 3 }]);
+  });
+
+  test('recording stops as soon as the visit cannot be one, and nothing is kept', async ({ page: p }) => {
+    await withCamera(p);
+    const r = await p.evaluate(async () => {
+      dart(7, 1); const one = running(); dart(20, 3); const two = running(); dart(20, 3); await end(); return { one, two, n: HL.list.length, held: HL.held.length };
+    });
+    expect(r).toEqual({ one: 0, two: 0, n: 0, held: 0 });
+  });
+
+  test('the Big Fish is kept, a small finish is not, and the lowest finish can be chosen', async ({ page: p }) => {
+    await withCamera(p);
+    const r = await p.evaluate(async () => {
+      startAt(170); dart(20, 3); dart(20, 3); dart(25, 2); await end(); const fish = HL.list.map(hlTitle);
+      const may = (before, ...d) => hlMay({ before, darts: d.map(([n, m]) => mkDart(n, m)) });
+      return { fish, before: HL.list[0].before, low: may(80, [19, 3]), on: may(121, [17, 1]), off: may(167, [7, 1]),
+        win: [100, 130, 170].map(min => { HL.min = min; return !!hlWin({ checkout: true, darts: [mkDart(20, 3), mkDart(20, 1), mkDart(20, 2)] }); }) };
+    });
+    expect(r).toEqual({ fish: ['170 · The Big Fish'], before: 170, low: false, on: true, off: false, win: [true, false, false] });
+  });
+
+  test('a misread dart put right afterwards still keeps the 180, and one put back takes it away', async ({ page: p }) => {
+    await withCamera(p);
+    const r = await p.evaluate(async () => {
+      dart(20, 3); dart(20, 1); dart(20, 3); await end(); const before = HL.list.length, t = S.match.leg.turns[0];
+      S.edit = { t, i: 1 }; replaceDart(1, mkDart(20, 3), 'key'); hlTick(); await HL.q; const right = HL.list.length;
+      S.edit = { t, i: 1 }; replaceDart(1, mkDart(5, 1), 'key'); hlTick(); await HL.q; return { before, right, back: HL.list.length };
+    });
+    expect(r).toEqual({ before: 0, right: 1, back: 0 });
+  });
+
+  test('a long wait swaps the recording with an overlap, and darts still in the board are not filmed', async ({ page: p }) => {
+    await withCamera(p);
+    const r = await p.evaluate(() => {
+      const a = HL.recs[0]; a.t0 -= 26000; hlTick(); const both = running(); HL.recs[1].t0 -= 5000; hlTick(); const one = running(), swapped = HL.recs[0] !== a;
+      cam.awaitRemoval = true; hlTick(); return { both, one, swapped, waiting: running() };
+    });
+    expect(r).toEqual({ both: 2, one: 1, swapped: true, waiting: 0 });
+  });
+
+  test('it switches itself off if the scoring slows down while recording', async ({ page: p }) => {
+    await withCamera(p);
+    const r = await p.evaluate(() => {
+      window.tick = () => {}; const go = (g, n) => { for (let i = 0; i < n; i++) { HL.lastTick = performance.now() - g; hlTimed(); } };
+      const rec = HL.recs; HL.recs = []; go(250, 130); HL.recs = rec; go(255, 130); const fine = !!HL.slow; go(420, 240); hlTick(); return { fine, slow: !!HL.slow, running: running() };
+    });
+    expect(r).toEqual({ fine: false, slow: true, running: 0 });
+  });
+
+  test('the switch and the lowest finish are remembered', async ({ page: p }) => {
+    await openApp(p);
+    await p.evaluate(() => setHome('settings'));
+    await p.locator('#setHlMin button[data-v="130"]').click();
+    await p.locator('#setHl').click();
+    await expect(p.locator('#setHlMin')).toBeHidden();
+    await p.reload();
+    expect(await p.evaluate(() => [HL.on, HL.min])).toEqual([false, 130]);
+  });
+
+  test('a finished video plays from the Stats tab, is shared as a file, and can be deleted', async ({ page: p }) => {
+    await openApp(p);
+    await p.evaluate(async () => {
+      const m = { id: 'h1', at: new Date(2026, 11, 27, 20, 41).getTime(), name: 'Dad', kind: '180', score: 180, times: [4000, 6000, 8000], darts: [1, 2, 3].map(() => ({ label: 'T20', v: 60, n: 20, m: 3, x: 0, y: 103 })), where: '501', match: null };
+      await hlPut(m, { id: 'h1', raw: new ArrayBuffer(8), type: 'video/mp4', made: new ArrayBuffer(8), madeType: 'video/mp4' });
+      window.shared = null; navigator.canShare = () => true; navigator.share = async d => { shared = { name: d.files[0].name, type: d.files[0].type }; };
+      await hlLoad(); setHome('stats');
+    });
+    await expect(p.locator('#hlList')).toContainText('180 · Dad');
+    await p.locator('#hlList .plrow').click();
+    await expect(p.locator('#hlBox video')).toBeVisible();
+    await p.locator('#hlSave').click();
+    await expect.poll(() => p.evaluate(() => shared)).toEqual({ name: '180-Dad-2026-12-27.mp4', type: 'video/mp4' });
+    await p.locator('#hlDel').click(); await p.locator('#hlDel').click();
+    await expect(p.locator('#hlCard')).toBeHidden();
+    expect(await p.evaluate(async () => { await HL.q; return (await hlClip('h1')) === undefined; })).toBe(true);
+  });
+
+  test('the edit joins darts thrown close together and leaves out long waits', async ({ page: p }) => {
+    await openApp(p);
+    const r = await p.evaluate(() => hlPlan({ times: [20700, 22700, 40700] }, 43).seg.map(s => s.map(x => +x.toFixed(1))));
+    expect(r).toEqual([[18.4, 23], [38.4, 41.5]]);
+  });
+});
