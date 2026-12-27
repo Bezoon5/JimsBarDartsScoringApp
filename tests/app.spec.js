@@ -1876,3 +1876,45 @@ test.describe('3.5: re-lining up the camera at a safe moment', () => {
     expect(r.opened).toBe(1); // no saved points: straight to the 9 taps
   });
 });
+
+test.describe('3.7: sharper point finding', () => {
+  test('several looks at a dart: the middle of them sets the bed, and the camera does not learn from it', async ({ page: p }) => {
+    await startGame(p);
+    const r = await p.evaluate(() => {
+      cam.corr = null; LEARN.on = false; const learnt = LEARN.s.length;
+      const d = mkDart(20, 1, 0, 110, false); d.det = { x: 0, y: 110 }; addDart(d);
+      // the first look said single 20; the next two put the point in the treble
+      const L = { d, pts: [[0, 110], [0, 103], [0.4, 103.5]] };
+      lookScore(L, stripVisit());
+      const now = stripVisit().darts[0];
+      return { label: now.label, follows: L.d === now, learnt: LEARN.s.length - learnt };
+    });
+    expect(r).toEqual({ label: 'T20', follows: true, learnt: 0 });
+  });
+
+  test('a dart the player has changed is left alone', async ({ page: p }) => {
+    await startGame(p);
+    const r = await p.evaluate(() => {
+      const d = mkDart(20, 1, 0, 110, false); d.det = { x: 0, y: 110 }; addDart(d);
+      const mine = mkDart(1, 1, 30, 110, false); S.edit = refOf(stripVisit(), 0); replaceDart(0, mine, 'key'); S.edit = null;
+      cam.looks = [{ d, pts: [[0, 103], [0, 103], [0, 103]], raw: [0, 0], dir: [0, 1], foot: [] }];
+      const HIf = HI.f.slice(); HI.f[0] = 'now'; HI.cv[0] = HI.cv[0] || document.createElement('canvas');
+      lookAgain('now'); HI.f = HIf;
+      return { label: stripVisit().darts[0].label, looks: cam.looks.length };
+    });
+    expect(r).toEqual({ label: '1', looks: 0 });
+  });
+
+  test('the accuracy test reads what the player ended up with from a recording log', () => {
+    const { truthFromLog, replayDarts } = require(path.join(ROOT, 'scripts', 'accuracy.js'));
+    const V = truthFromLog({ seconds: 60, events: [
+      { t: 1, type: 'det', label: '20' }, { t: 2, type: 'det', label: '5' }, { t: 3, type: 'det', label: '1' },
+      { t: 4, type: 'fix', i: 1, to: 'T5' }, { t: 5, type: 'cleared' },
+      { t: 6, type: 'det', label: '3' }, { t: 7, type: 'undo' }, { t: 8, type: 'input', label: '19' }, { t: 9, type: 'takeout' },
+    ] });
+    expect(V.map(v => v.labels)).toEqual([['20', 'T5', '1'], ['19']]);
+    const D = replayDarts([{ t: 1, type: 'det', label: 'D13' }, { t: 1, type: 'det', label: '1' }, { t: 3, type: 'fix', how: 'ghost', from: 'D13' },
+      { t: 4, type: 'fix', how: 'look', from: '1', to: 'T1' }]);
+    expect(D.map(d => d.label)).toEqual(['T1']);
+  });
+});

@@ -1798,15 +1798,15 @@ function replaceDart(i,d,how){hideCC();hurrahHide();const e=S.edit,v=e?editVisit
   else{if(d)t.darts[i]=d;else{t.darts.splice(i,1);delete t.cut}
     if(!t.darts.length){a.splice(v.k!=null?v.k:a.indexOf(t),1);gone=true}else{settle(a,a.indexOf(t));
       if(S.mode==='killer'&&a[a.length-1]!==t&&JSON.stringify(kDerive(S.killer).out)!==outs){fixLoad(b);S.edit=e;renderPlay();toast('That would change who was knocked out. Use Undo to go back to it','bust',3500);return}}}
-  if(d&&o&&o.det){if(how==='tap'&&!d.a&&Math.hypot(d.x-o.x,d.y-o.y)>2)learnFrom(o,d,'tap');else if(!(o.n===d.n&&o.m===d.m))learnFrom(o,d,'fix')}
+  if(d&&o&&o.det&&how!=='look'){if(how==='tap'&&!d.a&&Math.hypot(d.x-o.x,d.y-o.y)>2)learnFrom(o,d,'tap');else if(!(o.n===d.n&&o.m===d.m))learnFrom(o,d,'fix')}
   S.fixes.push(b);if(S.fixes.length>20)S.fixes.shift();
   // the change can end the visit or open it again (a bust that wasn't): the camera waits for the darts to come out, or for the next dart
   const N=a[a.length-1],now=S.mode==='practice'?a.length>0&&a.length%3===0:!!(N&&(deriveNow(),N.done));
   if(!d&&cam.before){if(cam.before.length===v.darts.length+(t?1:0)){cam.before.splice(i,1);if(cam.foot)cam.foot.splice(i,1)}}
   if(cam.on&&cam.auto&&(gone||now!==was||N!==L)){cam.awaitRemoval=!gone&&now&&!gameWon()&&!cam.showLast;if(!cam.awaitRemoval&&cam.prev)cam.ref=cam.prev}
   // at the end of a visit the panel stays open, so the other darts can be put right too
-  if(e&&how!=='tap'&&how!=='ghost'&&!gameWon()){const w=editVisit(e);if(w&&w.past)S.edit=Object.assign({},e,{i:null,fixed:true,to:d?d.label:''})}
-  fixShow(t&&t===N&&t.done?t:null);if(!S.edit){if(d)chgToast(d,v.past);else toast('Dart removed')}closeCalls()}
+  if(e&&how!=='tap'&&how!=='ghost'&&how!=='look'&&!gameWon()){const w=editVisit(e);if(w&&w.past)S.edit=Object.assign({},e,{i:null,fixed:true,to:d?d.label:''})}
+  fixShow(t&&t===N&&t.done?t:null);if(!S.edit&&how!=='look'){if(d)chgToast(d,v.past);else toast('Dart removed')}closeCalls()}
 function deriveNow(){if(S.mode==='game')deriveLeg(S.match);else if(S.mode==='killer')kDerive(S.killer);else if(S.mode==='party')pDerive(S.party)}
 // the beds around a dart, laid out as they sit on the board: its number in the middle and its neighbours either side
 function fixCols(d){let n=d.n;if(!n){if(d.x==null||d.a)return null;const k=130/(Math.hypot(d.x,d.y)||1);n=scoreAt(d.x*k,d.y*k)[0]}
@@ -2560,7 +2560,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='3.6',APP_DATE='27 Dec 2026';
+const APP_VERSION='3.7',APP_DATE='27 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3558,7 +3558,7 @@ function onGoneDart(P,f,thr){for(const o of cam.before||[]){if(!o.f||!o.P.length
 // every dart the camera saw this visit has been pulled before the visit was full: the rest missed the board
 function takeout(f){const v=stripVisit(),n=v.past?0:v.darts.length;rlog('takeout',{seen:n});keepEmpty();cam.waitRef=null;setTimeout(calPendRun,0);
   if(n>0&&n<3&&S.mode){nextFor();toast(`Darts pulled · ${3-n} not seen, counted as Miss — tap to fix`,'',4000)}
-  cam.awaitRemoval=false;cam.showLast=true;cam.foot=[];cam.before=[];cam.ref=cam.empty=f;cam.quiet=4;cam.clearedAt=performance.now();cam.emptyNew=0;calWatch(f);updateCamUI();renderPlay()}
+  cam.awaitRemoval=false;cam.showLast=true;cam.foot=[];cam.before=[];cam.looks=[];cam.ref=cam.empty=f;cam.quiet=4;cam.clearedAt=performance.now();cam.emptyNew=0;calWatch(f);updateCamUI();renderPlay()}
 // the picture of the empty board is taken the moment the darts come out, often with the thrower's arm or shadow still in it:
 // for a few seconds after, while nothing has landed and the picture is steady, keep it up to date
 // 2.29: the empty board as it was before the visit just cleared. Right after darts come out the board can still sway, or the last
@@ -3595,12 +3595,13 @@ const HI={cv:[],f:[]};
 function hiKeep(f){try{const r=cam.roi;if(!r)return;let i=[0,1,2].find(i=>!HI.f[i]||(HI.f[i]!==cam.ref&&HI.f[i]!==cam.prev));if(i==null)i=0;const c=HI.cv[i]||(HI.cv[i]=document.createElement('canvas'));
   if(c.width!==r.sw||c.height!==r.sh){c.width=r.sw;c.height=r.sh}c.getContext('2d',{willReadFrequently:true}).drawImage(vid,r.sx,r.sy,r.sw,r.sh,0,0,r.sw,r.sh);HI.f[i]=f}catch{}}
 // raw: the end of the barrel (work pixels), d: the way the point runs, now/ref: the two pictures' keys. Returns work pixels or null
-function tipHi(raw,d,now,ref){const a=HI.f.indexOf(now),b=HI.f.indexOf(ref);if(a<0||b<0||!raw||!d)return null;const r=cam.roi,kx=r.sw/cam.W,ky=r.sh/cam.Hh;
+function tipHi(raw,d,now,ref){const a=HI.f.indexOf(now),b=HI.f.indexOf(ref);if(a<0||b<0)return null;return tipHiC(raw,d,HI.cv[a],HI.cv[b])}
+function tipHiC(raw,d,cA,cB,quiet){if(!raw||!d||!cA||!cB)return null;const r=cam.roi,kx=r.sw/cam.W,ky=r.sh/cam.Hh;
   const b0=toB(...uvOf(...raw)),b1=toB(...uvOf(raw[0]+d[0]*10,raw[1]+d[1]*10)),mmw=Math.hypot(b1[0]-b0[0],b1[1]-b0[1])/10;if(!(mmw>.05&&mmw<5))return null;
   let dx=d[0]*kx,dy=d[1]*ky;const l=Math.hypot(dx,dy);dx/=l;dy/=l;const mm=mmw/l,cx=(raw[0]+.5)*kx-.5,cy=(raw[1]+.5)*ky-.5;// mm per full-size pixel, along the dart
   const back=Math.max(14,16*kx),fwd=Math.min(70,17/mm),side=Math.max(9,7*kx),xs=[-back,fwd].flatMap(s=>[-side,side].map(t=>[cx+dx*s-dy*t,cy+dy*s+dx*t]));
   const x0=Math.max(4,Math.floor(Math.min(...xs.map(p=>p[0])))),y0=Math.max(4,Math.floor(Math.min(...xs.map(p=>p[1])))),x1=Math.min(r.sw-5,Math.ceil(Math.max(...xs.map(p=>p[0])))),y1=Math.min(r.sh-5,Math.ceil(Math.max(...xs.map(p=>p[1]))));
-  const w=x1-x0+1,h=y1-y0+1;if(w<8||h<8)return null;const A=HI.cv[a].getContext('2d').getImageData(x0,y0,w,h).data,M=4,W2=w+2*M,B=HI.cv[b].getContext('2d').getImageData(x0-M,y0-M,W2,h+2*M).data;
+  const w=x1-x0+1,h=y1-y0+1;if(w<8||h<8)return null;const A=cA.getContext('2d').getImageData(x0,y0,w,h).data,M=4,W2=w+2*M,B=cB.getContext('2d').getImageData(x0-M,y0-M,W2,h+2*M).data;
   // the board can shift a pixel or two when a dart lands: line the two patches up first
   let best=1e18,sx=0,sy=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){let s=0;for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const p=(y*w+x)*4,q=((y+M+j)*W2+x+M+i)*4;s+=Math.min(40,Math.abs(A[p+1]-B[q+1]))}if(s<best){best=s;sx=i;sy=j}}
   const D=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=(y*w+x)*4;let m=0;for(let c=0;c<3;c++){let lo=255,hi=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const v=B[((y+M+sy+j)*W2+x+M+sx+i)*4+c];if(v<lo)lo=v;if(v>hi)hi=v}m=Math.max(m,A[p+c]-hi,lo-A[p+c])}D[y*w+x]=m}
@@ -3617,7 +3618,31 @@ function tipHi(raw,d,now,ref){const a=HI.f.indexOf(now),b=HI.f.indexOf(ref);if(a
       const v=Math.max(get(cx+dx*s-dy*t,cy+dy*s+dx*t),(get(cx+dx*s-dy*(t-.6),cy+dy*s+dx*(t-.6))+get(cx+dx*s-dy*(t+.6),cy+dy*s+dx*(t+.6)))/2);
       const e=Math.max(-9,Math.min(25,v-F));sum+=e;if(e<=0){if(++gap*mm>3.5)break}else{gap=0}if(e>0&&sum>b){b=sum;be=s}}
     const sc=b-Math.abs(kk)*120-Math.abs(oo)*6;if(be!=null&&sc>bs){bs=sc;end=be;tl=o+k*s0+oo+(k+kk)*(be-s0)}}
-  if(end==null)return null;const X=cx+dx*end-dy*tl,Y=cy+dy*end+dx*tl;rlog('tip',{mm:+(end*mm).toFixed(1),F:+F.toFixed(0),sh:[sx,sy]});return[(X+.5)/kx-.5,(Y+.5)/ky-.5]}
+  if(end==null||end*mm<-2.5)return null;const X=cx+dx*end-dy*tl,Y=cy+dy*end+dx*tl;if(!quiet)rlog('tip',{mm:+(end*mm).toFixed(1),F:+F.toFixed(0),sh:[sx,sy]});return[(X+.5)/kx-.5,(Y+.5)/ky-.5]}
+/* --- 3.6: several looks at each dart ---
+   The camera's picture is grainy, so one look at the thin steel point can put its end a millimetre or two out: enough to
+   land on the wrong side of a wire. Each dart the camera scores keeps the full-size picture from just before it landed, and
+   every quiet look while it is in the board (up to five, about three seconds) measures its point again. The middle of those
+   measurements sets the bed, so one grainy picture can't decide it. A look that lands well away from the others is left out.
+   Later darts in the visit get the same, and each new dart is a fresh look at the ones already in, except where it landed
+   close enough to cover part of them. A dart the player has changed is never touched, and the camera's own second look is
+   never learned from. */
+const LOOK={max:5,off:4,near:25};
+function lookStart(d,o,ref){const i=HI.f.indexOf(ref);if(i<0||!HI.cv[i])return;const c=document.createElement('canvas'),s0=HI.cv[i];c.width=s0.width;c.height=s0.height;c.getContext('2d').drawImage(s0,0,0);
+  (cam.looks=cam.looks||[]).push({d,raw:o.lk.raw,dir:o.lk.dir,ref:c,foot:o.foot,pts:[[o.x,o.y]]})}
+function lookMid(P){const m=k=>{const a=P.map(p=>p[k]).sort((p,q)=>p-q),n=a.length;return n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2};return[m(0),m(1)]}
+function lookAgain(f){if(!cam.looks||!cam.looks.length||S.edit||(S.mode==='game'&&(S.match.pending||S.match.over)))return;const a=HI.f.indexOf(f);if(a<0)return;let v;try{v=stripVisit()}catch{return}
+  cam.looks=cam.looks.filter(L=>v.darts.includes(L.d));
+  for(const L of cam.looks){if(L.pts.length>=LOOK.max)continue;const m=lookMid(L.pts),i=v.darts.indexOf(L.d);
+    // a later dart (or its flight) over this one's point in the picture: its looks from then on can't be trusted
+    if(!L.done){const k=(cam.foot||[]).indexOf(L.foot),R2=LOOK.near*LOOK.near;if(k>=0&&cam.foot.slice(k+1).some(F=>F.some(([x,y])=>(x-L.raw[0])**2+(y-L.raw[1])**2<R2)))L.done=1}if(L.done)continue;
+    const q=tipHiC(L.raw,L.dir,HI.cv[a],L.ref,true);if(!q)continue;const p=toB(...uvOf(...q)),off=Math.hypot(p[0]-m[0],p[1]-m[1]);rlog('lk',{label:L.d.label,n:L.pts.length,off:+off.toFixed(1),x:+p[0].toFixed(1),y:+p[1].toFixed(1)});
+    if(off>LOOK.off*3)continue;L.pts.push(p);if(L.pts.length>=3)lookScore(L,v)}}
+// score the middle of the looks the way a new dart is scored; if the bed is different, change the dart
+function lookScore(L,v){let[x,y]=lookMid(L.pts);if(cam.corr){x=(x-cam.corr.tx)/cam.corr.a;y=(y-cam.corr.ty)/cam.corr.a}const det={x,y};if(LEARN.on){const[dx,dy]=learnShift(x,y);x+=dx;y+=dy}
+  const[num,mu]=scoreAt(x,y),o=L.d;if(num===o.n&&mu===o.m){o.x=x;o.y=y;o.det=det;return}const i=v.darts.indexOf(o);if(i<0)return;
+  const d=mkDart(num,mu,x,y,false);d.det=det;rlog('lookfix',{from:o.label,to:d.label,n:L.pts.length});S.edit=refOf(v,i);replaceDart(i,d,'look');S.edit=null;
+  const v2=stripVisit();if(v2.darts[i]===d){L.d=d;if(cam.before&&cam.before[i])cam.before[i].look=1;toast('📷 Took a closer look: '+o.label+' is '+d.label,'',3500)}else L.d=null}
 function pointExt(tip,d){cam.tipRaw={t:tip,d};const c=cam.tipCtx;if(!c||!c.a)return tip;const W=cam.W,H=cam.Hh,lo=c.thr*.45,max=Math.max(6,Math.round(W*.025));let last=0,miss=0;
   for(let s=1;s<=max;s++){let hit=false;for(let o=-1;o<=1&&!hit;o++){const px=Math.round(tip[0]+d[0]*s-d[1]*o),py=Math.round(tip[1]+d[1]*s+d[0]*o);if(px<0||py<0||px>=W||py>=H)continue;const q=(py*W+px)*4;if(Math.abs(lum(c.f,q)-lum(c.a,q))>lo)hit=true}
     if(hit){last=s;miss=0}else if(++miss>1)break}
@@ -4017,7 +4042,7 @@ $('#camTip').onchange=e=>{cam.tip=e.target.value;store.set('oche.tip',cam.tip)};
 $('#camClose').onchange=e=>setClose(e.target.value);
 $('#learnReset').onclick=()=>{LEARN.s=[];learnSave();learnCheck(false);renderCF();toast('Learning cleared')};
 $('#offReset').onclick=()=>{cam.corr=null;store.del(kk('oche.corr'));renderCF();toast('Correction cleared')};
-function cleared(){rlog('cleared',{auto:false});keepEmpty();cam.awaitRemoval=false;cam.showLast=true;cam.foot=[];cam.before=[];cam.clearedAt=performance.now();cam.emptyNew=0;if(cam.prev){cam.ref=cam.empty=cam.prev}updateCamUI();renderPlay()}
+function cleared(){rlog('cleared',{auto:false});keepEmpty();cam.awaitRemoval=false;cam.showLast=true;cam.foot=[];cam.before=[];cam.looks=[];cam.clearedAt=performance.now();cam.emptyNew=0;if(cam.prev){cam.ref=cam.empty=cam.prev}updateCamUI();renderPlay()}
 $('#bannerBtn').onclick=cleared;
 
 /* overlay drawing */
@@ -4082,17 +4107,17 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
   const minDart=Math.max(cam.N*.0015,Math.max(6,cam.N*.0004)*2);if(cam.quiet>0){cam.ref=f;return}// just cleared: let the hand get away first
   if(!teaching&&cam.before&&cam.before.length&&(!waiting||!cam.waitMoved)&&ghostCheck(f,thr))return;
   cam.emptyA=cam.empty?alignTo(cam.empty,f):null;
-  if(waiting){const e=changeMask(f,cam.emptyA,thr);const how=e.c<Math.max(8,cam.N*.002)?'still':boardLooksClear(e,f,thr,minDart)?'board':(!teaching&&dartsGone(f,thr))?'spots':(!teaching&&cam.prevEmpty&&changeMask(f,alignTo(cam.prevEmpty,f),thr).c<Math.max(8,cam.N*.002))?'before':'';if(how){if(!teaching)keepEmpty();cam.foot=[];cam.before=[];cam.quiet=4;cam.ref=cam.empty=f;cam.clearedAt=performance.now();cam.emptyNew=0;rlog('cleared',{auto:true,how});cam.waitRef=null;calWatch(f);
+  if(waiting){const e=changeMask(f,cam.emptyA,thr);const how=e.c<Math.max(8,cam.N*.002)?'still':boardLooksClear(e,f,thr,minDart)?'board':(!teaching&&dartsGone(f,thr))?'spots':(!teaching&&cam.prevEmpty&&changeMask(f,alignTo(cam.prevEmpty,f),thr).c<Math.max(8,cam.N*.002))?'before':'';if(how){if(!teaching)keepEmpty();cam.foot=[];cam.before=[];cam.looks=[];cam.quiet=4;cam.ref=cam.empty=f;cam.clearedAt=performance.now();cam.emptyNew=0;rlog('cleared',{auto:true,how});cam.waitRef=null;calWatch(f);
       if(teaching){cam.teach.waiting=false;renderTeach()}else{cam.awaitRemoval=false;cam.showLast=true;updateCamUI();renderPlay();toast('Darts cleared · you can still fix the last visit until the next dart',"",3500)}if(!teaching)calPendRun()}
     else{if(REC.on&&performance.now()-(cam.waitLog||0)>3000){cam.waitLog=performance.now();const b=bestBlob(e.ch);rlog('wait',{c:e.c,blob:b?b.length:0,minDart:Math.round(minDart),feet:(cam.foot||[]).filter(P=>P.length&&!looksEmpty(P,f,thr)).length,of:(cam.foot||[]).length})}
       if(!teaching&&cam.waitMoved&&cam.still>=17&&!cam.nudged){cam.nudged=true;rlog('nudge');$('#bannerTxt').textContent='Darts out? Tap Done';$('#banner').classList.add('nudge')}
-      if(!cam.waitRef)cam.waitRef=cam.ref;cam.ref=f;if(cam.still>=14)calWatch(f)}return}
+      if(!teaching&&e.c<cam.N*.25)lookAgain(f);if(!cam.waitRef)cam.waitRef=cam.ref;cam.ref=f;if(cam.still>=14)calWatch(f)}return}
   if(!teaching&&!cam.auto){cam.ref=f;return}
   const refA=alignTo(cam.ref,f),r=changeMask(f,refA,thr),minPx=Math.max(6,cam.N*.0004);cam.tipCtx={f,a:refA,thr};
   // most of the picture changed at once: the camera was knocked (or the light changed), not a dart
   if(r.c>cam.N*.2){rlog('skip',{why:'bigchange',px:r.c});cam.ref=f;calWatch(f,true);return}
   if(r.c<minPx||r.c>cam.N*.25){rlog('skip',{why:r.c<minPx?'small':'big',px:r.c,minPx:+minPx.toFixed(0)});
-    if(r.c<minPx)emptyRefresh(f);
+    if(r.c<minPx){emptyRefresh(f);if(!teaching)lookAgain(f)}
     cam.ref=f;return}
   // a flight that is still swinging slowly can slip under the motion test: wait until the new blob holds still
   {const b0=bestBlob(r.ch),old=cam.hist&&cam.hist[1];if(b0&&old&&b0.length>=minPx){let mv=0;for(const[a,b]of b0){const q=(b*cam.W+a)*4;if(Math.abs(lum(f,q)-lum(old,q))>thr)mv++}
@@ -4119,14 +4144,14 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
     // 2.29: for a moment after the darts come out the board is still swaying on its bracket: a small change then is the board
     // settling, not a dart (nobody can walk back and throw that quickly). A full-size dart still counts.
     if(!teaching&&blob.length<minDart*3&&performance.now()-(cam.clearedAt||0)<2800){rlog('skip',{why:'afterclear',px:blob.length});if(!k)emptyRefresh(f);break}
-    cam.tipRaw=null;let[tx,ty]=tipFromBlob(blob);if(cam.tipRaw){const q=tipHi(cam.tipRaw.t,cam.tipRaw.d,f,prevRef);if(q)[tx,ty]=q}let[u,v]=uvOf(tx,ty),[x,y]=toB(u,v);
+    cam.tipRaw=null;let lk=null,[tx,ty]=tipFromBlob(blob);if(cam.tipRaw){const q=tipHi(cam.tipRaw.t,cam.tipRaw.d,f,prevRef);if(q){[tx,ty]=q;lk={raw:cam.tipRaw.t,dir:cam.tipRaw.d}}}let[u,v]=uvOf(tx,ty),[x,y]=toB(u,v);
     // 2.29: a small extra change off the board in the same moment as a dart is its flight's shadow or a reflection, not a second dart
     if(k&&blob.length<minDart&&Math.hypot(x,y)>R.dOut+4){rlog('skip',{why:'offboard2',px:blob.length});break}
     if(k&&found.some(o=>Math.hypot(o.x-x,o.y-y)<30))break;// a second piece of the same dart
     // a hand reaching in from the edge of the picture, not a dart
     if(Math.hypot(x,y)>R.dOut+2&&blob.some(([a,b])=>a<=1||b<=1||a>=cam.W-2||b>=cam.Hh-2)&&(blob.length>minDart*6||tx<=3||ty<=3||tx>=cam.W-4||ty>=cam.Hh-4||Math.hypot(x,y)>REACH-8)){rlog('skip',{why:'edge',px:blob.length});if(!k&&!found.length)return;break}
     let bx0=1e9,by0=1e9,bx1=-1,by1=-1;for(const[a,b]of blob){if(a<bx0)bx0=a;if(a>bx1)bx1=a;if(b<by0)by0=b;if(b>by1)by1=b}
-    found.push({x,y,u,v,n:blob.length,box:[bx0,by0,bx1,by1],foot:blob.filter((_,i)=>i%4===0)});
+    found.push({x,y,u,v,n:blob.length,box:[bx0,by0,bx1,by1],foot:blob.filter((_,i)=>i%4===0),lk});
     if(!teaching&&found.length<3&&blob.length>=minDart*1.5&&cam.pose&&cam.tip==='auto'){const sp=splitPair(blob,[tx,ty]);if(sp){const q=cam.tipRaw&&tipHi(cam.tipRaw.t,cam.tipRaw.d,f,prevRef);if(q)sp.t=q;const[u2,v2]=uvOf(...sp.t),[x2,y2]=toB(u2,v2);
       // the same dart already counted this visit (the reference picture missed it) is not a second dart
       const seen=currentTurnDarts().some(o=>o.det&&Math.hypot(o.x-x2,o.y-y2)<12)||found.some(o=>Math.hypot(o.x-x2,o.y-y2)<8);// 3.0.1: nor are two points that end up in the same spot: one dart's fat barrel can look like two
@@ -4141,7 +4166,7 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
     const det={x,y};if(LEARN.on){const[dx,dy]=learnShift(x,y);x+=dx;y+=dy}
     const[num,mu]=scoreAt(x,y),d=mkDart(num,mu,x,y,false);d.det=det;cam.lastDet={x,y,t:Date.now()};cam.waitMoved=false;cam.nudged=false;if(o===found[0])hideCC();
     rlog('det',{label:d.label,x:+x.toFixed(1),y:+y.toFixed(1),u:+o.u.toFixed(4),v:+o.v.toFixed(4),px:o.n,of:found.length});
-    addDart(d);offerCloseCall(d,x,y);if(!CC||CC.d!==d)toast('📷 '+d.label+' — tap it to correct','',4000);
+    addDart(d);if(o.lk&&!o.pair)lookStart(d,o,prevRef);offerCloseCall(d,x,y);if(!CC||CC.d!==d)toast('📷 '+d.label+' — tap it to correct','',4000);
     {const alt=nearestAlt(x,y,1.5);if(alt){const[n2,m2]=scoreAt(alt[0],alt[1]);if(n2!==d.n||m2!==d.m)tvvReplay([d],'Close call: '+d.label)}}}
   if(CQ.length&&stripVisit().past){hideCC();showCC()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam.on)camStop();else if(!document.hidden&&$('#play')&&!$('#play').classList.contains('hidden'))camResume()});
