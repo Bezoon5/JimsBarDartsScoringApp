@@ -3,7 +3,8 @@
   "private": true,
   "description": "Tests for the darts scorer. The app itself has no build step: index.html is the whole app.",
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "accuracy": "node scripts/accuracy.js"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0"
