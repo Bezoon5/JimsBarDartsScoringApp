@@ -1762,7 +1762,7 @@ test.describe('3.1: phantom darts, a knocked camera, keeping the camera on, and 
   });
 });
 
-test.describe('3.4: Done clear of the keys, and camera set-up on a phone held sideways', () => {
+test.describe('3.6: Done clear of the keys, and camera set-up on a phone held sideways', () => {
   const SIZES = [[1180, 740], [1366, 950], [820, 1100], [844, 390], [667, 331], [390, 664]];
   // three darts in with the camera on, waiting for them to come out
   const waiting = (p) => p.evaluate(() => {
@@ -1846,5 +1846,33 @@ test.describe('3.4: Done clear of the keys, and camera set-up on a phone held si
     await p.setViewportSize({ width: 844, height: 390 });
     await p.evaluate(() => { cam.on = false; openFull('points'); cfMsg('Camera blocked'); });
     await expect(p.locator('#cfMsg')).toBeVisible();
+  });
+});
+
+test.describe('3.5: re-lining up the camera at a safe moment', () => {
+  test('a kept re-calibration goes in as the darts come out', async ({ page: p }) => {
+    await startGame(p);
+    const r = await p.evaluate(() => {
+      let applied = 0; window.calApply = () => { applied++; return true; };
+      cam.on = true; cam.pts = [1, 2, 3, 4, 5].map(i => ({ u: i / 10, v: i / 10, i }));
+      const pts = cam.pts.map(q => ({ ...q, u: q.u + .001 }));
+      cam.calPend = { pts, ring: null, mean: .5, worst: .8 };
+      const ok = calPendRun();
+      return { ok, applied, same: cam.calib === pts, left: cam.calPend };
+    });
+    expect(r).toEqual({ ok: true, applied: 1, same: true, left: null });
+  });
+
+  test('Recal in the middle of a visit waits for the darts to come out instead of asking for 9 taps', async ({ page: p }) => {
+    await startGame(p);
+    const r = await p.evaluate(() => {
+      let opened = 0; window.openFull = () => { opened++; };
+      cam.on = true; cam.pts = [1, 2, 3, 4, 5].map(i => ({ u: i / 10, v: i / 10, i })); cam.awaitRemoval = true;
+      quickSnap(); const waiting = cam.calPend;
+      cam.on = false; cam.pts = null; cam.calPend = null; quickSnap();
+      return { waiting, opened };
+    });
+    expect(r.waiting).toEqual({ snap: true });
+    expect(r.opened).toBe(1); // no saved points: straight to the 9 taps
   });
 });
