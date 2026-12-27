@@ -2098,4 +2098,17 @@ test.describe('3.9: camera check, pictures of corrected darts, visit check', () 
     });
     expect(e).toBe(1);
   });
+
+  test('with the visit check open, a spoken "correct" ticks it off and a spoken change still works', async ({ page: p }) => {
+    await startGame(p);
+    const r = await p.evaluate(() => {
+      cam.on = true; cam.vcheck = 'on';
+      const visit = () => { for (const [n, x, y] of [[20, 0, 110], [1, 30, 110], [5, -30, 110]]) { const d = mkDart(n, 1, x, y, false); d.det = { x, y }; addDart(d); } hideCC(); showCC(); return !!(CC && CC.visit); };
+      const out = [];
+      for (const w of ['yes', 'ok', 'correct']) { out.push(visit()); micHandle([w]); out.push(CC, $('#ccall').classList.contains('hidden')); showCC(); out.push(CC); keepEmpty(); cam.awaitRemoval = false; cam.showLast = false; }
+      out.push(visit()); micHandle(['dart two treble twenty']); micApply(); out.push(stripVisit().darts.map((d) => d.label)); cam.on = false; return out;
+    });
+    const ticked = [true, null, true, null];
+    expect(r).toEqual([...ticked, ...ticked, ...ticked, true, ['20', 'T20', '5']]);
+  });
 });
