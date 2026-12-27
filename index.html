@@ -2542,7 +2542,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='3.3',APP_DATE='26 Dec 2026';
+const APP_VERSION='3.5',APP_DATE='27 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3289,7 +3289,11 @@ function fineWatch(){if(!cam.on||!cam.pts||cam.autoCal===false||cam.awaitRemoval
   rlog('finewatch',{mean:+mean.toFixed(2),worst:+worst.toFixed(2)});
   if(worst<.7&&ring){cam.fineTry=null;return false}
   const t=cam.fineTry;if(!t||t.some((q,i)=>Math.hypot((q[0]-now2[i][0])*vid.videoWidth,(q[1]-now2[i][1])*vid.videoHeight)>2.5)){cam.fineTry=now2;return false}
-  cam.fineTry=null;cam.calib=pts;cam.ring=nr;fitMemo={};if(!calApply())return false;calRefReset();cam.calWant=true;rlog('finecal',{mean:+mean.toFixed(2),worst:+worst.toFixed(2)});if(mean>1)toast('📷 Lined up with your board’s rings and wires ✓','',3000);return true}
+  // 3.5: putting a new calibration in takes a fresh picture of the empty board. Done while someone is about to throw, a dart landing
+  // that moment went into that picture and was never seen (then read as a phantom 3 as it settled). So unless the board has been
+  // still for 15 s, keep it for the moment the darts come out.
+  cam.fineTry=null;if(S.mode&&cam.still<60){cam.calPend={pts,ring:nr,mean,worst};rlog('finewait',{mean:+mean.toFixed(2),worst:+worst.toFixed(2)});return false}
+  cam.calPend=null;cam.calib=pts;cam.ring=nr;fitMemo={};if(!calApply())return false;calRefReset();cam.calWant=true;rlog('finecal',{mean:+mean.toFixed(2),worst:+worst.toFixed(2)});if(mean>1)toast('📷 Lined up with your board’s rings and wires ✓','',3000);return true}
 // nudge the whole grid: a touch bigger/smaller or turned, about the bull
 function nudgeGrid(ds,dt){const F=fitCal(cam.calib);if(!F.H)return;const s=1+ds,t=dt*Math.PI/180,c=Math.cos(t)/s,sn=Math.sin(t)/s;
   const G=[c,-sn,0,sn,c,0,0,0,1],M=mul3(G,F.H),Mi=inv3(M);cam.calib=cam.calib.map(q=>{const[x,y]=calDst(q.i),[uu,vv]=applyH(Mi,x,y),[u,v]=disK(uu,vv,F.k);return{...q,u,v}});fitMemo={};cam.snapMsg='';renderCF()}
@@ -3354,6 +3358,17 @@ function bigMove(A,B){try{const a=thumbHalf(A),b=thumbHalf(B),w=a.w,h=a.h,na=thu
   const fa=thumbNorm(A),fb=thumbNorm(B);let fin={e:1e9};
   for(let dy=best.dy*2-2;dy<=best.dy*2+2;dy++)for(let dx=best.dx*2-2;dx<=best.dx*2+2;dx++){const e=moveScore(fa,fb,A.w,A.h,best.ang,dx,dy,2);if(e<fin.e)fin={e,dx,dy}}
   return{dx:fin.dx*4,dy:fin.dy*4,rot:best.ang,err:fin.e,edge:false,big:true}}catch{return null}}
+// 3.5: a re-calibration kept for later goes in as the darts come out (nobody throws while pulling darts)
+function calPendRun(){const p=cam.calPend;if(!p||!cam.on||!cam.pts)return false;cam.calPend=null;const keep=cam.calib,ring=cam.ring;
+  try{if(p.snap){cam.calib=cam.pts.map(q=>({...q}));fitMemo={};const r=snapToBoard(),q=fineCal();if(!(q||(r&&r.ok))){cam.calib=keep;cam.ring=ring;fitMemo={};toast("Couldn't line up by itself — tap the camera, then Recalibrate",'bust',4000);return false}}
+    else{cam.calib=p.pts;cam.ring=p.ring}fitMemo={};if(!calApply()){cam.calib=keep;cam.ring=ring;fitMemo={};return false}
+    calRefReset();cam.calWant=true;rlog('calpend',{how:p.snap?'snap':'fine',mean:p.mean!=null?+p.mean.toFixed(2):null});
+    if(p.snap)toast('📷 Lined up with the board again ✓','',2500);else if(p.mean>1)toast('📷 Lined up with your board’s rings and wires ✓','',3000);return true}catch{return false}}
+// the Recal button in the camera bar: snap the saved points onto the board in one tap (now if the board is clear, else as the darts
+// come out); only if that can't find the board does it ask for the 9 taps again
+function quickSnap(){if(!cam.on||!cam.pts){cam.calib=[];openFull('points');return}
+  cam.calPend={snap:true};if(cam.awaitRemoval||(cam.before&&cam.before.length)){rlog('snapwait');toast('📷 It will line up again as soon as the darts are out','',3000);return}
+  toast('Lining up with the board…','',1500);setTimeout(()=>{if(!calPendRun()&&!cam.calPend){cam.calib=[];openFull('points')}},80)}
 function calRefReset(){cam.calRef=null;store.del(kk('oche.calref'));hideMoved()}
 function calWatch(f,force){if(!cam.H||cam.teach||cam.stage!=='live'||!f)return;const now=Date.now();if(!force&&now-(cam.calChk||0)<12000)return;cam.calChk=now;
   if(cam.calRef===undefined)calRefLoad();if(!cam.calRef){calRefSet(f);return}
@@ -3500,13 +3515,13 @@ function bestBlob(ch){const L0=blobs(ch);if(!L0.length)return null;const L=group
 // it did before it "landed". While the visit is open, or full but nobody has come up to the board yet, look again at each dart the
 // camera scored: one whose spot is back to how it was, two looks running, is taken off. That also keeps the visits in step:
 // the real darts thrown after it go where they belong instead of spilling into the next player's turn.
-function ghostCheck(f,thr){const now=performance.now();if((cam.ghostT&&now-cam.ghostT<900)||S.edit)return false;cam.ghostT=now;
+function ghostCheck(f,thr){const now=performance.now(),wasWait=cam.awaitRemoval;if((cam.ghostT&&now-cam.ghostT<900)||S.edit)return false;cam.ghostT=now;
   const v=stripVisit();if(!v||!v.darts.length)return false;const dets=[];v.darts.forEach((d,i)=>{if(d&&d.det)dets.push([d,i])});if(dets.length!==cam.before.length)return false;
   for(let k=0;k<dets.length;k++){const o=cam.before[k];if(!o.f||!o.P||o.P.length<8||now-(o.t||now)<1500)continue;const a=alignTo(o.f,f);let same=0;
     for(const[x,y]of o.P){const q=(y*cam.W+x)*4;if(Math.abs(lum(f,q)-lum(a,q))<thr*.7)same++}
     if(same<o.P.length*.85){o.ghost=0;continue}if((o.ghost=(o.ghost||0)+1)<2)continue;
     const[d,i]=dets[k];rlog('ghost',{label:d.label,i,same:+(same/o.P.length).toFixed(2),past:!!v.past});S.edit=refOf(v,i);replaceDart(i,null,'ghost');S.edit=null;
-    const j=cam.before.indexOf(o);if(j>=0){cam.before.splice(j,1);if(cam.foot&&cam.foot.length>j)cam.foot.splice(j,1)}cam.ref=f;cam.lastDet=null;
+    const j=cam.before.indexOf(o);if(j>=0){cam.before.splice(j,1);if(cam.foot&&cam.foot.length>j)cam.foot.splice(j,1)}cam.ref=(wasWait&&!cam.awaitRemoval&&cam.waitRef)||f;cam.waitRef=null;cam.lastDet=null;
     toast('📷 Took off '+d.label+' — there was no dart there','',4000);return true}
   return false}
 function smallBlobWhy(P,frac=.6){const n=P.length;
@@ -3523,7 +3538,7 @@ function onGoneDart(P,f,thr){for(const o of cam.before||[]){if(!o.f||!o.P.length
     let inside=0;for(const[x,y]of P)if(g[((y>>2)+2)*W4+(x>>2)+2])inside++;if(inside<P.length*.4)continue;
     const a=alignTo(o.f,f);let same=0;for(const[x,y]of o.P){const q=(y*cam.W+x)*4;if(Math.abs(lum(f,q)-lum(a,q))<thr*.8)same++}if(same>=o.P.length*.7)return true}return false}
 // every dart the camera saw this visit has been pulled before the visit was full: the rest missed the board
-function takeout(f){const v=stripVisit(),n=v.past?0:v.darts.length;rlog('takeout',{seen:n});keepEmpty();
+function takeout(f){const v=stripVisit(),n=v.past?0:v.darts.length;rlog('takeout',{seen:n});keepEmpty();cam.waitRef=null;setTimeout(calPendRun,0);
   if(n>0&&n<3&&S.mode){nextFor();toast(`Darts pulled · ${3-n} not seen, counted as Miss — tap to fix`,'',4000)}
   cam.awaitRemoval=false;cam.showLast=true;cam.foot=[];cam.before=[];cam.ref=cam.empty=f;cam.quiet=4;cam.clearedAt=performance.now();cam.emptyNew=0;calWatch(f);updateCamUI();renderPlay()}
 // the picture of the empty board is taken the moment the darts come out, often with the thrower's arm or shadow still in it:
@@ -3845,7 +3860,7 @@ function renderCF(){const st=cam.stage;$('#cfCal').classList.toggle('hidden',!(s
     $('#cfTxt').innerHTML=`<b>Check the gold rings sit on your board.</b> Drag any point to fine-tune.<div class="gnudge">Grid size <button data-g="s-">−</button><button data-g="s+">+</button> Turn <button data-g="r-">↺</button><button data-g="r+">↻</button></div>${cam.snapMsg?`<div style="margin-top:4px;color:#5fd39a">${cam.snapMsg}</div>`:''}<div style="margin-top:4px">${qualityText(F.q)}${Math.abs(F.k)>=.01?`<br><span style="color:#d8bf87">Lens bend corrected (${(Math.abs(F.k)*100).toFixed(0)}%)</span>`:''}</div>`;
     $('#cfCalBtns').innerHTML=`<button id="cbRedo">Redo all</button><button id="cbSnap">Snap to board</button><button id="cbGood" class="go">Looks good</button>`;
     $('#cbRedo').onclick=()=>{cam.calib=[];cam.ring=null;cam.stage='points';renderCF()};$('#cbSnap').onclick=()=>{cam.snapMsg='Fine-tuning to your board…';renderCF();setTimeout(runSnap,60)};
-    $('#cbGood').onclick=()=>{const F=fitCal(cam.calib),H=F.H;if(!H){toast('Points look wrong — redo','bust');return}rlog('calibrated',{pts:cam.calib,H,k:F.k,q:F.q});LEARN.s=[];learnSave();learnCheck(false);calApply();calRefReset();cam.calWant=true;toast('Calibrated ✓');minimise()};
+    $('#cbGood').onclick=()=>{cam.calPend=null;const F=fitCal(cam.calib),H=F.H;if(!H){toast('Points look wrong — redo','bust');return}rlog('calibrated',{pts:cam.calib,H,k:F.k,q:F.q});LEARN.s=[];learnSave();learnCheck(false);calApply();calRefReset();cam.calWant=true;toast('Calibrated ✓');minimise()};
     cfMsg(null);
   }else if(st==='teach'){renderTeach()}
   else{cfMsg(cam.auto?'Watching for darts. Tap a dart on the video to score it by hand.':'Auto-detect is off. Tap each dart on the video to score it.');renderCFVisit()}
@@ -3927,7 +3942,7 @@ async function camStart(){
   await new Promise(r=>{if(vid.videoWidth)r();else vid.onloadedmetadata=()=>r()});
   cam.on=true;setH(cam.H,false);cam.calRef=undefined;setTimeout(lockExposure,2500);
   clearInterval(cam.timer);cam.timer=setInterval(tick,250);cancelAnimationFrame(cam.raf);cam.raf=requestAnimationFrame(draw);return true}
-function camStop(){tvvStopAll();hideMoved();if(REC.on)recStop();clearInterval(cam.timer);cancelAnimationFrame(cam.raf);if(cam.stream)cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null;cam.on=false;cam.awaitRemoval=false;cam.view='none';cam.stage=null;cam.teach=null;vid.srcObject=null;$('#camFull').classList.add('hidden');hideCC();updateCamUI()}
+function camStop(){cam.calPend=null;cam.waitRef=null;tvvStopAll();hideMoved();if(REC.on)recStop();clearInterval(cam.timer);cancelAnimationFrame(cam.raf);if(cam.stream)cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null;cam.on=false;cam.awaitRemoval=false;cam.view='none';cam.stage=null;cam.teach=null;vid.srcObject=null;$('#camFull').classList.add('hidden');hideCC();updateCamUI()}
 // 3.1: the camera starts off each time the app is opened. Once it's been used, a new match or game turns it back on by itself
 // (with the saved calibration) until you tap Stop or close the app.
 let camWanted=false;
@@ -3960,7 +3975,7 @@ $('#camDev').onchange=async e=>{const id=e.target.value;if(id==='rescan'){await 
   if(!id||id===cam.devId)return;store.set('oche.cammanual',id);await camSwitch(id)};
 try{navigator.mediaDevices&&navigator.mediaDevices.addEventListener('devicechange',()=>{if(cam.on)setTimeout(()=>camPreferUSB().catch(()=>{}),600)})}catch{}
 $('#cbExpand').onclick=()=>openFull('live');
-$('#cbRecal').onclick=()=>{cam.calib=[];openFull('points')};
+$('#cbRecal').onclick=()=>quickSnap();
 $('#cfMin').onclick=()=>{if(cam.stage==='teach'){cam.teach=null;cam.stage='live';renderCF();return}if((cam.stage==='points'||cam.stage==='adjust')&&!cam.H){camStop();return}minimise()};
 $('#cfRecal').onclick=()=>{cam.calib=[];cam.stage='points';renderCF()};
 $('#cfAdjust').onclick=()=>{cam.calib=cam.pts?cam.pts.map(p=>({...p})):[];cam.stage=cam.calib.length>=4?'adjust':'points';renderCF()};
@@ -4039,11 +4054,11 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
   const minDart=Math.max(cam.N*.0015,Math.max(6,cam.N*.0004)*2);if(cam.quiet>0){cam.ref=f;return}// just cleared: let the hand get away first
   if(!teaching&&cam.before&&cam.before.length&&(!waiting||!cam.waitMoved)&&ghostCheck(f,thr))return;
   cam.emptyA=cam.empty?alignTo(cam.empty,f):null;
-  if(waiting){const e=changeMask(f,cam.emptyA,thr);const how=e.c<Math.max(8,cam.N*.002)?'still':boardLooksClear(e,f,thr,minDart)?'board':(!teaching&&dartsGone(f,thr))?'spots':(!teaching&&cam.prevEmpty&&changeMask(f,alignTo(cam.prevEmpty,f),thr).c<Math.max(8,cam.N*.002))?'before':'';if(how){if(!teaching)keepEmpty();cam.foot=[];cam.before=[];cam.quiet=4;cam.ref=cam.empty=f;cam.clearedAt=performance.now();cam.emptyNew=0;rlog('cleared',{auto:true,how});calWatch(f);
-      if(teaching){cam.teach.waiting=false;renderTeach()}else{cam.awaitRemoval=false;cam.showLast=true;updateCamUI();renderPlay();toast('Darts cleared · you can still fix the last visit until the next dart',"",3500)}}
+  if(waiting){const e=changeMask(f,cam.emptyA,thr);const how=e.c<Math.max(8,cam.N*.002)?'still':boardLooksClear(e,f,thr,minDart)?'board':(!teaching&&dartsGone(f,thr))?'spots':(!teaching&&cam.prevEmpty&&changeMask(f,alignTo(cam.prevEmpty,f),thr).c<Math.max(8,cam.N*.002))?'before':'';if(how){if(!teaching)keepEmpty();cam.foot=[];cam.before=[];cam.quiet=4;cam.ref=cam.empty=f;cam.clearedAt=performance.now();cam.emptyNew=0;rlog('cleared',{auto:true,how});cam.waitRef=null;calWatch(f);
+      if(teaching){cam.teach.waiting=false;renderTeach()}else{cam.awaitRemoval=false;cam.showLast=true;updateCamUI();renderPlay();toast('Darts cleared · you can still fix the last visit until the next dart',"",3500)}if(!teaching)calPendRun()}
     else{if(REC.on&&performance.now()-(cam.waitLog||0)>3000){cam.waitLog=performance.now();const b=bestBlob(e.ch);rlog('wait',{c:e.c,blob:b?b.length:0,minDart:Math.round(minDart),feet:(cam.foot||[]).filter(P=>P.length&&!looksEmpty(P,f,thr)).length,of:(cam.foot||[]).length})}
       if(!teaching&&cam.waitMoved&&cam.still>=17&&!cam.nudged){cam.nudged=true;rlog('nudge');$('#bannerTxt').textContent='Darts out? Tap Done';$('#banner').classList.add('nudge')}
-      cam.ref=f;if(cam.still>=14)calWatch(f)}return}
+      if(!cam.waitRef)cam.waitRef=cam.ref;cam.ref=f;if(cam.still>=14)calWatch(f)}return}
   if(!teaching&&!cam.auto){cam.ref=f;return}
   const refA=alignTo(cam.ref,f),r=changeMask(f,refA,thr),minPx=Math.max(6,cam.N*.0004);cam.tipCtx={f,a:refA,thr};
   // most of the picture changed at once: the camera was knocked (or the light changed), not a dart
@@ -4058,6 +4073,8 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
   const prevRef=cam.ref;cam.ref=f;const found=[];let ch=r.ch,guard=0;
   for(let k=0;k<(teaching?1:3);k++){const blob=bestBlob(ch);if(!blob)break;
     const need=k?minPx*1.2:minPx;if(blob.length<need){if(!k){rlog('skip',{why:'blob',px:blob.length,minPx:+minPx.toFixed(0)});emptyRefresh(f)}break}
+    // 3.5: two darts don't land in the same quarter second; a second change under half a dart's size beside one is a flight's shadow or glint
+    if(k&&blob.length<minDart*.5){rlog('skip',{why:'small2',px:blob.length});break}
     if(blob.length<minDart){const why=smallBlobWhy(blob);if(why){rlog('skip',{why,px:blob.length});break}}
     if(crossLine(blob)){rlog('skip',{why:'ring',px:blob.length});if(k<2){const c2=ch.slice();for(const[a,b]of blob)c2[b*cam.W+a]=0;ch=c2;k--;if(++guard>4)break;continue}break}
     if(k&&blob.length>=minDart&&cam.pose&&cam.tip==='auto'&&!dartShaped(blob)){rlog('skip',{why:'shape2',px:blob.length});break}
