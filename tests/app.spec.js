@@ -1980,10 +1980,35 @@ test.describe('highlights', () => {
     const r = await p.evaluate(async () => {
       startAt(170); dart(20, 3); dart(20, 3); dart(25, 2); await end(); const fish = HL.list.map(hlTitle);
       const may = (before, ...d) => hlMay({ before, darts: d.map(([n, m]) => mkDart(n, m)) });
-      return { fish, before: HL.list[0].before, low: may(80, [19, 3]), on: may(121, [17, 1]), off: may(167, [7, 1]),
+      return { fish, before: HL.list[0].before, low: may(62, [19, 3]), on: may(121, [17, 1]), off: may(167, [7, 1]),
         win: [100, 130, 170].map(min => { HL.min = min; return !!hlWin({ checkout: true, darts: [mkDart(20, 3), mkDart(20, 1), mkDart(20, 2)] }); }) };
     });
     expect(r).toEqual({ fish: ['170 · The Big Fish'], before: 170, low: false, on: true, off: false, win: [true, false, false] });
+  });
+
+  test('a leg won on the bull is kept whatever it was worth, even with the first dart; other small finishes are not', async ({ page: p }) => {
+    await withCamera(p);
+    const r = await p.evaluate(async () => {
+      const out = [], go = async (v, ...d) => { HL.list = []; S.match.leg.turns = []; S.match.pending = null; cam.awaitRemoval = false; hideModal(); startAt(v); d.forEach(x => dart(...x)); await end(); out.push(HL.list.map(hlTitle).join() || 'none'); };
+      await go(50, [25, 2]); await go(82, [16, 2], [25, 2]); await go(60, [20, 1], [20, 2]); await go(126, [19, 3], [19, 1], [25, 2]);
+      HL.bull = false; await go(50, [25, 2]); return out;
+    });
+    expect(r).toEqual(['50 bull finish', '82 bull finish', 'none', '126 bull finish', 'none']);
+  });
+
+  test('a bull read as 25 and put right afterwards is still kept, with its video ending on that dart', async ({ page: p }) => {
+    await withCamera(p);
+    const r = await p.evaluate(async () => {
+      startAt(75); dart(25, 1); dart(25, 1); dart(5, 1); await end(); const before = HL.list.length, t = S.match.leg.turns[0];
+      S.edit = { t, i: 1 }; replaceDart(1, mkDart(25, 2), 'key'); hlTick(); await HL.q; return { before, after: HL.list.map(m => [hlTitle(m), m.darts.length, m.times.length]) };
+    });
+    expect(r).toEqual({ before: 0, after: [['75 bull finish', 2, 2]] });
+  });
+
+  test('the computer winning on the bull is not filmed', async ({ page: p }) => {
+    await withCamera(p);
+    const n = await p.evaluate(async () => { startAt(50); S.match.players[0].name = 'Computer 40'; dart(25, 2); await end(); return [botSeat(0), HL.held.length, HL.list.length]; });
+    expect(n).toEqual([true, 0, 0]);
   });
 
   test('a misread dart put right afterwards still keeps the 180, and one put back takes it away', async ({ page: p }) => {
@@ -2019,10 +2044,11 @@ test.describe('highlights', () => {
     await p.evaluate(() => setHome('settings'));
     await p.locator('#setList [data-p="scoring"]').click();
     await p.locator('#setHlMin button[data-v="130"]').click();
+    await p.locator('#setHlBull').click();
     await p.locator('#setHl').click();
     await expect(p.locator('#setHlMin')).toBeHidden();
     await p.reload();
-    expect(await p.evaluate(() => [HL.on, HL.min])).toEqual([false, 130]);
+    expect(await p.evaluate(() => [HL.on, HL.min, HL.bull])).toEqual([false, 130, false]);
   });
 
   test('a finished video plays from the Stats tab, is shared as a file, and can be deleted', async ({ page: p }) => {
