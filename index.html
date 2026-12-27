@@ -475,7 +475,6 @@ body:has(#play.fixing) #ccall{display:none}
 @media (orientation:landscape) and (min-width:700px){.ccall{--ccz:clamp(130px,23vh,200px);padding:14px;gap:18px}.cc-t{font-size:22px}.cc-b button{min-height:clamp(84px,14vh,120px);font-size:clamp(40px,7vh,60px)}.cc-b button small{font-size:18px}.cc-b.three button{font-size:clamp(30px,5vh,42px)}
   /* beside the game shot box: the picture on top, the buttons under it */
   .ccall.tall{flex-direction:column;align-items:stretch;gap:12px}.ccall.tall canvas{align-self:center}.ccall.tall .cc-b button{font-size:clamp(34px,5.6vh,46px)}.ccall.tall .cc-b.three button{font-size:30px}}
-body:has(#ccall:not(.hidden)) .banner{bottom:max(calc(96px + env(safe-area-inset-bottom)),var(--ccb,0px))}
 /* text fitting helpers */
 .fp-title small,.fp-title b,.fp-play{white-space:nowrap}
 .brand span{white-space:nowrap;min-width:0;overflow:hidden;padding:0 .1em .12em}
@@ -524,6 +523,23 @@ body:has(#ccall:not(.hidden)) .banner{bottom:max(calc(96px + env(safe-area-inset
 .musicbtn.mini{width:38px;height:38px;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);border-width:2px}.musicbtn.mini svg{width:19px;height:19px}
 .hhead{position:sticky}.hhead .brand{padding:0 44px}
 .camsel{width:auto;max-width:42%;font-size:14px;padding:7px 28px 7px 10px;border:2px solid var(--gold);background-color:var(--black);color:var(--gold);border-radius:10px;background-position:right 8px center}
+/* camera set-up on a phone held sideways: the picture gets the full height, the steps and buttons go beside it */
+@media (orientation:landscape) and (max-height:500px){
+  #camFull{display:grid;grid-template-columns:minmax(0,1fr) calc(clamp(212px,29vw,270px) + env(safe-area-inset-right));grid-template-rows:auto minmax(0,1fr)}
+  .cf-stage{grid-column:1;grid-row:1/3;margin-left:env(safe-area-inset-left)}
+  #camFull .cf-top{grid-column:2;grid-row:1;gap:6px;padding:calc(env(safe-area-inset-top) + 5px) calc(env(safe-area-inset-right) + 8px) 5px 10px;border-left:2px solid var(--gold);border-bottom-width:2px}
+  #camFull .cf-top .ttl{font-size:19px}.cf-top:has(.camsel:not(.hidden)) .ttl{display:none}
+  #camFull .cf-top button{padding:8px 10px;font-size:14px}#camFull .cf-top{flex-wrap:wrap}.cf-top .camsel{flex:1 0 100%;order:9;max-width:none;font-size:13px;padding-top:5px;padding-bottom:5px}.cf-top:has(.camsel:not(.hidden)) #cfMin{margin-left:auto}
+  #camFull .cf-panel{grid-column:2;grid-row:2;min-height:0;overflow-y:auto;border-top:none;border-left:2px solid var(--gold);padding:8px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 6px) 10px}
+  /* the words scroll if they have to, the buttons always stay in sight */
+  #cfCal:not(.hidden),#cfTeachP:not(.hidden){height:100%;display:flex;flex-direction:column}
+  .cf-step{flex:1 1 0;min-height:0;overflow-y:auto;display:block}.cf-step svg{float:right;width:58px;height:58px;margin:0 0 4px 6px}.cf-step .txt{font-size:14px;line-height:1.25}
+  .gnudge{font-size:12px;gap:4px}.gnudge button{min-width:36px;padding:6px 8px}
+  .cf-btns{flex:0 0 auto;gap:6px;margin-top:6px}#camFull .cf-btns button{padding:9px 4px;font-size:13px;min-width:40%}#camFull .cf-btns button.go{font-size:15px}
+  .cf-visit{flex-wrap:wrap;font-size:13px}
+  /* once there is a picture the panel says it all, so nothing lies over the board */
+  #camFull.seen .cf-msg{display:none}
+}
 @media (min-width:1100px){#play{max-width:1100px;margin:0 auto;box-shadow:0 0 0 100vmax var(--black)}}
 /* sideways (iPad on a stand, or AirPlay-mirrored to a TV): big scoreboard on the left, keypad on the right */
 @media (orientation:landscape) and (min-width:700px){
@@ -570,7 +586,9 @@ body:has(#ccall:not(.hidden)) .banner{bottom:max(calc(96px + env(safe-area-inset
 .cambar button{padding:7px 7px}
 .rechelp{font-size:15px;line-height:1.4;text-align:left}.rechelp li{margin:4px 0}
 /* overlays */
-.banner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:var(--black);color:var(--cream);font-size:18px;padding:10px 12px 10px 16px;border-radius:14px;z-index:40;display:flex;gap:10px;align-items:center;box-shadow:0 6px 30px #0008;max-width:94vw;text-transform:uppercase;border:2px solid var(--gold)}
+/* 3.6: sits at the bottom of the scoreboard, never over the keys (bannerPlace sets left, top and width) */
+.banner{position:fixed;left:50%;transform:translateX(-50%);top:0;background:var(--black);color:var(--cream);font-size:18px;padding:10px 12px 10px 16px;border-radius:14px;z-index:40;display:flex;gap:10px;align-items:center;box-shadow:0 6px 30px #0008;width:max-content;max-width:94vw;text-transform:uppercase;border:2px solid var(--gold)}
+.banner span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.banner button{flex:0 0 auto}@media (max-width:699px),(max-height:500px){.banner{font-size:15px;padding:6px 8px 6px 12px}}
 .banner button{background:var(--gold);color:var(--ink);padding:6px 12px;border-radius:9px;font-size:16px}
 .banner.nudge{animation:bnudge 1.1s ease-in-out infinite}@keyframes bnudge{0%,100%{box-shadow:0 6px 30px #0008}50%{box-shadow:0 0 0 6px var(--gold),0 6px 30px #0008}}
 @media (prefers-reduced-motion:reduce){.banner.nudge{animation:none;outline:4px solid var(--gold)}}
@@ -2050,7 +2068,7 @@ function stripDress(v,total){const sp=$('#strip');sp.classList.toggle('past',!!v
   if(u)sp.insertAdjacentHTML('beforeend',`<div class="nextup${fresh?' fresh':''}"><i class="nxa" aria-hidden="true"></i>${u.name?`<b>${esc(u.name)}</b> to throw`:'Ready for the next visit'}${u.need?`<span class="need">needs ${u.need}: ${u.route.map(x=>`<em>${x}</em>`).join(' ')}</span>`:u.x?`<span> · ${esc(u.x)}</span>`:''}</div>`)}
 function chgToast(d,wasPast){const u=wasPast?upNext():null;toast('Changed to '+d.label+(u&&u.name?' · '+u.name+' to throw':''),'',u&&u.name?2400:1500)}
 // with the camera waiting for the darts to come out, Next means "the darts are out", never three misses for the next player
-function nextTap(){hideCC();if(S.edit){closeFix();return}if(cam.on&&cam.awaitRemoval&&S.mode&&stripVisit().past){cleared();return}nextFor()}
+function nextTap(){hideCC();if(S.edit){closeFix();return}if(cam.on&&performance.now()-(cam.clearedAt||-1e9)<500)return;if(cam.on&&cam.awaitRemoval&&S.mode&&stripVisit().past){cleared();return}nextFor()}
 
 /* ================= VOICE SCORING =================
    Optional. Tap the microphone to keep listening (hands-free), or hold it down, speak, and let go (push to talk).
@@ -2542,7 +2560,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='3.5',APP_DATE='27 Dec 2026';
+const APP_VERSION='3.6',APP_DATE='27 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3724,11 +3742,11 @@ function showCC(){if(CC||S.edit||!S.mode||cam.close==='never'||!cam.on)return;CQ
 // put the card at the bottom of the scoreboard; left of the game shot box when that is up, above the buttons on the full camera screen
 function ccPlace(){const e=$('#ccall');if(e.classList.contains('hidden'))return;const W=innerWidth,H=innerHeight,wide=W>H&&W>=700,won=!$('#modal').classList.contains('hidden'),full=cam.view==='full',b=$('#play>.board').getBoundingClientRect(),st=$('#strip').getBoundingClientRect(),mb=$('#mbox').getBoundingClientRect();
   e.classList.remove('tall');e.style.width='';let x,bot,top=0;
-  if(full){const p=document.querySelector('.cf-panel').getBoundingClientRect();bot=(p.height?p.top:H)-10;x=(W-e.offsetWidth)/2}
+  if(full){const p=document.querySelector('.cf-panel').getBoundingClientRect(),g=$('#cfStage').getBoundingClientRect(),side=p.left>=g.right-1;if(side)e.style.width=Math.min(560,g.width-16)+'px';bot=(p.height&&!side?p.top:H)-10;x=g.left+(g.width-e.offsetWidth)/2}
   else if(won&&wide&&mb.left>=270){e.classList.add('tall');e.style.width=Math.min(420,mb.left-20)+'px';x=10;bot=H-34}
   else if(won){x=(W-e.offsetWidth)/2;const f=document.querySelector('#mbox .mbtns');bot=(f?f.getBoundingClientRect().top:H)-10}
   else{const w=Math.min(b.width-16,wide?760:560);e.style.width=w+'px';x=b.left+(b.width-w)/2;bot=b.bottom-(wide?38:6);top=st.bottom+4}
-  const h=e.offsetHeight,y=Math.max(top,bot-h);e.style.left=Math.max(6,x)+'px';e.style.top=y+'px';document.documentElement.style.setProperty('--ccb',won||full||y+h<H-170?'0px':H-y+8+'px')}
+  const h=e.offsetHeight,y=Math.min(Math.max(top,bot-h),H-h-4);e.style.left=Math.max(6,x)+'px';e.style.top=y+'px';bannerPlace()}
 addEventListener('resize',()=>requestAnimationFrame(ccPlace));
 new MutationObserver(()=>ccPlace()).observe($('#modal'),{attributes:true,attributeFilter:['class']});
 $('#ccB').onclick=e=>{const b=e.target.closest('button');if(b)ccAnswer(+b.dataset.k)};
@@ -3836,7 +3854,7 @@ function fitVideo(){const host=vbox.parentElement;if(!host||!vid.videoWidth)retu
 function openFull(stage){cam.view='full';cam.stage=stage;$('#camFull').classList.remove('hidden');placeVideo('full');renderCF()}
 function minimise(){if((cam.stage==='points'||cam.stage==='adjust')&&!cam.H){toast('Finish calibrating first');return}cam.ring=cam.liveRing||null;
   cam.teach=null;cam.stage='live';cam.view='mini';if(cam.on)camWanted=true;$('#camFull').classList.add('hidden');placeVideo('mini');updateCamUI();renderPlay()}
-function cfMsg(t){const el=$('#cfMsg');el.innerHTML=t||'';el.classList.toggle('hidden',!t)}
+function cfMsg(t){const el=$('#cfMsg');$('#camFull').classList.toggle('seen',cam.on);el.innerHTML=t||'';el.classList.toggle('hidden',!t)}
 function diagramSVG(idx,teachP){let s=`<circle r="56" fill="#121212" stroke="#B3995D" stroke-width="2"/><circle r="44" fill="none" stroke="#c8342d" stroke-width="5"/><circle r="27" fill="none" stroke="#1f8f55" stroke-width="4"/><circle r="5" fill="#c8342d"/>`;
   if(teachP){const k=46.5/170;s+=`<circle cx="${teachP[0]*k}" cy="${-teachP[1]*k}" r="6" fill="#fff" stroke="#000" stroke-width="1.5"><animate attributeName="r" values="4;8;4" dur="1.2s" repeatCount="indefinite"/></circle>`;return s}
   CALPTS.forEach((c,i)=>{const[x,y]=c.bull?[0,0]:pol(46.5,c.a);const done=i<cam.calib.length,cur=i===idx;
@@ -3921,9 +3939,19 @@ function finishTeach(){const t=cam.teach;if(t.reading&&TEACH[t.i]){const q=t.rea
   const before=F.before,after=c?F.after:F.before;
   const still=t.waiting;cam.teach=null;cam.stage='live';if(still){cam.awaitRemoval=true;cam.ref=cam.prev}else cam.ref=cam.empty=cam.prev;renderCF();updateCamUI();toast(c?`Learned ✓ average error ${before.toFixed(0)} → ${after.toFixed(0)} mm`:`Already accurate (${before.toFixed(0)} mm) — no correction needed`)}
 
+// "Pull your darts" goes at the bottom of the scoreboard: not over the keys, the three darts or a close call card.
+// With no room there it stays away; the Next button already says "Darts out".
+function bannerPlace(){const e=$('#banner');if(e.classList.contains('hidden'))return;const b=$('#play>.board').getBoundingClientRect(),k=$('#play>.inp').getBoundingClientRect(),st=$('#strip').getBoundingClientRect(),cc=$('#ccall'),gap=innerWidth>innerHeight&&innerWidth>=700?6:4;
+  e.style.maxWidth=b.width-12+'px';let bot=Math.min(b.bottom,innerHeight);if(k.left<b.right-1&&k.top>=b.top)bot=Math.min(bot,k.top);if(!cc.classList.contains('hidden'))bot=Math.min(bot,cc.getBoundingClientRect().top);
+  const top=bot-gap-e.offsetHeight;e.style.left=b.left+b.width/2+'px';e.style.top=top+'px';e.style.visibility=b.height&&top>=st.bottom?'':'hidden'}
+// Done takes the banner away, so for a moment a second tap there does nothing instead of landing on what was behind it
+let bannerWas=null;
+function bannerShow(on){const e=$('#banner'),was=!e.classList.contains('hidden');if(was&&!on)bannerWas={r:e.getBoundingClientRect(),t:performance.now()};e.classList.toggle('hidden',!on);if(on){bannerPlace();requestAnimationFrame(bannerPlace)}}
+document.addEventListener('click',e=>{const w=bannerWas;if(!w||!e.isTrusted||performance.now()-w.t>500)return;const r=w.r;if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){e.stopPropagation();e.preventDefault()}},true);
+addEventListener('resize',()=>requestAnimationFrame(bannerPlace));
 function updateCamUI(){const on=cam.on&&cam.view==='mini';$('#camBar').classList.toggle('hidden',!on);$('#camBtn').classList.toggle('live',cam.on);
   if(on){$('#cstatT').textContent=cam.auto?'CAMERA · AUTO':'CAMERA · MANUAL';$('#cstat').textContent=cam.awaitRemoval?'Pull your darts':cam.auto?'Watching for darts':'Tap Expand to score on video'}
-  const b=cam.on&&cam.awaitRemoval&&S.mode;$('#banner').classList.toggle('hidden',!b);if(b&&stripVisit().past)$('#nextBtn').textContent='Darts out';if(S.edit)$('#nextBtn').textContent='Done';$('#undoBtn').lastChild.textContent=S.edit&&S.edit.i!=null?'Cancel':S.fixes.length?'Undo fix':'Undo';$('#banner').classList.remove('nudge');cam.nudged=false;if(!cam.awaitRemoval)cam.waitMoved=false;
+  const b=cam.on&&cam.awaitRemoval&&S.mode;bannerShow(b&&!S.edit);if(b&&stripVisit().past)$('#nextBtn').textContent='Darts out';if(S.edit)$('#nextBtn').textContent='Done';$('#undoBtn').lastChild.textContent=S.edit&&S.edit.i!=null?'Cancel':S.fixes.length?'Undo fix':'Undo';$('#banner').classList.remove('nudge');cam.nudged=false;if(!cam.awaitRemoval)cam.waitMoved=false;
   if(b){let next='';if(S.mode==='game'){const m=S.match,st=deriveLeg(m);next=' — '+m.players[st.cur].name+' next'}else if(S.mode==='party'&&S.party.players.length>1){next=' — '+S.party.players[pDerive(S.party).cur]+' next'}else if(S.mode==='killer'){const st=kDerive(S.killer);next=' — '+S.killer.players[st.cur]+' next'}$('#bannerTxt').textContent='Pull your darts'+next}
   if(cam.view==='full')renderCFVisit();requestAnimationFrame(fitVideo)}
 function lockExposure(){try{const tr=cam.stream&&cam.stream.getVideoTracks()[0];if(!tr||!tr.getCapabilities)return;const c=tr.getCapabilities(),adv={};
