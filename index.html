@@ -993,7 +993,7 @@ html.sp-pool .dartsonly{display:none}
 /* === 4.1: ROWS, the standard game screen. The score sits in the middle of a dartboard, the keypad has one row per
    number (single, double, treble side by side), and nothing pops up over the keys, the dart boxes or the scores.
    Everything here is under html[data-scr="rows"]; Settings, Game screen, Classic brings the earlier screen back untouched. === */
-.krw,.krm,.opps,.setscr svg{display:none}
+.krw,.krm,.clr,.opps,.setscr svg{display:none}
 html[data-scr="rows"]{--rs:radial-gradient(120% 90% at 30% 0,var(--red),var(--red3) 75%);--rp:var(--black);--rl:var(--cream);--rli:var(--ink);--rt:var(--cream);--rm:var(--sub1,#c9b48a);--ra:var(--goldl);--rnb:var(--goldl);--rni:var(--ink);--rtb:var(--red);--rdb:var(--dbl);--rln:var(--gold);--rr:9px}
 html[data-scr="rows"] #play{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);background:var(--rs)}
 html[data-scr="rows"] #play>.ptop{grid-column:1/-1;grid-row:1}html[data-scr="rows"] #play>.cambar{grid-column:1/-1;grid-row:2;padding:4px 8px}
@@ -1079,6 +1079,11 @@ html[data-scr="rows"] #play .bot{border:none;background:none;gap:7px;padding-top
 html[data-scr="rows"] #play .bot .undo{border:none;border-radius:var(--rr);background:var(--char2);color:var(--rt)}html[data-scr="rows"] #play .bot .undo svg path{stroke:currentColor!important}
 html[data-scr="rows"] #play .bot .next{border-radius:var(--rr);background:var(--rnb);color:var(--rni);text-shadow:none;font-size:clamp(23px,min(6.6vw,4vh),36px)}
 html[data-scr="rows"] #play .bot .next.out{outline:3px solid var(--rt);outline-offset:-6px}html[data-scr="rows"] #play .bot .next.nudge{animation:rnudge 1.1s ease-in-out infinite}@keyframes rnudge{50%{filter:brightness(1.25);transform:scale(.97)}}
+/* Undo, clear the visit, Next: three buttons of one size */
+html[data-scr="rows"] #play .bot .undo,html[data-scr="rows"] #play .bot .clr,html[data-scr="rows"] #play .bot .next{flex:1 1 100%;min-width:0;padding:0;border:none;margin:0;box-sizing:border-box}html[data-scr="rows"] #play .beerslot{flex-shrink:0}
+html[data-scr="rows"] #play .bot .clr{display:flex;align-items:center;justify-content:center;border-radius:var(--rr);background:var(--char2);color:var(--rt)}html[data-scr="rows"] #play .bot .clr svg{width:clamp(30px,5vh,46px);height:clamp(30px,5vh,46px)}
+html[data-scr="rows"] #play.fixing .bot .clr,html[data-scr="rows"] #play .bot .clr:disabled{opacity:.35}
+html[data-scr="rows"] #play .bot .next{white-space:normal;line-height:1.05;font-size:clamp(17px,min(5vw,3.1vh),27px)!important}html[data-scr="rows"] #play .bot .undo{font-size:clamp(15px,min(4.2vw,2.6vh),20px)}
 html[data-scr="rows"] .banner{display:none}
 html[data-scr="rows"] .cammoved{bottom:auto;top:calc(env(safe-area-inset-top) + 4px);z-index:61}
 html[data-scr="rows"] .vcard{top:calc(env(safe-area-inset-top) + 4px)}html[data-scr="rows"] .heard{top:calc(env(safe-area-inset-top) + 8px)}
@@ -1093,7 +1098,7 @@ html[data-scr="rows"] #play .kcard{background:var(--rp);border:none;color:var(--
 html[data-scr="rows"] #play .kcard .knum{border-color:var(--rln)}
 html[data-scr="rows"] #play .crt td{background:var(--rp);color:var(--rt)}html[data-scr="rows"] #play .crt th.on{background:var(--rl);color:var(--rli)}html[data-scr="rows"] #play .crt td.on{background:color-mix(in srgb,var(--rl) 20%,var(--rp))}
 @media not all and (orientation:landscape) and (min-width:700px){html[data-scr="rows"] #play>#board.crboard .crt td,html[data-scr="rows"] #play.crmode .crt tr.crpts td{height:clamp(19px,3.1vh,46px)}}
-@media (max-height:700px) and (max-width:699px){html[data-scr="rows"] #play>#strip{grid-template-rows:46px 22px;gap:2px 7px;padding-top:5px;padding-bottom:2px}html[data-scr="rows"] #play>#strip .dslot,html[data-scr="rows"] #play>#strip .dslot.aim{font-size:27px}html[data-scr="rows"] .kp{gap:5px}html[data-scr="rows"] .krc{gap:2px}html[data-scr="rows"] #play .kp .k{font-size:18px}html[data-scr="rows"] #play .kro .k.d,html[data-scr="rows"] #play .kro .k.t{font-size:16px}html[data-scr="rows"] #play>.inp{padding-top:5px}html[data-scr="rows"] #play>.ptop{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:4px}}
+@media (max-height:700px) and (max-width:699px){html[data-scr="rows"] #play>#strip{grid-template-rows:46px 22px;gap:2px 7px;padding-top:5px;padding-bottom:2px}html[data-scr="rows"] #play>#strip .dslot,html[data-scr="rows"] #play>#strip .dslot.aim{font-size:27px}html[data-scr="rows"] .kp{gap:5px}html[data-scr="rows"] .krc{gap:2px}html[data-scr="rows"] #play .kp .k{font-size:min(17px,2.5vh)}html[data-scr="rows"] #play .kro .k.d,html[data-scr="rows"] #play .kro .k.t{font-size:min(15.5px,2.3vh)}html[data-scr="rows"] #play>.inp{padding-top:5px}html[data-scr="rows"] #play>.ptop{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:4px}}
 @media (max-width:699px){html[data-scr="rows"] .cstat b{display:none}html[data-scr="rows"] .ccall{--ccz:70px;padding:8px;gap:10px}html[data-scr="rows"] .cc-t{font-size:14px;margin-bottom:5px}html[data-scr="rows"] .cc-b button{min-height:46px;font-size:23px;padding:3px 4px}html[data-scr="rows"] .cc-b button small{display:inline;font-size:12px;margin-left:5px}
   html[data-scr="rows"] #play:has(>.cambar:not(.hidden))>.board.rows{--dz:clamp(112px,19vh,170px)}}
 /* sideways: dartboard, dart boxes and the others on the left, the keypad on the right at full height */
@@ -1402,7 +1407,7 @@ html[data-scr="rows"] #play .kp .k.d.kaim,html[data-scr="rows"] #play .kp .k.d.k
   <div class="inp">
     <div class="kp" id="kp"></div>
     <div class="bpanel hidden" id="bp"><button class="chip" id="zoomToggle">Zoom: on</button><div id="boardTap" style="height:100%;display:flex;align-items:center;justify-content:center"></div></div>
-    <div class="bot"><i class="beerslot" aria-hidden="true"></i><button class="undo" id="undoBtn" aria-label="Undo"><svg viewBox="0 0 44 30"><path d="M14 4L4 13l10 9M5 13h22a11 8 0 0 1 0 16h-4" fill="none" stroke="#B3995D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button><button class="next ol" id="nextBtn">Next Player</button></div>
+    <div class="bot"><i class="beerslot" aria-hidden="true"></i><button class="undo" id="undoBtn" aria-label="Undo"><svg viewBox="0 0 44 30"><path d="M14 4L4 13l10 9M5 13h22a11 8 0 0 1 0 16h-4" fill="none" stroke="#B3995D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button><button class="clr" id="clrBtn" aria-label="Clear this visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><button class="next ol" id="nextBtn">Next Player</button></div>
   </div>
 </section>
 
@@ -2328,9 +2333,9 @@ function input(d,src){hideCC();if(WALK.on)walkEnd();
   rlog('input',{src:src||'key',label:d.label,x:d.a?null:d.x,y:d.a?null:d.y});
   if(src!=='cam'&&cam.on){cam.awaitRemoval=false;if(cam.prev)cam.ref=cam.prev}
   addDart(d);try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
-function addDart(d){if(WALK.on)walkEnd();hurrahHide();cam.showLast=false;S.fixes=[];if(S.edit&&S.edit.i==null)S.edit=null;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
-const nextFor=()=>(S.fixes=[],WALK.on)?walkEnd():botRush()?0:(S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext());
-const undo=()=>{hideCC();hurrahHide();if(S.edit&&!(S.edit.i==null&&S.fixes.length)){closeFix();return}if(S.fixes.length&&!(S.mode==='game'&&S.match.over)&&fixUndo())return;rlog('undo');try{const v=stripVisit(),ld=v.darts[v.darts.length-1];if(!v.past&&ld&&(ld.det||ld.cc)&&cam.before&&cam.before.length){cam.before.pop();if(cam.foot)cam.foot.pop();if(!cam.before.length)cam.visitEmpty=null}}catch{}S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
+function addDart(d){if(WALK.on)walkEnd();hurrahHide();cam.showLast=false;S.clr=null;S.fixes=[];if(S.edit&&S.edit.i==null)S.edit=null;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
+const nextFor=()=>(S.clr=null,S.fixes=[],WALK.on)?walkEnd():botRush()?0:(S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext());
+const undo=()=>{hideCC();hurrahHide();if(S.clr&&unclear())return;if(S.edit&&!(S.edit.i==null&&S.fixes.length)){closeFix();return}if(S.fixes.length&&!(S.mode==='game'&&S.match.over)&&fixUndo())return;rlog('undo');try{const v=stripVisit(),ld=v.darts[v.darts.length-1];if(!v.past&&ld&&(ld.det||ld.cc)&&cam.before&&cam.before.length){cam.before.pop();if(cam.foot)cam.foot.pop();if(!cam.before.length)cam.visitEmpty=null}}catch{}S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
 $('#undoBtn').onclick=undo;
 $('#nextBtn').onclick=nextTap;
 /* 2.33: once a visit is in (three darts, a bust, a checkout, or the darts pulled) the strip shows it as done and says
@@ -2602,6 +2607,19 @@ function rowsAfter(){$('#play').classList.toggle('botup',botTurn()>=0);if(!isRow
   if(S.rowsKey!==key&&n&&S.rowsN!==key){const l=$$('#strip .dslot[data-i]');const e=l[v.darts.length-1];if(e)e.classList.add('new')}S.rowsKey=S.rowsN=key;
   $$('#kp .kaim').forEach(k=>k.classList.remove('kaim'));const a=S.mode==='game'&&!S.edit&&S.aims&&S.aims[0];if(a&&$('#board').classList.contains('rows'))$$(`#kp .k[data-n="${a.n}"][data-m="${a.m}"]`).forEach(k=>k.classList.add('kaim'))}
 
+/* the big X: takes away every dart of the visit on show (up to three) and leaves earlier visits alone. Undo straight after brings them back. */
+function clearVisit(){const a=turnsArr(),m=S.match;if(S.edit||(S.mode==='game'&&(m.pending||m.over)))return;hideCC();
+  if(S.mode==='game'&&m.bull){undo();return}
+  if(S.clr&&S.clr.a===a){toast('Already cleared. Undo brings it back');return}
+  let t=null,n=0;if(S.mode==='practice')n=a.length%3||(a.length?3:0);else{for(let i=(a||[]).length-1;i>=0&&!t;i--)if(!botSeat(a[i].p))t=a[i];n=t?t.darts.length:0}
+  if(!n){toast('No darts to clear');return}
+  const was={a,all:a.slice(),each:S.mode==='practice'?null:a.map(x=>Object.assign({},x,{darts:x.darts.slice(),fx:x.fx&&x.fx.slice()})),wait:cam.awaitRemoval,n:0};
+  S.fixes=[];rlog('clear',{n});for(let i=0;i<n;i++)undo();was.n=a.length;S.clr=was;toast('Visit cleared. Undo brings it back','',2200)}
+function unclear(){const c=S.clr,a=turnsArr();S.clr=null;if(!c||c.a!==a||a.length!==c.n)return false;
+  a.length=0;c.all.forEach((x,i)=>a.push(c.each?Object.assign(x,c.each[i]):x));cam.awaitRemoval=!!(cam.on&&c.wait);S.edit=null;S.fixes=[];
+  if(S.mode==='game')persistGame();else if(S.mode==='practice')pracSave();renderPlay();toast('Darts brought back');return true}
+$('#clrBtn').onclick=clearVisit;
+
 /* input modes */
 function setInput(t){S.input=t;store.set('oche.input',t);$$('#inMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));
   $('#kp').classList.toggle('hidden',t!=='keypad');$('#bp').classList.toggle('hidden',t!=='board');if(t==='board')renderBoardTap()}
@@ -2617,7 +2635,7 @@ $('#inMode').onclick=e=>{const b=e.target.closest('button');const t=b&&b.dataset
     h+=`<div class="kr kcr"><span class="kl ${b}" aria-hidden="true">${x}</span>`+[20,19,18,17,16,15].map(n=>`<button class="k ${c}" data-n="${n}" data-m="${m}" aria-label="${['','Single','Double','Treble'][m]} ${n}">${n}</button>`).join('')+`</div>`}
   // Rows (4.1): one line per number, 20 to 11 and 10 to 1
   const row=n=>`<div class="kro${n<15?' lo':''}">`+[['s',''],['d','D'],['t','T']].map(([c,l],i)=>`<button class="k ${c}" data-n="${n}" data-m="${i+1}" aria-label="${['Single','Double','Treble'][i]} ${n}">${l}${n}</button>`).join('')+'</div>';
-  const rows=`<div class="krw"><div class="krc">${top.map(row).join('')}</div><div class="krc">${bot.map(row).join('')}</div></div><div class="krm"><button class="k x" data-n="0" data-m="0">Miss</button><button class="k d" data-n="25" data-m="1">25</button><button class="k t" data-n="25" data-m="2">Bull</button></div>`;
+  const rows=`<div class="krw"><div class="krc">${top.map(row).join('')}</div><div class="krc">${bot.map(row).join('')}</div></div><div class="krm"><button class="k t" data-n="25" data-m="2">Bull</button><button class="k d" data-n="25" data-m="1">25</button><button class="k x" data-n="0" data-m="0">Miss</button></div>`;
   $('#kp').innerHTML=h+rows})();
 $('#kp').addEventListener('click',e=>{const b=e.target.closest('.k');if(!b)return;b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),120);input(mkDart(+b.dataset.n,+b.dataset.m))});
 
@@ -4676,7 +4694,7 @@ document.addEventListener('click',e=>{const w=bannerWas;if(!w||!e.isTrusted||per
 addEventListener('resize',()=>requestAnimationFrame(bannerPlace));
 function updateCamUI(){const on=cam.on&&cam.view==='mini';$('#camBar').classList.toggle('hidden',!on);$('#camBtn').classList.toggle('live',cam.on);
   if(on){$('#cstatT').textContent=cam.auto?'CAMERA · AUTO':'CAMERA · MANUAL';$('#cstat').textContent=cam.awaitRemoval?'Pull your darts':cam.auto?'Watching for darts':'Tap Expand to score on video'}
-  const b=cam.on&&cam.awaitRemoval&&S.mode;bannerShow(b&&!S.edit);if(b&&(isRows()||stripVisit().past))$('#nextBtn').textContent=isRows()?'Done, darts out':'Darts out';$('#nextBtn').classList.toggle('out',!!b&&!S.edit);$('#nextBtn').classList.remove('nudge');if(S.edit)$('#nextBtn').textContent='Done';$('#undoBtn').lastChild.textContent=S.edit&&S.edit.i!=null?'Cancel':S.fixes.length?'Undo fix':'Undo';$('#banner').classList.remove('nudge');cam.nudged=false;if(!cam.awaitRemoval)cam.waitMoved=false;
+  const b=cam.on&&cam.awaitRemoval&&S.mode;bannerShow(b&&!S.edit);if(b&&(isRows()||stripVisit().past))$('#nextBtn').textContent=isRows()?'Done':'Darts out';$('#nextBtn').classList.toggle('out',!!b&&!S.edit);$('#nextBtn').classList.remove('nudge');if(S.edit)$('#nextBtn').textContent='Done';$('#undoBtn').lastChild.textContent=S.edit&&S.edit.i!=null?'Cancel':S.fixes.length?'Undo fix':'Undo';$('#banner').classList.remove('nudge');cam.nudged=false;if(!cam.awaitRemoval)cam.waitMoved=false;
   if(b){let next='';if(S.mode==='game'){const m=S.match,st=deriveLeg(m);next=' — '+m.players[st.cur].name+' next'}else if(S.mode==='party'&&S.party.players.length>1){next=' — '+S.party.players[pDerive(S.party).cur]+' next'}else if(S.mode==='killer'){const st=kDerive(S.killer);next=' — '+S.killer.players[st.cur]+' next'}$('#bannerTxt').textContent='Pull your darts'+next}
   if(cam.view==='full')renderCFVisit();requestAnimationFrame(fitVideo)}
 function lockExposure(){try{const tr=cam.stream&&cam.stream.getVideoTracks()[0];if(!tr||!tr.getCapabilities)return;const c=tr.getCapabilities(),adv={};

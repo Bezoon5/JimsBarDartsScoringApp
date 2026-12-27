@@ -916,7 +916,7 @@ test.describe('2.33: clear next player, live stats, Requires banner, leg graphic
       cam.on = false; cam.showLast = false;
       return { before, after };
     });
-    expect(r.before).toEqual({ await: true, label: 'Done, darts out' });
+    expect(r.before).toEqual({ await: true, label: 'Done' });
     expect(r.after).toEqual({ await: false, showLast: true, turns: 1, cur: 1, past: true });
   });
 
@@ -2199,12 +2199,64 @@ test.describe('4.1: the Rows game screen', () => {
     await start(p);
     await p.evaluate(() => { cam.on = true; cam.auto = true; cam.view = 'mini'; for (const [n, m] of [[20, 3], [20, 1], [5, 1]]) addDart(mkDart(n, m)); });
     await expect(p.locator('#banner')).toBeHidden();
-    await expect(p.locator('#nextBtn')).toHaveText('Done, darts out');
+    await expect(p.locator('#nextBtn')).toHaveText('Done');
     const b = await p.locator('#nextBtn').boundingBox();
     await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
     expect(await p.evaluate(() => ({ wait: cam.awaitRemoval, turns: S.match.leg.turns.length }))).toEqual({ wait: false, turns: 1 });
     await expect(p.locator('#nextBtn')).toHaveText('Next player');
     await p.evaluate(() => { cam.on = false; });
+  });
+
+  test('Undo, X and Next are one size, and the last row reads Bull, 25, Miss', async ({ page: p }) => {
+    await openApp(p);
+    for (const [width, height] of SIZES) {
+      await p.setViewportSize({ width, height });
+      await start(p);
+      const r = await p.evaluate(() => ['#undoBtn', '#clrBtn', '#nextBtn'].map((q) => { const e = $(q), b = e.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), cut: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1 }; }));
+      for (const b of r) { expect(Math.abs(b.w - r[0].w)).toBeLessThan(2); expect(b.h).toBe(r[0].h); expect(b.cut).toBe(false); }
+    }
+    expect(await p.locator('.krm .k').allTextContents()).toEqual(['Bull', '25', 'Miss']);
+  });
+
+  test('X clears the visit on show, leaves earlier ones alone, and Undo brings it back', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    const darts = () => p.evaluate(() => S.match.leg.turns.map((t) => t.darts.map((d) => d.label).join(' ')));
+    const x = p.locator('#clrBtn');
+    for (const l of [[20, 3], [20, 1], [5, 1], [19, 3], [19, 1]]) await tap(p, ...l);
+    await x.click();
+    expect(await darts()).toEqual(['T20 20 5']);
+    await x.click(); // a second tap never takes the other player's darts
+    expect(await darts()).toEqual(['T20 20 5']);
+    await p.locator('#undoBtn').click();
+    expect(await darts()).toEqual(['T20 20 5', 'T19 19']);
+    await p.locator('#undoBtn').click();
+    expect(await darts()).toEqual(['T20 20 5', 'T19']);
+    // a finished visit still on show, right after the third dart
+    await tap(p, 1, 1); await tap(p, 1, 1);
+    await x.click();
+    expect(await darts()).toEqual(['T20 20 5']);
+    expect((await x01(p)).rem).toEqual([416, 501]);
+    await p.locator('#undoBtn').click();
+    expect(await x01(p)).toMatchObject({ rem: [416, 442], cur: 0 });
+    // a new dart after X is kept, and Undo then only takes that dart
+    await tap(p, 20, 1); await x.click(); await tap(p, 7, 1); await p.locator('#undoBtn').click();
+    expect(await darts()).toEqual(['T20 20 5', 'T19 1 1']);
+  });
+
+  test('X works in the other games, in practice and against the computer', async ({ page: p }) => {
+    await openApp(p);
+    const r = await p.evaluate(() => {
+      const out = {}, go = (k, f) => { f(); for (const [n, m] of [[1, 1], [2, 1]]) addDart(mkDart(n, m)); const a = turnsArr(), n = () => S.mode === 'practice' ? a.length : a.reduce((x, t) => x + t.darts.length, 0), one = n(); clearVisit(); const none = n(); undo(); out[k] = [one, none, n()]; };
+      go('atc', () => newParty('atc', { players: ['Ann', 'Bob'] })); go('cricket', () => newParty('cricket', { players: ['Ann', 'Bob'] }));
+      go('killer', () => newKiller({ players: ['Ann', 'Bob'], keepNums: true, nums: [1, 2] }));
+      go('practice', () => { S.practice = { id: 'p1', player: 'Ann', target: 'T20', date: Date.now(), darts: [] }; S.mode = 'practice'; openPlay(); });
+      newMatch(null, { players: ['Ann', 'Computer 35'], start: 501, custom: 501, doubleOut: true, legs: 1, sets: 1, mode: 'x01' });
+      for (let i = 0; i < 3; i++) addDart(mkDart(20, 1));
+      botRush(); const t = () => S.match.leg.turns.length, had = t(); clearVisit(); const left = t(); undo(); out.bot = [had, left, t()];
+      clearTimeout(BOT.t); return out;
+    });
+    expect(r).toEqual({ atc: [2, 0, 2], cricket: [2, 0, 2], killer: [2, 0, 2], practice: [2, 0, 2], bot: [2, 0, 2] });
   });
 
   test('the close call card stays off the scores, the dart boxes and the keys', async ({ page: p }) => {
