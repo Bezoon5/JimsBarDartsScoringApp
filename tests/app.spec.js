@@ -1406,20 +1406,23 @@ test.describe('close calls near a wire', () => {
     await expect.poll(async () => apart(await box('#ccall'), await box('#mbox .mbtns'))).toBe(true);
   });
 
-  test('it asks less where the answers show it gets the beds right, and a confirmed dart keeps what was learned', async ({ page: p }) => {
+  test('it asks less where it gets the beds right and more where it has been wrong, and a confirmed dart keeps what was learned', async ({ page: p }) => {
     await startGame(p);
     await setup(p);
     const r = await p.evaluate(() => {
       const m0 = closeMargin(0, 100), q = (x, y, tx, ty) => ({ x, y, tx, ty, w: 1 });
-      LEARN.s = Array.from({ length: 12 }, (_, i) => q(i - 6, 101, i - 6, 101)); const right = closeMargin(0, 100), far = closeMargin(0, -100);
-      LEARN.s = Array.from({ length: 12 }, (_, i) => (i % 2 ? q(i - 6, 101, i - 6, 101) : q(i - 6, 101, i - 6, 97))); const half = closeMargin(0, 100);
+      const set = (f) => { LEARN.s = Array.from({ length: 12 }, (_, i) => f(i)); learnCheck(false); };
+      set((i) => q(i - 6, 99.8, i - 6, 99.8)); const right = closeMargin(0, 100), far = closeMargin(0, -100); // right, close to a wire
+      set((i) => q(i * 3 - 18, 130, i * 3 - 18, 130)); const deep = closeMargin(0, 130); // right, but well inside the bed: says little
+      set((i) => (i % 2 ? q(i - 6, 101, i - 6, 101) : q(i - 6, 101, i - 6, 97))); const half = closeMargin(0, 100); // wrong every other time
       LEARN.s = []; const d = mkDart(20, 3, 0, 101, false); d.det = { x: 0, y: 97 }; learnFrom(d, d, 'confirm'); // seen at 97, moved to 101 by learning, confirmed
-      return { m0, right, far, half, ty: LEARN.s[0].ty };
+      return { m0, right, far, deep, half, ty: LEARN.s[0].ty };
     });
     expect(r.m0).toBeCloseTo(1.6, 5);
-    expect(r.right).toBeLessThan(0.9);
+    expect(r.right).toBeLessThan(1.4);
     expect(r.far).toBeCloseTo(1.6, 5);
-    expect(r.half).toBeCloseTo(1.6, 1);
+    expect(r.deep).toBeGreaterThan(r.right);
+    expect(r.half).toBeGreaterThan(1.9); // it asks more where it has been wrong
     expect(r.ty).toBe(101);
   });
 
@@ -2410,5 +2413,89 @@ test.describe('4.3: a shorter Settings page', () => {
     await expect(p.locator('#setList [data-p="scoring"]')).toBeHidden();
     await expect(p.locator('#setMicRow')).toBeHidden();
     await expect(p.locator('#setList [data-p="caller"]')).toBeVisible();
+  });
+});
+
+test.describe('4.5: learning from every dart, and the check as the darts come out', () => {
+  const setup = (p) => p.evaluate(() => {
+    cam.H = cam.Hinv = [1, 0, 0, 0, 1, 0, 0, 0, 1]; cam.k = 0; cam.on = true; cam.auto = true; cam.pose = null; cam.close = 'normal'; cam.vcheck = 'off'; LEARN.s = []; learnCheck(false);
+    window.cd = (x, y, l) => { const d = mkDart(...(l || scoreAt(x, y)), x, y, false); d.det = { x, y }; return d; };
+  });
+
+  test('darts left alone teach the camera once the next visit starts; one put right later is forgotten as right', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    const r = await p.evaluate(() => {
+      const A = cd(0, 97), B = cd(0, 130), C = cd(0, 110); [A, B, C].forEach(addDart);
+      const before = LEARN.s.length; learnStands(); const n = LEARN.s.map((q) => q.h + q.y); learnStands(); const again = LEARN.s.length;
+      learnFrom(A, mkDart(20, 3), 'fix'); return { before, n, again, after: LEARN.s.map((q) => q.h + q.y).sort() };
+    });
+    expect(r.before).toBe(0);
+    expect(r.n).toEqual(['ok97', 'ok110']); // the one in the middle of the bed says nothing
+    expect(r.again).toBe(2);
+    expect(r.after).toEqual(['fix97', 'ok110']);
+  });
+
+  test('corrections that agree move later darts; right darts near the wire hold that back; without corrections nothing moves', async ({ page: p }) => {
+    await openApp(p);
+    await setup(p);
+    const r = await p.evaluate(() => {
+      const fix = (x, y) => learnFrom(cd(x, y), mkDart(20, 3), 'fix'); for (let i = 0; i < 6; i++) fix(i * 2 - 5, 97 - (i % 3) * 0.5);
+      const on = LEARN.on, up = learnShift(0, 97)[1], away = Math.hypot(...learnShift(0, -120));
+      for (let i = 0; i < 12; i++) learnOk(cd(i - 6, 98.6), 0.5); const held = learnShift(0, 97)[1];
+      LEARN.s = []; for (let i = 0; i < 12; i++) learnOk(cd(i - 6, 98.6), 0.5); return { on, up, away, held, okOnly: LEARN.on, many: LEARN.s.length };
+    });
+    expect(r.on).toBe(true);
+    expect(r.up).toBeGreaterThan(1.5);
+    expect(r.away).toBeLessThan(0.01);
+    expect(r.held).toBeLessThan(r.up);
+    expect(r.okOnly).toBe(false);
+    expect(r.many).toBe(12);
+  });
+
+  test('undoing a correction brings back what was learned before it, and old samples still load', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    const r = await p.evaluate(() => {
+      addDart(cd(0, 97)); learnOk(stripVisit().darts[0], 0.5); const a = LEARN.s.map((q) => q.h); replaceDart(0, mkDart(20, 3)); const b = LEARN.s.map((q) => q.h); fixUndo(); const c = LEARN.s.map((q) => q.h);
+      store.set(kk('oche.learn'), [{ x: 1, y: 97, tx: 1, ty: 101, w: 1 }]); store.set(kk('oche.learnv'), 2); learnLoad(); return { a, b, c, old: LEARN.s.length, g: typeof LEARN.s[0].g };
+    });
+    expect(r).toEqual({ a: ['ok'], b: ['fix'], c: ['ok'], old: 1, g: 'number' });
+  });
+
+  // a picture 100 px square: F1 has the piece in it, F0 is the empty board
+  const pics = (p) => p.evaluate(() => {
+    cam.W = 100; cam.Hh = 100; cam.mask = new Uint8Array(1e4).fill(1); cam._al = null; cam.thr = 30; window.F0 = new Uint8ClampedArray(4e4).fill(90); window.F1 = F0.slice(); window.PX = [];
+    for (let y = 40; y < 60; y++) for (let x = 48; x < 52; x++) { PX.push([x, y]); const q = (y * 100 + x) * 4; F1[q] = F1[q + 1] = F1[q + 2] = 200; }
+  });
+
+  test('a third dart tight beside another, counted as a miss, is offered once the board is empty', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    await pics(p);
+    const r = await p.evaluate(() => {
+      addDart(cd(-10, -130)); addDart(cd(20, -140)); cam.before = [{ P: [], t: 0 }]; cam.pieces = [{ x: 33, y: -142, P: PX, f: F1 }];
+      takeout(F0); return { card: CC && CC.o.map((o) => o.label), strip: stripVisit().darts.map((d) => d.label) };
+    });
+    expect(r.card).toEqual(['Miss', '17']);
+    expect(r.strip[2]).toBe('Miss');
+    await expect(p.locator('#ccall')).toBeVisible();
+    await p.locator('#ccB button').nth(1).click();
+    expect(await p.evaluate(() => stripVisit().darts.map((d) => d.label)[2])).toBe('17');
+    await expect(p.locator('#ccall')).toBeHidden();
+  });
+
+  test('a hidden point is offered at once and again as the darts come out, not after an answer, if it was only a wobble, or when turned off', async ({ page: p }) => {
+    await startGame(p);
+    await setup(p);
+    await pics(p);
+    const r = await p.evaluate(() => {
+      const out = {}, visit = () => { cam.showLast = false; cam.awaitRemoval = false; addDart(cd(0, 130)); addDart(cd(0, 137)); const d = cd(42, 43); d.det.hid = 1; addDart(d); cam.awaitRemoval = false; cam.showLast = true; const pc = { x: 19, y: 101, P: PX, f: F1, of: d }; cam.pieces = [pc]; return [d, pc]; };
+      const card = () => (CC ? CC.o.map((o) => o.label).join('|') : null);
+      let [d, pc] = visit(); offerCloseCall(d, 42, 43, pc); out.now = card(); hideCC(); pullCheck(F0, [pc]); out.pull = card(); ccAnswer(0); out.kept = stripVisit().darts[2].label; out.learnt = LEARN.s.length; pullCheck(F0, [pc]); out.answered = card();
+      S.fixes = []; [d, pc] = visit(); pullCheck(F1, [pc]); out.wobble = card(); PULL.on = false; pullCheck(F0, [pc]); out.off = card(); PULL.on = true;
+      replaceDart(2, mkDart(1, 3)); pullCheck(F0, [pc]); out.changed = card(); return out;
+    });
+    expect(r).toEqual({ now: '18|T1', pull: '18|T1', kept: '18', learnt: 0, answered: null, wobble: null, off: null, changed: null });
   });
 });

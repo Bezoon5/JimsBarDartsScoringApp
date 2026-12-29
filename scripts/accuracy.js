@@ -93,7 +93,7 @@ module.exports={truthFromLog,replayDarts};
 if(require.main===module)(async()=>{if(!fs.existsSync(DIR)){console.error(`No recordings folder at ${DIR}`);process.exit(2)}
   const names=fs.readdirSync(DIR).filter(f=>f.endsWith('-log.json')).map(f=>f.slice(0,-9)).filter(n=>!opt.only||n===opt.only).sort();
   if(!names.length){console.error('No NAME-log.json recordings found in '+DIR);process.exit(2)}
-  const srv=await serve(),port=srv.address().port,br=await chromium.launch(),out=[];let OK=0,ALL=0,EX=0;
+  const srv=await serve(),port=srv.address().port,br=await chromium.launch(),out=[],OFF=[];let OK=0,ALL=0,EX=0;
   // the replays run side by side; the scores are worked out in order afterwards
   const runs=await Promise.all(names.map(async name=>{const L=JSON.parse(fs.readFileSync(path.join(DIR,name+'-log.json'),'utf8'));
     if(!framesFor(name))return{name,err:'no clip, skipped'};try{const log=await replay(br,port,name,L);if(opt.keep)fs.writeFileSync(path.join(opt.keep,name+'-replay.json'),JSON.stringify(log));return{name,L,log}}catch(e){return{name,err:'replay failed: '+e.message}}}));
@@ -106,9 +106,11 @@ if(require.main===module)(async()=>{if(!fs.existsSync(DIR)){console.error(`No re
     for(let i=0,j=0;i<n&&j<m;){if(ok2(T[i],G[j])&&A[i][j]===A[i+1][j+1]+1){T[i].hit=G[j];G[j].hit=1;i++;j++}else if(A[i+1][j]>=A[i][j+1])i++;else j++}
     const ok=T.filter(t=>t.hit).length,all=n,ex=G.filter(g=>!g.hit).length;const rows=V.map((v,i)=>{const want=T.filter(t=>t.v===i);
       return{visit:i+1,from:v.start,to:v.end,want:v.labels,got:D.filter(d=>d.t>v.start&&d.t<=v.end+.01).map(d=>d.label),ok:want.filter(t=>t.hit).length,of:want.length,missed:want.filter(t=>!t.hit).map(t=>t.l),extra:G.filter(g=>!g.hit&&g.t>v.start&&g.t<=v.end+.01).map(g=>`${g.label}@${g.t}`)}});
+    // 4.5: beds the app offered once the darts were out. They aren't counted as right above: they need the player's tap
+    const offers=log.filter(e=>e.type==='pull').map(e=>{const r=rows.find(r=>e.t>r.from&&e.t<=r.to+3&&r.missed.some(l=>l.split('|').includes(e.to)));return{t:e.t,from:e.from,to:e.to,good:!!r}});OFF.push(...offers);
     OK+=ok;ALL+=all;EX+=ex;out.push({name,ok,of:all,extra:ex,visits:rows});
-    console.log(`${name}: ${ok} of ${all} darts right${ex?`, ${ex} extra`:''}`);
+    console.log(`${name}: ${ok} of ${all} darts right${ex?`, ${ex} extra`:''}${offers.length?`, ${offers.length} offered as the darts came out (${offers.filter(o=>o.good).length} right)`:''}`);
     if(!opt.quiet)for(const r of rows)if(r.ok<r.of||r.extra.length)console.log(`  visit ${r.visit} (${r.from.toFixed(1)}–${r.to.toFixed(1)} s): wanted ${r.want.join(' ')}, camera ${r.got.join(' ')||'—'}${r.missed.length?` · not matched: ${r.missed.join(' ')}`:''}${r.extra.length?` · extra: ${r.extra.join(' ')}`:''}`)}
   await br.close();srv.close();
-  console.log(`\nAll: ${OK} of ${ALL} darts right (${ALL?Math.round(OK/ALL*100):0}%)${EX?`, ${EX} extra`:''}`);
+  console.log(`\nAll: ${OK} of ${ALL} darts right (${ALL?Math.round(OK/ALL*100):0}%)${EX?`, ${EX} extra`:''}${OFF.length?`; ${OFF.length} offered as the darts came out, ${OFF.filter(o=>o.good).length} of them right`:''}`);
   if(opt.json)fs.writeFileSync(opt.json,JSON.stringify({ok:OK,of:ALL,extra:EX,clips:out},null,1))})().catch(e=>{console.error(e);process.exit(1)});
