@@ -259,7 +259,7 @@ test.describe('badges and the monthly table', () => {
     const k = 2026 * 12 + 9;
     expect(await p.evaluate((k) => monthTable(k).map((r) => [r.name, r.p, r.w, r.pts]), k)).toEqual([['Alex', 3, 2, 7], ['Mark', 2, 1, 4], ['Sam', 1, 0, 1]]);
     expect(await p.evaluate(() => [seasonMonths().length, badgesOf('Alex').month > 1, !!badgesOf('Mark').month])).toEqual([2, true, false]);
-    await p.evaluate((k) => { setHome('stats'); SEA.k = k; renderSeason(); }, k);
+    await p.evaluate((k) => { S.st.tab = 'table'; setHome('stats'); SEA.k = k; renderSeason(); }, k);
     await expect(p.locator('#seaName')).toHaveText('October 2026');
     await expect(p.locator('#seaBody')).toContainText('Alex won the month');
     await p.locator('#seaNext').click(); await expect(p.locator('#seaName')).toHaveText('November 2026');
@@ -268,7 +268,7 @@ test.describe('badges and the monthly table', () => {
 
   test('the table goes on the TV from the Stats tab, and comes off when you leave it', async ({ page: p }) => {
     await open(p); await match(p, Object.assign({ names: ['Mark', 'Alex'], w: 0 }, EASY));
-    const r = await p.evaluate(() => { TVNET.code = '123456'; setHome('stats'); $('#seaTV').click(); const a = tvSnap(); setHome('play'); return [a.live, a.ko.html.includes('Mark'), tvSnap().live]; });
+    const r = await p.evaluate(() => { TVNET.code = '123456'; S.st.tab = 'table'; setHome('stats'); $('#seaTV').click(); const a = tvSnap(); setHome('play'); return [a.live, a.ko.html.includes('Mark'), tvSnap().live]; });
     expect(r).toEqual([true, true, false]);
   });
 });

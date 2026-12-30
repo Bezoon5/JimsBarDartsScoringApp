@@ -322,7 +322,7 @@ test.describe('match history', () => {
     await T20(); await tap(p, 19, 3); await tap(p, 12, 2);
     await expect(p.locator('#modal')).toBeVisible();
     await p.locator('#mNext').click(); // confirms the result, which saves the legs
-    await p.evaluate(() => { hideModal(); goHome('play'); setHome('stats'); S.st.player = 'Player 1'; renderStats(); });
+    await p.evaluate(() => { hideModal(); goHome('play'); setHome('stats'); S.st.tab = 'matches'; S.st.player = 'Player 1'; renderStats(); });
     const row = p.locator('#histList .plrow').first();
     await expect(row).toContainText('X01');
     await expect(row).toContainText('Player 1 won');
@@ -340,7 +340,7 @@ test.describe('match history', () => {
     await startGame(p, 'countup');
     for (let i = 0; i < 48; i++) await tap(p, 20, 1);
     await expect(p.locator('#modal')).toBeVisible();
-    await p.evaluate(() => { hideModal(); goHome('play'); setHome('stats'); S.st.player = 'Player 1'; renderStats(); });
+    await p.evaluate(() => { hideModal(); goHome('play'); setHome('stats'); S.st.tab = 'matches'; S.st.player = 'Player 1'; renderStats(); });
     await expect(p.locator('#histList .plrow').first()).toContainText('Count-Up');
   });
 });
@@ -2060,7 +2060,7 @@ test.describe('highlights', () => {
       const m = { id: 'h1', at: new Date(2026, 11, 27, 20, 41).getTime(), name: 'Dad', kind: '180', score: 180, times: [4000, 6000, 8000], darts: [1, 2, 3].map(() => ({ label: 'T20', v: 60, n: 20, m: 3, x: 0, y: 103 })), where: '501', match: null };
       await hlPut(m, { id: 'h1', raw: new ArrayBuffer(8), type: 'video/mp4', made: new ArrayBuffer(8), madeType: 'video/mp4' });
       window.shared = null; navigator.canShare = () => true; navigator.share = async d => { shared = { name: d.files[0].name, type: d.files[0].type }; };
-      await hlLoad(); setHome('stats');
+      await hlLoad(); S.st.tab = 'matches'; setHome('stats');
     });
     await expect(p.locator('#hlList')).toContainText('180 · Dad');
     await p.locator('#hlList .plrow').click();
@@ -2669,5 +2669,113 @@ test.describe('4.8: nothing cut off or on top of something else', () => {
     await openApp(p);
     await p.evaluate(() => { S.setup.mode = 'ko'; saveSetup(); setStep(2); renderHome(); beerPut(); beerPut(); });
     expect(await p.evaluate(() => { const b = document.querySelector('#beerBtn').getBoundingClientRect(), c = document.querySelector('#stepNext').getBoundingClientRect(); return b.left >= c.right - 1 || b.top >= c.bottom || b.bottom <= c.top; })).toBe(true);
+  });
+});
+
+test.describe('4.9: Stats tabs, a shorter players page, bigger on an iPad', () => {
+  const NM = ['Dave Hopkins', 'Christopher', 'Alexandra', 'Jo'];
+  const seed = (p, names = NM.slice(0, 2)) => p.evaluate((names) => {
+    Object.assign(S.setup, { mode: 'x01', start: 101, legs: 1, sets: 1, players: names, hcap: false });
+    for (let g = 0; g < 2; g++) { newMatch(); for (const [n, m] of [[1, 1], [20, 1], [20, 2], [1, 1], [20, 1], [20, 2], [20, 2]]) input(mkDart(n, m)); document.querySelector('#mNext').click(); hideModal(); }
+    S.match = null; goHome('play');
+  }, names);
+  const step3 = (p, names) => p.evaluate((names) => { S.setup.mode = 'x01'; S.setup.players = names; goHome('play'); typeof goStep === 'function' ? goStep(3) : setStep(3); renderHome(); }, names);
+
+  test('Stats opens on the averages, and each tab shows only its own part', async ({ page: p }) => {
+    await openApp(p); await seed(p);
+    await p.evaluate(() => { setHome('stats'); S.st.player = 'Dave Hopkins'; renderStats(); });
+    await expect(p.locator('#stTiles .sum')).toHaveCount(9);
+    const see = async () => p.evaluate(() => ['stTiles', 'seaCard', 'badgeCard', 'histCard'].filter((i) => document.getElementById(i).offsetParent));
+    expect(await see()).toEqual(['stTiles']);
+    await p.locator('#stTab [data-v=table]').click(); expect(await see()).toEqual(['seaCard']);
+    await expect(p.locator('#stPlayer')).toBeHidden();
+    await p.locator('#stTab [data-v=badges]').click(); expect(await see()).toEqual(['badgeCard']);
+    await p.locator('#stTab [data-v=matches]').click(); expect(await see()).toEqual(['histCard']);
+    await expect(p.locator('#histList .plrow')).toHaveCount(2);
+  });
+
+  test('the tiles and the full table agree, and every number is still there', async ({ page: p }) => {
+    await openApp(p); await seed(p);
+    await p.evaluate(() => { setHome('stats'); S.st.player = 'Dave Hopkins'; renderStats(); });
+    const tile = (n) => p.locator('#stTiles .sum', { has: p.locator(`small:text-is("${n}")`) }).locator('b').innerText();
+    await expect(p.locator('#stTable')).toBeHidden();
+    await p.locator('#stMore summary').click();
+    const row = (n) => p.locator('#stTable .tr', { has: p.locator(`.lab:text-is("${n}")`) }).locator('.n').first().innerText();
+    expect(await tile('Average')).toBe(await row('PPR'));
+    expect(await tile('Checkout')).toBe(await row('Checkout %'));
+    expect(await tile('Won')).toBe(await row('Win %'));
+    expect(await tile('First 9')).toBe(await row('First 9 PPR'));
+    await expect(p.locator('#stSum')).toBeVisible(); await expect(p.locator('#stClear')).toBeVisible();
+  });
+
+  test('the drop-downs pick the game, how many and the start score', async ({ page: p }) => {
+    await openApp(p); await seed(p);
+    await p.evaluate(() => { setHome('stats'); S.st.player = 'Dave Hopkins'; renderStats(); });
+    await p.locator('#stStart').selectOption('501');
+    await expect(p.locator('#stTiles')).toContainText('Finish a leg');
+    await p.locator('#stStart').selectOption('all'); await expect(p.locator('#stTiles .sum')).toHaveCount(9);
+    await p.locator('#stRecent').selectOption('0'); expect(await p.evaluate(() => S.st.recent)).toBe(0);
+    await p.locator('#stMode').selectOption('killer');
+    await expect(p.locator('#stStart')).toBeHidden(); await expect(p.locator('#stTiles')).toContainText('Finish a game of Killer');
+    await p.locator('#stMode').selectOption('x01'); await expect(p.locator('#stStart')).toBeVisible();
+  });
+
+  test('with nothing played, every tab says so instead of being empty', async ({ page: p }) => {
+    await openApp(p); await p.evaluate(() => setHome('stats'));
+    for (const t of ['table', 'badges', 'matches']) { await p.locator(`#stTab [data-v=${t}]`).click(); await expect(p.locator('#stNone')).toBeVisible(); }
+    await p.locator('#stTab [data-v=avg]').click(); await expect(p.locator('#stNone')).toBeHidden(); await expect(p.locator('#stMore')).toBeHidden();
+  });
+
+  test('past players are names to tap, and one already playing is not offered', async ({ page: p }) => {
+    await openApp(p); await seed(p, NM.slice(0, 2)); await seed(p, NM.slice(2, 4));
+    await step3(p, ['Dave Hopkins', 'Player 2']);
+    const names = () => p.locator('#pastP b').allInnerTexts().then((x) => x.map((s) => s.toLowerCase()).sort());
+    expect(await names()).toEqual(['alexandra', 'christopher', 'jo']);
+    await p.locator('#pastP button', { hasText: 'Jo' }).click();
+    expect(await p.evaluate(() => S.setup.players)).toEqual(['Dave Hopkins', 'Jo']);
+    expect(await names()).toEqual(['alexandra', 'christopher']);
+    await p.locator('#plist [data-x="1"]').click();
+    expect(await names()).toEqual(['alexandra', 'christopher', 'jo']);
+  });
+
+  test('a long list of past players starts short', async ({ page: p }) => {
+    await openApp(p);
+    for (let i = 0; i < 6; i++) await seed(p, ['Regular ' + 'ABCDEF'[i], 'Guest ' + 'ABCDEF'[i]]);
+    await step3(p, ['Player 1']);
+    await expect(p.locator('#pastP button')).toHaveCount(9);
+    await p.locator('#pastMore').click(); await expect(p.locator('#pastP button')).toHaveCount(12);
+  });
+
+  test('New name is ready to type over', async ({ page: p }) => {
+    await openApp(p); await step3(p, ['Dave Hopkins']);
+    await p.locator('#addPlayer').click(); await p.keyboard.type('Zoe');
+    expect(await p.evaluate(() => S.setup.players)).toEqual(['Dave Hopkins', 'Zoe']);
+  });
+
+  test('the players page fits one phone screen with two players', async ({ page: p }) => {
+    await openApp(p); await seed(p);
+    await p.setViewportSize({ width: 390, height: 844 }); await step3(p, NM.slice(0, 2));
+    const r = await p.evaluate(() => { const c = document.querySelector('#h2hNote').getBoundingClientRect(), b = document.querySelector('#startGame').getBoundingClientRect(); return [c.bottom <= b.top, b.bottom <= innerHeight, [...document.querySelectorAll('.addgrid button')].every((e) => e.scrollWidth <= e.clientWidth + 1)]; });
+    expect(r).toEqual([true, true, true]);
+  });
+
+  test('on an iPad all nine games fill the screen without scrolling to them', async ({ page: p }) => {
+    await openApp(p);
+    for (const [w, h] of [[1194, 834], [1024, 768]]) {
+      await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => { goHome('play'); });
+      const r = await p.evaluate(() => { const b = [...document.querySelectorAll('#modeSeg button')].map((e) => e.getBoundingClientRect()); return { in: b[8].bottom <= innerHeight, wide: (b[2].right - b[0].left) / innerWidth }; });
+      expect(r.in).toBe(true); expect(r.wide).toBeGreaterThan(0.75);
+    }
+  });
+
+  test('Killer on an iPad: one full-width card each, nothing cut, even with nine lives', async ({ page: p }) => {
+    await openApp(p);
+    for (const [w, h] of [[1194, 834], [1024, 768]]) for (const lives of [3, 9]) {
+      await p.setViewportSize({ width: w, height: h });
+      await p.evaluate(([n, lives]) => { hideModal(); goHome('play'); Object.assign(S.setup, { mode: 'killer', players: n }); S.setup.k.lives = lives; newKiller(); [20, 19, 7, 3].forEach((x) => input(mkDart(x, 1))); hurrahHide(); }, [NM, lives]);
+      const r = await p.evaluate(() => { const B = document.querySelector('#board').getBoundingClientRect(), c = [...document.querySelectorAll('.kcard')].map((e) => e.getBoundingClientRect()), s = document.querySelector('#strip').getBoundingClientRect();
+        return { n: c.length, full: c.every((q) => q.width > B.width * 0.9), in: c[3].bottom <= s.top + 1, cut: [...document.querySelectorAll('.kname')].some((e) => e.scrollWidth > e.clientWidth), over: [...document.querySelectorAll('.kinfo')].some((e) => e.scrollHeight > e.closest('.kcard').clientHeight) }; });
+      expect(r).toEqual({ n: 4, full: true, in: true, cut: false, over: false });
+    }
   });
 });

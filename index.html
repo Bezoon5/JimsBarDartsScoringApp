@@ -110,8 +110,6 @@ select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/s
 #pastP{display:flex;flex-wrap:wrap;gap:8px}
 #pastP button{background:var(--black);color:var(--cream);border:2px solid var(--goldd);border-radius:12px;padding:7px 11px;text-align:left;line-height:1.15;max-width:48%}
 #pastP button b{display:block;color:var(--gold);text-transform:uppercase;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pastP button small{font-size:12px;opacity:.85}
-.addp{width:100%;padding:10px;border:2px dashed var(--goldd);border-radius:10px;font-size:18px;color:var(--goldd)}
 /* 3.10: handicap line under each name, joining by QR code, personal bests */
 .prow{flex-wrap:wrap}.prow>input{flex:1 1 0;min-width:0}.hline{flex:1 0 100%;display:flex;gap:8px;margin-bottom:6px}
 .prow .hline .hsel{flex:1 1 0;min-width:0;height:44px;font-size:16px}
@@ -734,7 +732,6 @@ body:has(#play.fixing) #ccall{display:none}
 #tvStage.ko .league.tv .lgfix h4{font-size:17px;margin:0 0 8px}#tvStage.ko .league.tv .lgcol+.lgcol{margin-top:16px}
 #tvStage.ko .league.tv .lgf{font-size:22px;padding:10px 12px}#tvStage.ko .league.tv .lgf b{font-size:24px}
 /* cricket & shanghai stats */
-#stMode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
 .stpill2{margin-top:-2px}
 
 /* ---- settings tab ---- */
@@ -760,8 +757,6 @@ body:has(#play.fixing) #ccall{display:none}
 .modeseg .gi svg{width:21px;height:21px}
 .modeseg button.on .gi{background:var(--cream);color:var(--red)}
 /* ---- past players & nicknames ---- */
-#pastP button.on{background:var(--red);border-color:var(--gold)}#pastP button.on b{color:var(--cream)}
-#pastP button b .tick{width:14px;height:14px;vertical-align:-1px;margin-right:4px}
 .plrow{display:flex;align-items:center;width:100%;text-align:left;padding:10px 2px;border-bottom:1px solid rgba(18,18,18,.15);color:var(--ink)}
 .plrow:last-child{border-bottom:none}
 .qrbig{background:#fff;border-radius:12px;padding:10px;margin:0 auto;width:min(78vw,340px)}.qrbig svg{display:block;width:100%;height:auto}
@@ -972,7 +967,7 @@ html.sp-pool .dartsonly{display:none}
 .face.big{width:132px;height:132px;font-size:60px;border-width:4px;margin:2px auto 12px;display:flex}
 .botn{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:2px solid var(--black);border-radius:10px;font-size:20px;font-weight:700;text-transform:uppercase;color:var(--ink)}
 .botn .botic{width:26px;height:26px;flex:0 0 auto}.prow.isbot .kid{display:none}
-#botBtn{margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}#botBtn .botic{width:22px;height:22px}#botBtn.hidden{display:none}
+
 .pfb{justify-content:center}#pfNick{text-align:center}
 #walk{position:fixed;inset:0;z-index:58;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(160deg,var(--red3),var(--black) 70%);color:var(--cream)}
 #walk.hidden{display:none}
@@ -1163,7 +1158,7 @@ html[data-scr="rows"] #play .kp .k.d{background:var(--gold);color:var(--ink)}
 html[data-scr="rows"] #play>#strip .dslot.m2{background:var(--gold);color:var(--ink)}
 /* === end of rows === */
 /* ===== 4.2: remote play ===== */
-#rpBtn{margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}#rpBtn .botic{width:22px;height:22px}#rpBtn.hidden{display:none}
+
 .rpbox input{width:100%;text-align:center;font-size:18px}#mbox .rpbox .flabel{margin:16px 0 6px}#mbox .rpbox .flabel:first-child{margin-top:0}#mbox .rpbox .chint{margin-top:10px}.rpbox .cta{font-size:24px}
 .rpcode{font-family:var(--fd);font-size:38px;line-height:1.2;letter-spacing:.06em;text-align:center;color:var(--ink);-webkit-user-select:text;user-select:text;margin:2px 0 8px;white-space:nowrap}
 .rpjoin{display:flex;gap:8px}.rpjoin input{flex:1 1 0;min-width:0;text-transform:uppercase}.rpjoin .sbtn{flex:0 0 auto;margin:0}
@@ -1198,6 +1193,59 @@ html[data-scr="rows"] .cele.low b{font-size:clamp(26px,calc(var(--h)*.085),44px)
 /* the beer button sits beside a big button that is stuck to the bottom, not on it */
 .cta.beerside{width:calc(100% - 64px);font-size:clamp(20px,6.2vw,30px)}
 .appver .linkbtn{color:var(--cream)}
+/* === 4.9: Stats in tabs, a shorter Who's playing page, and set-up screens and Killer that fill an iPad === */
+#stTab button{padding:11px 2px;font-size:15px}
+.stsel{display:flex;gap:8px;margin:0 0 10px}.stsel label{flex:1 1 0;min-width:0;position:relative}.stsel label.hidden{display:none}
+.stsel select{background:var(--black);color:var(--cream);border:2px solid var(--gold);border-radius:12px;padding:11px 24px 11px 10px;font-size:15px;font-weight:700;text-overflow:ellipsis}
+.stsel label::after{content:"";position:absolute;right:11px;top:50%;margin-top:-3px;border:5px solid transparent;border-top:7px solid var(--gold);border-bottom:none;pointer-events:none}
+#stTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#stTiles>.sum{display:block;margin:0;border:none;padding:10px 3px 9px;text-align:center;border-radius:12px}
+#stTiles>.sum b{display:block;font-size:clamp(24px,7.4vw,30px);line-height:1.1;white-space:nowrap}#stTiles>.sum:nth-child(-n+3) b{font-size:clamp(22px,8.2vw,36px)}
+#stTiles>.sum small{font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;line-height:1.15}
+#stTiles .ar{font-size:.5em;vertical-align:.3em;margin-left:2px}
+#stTiles>.empty{grid-column:1/-1;margin:0}
+@media (max-width:480px){#heatCv{max-width:290px}}
+@media (max-width:350px){.stsel select{font-size:13px;padding-left:7px;padding-right:18px}.stsel label::after{right:6px}#stTab button{font-size:14px}}
+.stmore{margin:0 0 12px}.stmore>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;background:var(--black);color:var(--gold);border:2px solid var(--gold);border-radius:12px;padding:12px 14px;font-size:17px;font-weight:700}
+.stmore>summary::-webkit-details-marker{display:none}.stmore>summary::after{content:"";border:6px solid transparent;border-top:8px solid var(--gold);border-bottom:none}.stmore[open]>summary::after{transform:rotate(180deg)}.stmore[open]>summary{margin-bottom:12px}
+.stpane .histcard{margin-top:0}
+.addgrid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:12px 0 4px}
+.addgrid button{background:var(--black);color:var(--cream);border:none;border-radius:12px;padding:9px 1px 10px;font-size:clamp(11px,3.35vw,14px);font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.1}.addgrid button.hidden{display:none}
+.addgrid svg{width:28px;height:28px;color:var(--gold)}
+#pastP button{max-width:100%;padding:11px 14px}#pastP button b{font-size:18px}#pastP #pastMore{background:none;color:var(--ink);border-style:dashed;border-color:var(--black);font-size:16px;font-weight:700}
+#pastWrap .flabel{margin-top:12px}
+html[data-scr="rows"] #play>#board .kprog{min-width:0}
+@media (min-width:760px) and (min-height:600px){
+  #vPlay{max-width:1010px}
+  #vPlay .wizt small,#vPlay .stepinfo small{font-size:18px}#vPlay .wizt b{font-size:42px}#vPlay .stepinfo b{font-size:30px}
+  #vPlay #modeSeg button{justify-content:center!important;min-height:clamp(112px,calc((100vh - 410px)/3),200px);gap:6px;padding:8px 4px}
+  #vPlay #modeSeg .gi{flex:0 0 auto;width:clamp(48px,7.2vh,74px);height:clamp(48px,7.2vh,74px);border-radius:16px}#vPlay #modeSeg .gi svg{width:62%;height:62%}
+  #vPlay .foot{font-size:16px}
+  #vPlay :is(.ws2,#stepRules).gcard,#vPlay :is(.ws3,#stepPlayers).gcard{padding:20px 26px}
+  #vPlay :is(.ws2,#stepRules) .rules{font-size:19px}
+  #vPlay :is(.ws2,#stepRules) :is(.flabel,.lrow){font-size:24px}#vPlay :is(.ws2,#stepRules) .lrow small{font-size:16px}
+  #vPlay :is(.ws2,#stepRules) .lrow{min-height:66px;margin-top:8px}
+  #vPlay :is(.ws2,#stepRules) .seg2 button{font-size:34px;padding:14px 4px 17px}
+  #vPlay .tog{width:76px;height:44px;flex-basis:76px;border-radius:44px}#vPlay .tog::after{width:36px;height:36px}#vPlay .tog.on::after{left:34px}
+  #vPlay .stepper button{width:60px;height:54px;font-size:32px}#vPlay .stepper b{min-width:54px;font-size:38px}
+  #vPlay .cta:not(.dark):not(.ghost){font-size:40px}
+  #vPlay .prow input{font-size:22px}#vPlay .addgrid button{font-size:17px;padding:14px 4px}#vPlay .addgrid svg{width:36px;height:36px}#vPlay #pastP button b{font-size:21px}
+  #vPlay .h2hnote{font-size:17px}#vPlay :is(.ws3,#stepPlayers) .lrow small{font-size:15px}
+}
+@media (min-width:1000px) and (min-height:600px){
+  #vPlay :is(#xOpts,#kOpts,#koOpts,.pOpts):not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 44px;align-items:center}
+  #vPlay :is(#xOpts,#kOpts,#koOpts,.pOpts)>:not(.lrow){grid-column:1/-1}
+  .pcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;align-items:start}.pcols #pastWrap .flabel{margin-top:0}
+}
+@media (orientation:landscape) and (min-width:700px) and (min-height:501px){
+  html[data-scr="rows"] #play>#board.kk:not(.kmany){grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,210px);align-content:start;gap:8px;min-height:0;overflow:hidden}
+  html[data-scr="rows"] #play>#board.kk:not(.kmany) .kcard{padding:2px 18px;gap:20px;min-height:0}
+  html[data-scr="rows"] #play>#board.kk:not(.kmany) .knum{width:clamp(56px,9.4vh,90px);height:clamp(56px,9.4vh,90px);font-size:clamp(30px,5vh,48px)}
+  html[data-scr="rows"] #play>#board.kk:not(.kmany) .kinfo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px}
+  html[data-scr="rows"] #play>#board.kk:not(.kmany) :is(.kname,.kname.nl){font-size:clamp(24px,2.7vw,34px)}
+  html[data-scr="rows"] #play>#board.kk:not(.kmany) .klives{grid-column:2;grid-row:1/3;font-size:clamp(24px,3vw,38px);max-width:5.4em;text-align:right;white-space:normal}
+  html[data-scr="rows"] #play>#board.kk:not(.kmany) .kbadge{font-size:19px}html[data-scr="rows"] #play>#board.kk:not(.kmany) .kpts{gap:8px}html[data-scr="rows"] #play>#board.kk:not(.kmany) .kpts i{width:18px;height:18px}
+}
 </style>
 </head>
 <body>
@@ -1300,15 +1348,14 @@ html[data-scr="rows"] .cele.low b{font-size:clamp(26px,calc(var(--h)*.085),44px)
     </div>
     <button id="stepNext" class="cta">Next: players</button>
     <div class="gcard stepcard" id="stepPlayers">
-      <div class="glabel">Players</div><p class="chint" id="porderHint">Hold a name and slide it to change the order.</p>
-      <div id="plist"></div>
-      <div class="addrow"><button class="addp" id="addPlayer">+ Add player</button><button class="addp" id="joinBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM18 18h2.500v2.500H18zM18.500 14h1.500M14 19.500h1.500"/></svg>Join by QR code</button></div>
-      <button class="addp" id="botBtn"></button>
-      <button class="addp" id="rpBtn"></button>
+      <div class="glabel">Players</div><div class="pcols"><div>
+      <p class="chint" id="porderHint">Hold a number and slide to change the order.</p>
+      <div id="plist"></div></div><div>
+      <div id="pastWrap"><div class="flabel">Tap to add</div><div id="pastP"></div></div>
+      <div class="addgrid"><button id="addPlayer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New name</button><button id="joinBtn" aria-label="Join by QR code"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM18 18h2.500v2.500H18zM18.500 14h1.500M14 19.500h1.500"/></svg>QR code</button><button id="botBtn" aria-label="Play the computer"></button><button id="rpBtn" aria-label="Play a friend online"></button></div>
       <div id="hcapWrap"><div class="lrow"><span>Handicap<small id="hcapHint">everyone starts on the same score</small></span><button class="tog" id="hcapToggle" aria-label="Handicap start scores"></button></div>
       <button class="cta ghost" id="fairBtn">Set fair starts</button></div>
-      <p class="h2hnote" id="h2hNote"></p>
-      <div id="pastWrap"><div class="flabel">Past players</div><p class="chint">Tap a name to add or remove them. Stats build up under each name; link nicknames in Settings.</p><div id="pastP"></div></div>
+      <p class="h2hnote" id="h2hNote"></p></div></div>
     </div>
     <button id="startGame" class="cta">Start game</button>
     <p class="foot">Tip: in Safari tap Share, then Add to Home Screen, to use @JimsPerfectBar like an app.</p>
@@ -1326,23 +1373,25 @@ html[data-scr="rows"] .cele.low b{font-size:clamp(26px,calc(var(--h)*.085),44px)
   </div>
 
   <div class="hbody hidden" id="vStats">
-    <div class="gcard" id="seaCard"><div class="glabel">Monthly table</div>
-      <div class="seah"><button id="seaPrev" aria-label="Earlier month">‹</button><b id="seaName"></b><button id="seaNext" aria-label="Later month">›</button></div>
-      <div id="seaBody"></div><p class="chint">1 point for playing, 2 more for a win. Every game against other people counts, not games against the computer.</p><button class="sbtn" id="seaTV">Show it on the TV</button></div>
-    <select id="stPlayer" style="margin-bottom:6px"></select><p class="staka" id="stAka"></p>
-    <div class="sum" id="stSum"></div>
+    <div class="subpill" id="stTab" role="tablist" aria-label="Stats"><button data-v="avg" role="tab">Averages</button><button data-v="table" role="tab">Table</button><button data-v="badges" role="tab">Badges</button><button data-v="matches" role="tab">Matches</button></div>
+    <div id="stWho"><select id="stPlayer" style="margin-bottom:8px" aria-label="Player"></select><p class="staka" id="stAka"></p></div>
+    <div class="gcard hidden" id="stNone"><p class="chint setnote"></p></div>
+    <div class="stpane" data-p="avg">
+    <div class="stsel"><label><select id="stMode" aria-label="Game"><option value="x01">X01</option><option value="prac">Practice</option><option value="cricket">Cricket</option><option value="shanghai">Shanghai</option><option value="atc">Clock</option><option value="killer">Killer</option><option value="bobs">Bob's 27</option><option value="halveit">Halve-It</option><option value="countup">Count-Up</option></select></label><label><select id="stRecent" aria-label="How many games"><option value="10">Last 10</option><option value="100">Last 100</option><option value="1000">Last 1000</option><option value="0">All</option></select></label><label><select id="stStart" aria-label="Start score"><option value="all">Any start</option><option value="501">501</option><option value="301">301</option></select></label></div>
+    <div id="stTiles"></div>
     <div class="subpill" id="stView"><button data-v="heat" class="on">Heatmap</button><button data-v="trend">Trend</button></div>
     <div class="vis" id="stVis"><div class="cap" id="stCap"></div><canvas id="heatCv"></canvas><div id="trendBox"></div></div>
-    <div class="filters">
-      <div class="subpill" id="stRecent"><button data-v="10" class="on">Recent 10</button><button data-v="100">100</button><button data-v="1000">1000</button><button data-v="0">All</button></div>
-      <div class="subpill" id="stMode"><button data-v="x01" class="on">X01</button><button data-v="prac">Practice</button><button data-v="cricket">Cricket</button><button data-v="shanghai">Shanghai</button><button data-v="atc">Clock</button><button data-v="killer">Killer</button><button data-v="bobs">Bob's 27</button><button data-v="halveit">Halve-It</button><button data-v="countup">Count-Up</button></div>
-      <div class="subpill stpill2" id="stStart"><button data-v="all" class="on">All starts</button><button data-v="501">501</button><button data-v="301">301</button></div>
-    </div>
+    <details class="stmore" id="stMore"><summary>All the numbers</summary>
+    <div class="sum" id="stSum"></div>
     <div id="stTable"></div>
-    <div class="gcard histcard" id="badgeCard"><div class="glabel">Badges <span id="badgeN"></span></div><div class="bdgs" id="badgeList"></div></div>
-    <div class="gcard histcard hidden" id="hlCard"><div class="glabel">Highlights</div><div id="hlList"></div></div>
-    <div class="gcard histcard" id="histCard"><div class="glabel">Match history</div><div id="histList"></div><button class="linkbtn hidden" id="histMore">Show more</button></div>
-    <button id="stClear" class="cta dark">Clear this player's stats</button>
+    <button id="stClear" class="cta dark">Clear this player's stats</button></details>
+    </div>
+    <div class="stpane hidden" data-p="table"><div class="gcard" id="seaCard"><div class="glabel">Monthly table</div>
+      <div class="seah"><button id="seaPrev" aria-label="Earlier month">‹</button><b id="seaName"></b><button id="seaNext" aria-label="Later month">›</button></div>
+      <div id="seaBody"></div><p class="chint">1 point for playing, 2 more for a win. Every game against other people counts, not games against the computer.</p><button class="sbtn" id="seaTV">Show it on the TV</button></div></div>
+    <div class="stpane hidden" data-p="badges"><div class="gcard histcard" id="badgeCard"><div class="glabel">Badges <span id="badgeN"></span></div><div class="bdgs" id="badgeList"></div></div></div>
+    <div class="stpane hidden" data-p="matches"><div class="gcard histcard hidden" id="hlCard"><div class="glabel">Highlights</div><div id="hlList"></div></div>
+    <div class="gcard histcard" id="histCard"><div class="glabel">Match history</div><div id="histList"></div><button class="linkbtn hidden" id="histMore">Show more</button></div></div>
     <p class="appver"><button class="linkbtn" id="stToSet">Back up or restore stats in Settings</button></p>
   </div>
 
@@ -1738,6 +1787,7 @@ function setHome(v,pg){const sea=SEA.tv;SEA.tv=false;if(sea)setTimeout(tvPost,0)
   ['Play','Practice','Stats','Chart','Settings','PPlay','PStats'].forEach(k=>$('#v'+k).classList.toggle('hidden',k.toLowerCase()!==v));if(v==='settings'){setPage(pg);renderSettings()}
   if(v==='stats')renderStats();if(v==='chart')renderChart();if(v==='play'||v==='practice')renderHome();if(v==='pplay')renderPHome();if(v==='pstats')renderPStats()}
 $('#nav').onclick=e=>{const b=e.target.closest('button'),v=b&&b.dataset.v;if(v)setHome(v)};
+const PASTN=8;
 function renderHome(){const st=S.setup;try{bkCheck()}catch{}
   $$('#startSeg button').forEach(b=>b.classList.toggle('on',String(st.start)===b.dataset.v));
   $('#customWrap').classList.toggle('hidden',st.start!=='x01');$('#customStart').value=st.custom;
@@ -1761,10 +1811,10 @@ function renderHome(){const st=S.setup;try{bkCheck()}catch{}
   $('#plist').innerHTML=st.players.map((p,i)=>`<div class="prow${botIs(p)?' isbot':''}" data-r="${i}">${st.players.length>1?`<span class="grip" aria-label="Hold and drag to change the order">${i+1}<i></i><i></i></span>`:''}${botIs(p)?botRow(i,p):`<button class="facebtn" data-pf="${i}" aria-label="Photo and walk-on name for player ${i+1}">${face(p)}</button><input data-i="${i}" value="${esc(p)}" maxlength="14" placeholder="Name" aria-label="Player ${i+1} name">`}${st.players.length>1?`<button data-x="${i}" aria-label="Remove">×</button>`:''}${botIs(p)?botLevel(i,p):''}${hcapOn()?hcapLine(i,p):''}</div>`).join('');$('#rpBtn').classList.toggle('hidden',st.mode!=='x01');$('#botBtn').classList.toggle('hidden',st.players.some(botIs)||st.players.length>=maxPlayers()&&!st.players.some(x=>/^player \d+$/i.test(x)));
   $('#optTitle').textContent=(st.mode==='ko'&&st.ko.fmt==='league'?'League':{x01:'X01',killer:'Killer',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',bobs:"Bob's 27",halveit:'Halve-It',countup:'Count-Up',ko:'Knockout'}[st.mode])+' options';$('#hcapToggle').classList.toggle('on',!!st.hcap);{const el=$('#h2hNote');const ps=st.players.map((p,i)=>canonName(p,'Player '+(i+1)));let t='';if(st.mode==='x01'&&ps.length===2){const h=h2h(ps[0],ps[1]);t=h.played||h.legs[0]+h.legs[1]?`Head to head: ${ps[0]} ${h.matches[0]}–${h.matches[1]} ${ps[1]} · legs ${h.legs[0]}–${h.legs[1]} · averages ${h.avg[0].toFixed(1)} v ${h.avg[1].toFixed(1)}`:`Head to head: first meeting of ${ps[0]} and ${ps[1]}`}el.textContent=t}$('#bullToggle').classList.toggle('on',!!st.bulloff);$('#hcapWrap').classList.toggle('hidden',gm!=='x01');$('#fairBtn').classList.toggle('hidden',!hcapOn());$('#hcapHint').textContent=st.hcap?'pick a start and a finish for each player, or tap Kid for both. Fair starts uses your averages':'a lower start for some players, and kids can finish on a single'
   $('#addPlayer').classList.toggle('hidden',st.players.length>=maxPlayers());$('#porderHint').classList.toggle('hidden',st.players.length<2);
-  {const inList=new Set(st.players.map(n=>String(SN(normName(n))).toLowerCase())),P=pastPlayers().slice(0,24);
+  // 4.9: only the names that aren't playing yet, the most recent first
+  {const inList=new Set(st.players.map(n=>String(SN(normName(n))).toLowerCase())),room=st.players.length<maxPlayers()||st.players.some(x=>!normName(x)||/^player \d+$/i.test(normName(x))),P=room?pastPlayers().filter(o=>!inList.has(o.name.toLowerCase())).slice(0,24):[],few=P.length>PASTN+1&&!S.pastAll;
    $('#pastWrap').classList.toggle('hidden',!P.length);
-   $('#pastP').innerHTML=P.map(o=>{const avg=o.darts?(o.scored/o.darts*3).toFixed(1):null;const bits=[];if(o.legs)bits.push(`${o.legs} leg${o.legs>1?'s':''}`);if(avg)bits.push(`avg ${avg}`);if(o.won)bits.push(`${o.won} won`);if(o.prac)bits.push(`${o.prac} practice`);if(o.games)bits.push(`${o.games} other game${o.games>1?'s':''}`);if(o.pool)bits.push(`${o.pool} pool`);
-     const on=inList.has(o.name.toLowerCase()),aka=akaOf(o.name);return`<button data-n="${esc(o.name)}" class="${on?'on':''}" aria-pressed="${on}"><b>${on?TICK_SVG:''}${esc(o.name)}</b><small>${aka.length?'aka '+esc(aka.join(', '))+' · ':''}${bits.join(' · ')||'no games yet'}</small></button>`}).join('')}
+   $('#pastP').innerHTML=(few?P.slice(0,PASTN):P).map(o=>`<button data-n="${esc(o.name)}" aria-label="Add ${esc(o.name)}"><b>${esc(o.name)}</b></button>`).join('')+(few?`<button id="pastMore">${P.length-PASTN} more</button>`:'')}
   $('#pracName').value=st.prac||st.players[0]||'';
   $('#pracTargets').innerHTML=Object.entries(TARGETS).map(([k,t])=>`<button data-t="${k}" class="${(st.target||'T20')===k?'on':''}">${t.short}</button>`).join('');
   const m=store.get('oche.match',null);$('#resumeBtn').classList.toggle('hidden',!(m&&!m.over&&!m.ko));$('#koResume').classList.toggle('hidden',!(KO&&!KO.over))}
@@ -1835,14 +1885,11 @@ $('#plist').onclick=e=>{const pf=e.target.closest('[data-pf]');if(pf){const n=no
   addEventListener('touchmove',e=>{if(D)e.preventDefault()},{passive:false});
   addEventListener('pointerup',end);addEventListener('pointercancel',end);
   L.addEventListener('contextmenu',e=>{if(D||timer)e.preventDefault()})})();
-$('#pastP').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n,P=S.setup.players;
-  // tapping someone already in the line-up takes them out again
-  const at=P.findIndex(x=>String(SN(normName(x))).toLowerCase()===n.toLowerCase());
-  if(at>=0){if(P.length<=1){toast('Keep at least one player','bust');return}P.splice(at,1);saveSetup();renderHome();toast(n+' removed');return}
+$('#pastP').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pastMore'){S.pastAll=true;renderHome();return}const n=b.dataset.n,P=S.setup.players;
   // replace an untouched 'Player 2' style name first, otherwise add a new row
   const blank=P.findIndex(x=>!normName(x)||/^player \d+$/i.test(normName(x)));
   if(blank>=0)P[blank]=n;else if(P.length<maxPlayers())P.push(n);else{toast(maxPlayers()+' players at most','bust');return}saveSetup();renderHome();toast(n+' added')};
-$('#addPlayer').onclick=()=>{S.setup.players.push('Player '+(S.setup.players.length+1));saveSetup();renderHome()};
+$('#addPlayer').onclick=()=>{S.setup.players.push('Player '+(S.setup.players.length+1));saveSetup();renderHome();const i=[...$$('#plist input[data-i]')].pop();if(i){i.focus();i.select()}};
 $('#pracName').oninput=e=>{S.setup.prac=e.target.value;saveSetup()};
 $('#pracTargets').onclick=e=>{const t=e.target.dataset.t;if(t){S.setup.target=t;saveSetup();renderHome()}};
 $('#startGame').onclick=()=>{if(!botCheck())return;const m=S.setup.mode;if(m==='ko'){newKO();return}if(S.setup.players.length>8){toast('8 players at most for this game. Remove some, or pick Knockout.','bust',3500);return}if(m==='killer')newKiller();else if(PNAME[m])newParty(m);else newMatch()};
@@ -1853,7 +1900,7 @@ $('#crScore').onclick=e=>{const v=e.target.dataset.v;if(v){S.setup.cr.score=v;sa
 $('#bBull').onclick=()=>{S.setup.bobs.bull=!S.setup.bobs.bull;saveSetup();renderHome()};
 $('#uRounds').onclick=e=>{const v=e.target.dataset.v;if(v){S.setup.cu.rounds=+v;saveSetup();renderHome()}};
 // every game name the same size, as large as the longest one allows ("Around the Clock" sets it on a phone)
-function fitModes(){const sp=$$('#modeSeg button>span');if(!sp.length||!sp[0].offsetParent)return;let f=24;const set=()=>sp.forEach(x=>x.style.fontSize=f+'px');set();
+function fitModes(){const sp=$$('#modeSeg button>span');if(!sp.length||!sp[0].offsetParent)return;let f=innerWidth>=760&&innerHeight>=600?Math.min(32,Math.round(innerHeight/27)):24;const set=()=>sp.forEach(x=>x.style.fontSize=f+'px');set();
   while(f>14&&sp.some(x=>x.scrollWidth>x.clientWidth+1||x.offsetWidth>x.parentElement.clientWidth-8)){f-=1;set()}}
 addEventListener('resize',fitModes);try{document.fonts&&document.fonts.ready.then(fitModes)}catch{}
 $('#koGame').onclick=e=>{const v=e.target.dataset.v;if(v){S.setup.ko.game=v;saveSetup();renderHome()}};
@@ -2271,11 +2318,11 @@ function killerVisit(){const km=S.killer,st=kDerive(km);if(st.assigning)return{d
   return{darts:[],turn:null,past:false}}
 function renderKiller(){const km=S.killer,st=kDerive(km),n=km.players.length,board=$('#board');
   $('#playTitle').innerHTML=`Killer<small class="np">${km.lives} LIVES · ${km.pts} TO KILL</small>`;
-  board.className='board kboard'+(n>4?' kmany':'');
+  board.className='board kboard kk'+(n>4?' kmany':'');
   board.innerHTML=km.players.map((name,i)=>{const on=(st.assigning?i===st.assignP:i===st.cur)&&!km.over;
     const hearts=Array.from({length:km.lives},(_,k)=>`<i class="${k<st.lives[i]?'h':'h x'}">${HEART_SVG}</i>`).join('');
     const prog=st.killer[i]?'<b class="kbadge">KILLER</b>':`<span class="kpts" aria-label="${st.pts[i]} of ${km.pts} hits">${Array.from({length:km.pts},(_,k)=>`<i class="${k<st.pts[i]?'p':''}"></i>`).join('')}</span>`;
-    return`<div class="kcard ${on?'on':''} ${st.out[i]?'out':''} ${km.winner===i?'win':''}"><div class="knum ol">${st.nums[i]??'?'}</div><div class="kinfo"><div class="kname${name.length>8?' nl':''}">${esc(name)}</div><div class="kprog">${st.out[i]?'<b class="kout">OUT</b>':prog}</div><div class="klives">${hearts}</div></div></div>`}).join('');
+    return`<div class="kcard ${on?'on':''} ${st.out[i]?'out':''} ${km.winner===i?'win':''}"><div class="knum ol">${st.nums[i]??'?'}</div><div class="kinfo"><div class="kname${name.length>8?' nl':''}">${esc(name)}</div><div class="kprog">${st.out[i]?'<b class="kout">OUT</b>':prog}</div><div class="klives">${hearts}</div></div></div>`}).join('');$$('#board .kname').forEach(fitText);
   // strip: the current visit, with what each dart did
   const v=killerVisit();
   if(st.assigning){const last=st.aLog[st.aLog.length-1];
@@ -3031,7 +3078,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='4.8',APP_DATE='30 Dec 2026';
+const APP_VERSION='4.9',APP_DATE='30 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3064,8 +3111,8 @@ function matchModal(p){const m=S.match;
   $('#modal').classList.remove('hidden');
   hlMatch(()=>matchModal(p));
   $('#mHeat').onclick=()=>heatModal('Heat map',m.players.map((pl,i)=>({name:pl.name,darts:matchDarts(m,i)})),()=>matchModal(p));
-  if(m.ko){$('#mKO').onclick=()=>openKO();$('#mStats').onclick=()=>{S.st.player=SN(m.players[p].name);S.st.mode='all';goHome('stats')};return}
-  $('#mRe').onclick=()=>{hideModal();newMatch(m)};$('#mHome').onclick=goHome;$('#mStats').onclick=()=>{S.st.player=SN(m.players[p].name);goHome('stats')}}
+  if(m.ko){$('#mKO').onclick=()=>openKO();$('#mStats').onclick=()=>{S.st.tab='avg';S.st.player=SN(m.players[p].name);S.st.mode='all';goHome('stats')};return}
+  $('#mRe').onclick=()=>{hideModal();newMatch(m)};$('#mHome').onclick=goHome;$('#mStats').onclick=()=>{S.st.tab='avg';S.st.player=SN(m.players[p].name);goHome('stats')}}
 /* ---- heat map at the end of a match: where each player's darts landed ---- */
 function matchDarts(m,i){const out=[];for(const leg of m.legs.includes(m.leg)?m.legs:[...m.legs,m.leg])for(const t of leg.turns)if(t.p===i)out.push(...t.darts);return out}
 function heatNote(darts){const by={};let n=0;for(const d of darts){n++;if(d.m>0)by[d.n]=(by[d.n]||0)+1}
@@ -3414,7 +3461,7 @@ function botRow(i,p){return`<span class="botn">${BOT_SVG}Computer</span>`}
 function botLevel(i,p){return`<div class="hline"><select class="hsel botl" data-bl="${i}" aria-label="How good the computer is">${botOptions(p)}</select></div>`}
 function botAdd(){const P=S.setup.players;if(P.some(botIs))return;let i=-1;if(P.length>1)P.forEach((x,k)=>{if(!normName(x)||/^player \d+$/i.test(normName(x)))i=k});
   const n=store.get('oche.bot','Computer 35');if(i>=0)P[i]=n;else if(P.length<maxPlayers())P.push(n);else{toast(maxPlayers()+' players at most','bust');return}saveSetup();renderHome()}
-$('#botBtn').innerHTML=BOT_SVG+'Play the computer';$('#botBtn').onclick=botAdd;
+$('#botBtn').innerHTML=BOT_SVG+'Computer';$('#botBtn').onclick=botAdd;
 // before a game: somebody has to play against it, and "My average" needs an average
 function botCheck(){const P=S.setup.players;if(P.some(x=>!botIs(x))){if(P.some(x=>{const b=botOf(x);return b&&b.mine})&&!botMine(P.map((p,i)=>canonName(p,'Player '+(i+1)))))toast(`No average yet: the computer plays at ${BOT_DEF} until you have ${FAIR_MIN} finished X01 legs`,'',4000);return true}
   toast('Add yourself to play against the computer','bust',3000);return false}
@@ -3542,8 +3589,8 @@ function renderSeason(){const M=seasonMonths(),now=monKey(Date.now()),c=$('#seaC
   if($('#seaAll'))$('#seaAll').onclick=()=>{SEA.all=!SEA.all;renderSeason()};$('#seaTV').classList.toggle('hidden',!o.T.length);$('#seaTV').textContent=SEA.tv?'Take it off the TV':'Show it on the TV';
   $('#seaPrev').onclick=()=>{SEA.k=M[i-1];renderSeason();tvSoon()};$('#seaNext').onclick=()=>{SEA.k=M[i+1];renderSeason();tvSoon()}}
 $('#seaTV').onclick=()=>{if(!TVNET.code&&!SEA.tv){$('#tvBtn').click();return}SEA.tv=!SEA.tv;renderSeason();if(!SEA.tv)tvPost();else tvSoon()};
-// the table is on the TV only while the Stats tab is open
-function seaLive(){return SEA.tv&&S.home==='stats'&&!$('#home').classList.contains('hidden')}
+// the table is on the TV only while it is open on the Stats page
+function seaLive(){return SEA.tv&&S.home==='stats'&&S.st.tab==='table'&&!$('#home').classList.contains('hidden')}
 function seaSnap(){return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live:true,title:'Monthly table',ko:{html:`<div class="konext champ"><small>Monthly table</small><div class="cname">${esc(monName(SEA.k))}</div></div><div class="league tv sea"><div class="lgtw">${seaTable(SEA.k,true).html}</div><p class="sean">1 point for playing, 2 more for a win</p></div>`,champ:'',league:true}}}
 
 /* ================= SETTINGS =================
@@ -3914,12 +3961,12 @@ function rpLobby(){const el=$('#rpBody');if(!el||!RP.on||$('#modal').classList.c
     if(RP.host){$('#rpShare').onclick=rpShare;$('#rpJoin').onclick=()=>rpJoin($('#rpCode').value);$('#rpCode').onkeydown=e=>{if(e.key==='Enter')rpJoin(e.target.value)}}}
   $('#rpStat').textContent=RP.no==='full'?'Somebody else is already in that game.':here?(RP.host?`${RP.name} is here`:`Waiting for ${RP.name} to start`):net||(RP.host?'Waiting for your friend':'Looking for that game…');
   const g=$('#rpGo');g.classList.toggle('hidden',!RP.host);g.disabled=!(RP.host&&here&&RP.me)}
-async function rpShare(){const url=appURL()+'?play='+RP.code,text=`Play me at darts! Open this link, or type the code ${rpCodeText(RP.code)} under "Play a friend online" in your darts app.`;
+async function rpShare(){const url=appURL()+'?play='+RP.code,text=`Play me at darts! Open this link, or type the code ${rpCodeText(RP.code)} under "Online" on the players page in your darts app.`;
   try{if(navigator.share){await navigator.share({title:document.title,text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url);toast('Invitation copied')}catch{toast('Read your friend the code')}}
 function rpGo(){if(!RP.host||!RP.peer||!RP.me)return;let b=RP.name;if(botIs(b))b='Your friend';if(joinSame(RP.me,b))b=b.slice(0,14)+' 2';hideModal();
   newMatch(null,Object.assign({},S.setup,{ko:null,walk:true,mode:'x01',players:[RP.me,b],rp:{code:RP.code,pid:RP.pid,peer:RP.peer,host:true,seat:0,n:1,rev:0}}))}
-$('#rpBtn').innerHTML='<svg class="botic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.500 4 5.500 4 9s-1 6.500-4 9c-3-2.500-4-5.500-4-9s1-6.500 4-9z"/></svg>Play a friend online';
+$('#rpBtn').innerHTML='<svg class="botic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.500 4 5.500 4 9s-1 6.500-4 9c-3-2.500-4-5.500-4-9s1-6.500 4-9z"/></svg>Online';
 $('#rpBtn').onclick=()=>rpOpen();
 {const q=/[?&]play=([a-z0-9]{8})(&|$)/.exec(location.search);if(q)RP.link=q[1]}
 function rpLink(){if(!RP.link)return;const c=RP.link;RP.link='';try{history.replaceState(null,'',location.pathname)}catch{}rpOpen(c)}
@@ -3947,18 +3994,29 @@ $('#stFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';i
 // 4.0: badges and profiles from a backup, only where this device has none
 function v4Restore(j){BC.sig='';if(j.bdg&&typeof j.bdg==='object'){const B=DATA.bdg=DATA.bdg||{};for(const n in j.bdg){const o=B[n]=B[n]||{};for(const[k]of BADGES){const d=+j.bdg[n][k];if(d&&(!o[k]||d<o[k]))o[k]=d}}}
   if(j.prof&&typeof j.prof==='object')for(const n in j.prof)if(!PROF[n]&&j.prof[n]){const p=j.prof[n],o={};if(p.nick)o.nick=normName(String(p.nick)).slice(0,28);if(picOK(p.pic))o.pic=p.pic;if((o.nick||o.pic)&&!profPut(n,o))break}}
-function renderStats(){const names=stPlayers(),st=S.st;
+/* 4.9: four tabs. Averages has big tiles for the main numbers, the board under them, and every number one tap away. */
+const STNONE={table:'Play a match against somebody and the monthly table starts here.',badges:'Play a match and your badges are kept here.',matches:'Finished matches are kept here.'};
+function stPanes(){const t=S.st.tab||'avg';$$('#stTab button').forEach(b=>{const on=b.dataset.v===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  $$('#vStats .stpane').forEach(p=>p.classList.toggle('hidden',p.dataset.p!==t));$('#stWho').classList.toggle('hidden',t==='table');
+  const none=t!=='avg'&&![...$$(`.stpane[data-p="${t}"]>.gcard`)].some(c=>!c.classList.contains('hidden'));$('#stNone').classList.toggle('hidden',!none);$('#stNone p').textContent=STNONE[t]||''}
+$('#stTab').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.st.tab=v;if(SEA.tv&&v!=='table'){SEA.tv=false;tvPost()}renderStats();window.scrollTo(0,0)};
+// the tiles: X01 has its own nine; the other games show the top lines of their tables
+function stTiles(X){const box=$('#stTiles'),T=[...$$('#stTable .tr')],non=$('#stTable .empty');
+  if(!X)X=T.map(t=>[t.querySelector('.n').innerHTML,t.querySelector('.lab').innerHTML]).slice(0,T.length>8?9:T.length>5?6:3);
+  box.innerHTML=non?non.outerHTML:X.map(([v,l])=>`<div class="sum"><b>${v}</b><small>${l}</small></div>`).join('');if(non)non.remove()}
+function renderStats(){stTiles(stBody());stPanes()}
+function stBody(){const names=stPlayers(),st=S.st;
   if(!st.player||!names.includes(st.player))st.player=names[0]||null;
   $('#stPlayer').innerHTML=names.length?names.map(n=>`<option ${n===st.player?'selected':''}>${esc(n)}</option>`).join(''):'<option>No stats yet</option>';
   {const a=st.player?akaOf(st.player):[];$('#stAka').textContent=a.length?'Also plays as '+a.join(', '):'';}
   try{renderHistory();renderSeason();renderBadges()}catch(e){console.error(e)}
   $$('#stView button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.view));
-  $$('#stRecent button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.recent));
-  const isX=['all','501','301'].includes(st.mode);$$('#stMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===(isX?'x01':st.mode)));
-  $('#stStart').classList.toggle('hidden',!isX);$$('#stStart button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.mode));
+  $('#stRecent').value=String(st.recent);
+  const isX=['all','501','301'].includes(st.mode);$('#stMode').value=isX?'x01':st.mode;
+  $('#stStart').parentNode.classList.toggle('hidden',!isX);if(isX)$('#stStart').value=st.mode;
   const pl=st.player;const all=DATA.legs.filter(l=>l.player===pl);const multi=all.filter(l=>l.multi);
   $('#stSum').innerHTML=`<div><small>Legs played</small><b>${all.length}</b></div><div><small>Legs won</small><b>${multi.filter(l=>l.won).length}/${multi.length}</b></div><div><small>Solo legs</small><b>${all.length-multi.length}</b></div>`;
-  $('#stClear').classList.toggle('hidden',!pl);
+  $('#stMore').classList.toggle('hidden',!pl);
   const N=st.recent||Infinity;
   {const W=(DATA.kos||[]).filter(k=>k.champ===pl),kw=W.filter(k=>!k.league).length,lw=W.length-kw;if(kw)$('#stSum').innerHTML+=`<div><small>Knockouts won</small><b>${kw}</b></div>`;if(lw)$('#stSum').innerHTML+=`<div><small>Leagues won</small><b>${lw}</b></div>`}
   if(PNAME[st.mode]||st.mode==='killer'){statsParty(pl,st.mode,N);return}
@@ -3987,7 +4045,9 @@ function renderStats(){const names=stPlayers(),st=S.st;
   h+=`<div class="tr"><div><span class="lab">Win %</span></div><div><span class="n">${a.multi?Math.round(a.won/a.multi*100)+'%':'–'}</span><span class="p">${a.multi?`(${a.won}/${a.multi}) solo excluded`:'solo legs only'}</span></div><div class="hatch"></div></div></div>`;
   h+=`<div class="tbl"><div class="th"><span>From ${a.n} legs</span><span>Total</span><span>Per leg</span></div>`+
     [['60+',60],['100+',100],['140+',140],['180',180]].map(([lab,k])=>`<div class="tr"><div><span class="lab">${lab}</span></div><div><span class="n">${a.b[k]}</span></div><div><span class="n">${(a.b[k]/a.n).toFixed(1)}</span></div></div>`).join('')+'</div>';
-  $('#stTable').innerHTML=h}
+  $('#stTable').innerHTML=h;
+  const pc=v=>v.toFixed(1)+'%',nb=(x,y,has)=>arrow(x,y,has);
+  return[[a.ppr.toFixed(2)+nb(a.ppr,b.ppr,b.n),'Average'],[pc(a.cop)+nb(a.cop,b.cop,b.n),'Checkout'],[a.multi?Math.round(a.won/a.multi*100)+'%':'–','Won'],[a.f9.toFixed(2)+nb(a.f9,b.f9,b.n),'First 9'],[a.hi||'–','Best finish'],[a.fewest||'–','Best leg'],[a.b[180],'180s'],[a.b[140],'140+'],[a.b[100],'100+']]}
 function drawVis(darts,cap,legs,tr){const view=S.st.view;$('#stCap').innerHTML=view==='heat'?cap:(tr?tr.label:'PPR per leg');
   $('#heatCv').classList.toggle('hidden',view!=='heat');$('#trendBox').classList.toggle('hidden',view!=='trend');
   if(view==='heat')drawHeat($('#heatCv'),darts);else drawTrend(legs,tr)}
@@ -4024,9 +4084,9 @@ function drawHeat(cv,darts){const dpr=devicePixelRatio||1,sz=Math.round((cv.clie
 $('#stPlayer').onchange=e=>{S.st.player=e.target.value;renderStats()};
 $('#histMore').onclick=()=>{HIST.n+=20;renderHistory()};
 $('#stView').onclick=e=>{const v=e.target.dataset.v;if(v){S.st.view=v;renderStats()}};
-$('#stRecent').onclick=e=>{const v=e.target.dataset.v;if(v!=null){S.st.recent=+v;renderStats()}};
-$('#stMode').onclick=e=>{const v=e.target.dataset.v;if(v){S.st.mode=v==='x01'?'all':v;renderStats()}};
-$('#stStart').onclick=e=>{const v=e.target.dataset.v;if(v){S.st.mode=v;renderStats()}};
+$('#stRecent').onchange=e=>{S.st.recent=+e.target.value;renderStats()};
+$('#stMode').onchange=e=>{const v=e.target.value;S.st.mode=v==='x01'?'all':v;renderStats()};
+$('#stStart').onchange=e=>{S.st.mode=e.target.value;renderStats()};
 let clearArm=0;
 $('#stClear').onclick=e=>{const pl=S.st.player;if(!pl)return;
   if(Date.now()-clearArm>3000){clearArm=Date.now();e.target.textContent='Tap again to delete '+pl+"'s stats";setTimeout(()=>e.target.textContent="Clear this player's stats",3000);return}
@@ -5298,7 +5358,7 @@ async function hlLoad(){if(!window.indexedDB||TVM)return;try{HL.list=(await hlTx
 const hlTitle=m=>m.kind==='180'?'180':m.score===170?'170 · The Big Fish':m.score+(m.bull?' bull finish':' finish');
 const hlWhen=(t,long)=>{const d=new Date(t);return d.toLocaleDateString('en-GB',long?{weekday:'short',day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
 function hlRender(){const c=$('#hlCard');if(!c)return;c.classList.toggle('hidden',!HL.list.length);
-  $('#hlList').innerHTML=HL.list.map(m=>`<button class="plrow" data-hl="${m.id}"><span><b>${esc(hlTitle(m))} · ${esc(m.name)}</b><small>${esc(hlWhen(m.at))} · ${esc(m.darts.map(d=>d.label).join(' '))}</small></span><i>▶</i></button>`).join('')}
+  $('#hlList').innerHTML=HL.list.map(m=>`<button class="plrow" data-hl="${m.id}"><span><b>${esc(hlTitle(m))} · ${esc(m.name)}</b><small>${esc(hlWhen(m.at))} · ${esc(m.darts.map(d=>d.label).join(' '))}</small></span><i>▶</i></button>`).join('');stPanes()}
 $('#hlList').onclick=e=>{const b=e.target.closest('[data-hl]');if(b)hlShow(b.dataset.hl)};
 function hlSettings(){const t=$('#setHl');if(!t)return;t.classList.toggle('on',HL.on);t.setAttribute('aria-pressed',HL.on);$('#setHlMin').parentNode.classList.toggle('hidden',!HL.on);
   $('#setHlBull').classList.toggle('on',HL.bull);$('#setHlBull').setAttribute('aria-pressed',HL.bull);
@@ -5993,7 +6053,7 @@ $('.brand').onclick=showSplash;
 /* shrink big lettering until it fits its box (the slab font is very wide) */
 function fitText(el){if(!el||!el.offsetWidth)return;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),g=80;while(el.scrollWidth>el.clientWidth&&fs>11&&g--){fs*=.95;el.style.fontSize=fs+'px'}}
 function fitVs(){$$('#ko .vs').forEach(v=>{const L=[...v.children].filter(x=>x.tagName==='SPAN');L.forEach(fitText);const f=Math.min(...L.map(x=>parseFloat(getComputedStyle(x).fontSize)));L.forEach(x=>x.style.fontSize=f*.97+'px')})}
-function fitAll(){fitVs();['.fp-title small','.fp-title b','#enterBtn','#poolBtn','#bjBtn','#drinkBtn','.brand span','#nextBtn','#setTitle','#stepName'].forEach(q=>$$(q).forEach(fitText))}
+function fitAll(){fitVs();['.fp-title small','.fp-title b','#enterBtn','#poolBtn','#bjBtn','#drinkBtn','.brand span','#nextBtn','#setTitle','#board.kk .kname','#stepName'].forEach(q=>$$(q).forEach(fitText))}
 addEventListener('resize',()=>requestAnimationFrame(fitAll));
 try{document.fonts&&document.fonts.ready.then(fitAll)}catch{}
 /* boot */
