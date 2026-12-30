@@ -2600,3 +2600,71 @@ test.describe('4.7: self-test of what the camera learned', () => {
     expect(await p.locator('#learnTxt').textContent()).toBe('Not adjusting yet · 4 corrections, 6 darts it got right near a wire · Self-test on the last 10: 0 right with what it learned, 6 without');
   });
 });
+
+test.describe('4.8: nothing cut off or on top of something else', () => {
+  const NAMES = ['Dave Hopkins', 'Christopher', 'Sam', 'Jo'];
+  const begin = (p, mode, players, extra) => p.evaluate(([mode, players, extra]) => {
+    VOICE.on = false; Object.assign(S.setup, { mode, players, legs: 2, sets: 1, start: 501, hcap: false, bulloff: false }, extra); saveSetup(); renderHome();
+    document.querySelector('#startGame').click();
+  }, [mode, players, extra || {}]);
+  const throwAll = (p, darts) => p.evaluate((L) => L.forEach(([n, m]) => input(mkDart(n, m))), darts);
+  // boxes that share pixels
+  const overlaps = (p, sel) => p.evaluate((sel) => {
+    const L = [...document.querySelectorAll(sel)].filter((e) => e.offsetWidth).map((e) => [e.textContent, e.getBoundingClientRect()]), out = [];
+    L.forEach(([a, r], i) => L.slice(i + 1).forEach(([b, q]) => { if (r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 2 && q.top < r.bottom - 2) out.push(a + ' / ' + b); }));
+    return out;
+  }, sel);
+
+  test('with four players and sets, names, legs and scores do not overlap', async ({ page: p }) => {
+    await openApp(p);
+    await begin(p, 'x01', NAMES, { sets: 3, legs: 3 });
+    await throwAll(p, [[20, 3], [20, 3], [20, 3], [5, 1]]);
+    expect(await overlaps(p, '#opps .pname, #opps .osub, #opps .prem, #opps .rme')).toEqual([]);
+  });
+
+  test('the bull-off message is on one line, clear of the keys', async ({ page: p }) => {
+    await openApp(p);
+    await begin(p, 'x01', NAMES.slice(0, 2), { bulloff: true });
+    const r = await p.evaluate(() => { const m = document.querySelector('.bullmsg'), s = document.querySelector('#strip').getBoundingClientRect(), q = m.getBoundingClientRect(); return { h: q.height, in: q.bottom <= s.bottom + 1 && q.top >= s.top - 1 }; });
+    expect(r.in).toBe(true);
+    expect(r.h).toBeLessThan(45);
+  });
+
+  test('headings are never cut, whatever the page or game', async ({ page: p }) => {
+    await openApp(p);
+    const cut = (sel) => p.evaluate((sel) => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => { const e = document.querySelector(sel); ok(e.scrollWidth > e.clientWidth + 1 ? e.textContent : ''); }))), sel);
+    for (const pg of ['scoring', 'players', 'backup']) { await p.evaluate((pg) => setHome('settings', pg), pg); expect(await cut('#setTitle')).toBe(''); }
+    for (const g of ['killer', 'cricket', 'bobs', 'halveit']) { await p.evaluate(() => goHome('play')); await begin(p, g, NAMES.slice(0, 2)); expect(await cut('#playTitle')).toBe(''); }
+  });
+
+  test('the line under the darts leaves out the name on the scorer and keeps it for the TV', async ({ page: p }) => {
+    await openApp(p);
+    await begin(p, 'bobs', NAMES.slice(0, 2));
+    const cap = p.locator('#strip .stripcap');
+    expect(await cap.innerText()).toMatch(/^round 1 of 20/i);
+    expect(await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = tvSnap().strip; return d.querySelector('.stripcap').textContent; })).toMatch(/^Dave Hopkins: round 1 of 20/);
+    expect(await cap.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+  });
+
+  test('a treble 20 never covers the score', async ({ page: p }) => {
+    await openApp(p);
+    await begin(p, 'x01', NAMES.slice(0, 2));
+    await throwAll(p, [[20, 3]]);
+    await p.waitForTimeout(400);
+    const r = await p.evaluate(() => { const c = document.querySelector('#cele .cl').getBoundingClientRect(), s = document.querySelector('#board .prem').getBoundingClientRect(); return { clear: c.top >= s.bottom - 4, wide: c.right <= innerWidth && c.left >= 0 }; });
+    expect(r).toEqual({ clear: true, wide: true });
+  });
+
+  test('long names in the next match fit', async ({ page: p }) => {
+    await openApp(p);
+    await begin(p, 'ko', ['Alexandra', 'Dave Hopkins', 'Christopher'], { ko: { game: 'x01', draw: 'list', final: true, fmt: 'league', twice: false } });
+    await p.waitForTimeout(200);
+    expect(await p.evaluate(() => [...document.querySelectorAll('#ko .vs>span')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent))).toEqual([]);
+  });
+
+  test('the beer button sits beside a big button stuck to the bottom, not on it', async ({ page: p }) => {
+    await openApp(p);
+    await p.evaluate(() => { S.setup.mode = 'ko'; saveSetup(); setStep(2); renderHome(); beerPut(); beerPut(); });
+    expect(await p.evaluate(() => { const b = document.querySelector('#beerBtn').getBoundingClientRect(), c = document.querySelector('#stepNext').getBoundingClientRect(); return b.left >= c.right - 1 || b.top >= c.bottom || b.bottom <= c.top; })).toBe(true);
+  });
+});

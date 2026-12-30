@@ -191,7 +191,7 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 #tvIdle svg{width:18vh;height:18vh}#tvIdle b{font-size:12vh;line-height:1}#tvIdle span{font-size:4vh;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;font-weight:700}#tvIdle small{font-size:3vh;opacity:.75}
 #tvWin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--red);border:6px solid var(--gold);border-radius:3vh;padding:4vh 8vh;text-align:center;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);animation:tvpop .4s ease-out}
 #tvWin small{display:block;font-size:4vh;color:var(--goldl);text-transform:uppercase;letter-spacing:.14em;font-weight:700}#tvWin b{display:block;font-size:14vh;line-height:1.05;text-transform:uppercase;white-space:nowrap}
-#tvCall{position:absolute;left:50%;top:3vh;transform:translateX(-50%);max-width:90vw;background:var(--black);color:var(--gold);border:5px solid var(--gold);border-radius:2.4vh;padding:2vh 5vh;font-size:7vh;font-family:var(--fd);text-transform:uppercase;text-align:center;line-height:1.05;box-shadow:0 1vh 4vh rgba(0,0,0,.6);animation:tvpop .25s ease-out}
+#tvCall{position:absolute;left:50%;width:max-content;top:3vh;transform:translateX(-50%);max-width:90vw;background:var(--black);color:var(--gold);border:5px solid var(--gold);border-radius:2.4vh;padding:2vh 5vh;font-size:7vh;font-family:var(--fd);text-transform:uppercase;text-align:center;line-height:1.05;box-shadow:0 1vh 4vh rgba(0,0,0,.6);animation:tvpop .25s ease-out}
 #tvCall.big{background:var(--red);color:var(--cream);font-size:9vh;max-width:80vw;bottom:auto;top:50%;transform:translate(-50%,-50%)}
 @keyframes tvpop{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
 #tvFull{position:absolute;right:2vh;top:2vh;background:var(--char);color:var(--gold);border:2px solid var(--gold);border-radius:10px;padding:8px 14px;font-size:16px;opacity:0;transition:opacity .3s}
@@ -615,7 +615,7 @@ body:has(#play.fixing) #ccall{display:none}
 .cammoved{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:59;display:flex;align-items:center;gap:8px;background:var(--black);border:3px solid var(--gold);border-radius:14px;padding:10px 12px;color:var(--cream);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .cammoved div{flex:1;font-size:15px;line-height:1.25}.cammoved b{display:block;color:var(--gold);font-size:18px;text-transform:uppercase}
 .cammoved button{padding:10px 12px;border-radius:10px;border:2px solid var(--goldd);background:var(--black);color:var(--gold);font-weight:700;font-size:16px}.cammoved button.go{background:var(--gold);color:var(--ink)}
-.toast{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%) scale(.95);background:var(--black);color:var(--cream);font-family:var(--fd);font-size:24px;padding:8px 18px 10px;border-radius:12px;z-index:60;opacity:0;transition:.2s;pointer-events:none;max-width:92vw;text-align:center;text-transform:uppercase;border:2px solid var(--gold)}
+.toast{position:fixed;left:50%;width:max-content;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%) scale(.95);background:var(--black);color:var(--cream);font-family:var(--fd);font-size:24px;padding:8px 18px 10px;border-radius:12px;z-index:60;opacity:0;transition:.2s;pointer-events:none;max-width:92vw;text-align:center;text-transform:uppercase;border:2px solid var(--gold)}
 .toast.show{opacity:1;transform:translateX(-50%) scale(1)}
 /* 2.24: celebrations over the score boxes. Never over the keypad, and taps go straight through. */
 .cele{position:fixed;z-index:59;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -1169,6 +1169,34 @@ html[data-scr="rows"] #play>#strip .dslot.m2{background:var(--gold);color:var(--
 .rpjoin{display:flex;gap:8px}.rpjoin input{flex:1 1 0;min-width:0;text-transform:uppercase}.rpjoin .sbtn{flex:0 0 auto;margin:0}
 .mbtns button:disabled{opacity:.4}
 #rpPill{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;width:max-content;max-width:92vw;padding:8px 16px;border-radius:99px;background:var(--black);color:var(--cream);border:2px solid var(--gold);font-size:15px;font-weight:700;text-align:center;pointer-events:none}#rpPill.hidden{display:none}
+/* === 4.8: nothing cut off, and nothing on top of something else === */
+#home{overflow-x:clip}
+.seg2+.rules{margin-top:12px}
+.histcard .plrow small{white-space:normal}
+.cele.big span{text-align:center}
+#play .kname.nl{font-size:clamp(13px,3.7vw,17px)}
+@media (min-width:700px){#play>.kboard .kname.nl{font-size:clamp(12px,1.68vw,24px)}#play>.crboard .crt th{font-size:clamp(13px,1.75vw,24px)}}
+#play.tb .stripcap .cn{display:none}#play.tb .stripcap::first-letter{text-transform:uppercase}
+@media (max-width:699px){#play .stripcap .cn{display:none}}
+@media (max-width:480px){.ptitle small{display:block;margin:0;font-size:11px;line-height:1.1}#playTitle{font-size:21px;line-height:1}#play .ptitle small.np{display:none}}
+html[data-scr="rows"] #play>#strip .bullmsg{grid-column:1/-1;grid-row:1/-1;align-self:center;padding:0}
+html[data-scr="rows"] #play>#board:not(.rows) .pn .pname{white-space:normal;overflow-wrap:anywhere}
+html[data-scr="rows"] #play>#strip .pwho b{white-space:normal;line-height:1.05}
+html[data-scr="rows"] .cele.low b{font-size:clamp(26px,calc(var(--h)*.085),44px)}
+@media (max-width:699px){html[data-scr="rows"] #play>#strip .pwho b{font-size:14px}}
+@media not all and (orientation:landscape) and (min-width:700px){
+  html[data-scr="rows"] #play>#opps.n3 .plast{display:none}html[data-scr="rows"] #play>#opps.n3 .on2{gap:0}
+  html[data-scr="rows"] #play.tb>#opps.n3 .rme{display:none}
+}
+@media (orientation:landscape) and (min-width:700px){
+  html[data-scr="rows"] #play>#opps.n3{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  html[data-scr="rows"] #play>#opps.n3 .pn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:0 6px;padding:0 12px}
+  html[data-scr="rows"] #play>#opps.n3 .on2{display:contents}html[data-scr="rows"] #play>#opps.n3 .pname{grid-column:1/-1}html[data-scr="rows"] #play>#opps.n3 .oln{align-self:center}html[data-scr="rows"] #play>#opps.n3 .prem{grid-column:2}html[data-scr="rows"] #play>#opps.n3 .plast{display:none}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:700px){html[data-scr="rows"] #play>#opps.n3 .pname{grid-column:1;font-size:13px}html[data-scr="rows"] #play>#opps.n3 .prem{font-size:22px}html[data-scr="rows"] #play>#opps.n3 .oln{display:none}}
+/* the beer button sits beside a big button that is stuck to the bottom, not on it */
+.cta.beerside{width:calc(100% - 64px);font-size:clamp(20px,6.2vw,30px)}
+.appver .linkbtn{color:var(--cream)}
 </style>
 </head>
 <body>
@@ -1836,7 +1864,7 @@ $('#koResume').onclick=()=>openKO();
 $('#modeSeg').onclick=e=>{const bt=e.target.closest('button');const v=bt&&bt.dataset.v;if(v){S.setup.mode=v;saveSetup();renderHome();setStep(2)}};
 const GAME_NAMES={x01:'X01',killer:'Killer',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',bobs:"Bob's 27",halveit:'Halve-It',countup:'Count-Up',ko:'Knockout'};
 function setStep(n){S.step=n;const v=$('#vPlay');v.classList.remove('st1','st2','st3');v.classList.add('st'+n);
-  $('#stepNo').textContent='Step '+n+' of 3';$('#stepName').textContent=n===1?'Choose a game':n===2?(S.setup.mode==='ko'&&S.setup.ko&&S.setup.ko.fmt==='league'?'League':GAME_NAMES[S.setup.mode])+' · set the rules':"Who's playing?";
+  $('#stepNo').textContent='Step '+n+' of 3';$('#stepName').textContent=n===1?'Choose a game':n===2?(S.setup.mode==='ko'&&S.setup.ko&&S.setup.ko.fmt==='league'?'League':GAME_NAMES[S.setup.mode])+' · set the rules':"Who's playing?";requestAnimationFrame(()=>fitText($('#stepName')));
   window.scrollTo(0,0);if(n===1)requestAnimationFrame(fitModes)}
 $('#stepBack').onclick=()=>setStep(Math.max(1,(S.step||1)-1));
 $('#stepNext').onclick=()=>setStep(3);
@@ -1916,10 +1944,10 @@ function hurrah(name,darts,o={}){try{const s=darts.reduce((a,x)=>a+x.v,0),k=hurr
   const again=darts.filter(x=>hurrahKind(x)===k).length>1;hurrahShow(HURRAH[k][0]);tvEvent({type:'dart',kind:k,name});return HURRAH[k][again?2:1]}catch{return''}}
 let celeT;function hurrahShow(big,sub){hurrahDraw(big,sub);requestAnimationFrame(()=>{if($('#cele').innerHTML)hurrahDraw(big,sub)});// again once the scores are redrawn, in case they moved
   clearTimeout(celeT);celeT=setTimeout(hurrahHide,sub?2200:1300)}
-function hurrahDraw(big,sub){const el=$('#cele'),full=cam.on&&cam.view==='full',r=$('#board').getBoundingClientRect(),h=full?innerHeight*.4:Math.max(r.height,90);
-  el.className='cele'+(sub?' big':h<260?' low':'');el.style.cssText=full?`left:0;right:0;top:${innerHeight*.3}px;height:${h}px;--h:${h}px`:`left:${r.left}px;width:${r.width}px;top:${r.top}px;height:${h}px;--h:${h}px`;
-  el.innerHTML=`<div class="cl"><b>${esc(String(big))}</b>${sub?`<span>${esc(sub)}</span>`:''}</div>`;const b=el.querySelector('b'),max=(full?innerWidth:r.width)*.92;
-  el.querySelectorAll('b,span').forEach(x=>{let f=parseFloat(getComputedStyle(x).fontSize);while(x.offsetWidth>max&&f>12){f-=2;x.style.fontSize=f+'px'}})}
+function hurrahDraw(big,sub){const el=$('#cele'),full=cam.on&&cam.view==='full',r0=$('#board').getBoundingClientRect(),oR=isRows()&&!sub&&innerWidth<700&&$('#opps').offsetWidth?$('#opps').getBoundingClientRect().right:r0.right,r={left:r0.left,top:r0.top,height:r0.height,width:oR-r0.left},h=full?innerHeight*.4:Math.max(r.height,90);
+  el.className='cele'+(sub?' big':h<260||isRows()&&!full&&$('#board').classList.contains('rows')?' low':'');el.style.cssText=full?`left:0;right:0;top:${innerHeight*.3}px;height:${h}px;--h:${h}px`:`left:${r.left}px;width:${r.width}px;top:${r.top}px;height:${h}px;--h:${h}px`;
+  el.innerHTML=`<div class="cl"><b>${esc(String(big))}</b>${sub?`<span>${esc(sub)}</span>`:''}</div>`;const b=el.querySelector('b'),w=full?innerWidth:r.width,max=sub?w*.92:w*.94-40;
+  el.querySelectorAll('b,span').forEach(x=>{let f=parseFloat(getComputedStyle(x).fontSize);while(x.offsetWidth>max&&f>12){f-=2;x.style.fontSize=f+'px'}if(x.offsetWidth>max)x.style.whiteSpace='normal'})}
 function hurrahHide(){clearTimeout(celeT);const el=$('#cele');el.className='cele hidden';el.innerHTML=''}
 function callDart(d,line){if(line){say(line,{dart:1,rate:1,pitch:1.12});return}if(VOICE.each&&!S.padding)say(dartWords(d),{dart:1})}
 // sets: legs count within the current set; a set goes to whoever reaches legsToWin, the match to setsToWin sets
@@ -2021,7 +2049,7 @@ function bullAdd(d){const m=S.match,b=m.bull,R=b.rounds[b.rounds.length-1],p=bul
   persistGame();renderPlay()}
 function bullUndo(){const m=S.match,b=m.bull;let R=b.rounds[b.rounds.length-1];if(!R.throws.length&&b.rounds.length>1){b.rounds.pop();R=b.rounds[b.rounds.length-1]}const o=R.throws.pop();if(o&&botSeat(o.p))R.throws.pop();cam.awaitRemoval=false;persistGame();renderPlay()}
 function renderBull(m){const b=m.bull,R=b.rounds[b.rounds.length-1],cur=bullCur(m),n=m.players.length,board=$('#board');
-  $('#playTitle').innerHTML=`Bull-off<small><span class="tl">CLOSEST TO THE BULL THROWS FIRST</span><span class="ts">${b.rounds.length>1?'THROW AGAIN':'CLOSEST STARTS'}</span></small>`;
+  $('#playTitle').innerHTML=`Bull-off<small class="np"><span class="tl">CLOSEST TO THE BULL THROWS FIRST</span><span class="ts">${b.rounds.length>1?'THROW AGAIN':'CLOSEST STARTS'}</span></small>`;
   const last=i=>{for(let k=b.rounds.length-1;k>=0;k--){const t=b.rounds[k].throws.find(x=>x.p===i);if(t)return t.d}return null};
   board.className='board'+(n>2?' many':'');
   board.innerHTML=m.players.map((p,i)=>{const d=last(i),out=!R.active.includes(i);return`<div class="pn ${i===cur?'on':''} ${i%2?'mir':''} ${out?'bout':''}" data-i="${i}"><div class="pmain"><div class="pinfo"><div class="pname">${esc(p.name)}</div></div>
@@ -2241,12 +2269,12 @@ function killerVisit(){const km=S.killer,st=kDerive(km);if(st.assigning)return{d
   if(st.last&&lastShown()&&!km.over)return{darts:st.last.darts,turn:st.last,past:true,who:km.players[st.last.p]};
   return{darts:[],turn:null,past:false}}
 function renderKiller(){const km=S.killer,st=kDerive(km),n=km.players.length,board=$('#board');
-  $('#playTitle').innerHTML=`Killer<small>${km.lives} LIVES · ${km.pts} TO KILL</small>`;
+  $('#playTitle').innerHTML=`Killer<small class="np">${km.lives} LIVES · ${km.pts} TO KILL</small>`;
   board.className='board kboard'+(n>4?' kmany':'');
   board.innerHTML=km.players.map((name,i)=>{const on=(st.assigning?i===st.assignP:i===st.cur)&&!km.over;
     const hearts=Array.from({length:km.lives},(_,k)=>`<i class="${k<st.lives[i]?'h':'h x'}">${HEART_SVG}</i>`).join('');
-    const prog=st.killer[i]?'<b class="kbadge">KILLER</b>':`<span class="kpts">${Array.from({length:km.pts},(_,k)=>`<i class="${k<st.pts[i]?'p':''}"></i>`).join('')}</span>`;
-    return`<div class="kcard ${on?'on':''} ${st.out[i]?'out':''} ${km.winner===i?'win':''}"><div class="knum ol">${st.nums[i]??'?'}</div><div class="kinfo"><div class="kname">${esc(name)}</div><div class="kprog">${st.out[i]?'<b class="kout">OUT</b>':prog}</div><div class="klives">${hearts}</div></div></div>`}).join('');
+    const prog=st.killer[i]?'<b class="kbadge">KILLER</b>':`<span class="kpts" aria-label="${st.pts[i]} of ${km.pts} hits">${Array.from({length:km.pts},(_,k)=>`<i class="${k<st.pts[i]?'p':''}"></i>`).join('')}</span>`;
+    return`<div class="kcard ${on?'on':''} ${st.out[i]?'out':''} ${km.winner===i?'win':''}"><div class="knum ol">${st.nums[i]??'?'}</div><div class="kinfo"><div class="kname${name.length>8?' nl':''}">${esc(name)}</div><div class="kprog">${st.out[i]?'<b class="kout">OUT</b>':prog}</div><div class="klives">${hearts}</div></div></div>`}).join('');
   // strip: the current visit, with what each dart did
   const v=killerVisit();
   if(st.assigning){const last=st.aLog[st.aLog.length-1];
@@ -2365,7 +2393,7 @@ function renderParty(){const pm=S.party,s=pDerive(pm),n=pm.players.length,board=
     board.innerHTML=pm.players.map((nm,i)=>{const on=i===p&&!pm.over;let big,info;
       if(T==='atc'){big=s.pos[i]>=s.len?TICK_SVG:s.target[i]===25?'B':s.target[i];info=`<div class="aprog"><i style="width:${Math.round(s.pos[i]/s.len*100)}%"></i></div><div class="asub">${s.pos[i]}/${s.len} · ${s.darts[i]} darts</div>`}
       else{big=s.score[i];info=`<div class="asub">${pm.turns.filter(t=>t.p===i&&t.done).length} of ${s.rounds} rounds</div>`}
-      return`<div class="kcard ${on?'on':''} ${isW(i)?'win':''}"><div class="knum ol">${big}</div><div class="kinfo"><div class="kname">${esc(nm)}</div>${info}</div></div>`}).join('')}
+      return`<div class="kcard ${on?'on':''} ${isW(i)?'win':''}"><div class="knum ol">${big}</div><div class="kinfo"><div class="kname${nm.length>8?' nl':''}">${esc(nm)}</div>${info}</div></div>`}).join('')}
   if(isRows()&&T!=='cricket'){S.tvb=[board.className,board.innerHTML];rowsParty(pm,s,p,v)}
   let h='';for(let i=0;i<3;i++){const d=v.darts[i];if(d){const fx=v.turn.fx[i]||'';h+=`<div class="dslot m${d.m||0} ${v.past?'past':''}" data-i="${i}">${d.label}${fx?`<span class="tag">${esc(fx)}</span>`:''}</div>`}else h+=`<div class="dslot">${DART_SVG}</div>`}
   const openNums=CRK.filter(x=>(s.marks[p][x]||0)<3),scoring=CRK.filter(x=>(s.marks[p][x]||0)>=3&&pm.players.some((_,q)=>q!==p&&(s.marks[q][x]||0)<3));
@@ -2374,9 +2402,10 @@ function renderParty(){const pm=S.party,s=pDerive(pm),n=pm.players.length,board=
     T==='shanghai'?`${pm.players[p]}: round ${Math.min(s.round,s.rounds)} of ${s.rounds} — aim for ${Math.min(s.round,s.rounds)}s`:
     T==='bobs'?`${pm.players[p]}: round ${Math.min(s.round,s.rounds)} of ${s.rounds} — aim for ${s.tgt===25?'the bull':'double '+s.tgt}`:
     T==='halveit'?`${pm.players[p]}: round ${Math.min(s.round,s.rounds)} of ${s.rounds} — aim for ${hiName(s.tgt)}${typeof s.tgt==='number'?'s':''}`:
-    T==='countup'?`${pm.players[p]}: round ${Math.min(s.round,s.rounds)} of ${s.rounds} — score as many as you can`:
+    T==='countup'?`${pm.players[p]}: round ${Math.min(s.round,s.rounds)} of ${s.rounds} — score all you can`:
     `${pm.players[p]}: ${openNums.length?'close '+openNums.map(x=>x===25?'bull':x).join(', '):''}${scoring.length&&pm.o.score!=='none'?(openNums.length?' · ':'')+'score on '+scoring.map(x=>x===25?'bull':x).join(', '):''}`;
-  $('#strip').innerHTML=h+`<div class="stripcap">${esc(cap)}</div>`;stripDress(v,null);
+  const cn=pm.players[p]+': ',own=!v.past&&cap.startsWith(cn);
+  $('#strip').innerHTML=h+`<div class="stripcap">${own?`<span class="cn">${esc(cn)}</span>${esc(cap.slice(cn.length))}`:esc(cap)}</div>`;stripDress(v,null);
   $$('#kp .k[data-n]').forEach(k=>{const num=+k.dataset.n;let mine=false,tgt=false;
     if(!pm.over){if(T==='atc')mine=num===s.target[p];else if(T==='shanghai')mine=num===Math.min(s.round,s.rounds);else if(T==='bobs'||T==='halveit')mine=num===s.tgt||(s.tgt==='B'&&num===25);else if(T==='countup')mine=false;else{mine=openNums.includes(num);tgt=scoring.includes(num)&&pm.o.score!=='none'}}
     k.classList.toggle('kmine',mine);k.classList.toggle('ktarget',tgt)});
@@ -2611,7 +2640,7 @@ function playDraw(){botSoon();S.tvb=null;S.aims=[];$$('#kp .kbust').forEach(k=>k
     renderStrip(st.rem[st.cur],PDO(m,st.cur),!m.pending&&!m.over);$('#nextBtn').textContent='Next player';
   }else{const p=S.practice,T=TARGETS[p.target]||TARGETS.free,d=p.darts,n=d.length;
     const tot=d.reduce((a,x)=>a+x.v,0),hits=d.filter(x=>T.hit(dkey(x))).length;const k=n%3,lastGrp=n>=3?d.slice(n-k-3,n-k):[];
-    $('#playTitle').innerHTML=`Practice<small>${T.name.toUpperCase()}</small>`;board.className='board solo';
+    $('#playTitle').innerHTML=`Practice<small>${T.name.toUpperCase()}</small>`;requestAnimationFrame(()=>fitText($('#playTitle')));board.className='board solo';
     board.innerHTML=`<div class="pn on"><div class="pmain"><div class="pinfo"><div class="plast"><span>LAST</span><span class="box">${lastGrp.length?lastGrp.reduce((a,x)=>a+x.v,0):0}</span></div>
       <div class="pname">${esc(p.player)}</div><div class="pname" style="font-size:18px;opacity:.85">${p.target==='free'?n+' DARTS':hits+' / '+n+' ON '+T.short.toUpperCase()}</div></div>
       <div class="prem ol">${p.target==='free'?(n?(tot/n*3).toFixed(0):0):(n?Math.round(hits/n*100):0)+'%'}</div></div>
@@ -2676,7 +2705,7 @@ function turnNow(){try{const v=stripVisit(),left=v.past?3:Math.max(0,3-v.darts.l
   if(S.mode==='party'){const m=S.party;if(!m||m.over||m.players.length<2)return null;const i=pDerive(m).cur;return{i,name:m.players[i],left}}
   return null}catch{return null}}
 function turnBar(){const e=$('#turnBar'),t=isRows()?turnNow():null;$('#play').classList.toggle('tb',!!t);if(!t){e.dataset.k='';e.innerHTML='';return}
-  const rp=rpGame(),mine=rp&&t.i===rp.rp.seat,away=rp&&!mine||botTurn()>=0,k=S.mode+t.i+t.name,h=`<i class="ta" aria-hidden="true"></i><b>${mine?'Your throw':esc(t.name)}</b>${mine?'':`<span class="tw">${away?'is throwing':t.bull?'to throw at the bull':'to throw'}</span>`}${t.st?'<span class="pstart"></span>':''}${t.bull?'':`<span class="td" role="img" aria-label="${dartsLeft(t.left)}">${[0,1,2].map(n=>HAND_SVG.replace('<svg',`<svg class="${n<t.left?'':'gone'}"`)).join('')}</span>`}`;
+  const rp=rpGame(),mine=rp&&t.i===rp.rp.seat,away=rp&&!mine||botTurn()>=0,k=S.mode+t.i+t.name,h=`<i class="ta" aria-hidden="true"></i><b>${mine?'Your throw':esc(t.name)}</b>${mine?'':`<span class="tw">${away?'is throwing':t.bull?'at the bull':'to throw'}</span>`}${t.st?'<span class="pstart"></span>':''}${t.bull?'':`<span class="td" role="img" aria-label="${dartsLeft(t.left)}">${[0,1,2].map(n=>HAND_SVG.replace('<svg',`<svg class="${n<t.left?'':'gone'}"`)).join('')}</span>`}`;
   if(e._h!==h||!e.innerHTML){e._h=h;e.innerHTML=h}
   if(e.dataset.k!==k){const was=e.dataset.k;e.dataset.k=k;if(was){e.classList.remove('sw');void e.offsetWidth;e.classList.add('sw')}}}
 // after every redraw: which key to aim for, the box that has just filled, and Next as the one place for Done
@@ -3001,7 +3030,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='4.7',APP_DATE='30 Dec 2026';
+const APP_VERSION='4.8',APP_DATE='30 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3150,7 +3179,7 @@ function renderKO(){const k=KO;if(!k){goHome('play');return}
     const real=R[nx.r].filter(y=>!y.bye),mi={n:real.length,k:real.indexOf(x)+1};const lf=nx.r===R.length-1&&k.game==='x01'&&k.o.longFinal?(k.o.sets>1?` · first to ${k.o.sets+1} sets`:` · first to ${k.o.legs+1} legs`):'';
     nh=`<div class="konext"><small>${koRound(k,nx.r)}${mi.n>1?` · match ${mi.k} of ${mi.n}`:''}${lf}</small><div class="vs"><span>${esc(x.a)}</span><i>v</i><span>${esc(x.b)}</span></div><button class="cta" id="koPlay">${res?'Resume match':'Play match'}</button></div>`}
   $('#koNext').innerHTML=nh;$('#koBracket').innerHTML=koHTML(k,false).replace(/^<div class="bracket">|<\/div>$/g,'');
-  $('#koBtns').innerHTML=k.over?'<button class="cta ghost" id="koDone">Done</button><button class="cta" id="koAgain">New draw</button>':'<button class="cta ghost" id="koEnd">End knockout</button>';
+  requestAnimationFrame(fitVs);$('#koBtns').innerHTML=k.over?'<button class="cta ghost" id="koDone">Done</button><button class="cta" id="koAgain">New draw</button>':'<button class="cta ghost" id="koEnd">End knockout</button>';
   if($('#koPlay'))$('#koPlay').onclick=koPlay;
   if($('#koDone'))$('#koDone').onclick=()=>{KO=null;store.del('oche.ko');goHome('play')};
   if($('#koAgain'))$('#koAgain').onclick=()=>{const o=k;KO={id:'k'+Date.now(),date:Date.now(),game:o.game,o:o.o,players:o.players.slice(),rounds:koBuild(o.players,'random'),over:false,champ:null};koFlow(KO);koSave();renderKO();const n2=koNext(KO),y=n2&&KO.rounds[n2.r][n2.i];if(y)say(`New draw. First up: ${y.a} versus ${y.b}.`)};
@@ -3165,7 +3194,7 @@ function renderLeague(k){const nx=koNext(k),done=k.fix.filter(x=>x.w).length;$('
   else if(nx){const x=k.fix[nx.i],m0=store.get('oche.match',null),res=m0&&!m0.over&&m0.ko&&m0.ko.id===k.id&&m0.ko.i===nx.i;const left=k.fix.length-done;
     nh=`<div class="konext"><small>Match ${done+1} of ${k.fix.length}${left>1?` · ${left-1} more after this`:' · last match'}</small><div class="vs"><span>${esc(x.a)}</span><i>v</i><span>${esc(x.b)}</span></div><button class="cta" id="koPlay">${res?'Resume match':'Play match'}</button>${left>1&&!res?'<button class="lgskip" id="lgSkip">Someone not ready? Play a different match</button>':''}</div>`}
   $('#koNext').innerHTML=nh;$('#koBracket').innerHTML=lgHTML(k,false);
-  $('#koBtns').innerHTML=k.over?'<button class="cta ghost" id="koDone">Done</button><button class="cta" id="koAgain">New league</button>':'<button class="cta ghost" id="koEnd">End league</button>';
+  requestAnimationFrame(fitVs);$('#koBtns').innerHTML=k.over?'<button class="cta ghost" id="koDone">Done</button><button class="cta" id="koAgain">New league</button>':'<button class="cta ghost" id="koEnd">End league</button>';
   if($('#koPlay'))$('#koPlay').onclick=koPlay;
   if($('#lgSkip'))$('#lgSkip').onclick=()=>{const i=nx.i;k.held=(k.held||[]).filter(j=>j!==i);k.held.push(i);k.order=k.order.filter(j=>j!==i);k.order.push(i);koSave();renderLeague(k);const n2=koNext(k),y=n2&&k.fix[n2.i];if(y)say(`Next up: ${y.a} versus ${y.b}.`)};
   if($('#koDone'))$('#koDone').onclick=()=>{KO=null;store.del('oche.ko');goHome('play')};
@@ -3519,7 +3548,7 @@ function seaSnap(){return{k:'snap',id:Date.now()+Math.random(),t:Date.now(),live
 /* ================= SETTINGS =================
    4.3: the first page has the quick settings and a row for each group; a row opens its group, and Back returns. */
 function setPage(p){const pg=p&&$(`.setpg[data-p="${p}"]`);$('#setMain').classList.toggle('hidden',!!pg);$('#setSub').classList.toggle('hidden',!pg);
-  $$('.setpg').forEach(x=>x.classList.toggle('hidden',x!==pg));if(pg)$('#setTitle').textContent=pg.dataset.t;window.scrollTo(0,0)}
+  $$('.setpg').forEach(x=>x.classList.toggle('hidden',x!==pg));if(pg){$('#setTitle').textContent=pg.dataset.t;requestAnimationFrame(()=>fitText($('#setTitle')))}window.scrollTo(0,0)}
 $('#setList').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;setPage(b.dataset.p);renderSettings();$('#setBack').focus({preventScroll:true})};
 $('#setBack').onclick=()=>{const p=$('.setpg:not(.hidden)');setPage();renderSettings();if(p)$(`#setList [data-p="${p.dataset.p}"]`).focus({preventScroll:true})};
 function setTvText(){$('#setTv').textContent=TVNET.code?(tvNetUp()?`Linked to TV ${TVNET.code.slice(0,3)} ${TVNET.code.slice(3)}`:`TV ${TVNET.code.slice(0,3)} ${TVNET.code.slice(3)}, connecting`):'Not linked, tap to link one'}
@@ -4867,7 +4896,7 @@ const recToggle=()=>REC.on?recStop():recHelp();
 $('#cbRec').onclick=recToggle;$('#cfRec').onclick=recToggle;
 
 /* --- views: full screen (calibrate / teach / live) and a mini bar while playing --- */
-function placeVideo(where){const host=where==='full'?$('#cfStage'):$('#cthumb');if(vbox.parentElement!==host)host.insertBefore(vbox,host.firstChild);try{vid.play()}catch{}fitVideo()}
+function placeVideo(where){const host=where==='full'?$('#cfStage'):$('#cthumb');if(vbox.parentElement!==host)host.insertBefore(vbox,host.firstChild);try{vid.play().catch(()=>{})}catch{}fitVideo()}
 function fitVideo(){const host=vbox.parentElement;if(!host||!vid.videoWidth)return;const cw=host.clientWidth,ch=host.clientHeight,ar=vid.videoWidth/vid.videoHeight;
   let w=Math.min(cw,ch*ar),h=w/ar;w=Math.round(w)+'px';h=Math.round(h)+'px';if(vbox.style.width!==w||vbox.style.height!==h){vbox.style.width=w;vbox.style.height=h}}
 function openFull(stage){cam.view='full';cam.stage=stage;$('#camFull').classList.remove('hidden');placeVideo('full');renderCF()}
@@ -5617,8 +5646,8 @@ function poolH2H(x,y){const a=String(SN(normName(x))).toLowerCase(),b=String(SN(
   return h}
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 function renderPStats(){const L=poolPlayers().sort((a,b)=>a.localeCompare(b));
-  if(!L.length){$('#psPlayer').classList.add('hidden');$('#psSum').innerHTML='';$('#psTable').innerHTML='<p class="pempty">No pool matches yet. Finish a match and the stats build up here, for every player.</p>';$('#psH2HCard').classList.add('hidden');$('#psHist').parentNode.classList.add('hidden');return}
-  $('#psPlayer').classList.remove('hidden');$('#psHist').parentNode.classList.remove('hidden');
+  if(!L.length){$('#psPlayer').classList.add('hidden');$('#psSum').innerHTML='';$('#psSum').classList.add('hidden');$('#psTable').innerHTML='<p class="pempty">No pool matches yet. Finish a match and the stats build up here, for every player.</p>';$('#psH2HCard').classList.add('hidden');$('#psHist').parentNode.classList.add('hidden');return}
+  $('#psPlayer').classList.remove('hidden');$('#psSum').classList.remove('hidden');$('#psHist').parentNode.classList.remove('hidden');
   if(!PST2.player||!L.some(n=>n.toLowerCase()===String(PST2.player).toLowerCase()))PST2.player=L[0];
   const me=L.find(n=>n.toLowerCase()===String(PST2.player).toLowerCase());PST2.player=me;
   $('#psPlayer').innerHTML=L.map(n=>`<option${n===me?' selected':''}>${esc(n)}</option>`).join('');
@@ -5940,7 +5969,7 @@ const BEER={at:store.get('oche.beerat',{}),drag:null};// where it was dragged to
 const beerScreen=()=>!$('#camFull').classList.contains('hidden')?'camFull':['play','ko','pgame','bj'].find(k=>!$('#'+k).classList.contains('hidden'))||'home';
 // each busy screen keeps a gap for it (.beerslot), so it never starts out on top of a key; on the menus it sits bottom right
 function beerPut(){if(BEER.drag)return;const b=$('#beerBtn'),k=beerScreen(),at=BEER.at[k],r=!at&&k!=='home'?$('#'+k+' .beerslot').getBoundingClientRect():null,W=innerWidth,H=innerHeight,z=50;
-  let x,y;if(at){x=at.x*(W-z);y=at.y*(H-z)}else if(r&&r.width){x=r.left+r.width/2-z/2;y=r.top+r.height/2-z/2}else{x=W-z-12;y=H-z-20}
+  let x,y;if(at){x=at.x*(W-z);y=at.y*(H-z)}else if(r&&r.width){x=r.left+r.width/2-z/2;y=r.top+r.height/2-z/2}else{x=W-z-12;y=H-z-20;const c=['#stepNext','#startGame','#pStart'].map(q=>$(q)).find(e=>e&&e.offsetParent);if(c){const r=c.getBoundingClientRect(),q=c.parentNode.getBoundingClientRect(),on=q.right-16>x&&r.bottom>y-4&&r.top<y+z+4;c.classList.toggle('beerside',on);if(on)y=Math.max(y-20,Math.min(H-z,r.top+(r.height-z)/2))}}
   b.classList.toggle('dock',!at&&!!(r&&r.width));b.style.left=Math.round(Math.max(0,Math.min(W-z,x)))+'px';b.style.top=Math.round(Math.max(0,Math.min(H-z,y)))+'px';b.style.transform=''}
 if(!TVM){setInterval(beerPut,500);addEventListener('resize',beerPut)}
 {const b=$('#beerBtn');
@@ -5962,7 +5991,8 @@ $('.brand').onclick=showSplash;
 
 /* shrink big lettering until it fits its box (the slab font is very wide) */
 function fitText(el){if(!el||!el.offsetWidth)return;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),g=80;while(el.scrollWidth>el.clientWidth&&fs>11&&g--){fs*=.95;el.style.fontSize=fs+'px'}}
-function fitAll(){['.fp-title small','.fp-title b','#enterBtn','#poolBtn','#bjBtn','#drinkBtn','.brand span','#nextBtn'].forEach(q=>$$(q).forEach(fitText))}
+function fitVs(){$$('#ko .vs').forEach(v=>{const L=[...v.children].filter(x=>x.tagName==='SPAN');L.forEach(fitText);const f=Math.min(...L.map(x=>parseFloat(getComputedStyle(x).fontSize)));L.forEach(x=>x.style.fontSize=f*.97+'px')})}
+function fitAll(){fitVs();['.fp-title small','.fp-title b','#enterBtn','#poolBtn','#bjBtn','#drinkBtn','.brand span','#nextBtn','#setTitle','#stepName'].forEach(q=>$$(q).forEach(fitText))}
 addEventListener('resize',()=>requestAnimationFrame(fitAll));
 try{document.fonts&&document.fonts.ready.then(fitAll)}catch{}
 /* boot */
