@@ -172,7 +172,7 @@ html.tvm body>*:not(#tv):not(#tvAd):not(script){display:none!important}
 #tvIdle svg{width:18vh;height:18vh}#tvIdle b{font-size:12vh;line-height:1}#tvIdle span{font-size:4vh;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;font-weight:700}#tvIdle small{font-size:3vh;opacity:.75}
 #tvWin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--red);border:6px solid var(--gold);border-radius:3vh;padding:4vh 8vh;text-align:center;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);animation:tvpop .4s ease-out}
 #tvWin small{display:block;font-size:4vh;color:var(--goldl);text-transform:uppercase;letter-spacing:.14em;font-weight:700}#tvWin b{display:block;font-size:14vh;line-height:1.05;text-transform:uppercase;white-space:nowrap}
-#tvCall{position:absolute;left:50%;top:3vh;transform:translateX(-50%);max-width:90vw;background:var(--black);color:var(--gold);border:5px solid var(--gold);border-radius:2.4vh;padding:2vh 5vh;font-size:7vh;font-family:var(--fd);text-transform:uppercase;text-align:center;line-height:1.05;box-shadow:0 1vh 4vh rgba(0,0,0,.6);animation:tvpop .25s ease-out}
+#tvCall{position:absolute;left:50%;width:max-content;top:3vh;transform:translateX(-50%);max-width:90vw;background:var(--black);color:var(--gold);border:5px solid var(--gold);border-radius:2.4vh;padding:2vh 5vh;font-size:7vh;font-family:var(--fd);text-transform:uppercase;text-align:center;line-height:1.05;box-shadow:0 1vh 4vh rgba(0,0,0,.6);animation:tvpop .25s ease-out}
 #tvCall.big{background:var(--red);color:var(--cream);font-size:9vh;max-width:80vw;bottom:auto;top:50%;transform:translate(-50%,-50%)}
 @keyframes tvpop{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
 #tvFull{position:absolute;right:2vh;top:2vh;background:var(--char);color:var(--gold);border:2px solid var(--gold);border-radius:10px;padding:8px 14px;font-size:16px;opacity:0;transition:opacity .3s}
@@ -897,7 +897,7 @@ body.cam #tvStage.brw #bcRight{display:flex}body.cam #tvStage.brw #bcRows{displa
 .bw-s{font-family:var(--fd);font-size:184px;line-height:1.02;color:var(--ra)}.bw-s.l4{font-size:140px;line-height:1.34}
 .bw-u{font-size:26px;font-weight:700;color:var(--rt);line-height:1.2}.bw-u.brk{color:var(--ra);font-size:32px}
 .bw-p{position:absolute;top:76px;bottom:20px;width:276px;box-sizing:border-box;border-radius:12px;background:var(--rp);padding:16px 18px;text-align:center}.bw-p.l{left:20px}.bw-p.r{right:20px}
-.bw-c{font-size:24px;font-weight:700;line-height:1.2;margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bw-c{font-size:22px;font-weight:700;line-height:1.2;margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bw-b{height:92px;line-height:88px;margin-bottom:10px;box-sizing:border-box;border-radius:10px;border:3px solid transparent;background:rgba(127,127,127,.16);font-family:var(--fd);font-size:54px;white-space:nowrap}
 .bw-b i{font:600 20px var(--ft);margin-right:10px;vertical-align:12px}
 .bw-b.m1{background:var(--rl);color:var(--rli)}.bw-b.m2{background:var(--rdb);color:var(--ink)}.bw-b.m3{background:var(--rtb);color:var(--cream);border-color:var(--gold)}.bw-b.aim{background:none;border-color:var(--ra);color:var(--ra)}.bw-b.then{background:none;border:3px dashed var(--rm)}
@@ -1464,7 +1464,7 @@ window.addEventListener('mousemove',function(){tv.className=tv.className.replace
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
 $('tvUA').textContent='Version 4.7 \u00b7 '+navigator.userAgent;
 // new version: the TV can't be tapped, so it reloads itself as soon as it's idle (between games)
-var VER='4.7',upd=null;
+var VER='4.8',upd=null;
 function vnum(v){var a=String(v||'').split('.'),o=[];for(var i=0;i<a.length;i++)o.push(parseInt(a[i],10)||0);return o}
 function vnewer(a,b){var x=vnum(a),y=vnum(b),n=Math.max(x.length,y.length);for(var i=0;i<n;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 function updGo(){if(upd&&/\bidle\b/.test(tv.className))location.replace(location.pathname+'?tv='+code+'&v='+encodeURIComponent(upd))}
