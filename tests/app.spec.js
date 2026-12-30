@@ -2620,6 +2620,9 @@ test.describe('4.8: nothing cut off or on top of something else', () => {
     await begin(p, 'x01', NAMES, { sets: 3, legs: 3 });
     await throwAll(p, [[20, 3], [20, 3], [20, 3], [5, 1]]);
     expect(await overlaps(p, '#opps .pname, #opps .osub, #opps .prem, #opps .rme')).toEqual([]);
+    // a smaller iPad has less room for the sets and legs
+    if (p.viewportSize().width > 700) await p.setViewportSize({ width: 1024, height: 768 });
+    expect(await overlaps(p, '#opps .pname, #opps .osub, #opps .prem, #opps .rme')).toEqual([]);
   });
 
   test('the bull-off message is on one line, clear of the keys', async ({ page: p }) => {
