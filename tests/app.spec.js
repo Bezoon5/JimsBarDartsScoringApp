@@ -2499,3 +2499,39 @@ test.describe('4.5: learning from every dart, and the check as the darts come ou
     expect(r).toEqual({ now: '18|T1', pull: '18|T1', kept: '18', learnt: 0, answered: null, wobble: null, off: null, changed: null });
   });
 });
+
+test.describe('4.7: self-test of what the camera learned', () => {
+  // rows of [how many, seen y, right y, how], side by side at the top of the board. g is preset, so only the self-test can hold a lesson back
+  const learn = (p, rows) => p.evaluate((rows) => {
+    LEARN.s = rows.flatMap(([n, y, ty, h]) => Array.from({ length: n }, (_, i) => ({ x: i - n / 2, y, tx: i - n / 2, ty, h, w: h === 'ok' ? 0.5 : 1, g: 1, ax: i - n / 2, ay: y })));
+    learnCheck(false); return [LEARN.on, LEARN.stat.test.on, LEARN.stat.test.off];
+  }, rows);
+  const FIX = [4, 97, 101, 'fix']; // under the treble wire, should have been treble 20
+
+  test('it uses a lesson that gets more saved darts right, and sets one aside that spoils more than it fixes', async ({ page: p }) => {
+    await openApp(p);
+    expect(await learn(p, [FIX])).toEqual([true, 4, 0]);
+    expect(await learn(p, [FIX, [6, 106, 106, 'ok']])).toEqual([false, 0, 6]); // the same shift would push these over the outer wire
+    expect(await p.evaluate(() => LEARN.s.length)).toBe(10); // kept, so it can win later
+    expect(await learn(p, [[1, 97, 101, 'fix']])).toEqual([false, 0, 0]); // one dart is not tested with its own lesson
+  });
+
+  test('a lesson set aside is tested again with the next darts, and leaves the score alone meanwhile', async ({ page: p }) => {
+    await openApp(p);
+    const r = await p.evaluate(() => {
+      cam.H = cam.Hinv = [1, 0, 0, 0, 1, 0, 0, 0, 1]; cam.k = 0;
+      const cd = (x, y) => { const d = mkDart(...scoreAt(x, y), x, y, false); d.det = { x, y }; return d; }, T = () => LEARN.stat.test;
+      LEARN.s = []; learnFrom(cd(0, 97), mkDart(20, 3), 'fix'); const one = [LEARN.on, T().pass];
+      for (let i = 1; i < 5; i++) learnFrom(cd(i, 97), mkDart(20, 3), 'fix'); const five = [LEARN.on, T().on > T().off];
+      LEARN.s = []; learnCheck(false); return { one, five, none: T(), off: LEARN.on };
+    });
+    expect(r).toEqual({ one: [false, false], five: [true, true], none: null, off: false });
+  });
+
+  test('Detection settings shows the last self-test', async ({ page: p }) => {
+    await openApp(p);
+    await learn(p, [FIX, [6, 106, 106, 'ok']]);
+    await p.evaluate(() => renderCF());
+    expect(await p.locator('#learnTxt').textContent()).toBe('Not adjusting yet · 4 corrections, 6 darts it got right near a wire · Self-test on the last 10: 0 right with what it learned, 6 without');
+  });
+});

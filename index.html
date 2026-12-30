@@ -1346,7 +1346,7 @@ html[data-scr="rows"] #play>#strip .dslot.m2{background:var(--gold);color:var(--
       <div class="glabel">Camera</div>
       <div class="flabel">Close calls</div>
       <div class="seg2 txtseg" id="setClose" role="group" aria-label="How often the camera asks about close calls"><button data-v="often">Often</button><button data-v="normal">Normal</button><button data-v="never">Never</button></div>
-      <p class="chint setnote">When a dart lands close to a wire, the camera scores its best guess and offers the bed next door. Tap to switch, or just carry on. It asks more in spots where it has been wrong, and less where it keeps getting them right.</p>
+      <p class="chint setnote">When a dart lands close to a wire, the camera scores its best guess and offers the bed next door. Tap to switch, or just carry on. It asks more in spots where it has been wrong, and less where it keeps getting them right. It tests what it learns on your saved darts, and only uses it if it gets more of them right.</p>
       <div class="lrow"><span>Highlights<small>with the camera on, keeps a video of every 180, big finish and bull finish, on the Stats tab</small></span><button class="tog" id="setHl" aria-label="Keep highlights"></button></div>
       <div><div class="flabel">Finishes to keep</div>
       <div class="seg2 txtseg" id="setHlMin" role="group" aria-label="Lowest finish to keep"><button data-v="100">100 and up</button><button data-v="130">130 and up</button><button data-v="170">Only 170</button></div>
@@ -4152,9 +4152,9 @@ const LSIG=[.55,.75,1,1.35,1.8,2.4],LTAB=new WeakMap();
 const learnFit=(q,x,y,sg)=>{const e=q.h==='ok'?.1:.03;return Math.log(e+(1-e)*(q.h==='tap'?Math.exp(-((x-q.tx)**2+(y-q.ty)**2)/8):bedP(x,y,...scoreAt(q.tx,q.ty),sg)))};
 function learnTab(q){let t=LTAB.get(q);if(!t){t={s:LGRID.map(g=>learnFit(q,q.x+g[0],q.y+g[1],1.5)),z:null};LTAB.set(q,t)}
   if(!t.z&&q.ax!=null){const b=scoreAt(q.tx,q.ty),e=q.h==='ok'?.1:.03;t.z=LSIG.map(s=>Math.log(e+(1-e)*bedP(q.ax,q.ay,...b,s)))}return t}
-// the shift for a dart seen at x,y, going by the first n samples (all of them unless told)
-function learnShift(x,y,n=LEARN.s.length){const S2=2*45*45,A=new Float64Array(LGRID.length);let any=false;
-  for(let i=0;i<n;i++){const q=LEARN.s[i],d2=(q.x-x)**2+(q.y-y)**2;if(d2>S2*3)continue;const w=Math.exp(-d2/S2)*(q.w||1),t=learnTab(q).s;any=true;for(let k=0;k<A.length;k++)A[k]+=w*t[k]}
+// the shift for a dart seen at x,y, going by the first n samples (all of them unless told), leaving out one if asked
+function learnShift(x,y,n=LEARN.s.length,skip=-1){const S2=2*45*45,A=new Float64Array(LGRID.length);let any=false;
+  for(let i=0;i<n;i++){if(i===skip)continue;const q=LEARN.s[i],d2=(q.x-x)**2+(q.y-y)**2;if(d2>S2*3)continue;const w=Math.exp(-d2/S2)*(q.w||1),t=learnTab(q).s;any=true;for(let k=0;k<A.length;k++)A[k]+=w*t[k]}
   if(!any)return[0,0];let mx=-1e9;LGRID.forEach((g,k)=>{A[k]-=(g[0]*g[0]+g[1]*g[1])/4.5;if(A[k]>mx)mx=A[k]});
   let s=0,dx=0,dy=0;LGRID.forEach((g,k)=>{const p=Math.exp(A[k]-mx);s+=p;dx+=p*g[0];dy+=p*g[1]});return[dx/s,dy/s]}
 // the nearest spot inside the bed you said it was in (1.5 mm in from the wires)
@@ -4179,10 +4179,20 @@ function learnOk(d,w){const o=d.det;if(!o||o.ok||o.hid||d.a||d.x==null||!cam.H)r
   o.ok=learnAdd(o.x,o.y,[d.x,d.y],w,'ok');rlog('learn',{how:'ok',from:d.label,w,x:o.x,y:o.y,n:LEARN.s.length,on:LEARN.on})}
 // the first dart of a new visit: the visits before it stand as they are now
 function learnStands(){const a=turnsArr();if(!a||S.edit)return;const L=S.mode==='practice'?a.slice(-6):a.slice(-4).filter(t=>rpMine(t.p)).flatMap(t=>t.darts);for(const d of L)if(d&&d.det)learnOk(d,.5)}
+/* --- 4.7: self-test ---
+   Each time it learns something, the app scores its last 100 saved darts again, twice: with what it has learned and without. They
+   are the ones you put right and the ones near a wire it had right, so a lesson that fixes some darts but spoils others shows up.
+   A dart is never tested with its own lesson, or every lesson would pass. What it learned is used only if it gets more of them
+   right, or as many and closer to the right beds; if not it is set aside, kept, and tested again with the next dart. It works from
+   where the camera saw each point: reading the saved pictures again gives the same spot. */
+function selfTest(){const S=LEARN.s,from=Math.max(0,S.length-100);let on=0,off=0,near=0;
+  for(let i=from;i<S.length;i++){const q=S[i],b=scoreAt(q.tx,q.ty),[dx,dy]=learnShift(q.x,q.y,S.length,i),hit=(x,y)=>{const a=scoreAt(x,y);return a[0]===b[0]&&a[1]===b[1]?1:0};
+    on+=hit(q.x+dx,q.y+dy);off+=hit(q.x,q.y);near+=(q.w||1)*(learnFit(q,q.x+dx,q.y+dy,1)-learnFit(q,q.x,q.y,1))}
+  return{n:S.length-from,on,off,pass:on>off||(on===off&&near>0)}}
 // each sample is judged once, by what the ones before it would have made of it: did the shift bring it closer to the right bed?
 function learnCheck(tell){const S=LEARN.s,sum=n=>{let g=0;for(let i=Math.max(0,n-80);i<n;i++)g+=S[i].g||0;return g};let fixed=0;
   S.forEach((q,i)=>{if(q.g==null||q.ax==null){const[dx,dy]=learnShift(q.x,q.y,i),on=fixed>0&&sum(i)>0;q.g=+(learnFit(q,q.x+dx,q.y+dy,1)-learnFit(q,q.x,q.y,1)).toFixed(3);q.ax=+(q.x+(on?dx:0)).toFixed(1);q.ay=+(q.y+(on?dy:0)).toFixed(1);LTAB.delete(q)}if(q.h!=='ok')fixed++});
-  const was=LEARN.on;LEARN.on=fixed>0&&sum(S.length)>0;LEARN.stat={n:fixed,ok:S.length-fixed};if(tell&&LEARN.on&&!was)toast('📷 Learned from your corrections — now adjusting','',3500)}
+  const was=LEARN.on,T=fixed?selfTest():null;LEARN.on=!!T&&T.pass&&sum(S.length)>0;LEARN.stat={n:fixed,ok:S.length-fixed,test:T};if(T)rlog('selftest',{n:T.n,on:T.on,off:T.off,pass:T.pass,use:LEARN.on});if(tell&&LEARN.on&&!was)toast('📷 Learned from your corrections — now adjusting','',3500)}
 function calQuality(H,pts,k=0){if(!H||pts.length<5)return null;let s=0;for(const p of pts){const[x,y]=applyH(H,...undK(p.u,p.v,k)),[tx,ty]=calDst(p.i);s+=Math.hypot(x-tx,y-ty)}return s/pts.length}
 /* --- Camera moved? Keep a small picture of the empty board from just after calibrating. Each time the board is clear,
    compare: if the whole picture has slid, the camera was knocked, so offer to re-snap the calibration in one tap. */
@@ -4859,7 +4869,7 @@ function renderCF(){const st=cam.stage;$('#cfCal').classList.toggle('hidden',!(s
   else{cfMsg(cam.auto?'Watching for darts. Tap a dart on the video to score it by hand.':'Auto-detect is off. Tap each dart on the video to score it.');renderCFVisit()}
   $('#cfAuto').textContent='Auto: '+(cam.auto?'on':'off');$('#camSens').value=cam.sens;$('#camVcheck').value=cam.vcheck==='off'?'off':'on';$('#camPull').value=PULL.on?'on':'off';chkRender();if(MR.n==null)mrCount();else mrRender();$('#sensVal').textContent=cam.sens;$('#camTip').value=cam.tip;$('#camClose').value=cam.close;
   {const st=LEARN.stat||{n:0,ok:0},m=(n,w)=>`${n} ${w}${n===1?'':'s'}`;$('#learnTxt').textContent=!LEARN.s.length?'Nothing yet — it learns from the darts you fix and the ones you leave':
-    `${LEARN.on?'On':'Not adjusting yet'} · ${m(st.n,'correction')}, ${m(st.ok,'dart')} it got right near a wire`}
+    `${LEARN.on?'On':'Not adjusting yet'} · ${m(st.n,'correction')}, ${m(st.ok,'dart')} it got right near a wire${st.test?` · Self-test on the last ${st.test.n}: ${st.test.on} right with what it learned, ${st.test.off} without`:''}`}
   $('#offTxt').textContent=cam.corr?`Learned correction active (shift ${Math.hypot(cam.corr.tx,cam.corr.ty).toFixed(1)} mm, scale ${cam.corr.a.toFixed(3)})`:'Not taught yet — tap Teach accuracy';}
 function renderCFVisit(){if(cam.stage!=='live'||!S.mode)return;const v=stripVisit();
   $('#cfVisit').innerHTML=`<span>${v.past?'LAST VISIT':'THIS VISIT'}</span>`+(v.darts.length?v.darts.map((d,i)=>slotHTML(d,i,v.past,editIdx()===i)).join(''):'<span style="color:#888">no darts yet</span>')+(editIdx()!=null?'<span>· tap the correct spot on the video</span>':v.darts.some(d=>d.det)?'<span style="color:#888">· wrong? drag its dot to the right spot</span>':'')}
