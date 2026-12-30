@@ -2500,6 +2500,71 @@ test.describe('4.5: learning from every dart, and the check as the darts come ou
   });
 });
 
+test.describe('4.6: even and odd columns, and whose throw it is', () => {
+  const go = (p, players, o = {}) => p.evaluate(([players, o]) => { setScreen('rows'); newMatch(null, { ...S.setup, players, start: 501, legsToWin: 1, ...o }); openPlay(); }, [players, o]);
+
+  test('evens run down the left and odds down the right, in cricket too', async ({ page: p }) => {
+    await openApp(p);
+    await go(p, ['Ann', 'Bob']);
+    const cols = () => p.evaluate(() => $$('#kp .krc').map((c) => [...c.querySelectorAll('.kro')].filter((r) => r.offsetWidth).map((r) => [...r.children].map((k) => k.textContent).join(' '))));
+    const line = (n) => `${n} D${n} T${n}`;
+    expect(await cols()).toEqual([[20, 18, 16, 14, 12, 10, 8, 6, 4, 2].map(line), [19, 17, 15, 13, 11, 9, 7, 5, 3, 1].map(line)]);
+    await tap(p, 19, 3); await tap(p, 2, 2);
+    expect(await p.evaluate(() => S.match.leg.turns[0].darts.map((d) => d.label))).toEqual(['T19', 'D2']);
+    await p.evaluate(() => { goHome('play'); newParty('cricket', { players: ['Ann', 'Bob'] }); });
+    expect(await cols()).toEqual([[20, 18, 16].map(line), [19, 17, 15].map(line)]);
+  });
+
+  test('the bar names who is throwing, counts their darts down and moves on with the turn', async ({ page: p }) => {
+    await openApp(p);
+    await go(p, ['Ann', 'Bob']);
+    const bar = p.locator('#turnBar'), left = p.locator('#turnBar .td');
+    await expect(bar).toBeVisible();
+    await expect(bar).toContainText('Ann');
+    await expect(left).toHaveAttribute('aria-label', '3 darts left');
+    await tap(p, 20, 1); await tap(p, 20, 1);
+    await expect(left).toHaveAttribute('aria-label', '1 dart left');
+    await tap(p, 20, 1);
+    await expect(bar).toContainText('Bob');
+    await expect(left).toHaveAttribute('aria-label', '3 darts left');
+    await p.locator('#undoBtn').click();
+    await expect(bar).toContainText('Ann');
+    // the slide must not make the page wider, or the phone shifts the cards under the finger
+    expect(await p.evaluate(() => { const e = $('#turnBar'); e.classList.remove('sw'); void e.offsetWidth; e.classList.add('sw'); return document.documentElement.scrollWidth - innerWidth; })).toBeLessThanOrEqual(0);
+    const clear = await p.evaluate(async () => { document.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); const R = (e) => e.getBoundingClientRect(), b = R($('#turnBar')); return $$('#play .rdial, #opps .pn, #strip .dslot, #kp .k').filter((e) => e.offsetWidth).filter((e) => { const x = R(e); return x.left < b.right && x.right > b.left && x.top < b.bottom - 0.5 && x.bottom > b.top; }).length; });
+    expect(clear).toBe(0);
+    await p.evaluate(() => setScreen('classic'));
+    await expect(bar).toBeHidden();
+  });
+
+  test('it is there for the other games, not for one player, and gone while a dart is changed', async ({ page: p }) => {
+    await openApp(p);
+    const bar = p.locator('#turnBar');
+    await go(p, ['Ann']);
+    await expect(bar).toBeHidden();
+    await expect(p.locator('#board .rhub .pname')).toBeVisible();
+    await p.evaluate(() => { goHome('play'); newParty('cricket', { players: ['Ann', 'Bob'] }); });
+    await expect(bar).toContainText('Ann');
+    await p.evaluate(() => { goHome('play'); newKiller({ players: ['Ann', 'Bob'], keepNums: true, nums: [20, 5] }); openPlay(); });
+    await expect(bar).toContainText('Ann');
+    await p.evaluate(() => goHome('play'));
+    await go(p, ['Ann', 'Bob']);
+    await tap(p, 20, 1);
+    await p.locator('#strip .dslot[data-i="0"]').click();
+    await expect(bar).toBeHidden();
+  });
+
+  test('against a friend online it says when it is your throw', async ({ page: p }) => {
+    await openApp(p);
+    await go(p, ['Ann', 'Bob']);
+    await p.evaluate(() => { S.match.rp = { code: 'abcdefgh', pid: 'x', peer: 'y', host: true, seat: 0, n: 1, rev: 1 }; turnBar(); });
+    await expect(p.locator('#turnBar')).toContainText('Your throw');
+    await p.evaluate(() => { S.match.rp.seat = 1; turnBar(); });
+    await expect(p.locator('#turnBar')).toContainText(/Ann\s*is throwing/);
+    await p.evaluate(() => { delete S.match.rp; });
+  });
+});
+
 test.describe('4.7: self-test of what the camera learned', () => {
   // rows of [how many, seen y, right y, how], side by side at the top of the board. g is preset, so only the self-test can hold a lesson back
   const learn = (p, rows) => p.evaluate((rows) => {
