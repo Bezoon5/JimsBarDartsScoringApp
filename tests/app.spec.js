@@ -2785,8 +2785,8 @@ test.describe('4.10: the Board screen', () => {
   const start = (p, o = {}) => p.evaluate((o) => { setScreen('board'); newMatch(null, Object.assign({ players: ['Ann', 'Alexandra'], start: 501, custom: 501, doubleOut: true, legs: 3, sets: 1, mode: 'x01' }, o)); }, o);
   // where a bed is on the screen: its angle on the board, and how far out it is drawn
   const spot = (p, n, m, far) => p.evaluate(([n, m, far]) => {
-    const r = document.querySelector('#bd svg').getBoundingClientRect(), k = Math.min(r.width, r.height) / 502, R0 = n === 25 ? (m === 2 ? 0 : 42) : m === 3 ? 123 : m === 2 ? 205 : far ? 164 : 80, a = (n === 25 ? 0 : SEG.indexOf(n) * 18) * Math.PI / 180;
-    const c = [r.left + r.width / 2, r.bottom - 251 * k]; return n ? [c[0] + R0 * Math.sin(a) * k, c[1] - R0 * Math.cos(a) * k] : [c[0] + 218 * k, c[1] + 222 * k];
+    const r = document.querySelector('#bd svg').getBoundingClientRect(), k = Math.min(r.width, r.height) / 502, R0 = n === 25 ? (m === 2 ? 0 : 25) : m === 3 ? 136 : m === 2 ? 221 : far ? 177 : 80, a = (n === 25 ? 0 : SEG.indexOf(n) * 18) * Math.PI / 180;
+    const c = [r.left + r.width / 2, r.top + r.height / 2]; return n ? [c[0] + R0 * Math.sin(a) * k, c[1] - R0 * Math.cos(a) * k] : [c[0] + 218 * k, c[1] + 222 * k];
   }, [n, m, far]);
   const hit = async (p, n, m, far) => p.mouse.click(...await spot(p, n, m, far));
   const darts = (p) => p.evaluate(() => S.match.leg.turns.flatMap((t) => t.darts.map((d) => d.label)));
@@ -2816,12 +2816,39 @@ test.describe('4.10: the Board screen', () => {
     await start(p);
     const bad = await p.evaluate(() => {
       const out = [], at = (r, i) => { const a = i * 18 * Math.PI / 180; return bdAt(r * Math.sin(a), -r * Math.cos(a)); };
-      SEG.forEach((n, i) => { for (const [r, m] of [[60, 1], [97, 1], [103, 3], [143, 3], [149, 1], [179, 1], [185, 2], [233, 2]]) { const d = at(r, i), e = at(r, i + 0.45), f = at(r, i - 0.45); for (const q of [d, e, f]) { const s = scoreAt(q.x, q.y); if (q.n !== n || q.m !== m || s[0] !== n || s[1] !== m) out.push([n, r, q.label]); } } });
-      if (at(23, 3).label !== 'Bull' || at(30, 3).label !== '25' || at(54, 9).label !== '25') out.push('bull');
+      SEG.forEach((n, i) => { for (const [r, m] of [[40, 1], [120, 1], [124, 3], [148, 3], [152, 1], [206, 1], [210, 2], [236, 2]]) { const d = at(r, i), e = at(r, i + 0.45), f = at(r, i - 0.45); for (const q of [d, e, f]) { const s = scoreAt(q.x, q.y); if (q.n !== n || q.m !== m || s[0] !== n || s[1] !== m) out.push([n, r, q.label]); } } });
+      if (at(15, 3).label !== 'Bull' || at(19, 3).label !== '25' || at(33, 9).label !== '25') out.push('bull');
       if (at(245, 4) !== null || bdAt(230, 230).label !== 'Miss' || bdAt(-230, 230).label !== 'Miss' || bdAt(230, -230) !== null) out.push('outside');
       return out;
     });
     expect(bad).toEqual([]);
+  });
+
+  test('has the colours of a real dartboard in every theme, and fills the width of a phone', async ({ page: p }) => {
+    await p.setViewportSize({ width: 390, height: 844 });
+    await openApp(p);
+    for (const players of [['Ann'], ['Ann', 'Bob']]) {
+      await start(p, { players });
+      for (const t of ['villa', 'neon', 'chalk']) {
+        const r = await p.evaluate((t) => { try { applyTheme(t); } catch {} const c = (n, m) => getComputedStyle($(`#bd .bb[data-n="${n}"][data-m="${m}"]`)).fill; return [c(25, 2), c(25, 1), c(20, 3), c(20, 2), c(1, 3), c(1, 2)]; }, t);
+        expect(r[0]).toBe('rgb(210, 35, 42)'); expect(r[1]).toBe('rgb(12, 138, 72)');
+        expect(r.slice(2)).toEqual([r[0], r[0], r[1], r[1]]);
+      }
+      // wide as the screen, straight under the dart boxes, and it stays put while a dart is put right
+      await p.evaluate(() => addDart(mkDart(20, 1)));
+      const at = () => p.evaluate(() => { const b = $('#bd svg').getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height), Math.round(b.top)]; });
+      const a = await at(), strip = await p.evaluate(() => $('#strip').getBoundingClientRect().bottom);
+      expect(a[0]).toBe(390); expect(a[1]).toBe(390); expect(a[2] - strip).toBeLessThan(8);
+      if (players.length === 1) expect(await p.evaluate(() => { const n = $('#board .pname').getBoundingClientRect(), o = $('#opps').getBoundingClientRect(), l = $$('#opps .rme span').pop().getBoundingClientRect(); return n.height > 15 && l.bottom <= o.bottom; })).toBe(true);
+      await p.locator('#strip .dslot[data-i="0"]').click();
+      expect(await at()).toEqual(a);
+      // in any font, and with nothing cut off
+      for (const t of ['villa', 'arena', 'chalk']) for (const css of ['', '#fix *{font-family:serif!important}', '#fix *{font-family:monospace!important;line-height:1.3!important}']) {
+        const r = await p.evaluate(([t, css]) => { try { applyTheme(t); } catch {} const s = document.createElement('style'); s.textContent = css; document.head.append(s); const f = $('#fix'), o = [f.scrollHeight - f.clientHeight, Math.round($('#bd svg').getBoundingClientRect().top)]; s.remove(); return o; }, [t, css]);
+        expect(r[0], t + css).toBeLessThan(2); expect(r[1], t + css).toBe(a[2]);
+      }
+      await p.locator('#nextBtn').click();
+    }
   });
 
   test('one tap scores a dart; sliding before letting go picks the bed next door', async ({ page: p }) => {
@@ -2863,12 +2890,48 @@ test.describe('4.10: the Board screen', () => {
       const d = mkDart(1, 3, 20, 101, false); d.det = { x: 20, y: 101, label: 'T1' }; addDart(d); addDart(mkDart(5, 1)); });
     await p.locator('#strip .dslot[data-i="0"]').click();
     await expect(p.locator('#bdMarks .mk.pick text')).toHaveText('1');
-    await expect(p.locator('#fix')).toContainText('Tap where it really was');
+    await expect(p.locator('#fix')).toContainText('Pick one, or tap the board');
     await hit(p, 20, 3);
     expect(await darts(p)).toEqual(['T20', '5']);
     expect(await p.evaluate(() => learnt)).toEqual([['T1', 'T20', 'fix']]);
     await p.locator('#undoBtn').click();
     expect(await darts(p)).toEqual(['T1', '5']);
+  });
+
+  test('putting a dart right offers the beds nearest to where the camera saw it', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    // just on the 1 side of the wire between treble 20 and treble 1, near the inside of the ring
+    await p.evaluate(() => { const a = 9.6 * Math.PI / 180, d = mkDart(1, 3, 101.5 * Math.sin(a), 101.5 * Math.cos(a), false); d.det = { x: d.x, y: d.y, label: 'T1' }; addDart(d); });
+    await p.locator('#strip .dslot[data-i="0"]').click();
+    await expect(p.locator('#fix .fx-s [data-n]')).toHaveText(['T20', '1', '20']);
+    await expect(p.locator('#bdMarks .sug')).toHaveCount(3);
+    await expect(p.locator('#fix .del')).toBeVisible();
+    await p.locator('#fix .fx-s [data-n]').first().click();
+    expect(await darts(p)).toEqual(['T20']);
+    await expect(p.locator('#bdMarks .sug')).toHaveCount(0);
+    // a double near the edge offers Miss; every bed has something to offer
+    const r = await p.evaluate(() => [bdNear(mkDart(20, 2, 0, 169, false))[0], THROWS.every((t) => bdNear(mkDart(t.n, t.m)).length === 3)]);
+    expect([r[0].n, r[1]]).toEqual([0, true]);
+  });
+
+  test('each section recorded is lit until the next player throws, the newest one flashing', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    const lit = (d) => p.evaluate((d) => $$('#bdMarks .hit').filter((e) => d === undefined || e.getAttribute('d') === d).length, d);
+    const bed = (n, m, i = 0) => p.evaluate(([n, m, i]) => bdBeds(n, m)[i].getAttribute('d'), [n, m, i]);
+    await hit(p, 20, 3);
+    expect(await lit(await bed(20, 3))).toBe(1);
+    await expect(p.locator('#bdMarks .hit.new')).toHaveCount(1);
+    await hit(p, 5, 1, true);
+    expect(await lit(await bed(5, 1, 1))).toBe(1); expect(await lit()).toBe(2);
+    await hit(p, 0, 0);
+    // all three are still there once the visit is in
+    expect(await lit()).toBe(4); // both Miss corners light up
+    await p.locator('#undoBtn').click(); expect(await lit()).toBe(2);
+    await hit(p, 1, 1); expect(await lit()).toBe(3);
+    await hit(p, 19, 2); // the other player's first dart
+    expect(await lit()).toBe(1); expect(await lit(await bed(19, 2))).toBe(1);
   });
 
   test('the bull-off is settled by where the board was tapped', async ({ page: p }) => {
