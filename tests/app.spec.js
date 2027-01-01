@@ -2389,12 +2389,12 @@ test.describe('4.3: a shorter Settings page', () => {
     await expect(p.locator('#ssCall')).toHaveText('Automatic voice, on this device');
     await p.locator('#voiceToggle').click();
     await expect(p.locator('#ssCall')).toHaveText('Caller off');
-    await expect(p.locator('#ssScore')).toHaveText('Rows, keypad, close calls normal');
+    await expect(p.locator('#ssScore')).toHaveText('Rows, close calls normal');
     await open(p, 'scoring');
-    await p.locator('#setInput button[data-v="board"]').click();
+    await p.locator('#setScr button[data-v="board"]').click();
     await p.locator('#setClose button[data-v="never"]').click();
     await p.locator('#setBack').click();
-    await expect(p.locator('#ssScore')).toHaveText('Rows, board picture, close calls never');
+    await expect(p.locator('#ssScore')).toHaveText('Board, close calls never');
     await open(p, 'players');
     await p.locator('#setWalk').click();
     await p.locator('#setBack').click();
@@ -2777,5 +2777,140 @@ test.describe('4.9: Stats tabs, a shorter players page, bigger on an iPad', () =
         return { n: c.length, full: c.every((q) => q.width > B.width * 0.9), in: c[3].bottom <= s.top + 1, cut: [...document.querySelectorAll('.kname')].some((e) => e.scrollWidth > e.clientWidth), over: [...document.querySelectorAll('.kinfo')].some((e) => e.scrollHeight > e.closest('.kcard').clientHeight) }; });
       expect(r).toEqual({ n: 4, full: true, in: true, cut: false, over: false });
     }
+  });
+});
+
+test.describe('4.10: the Board screen', () => {
+  const SIZES = [[1180, 740], [1366, 950], [820, 1100], [844, 390], [390, 844], [390, 664], [375, 667]];
+  const start = (p, o = {}) => p.evaluate((o) => { setScreen('board'); newMatch(null, Object.assign({ players: ['Ann', 'Alexandra'], start: 501, custom: 501, doubleOut: true, legs: 3, sets: 1, mode: 'x01' }, o)); }, o);
+  // where a bed is on the screen: its angle on the board, and how far out it is drawn
+  const spot = (p, n, m, far) => p.evaluate(([n, m, far]) => {
+    const r = document.querySelector('#bd svg').getBoundingClientRect(), k = Math.min(r.width, r.height) / 502, R0 = n === 25 ? (m === 2 ? 0 : 42) : m === 3 ? 123 : m === 2 ? 205 : far ? 164 : 80, a = (n === 25 ? 0 : SEG.indexOf(n) * 18) * Math.PI / 180;
+    const c = [r.left + r.width / 2, r.bottom - 251 * k]; return n ? [c[0] + R0 * Math.sin(a) * k, c[1] - R0 * Math.cos(a) * k] : [c[0] + 218 * k, c[1] + 222 * k];
+  }, [n, m, far]);
+  const hit = async (p, n, m, far) => p.mouse.click(...await spot(p, n, m, far));
+  const darts = (p) => p.evaluate(() => S.match.leg.turns.flatMap((t) => t.darts.map((d) => d.label)));
+
+  test('is chosen in Settings or with the switch on the game screen, and is remembered', async ({ page: p }) => {
+    await openApp(p);
+    await p.evaluate(() => goHome('settings'));
+    await p.locator('#setList [data-p="scoring"]').click();
+    await expect(p.locator('#setInput')).toBeHidden();
+    await p.locator('#setScr button[data-v="board"]').click();
+    await expect(p.locator('#setScr .on')).toHaveText('Board');
+    await p.reload();
+    await p.locator('#enterBtn').click();
+    await p.evaluate(() => newMatch(null, { players: ['Ann', 'Bob'], start: 501, custom: 501, doubleOut: true, legs: 1, sets: 1, mode: 'x01' }));
+    await expect(p.locator('#bd svg')).toBeVisible();
+    await expect(p.locator('#kp')).toBeHidden();
+    await p.locator('#inMode button[data-v="keypad"]').click();
+    await expect(p.locator('#bd')).toBeHidden();
+    await expect(p.locator('#kp .krw')).toBeVisible();
+    await p.evaluate(() => { setScreen('board'); setScreen('classic'); });
+    await expect(p.locator('#kp .kr.top')).toBeVisible();
+    await expect(p.locator('#bd')).toBeHidden();
+  });
+
+  test('every bed scores what it says, from where it is drawn', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    const bad = await p.evaluate(() => {
+      const out = [], at = (r, i) => { const a = i * 18 * Math.PI / 180; return bdAt(r * Math.sin(a), -r * Math.cos(a)); };
+      SEG.forEach((n, i) => { for (const [r, m] of [[60, 1], [97, 1], [103, 3], [143, 3], [149, 1], [179, 1], [185, 2], [233, 2]]) { const d = at(r, i), e = at(r, i + 0.45), f = at(r, i - 0.45); for (const q of [d, e, f]) { const s = scoreAt(q.x, q.y); if (q.n !== n || q.m !== m || s[0] !== n || s[1] !== m) out.push([n, r, q.label]); } } });
+      if (at(23, 3).label !== 'Bull' || at(30, 3).label !== '25' || at(54, 9).label !== '25') out.push('bull');
+      if (at(245, 4) !== null || bdAt(230, 230).label !== 'Miss' || bdAt(-230, 230).label !== 'Miss' || bdAt(230, -230) !== null) out.push('outside');
+      return out;
+    });
+    expect(bad).toEqual([]);
+  });
+
+  test('one tap scores a dart; sliding before letting go picks the bed next door', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    await hit(p, 20, 3); await hit(p, 19, 2); await hit(p, 7, 1);
+    await hit(p, 25, 2); await hit(p, 5, 1, true); await hit(p, 0, 0);
+    expect(await darts(p)).toEqual(['T20', 'D19', '7', 'Bull', '5', 'Miss']);
+    await p.mouse.move(...await spot(p, 1, 3)); await p.mouse.down();
+    await expect(p.locator('#bdTip')).toHaveText('T1');
+    await p.mouse.move(...await spot(p, 20, 3));
+    await expect(p.locator('#bdTip')).toHaveText('T20');
+    expect((await darts(p)).length).toBe(6);
+    await p.mouse.up();
+    expect((await darts(p)).slice(6)).toEqual(['T20']);
+    // letting go off the board scores nothing
+    await p.mouse.move(...await spot(p, 1, 3)); await p.mouse.down(); await p.mouse.move(5, 5); await p.mouse.up();
+    expect((await darts(p)).length).toBe(7);
+    // and the keyboard works too
+    await p.locator('#bd [aria-label="Treble 20"]').focus(); await p.keyboard.press('Enter');
+    expect((await darts(p)).slice(6)).toEqual(['T20', 'T20']);
+  });
+
+  test('shows the darts of the visit, the bed to aim for and the scores that would bust', async ({ page: p }) => {
+    await openApp(p);
+    await start(p, { start: 40 });
+    await expect(p.locator('#bdMarks .ln.aim')).toHaveCount(1);
+    await expect(p.locator('#bd .bb.aim')).toHaveAttribute('data-n', '20');
+    await expect(p.locator('#bd .bb[data-n="20"][data-m="3"]')).toHaveClass(/off/);
+    await expect(p.locator('#bd .bb[data-n="20"][data-m="2"]')).not.toHaveClass(/off/);
+    await hit(p, 4, 1); await hit(p, 4, 1);
+    await expect(p.locator('#bdMarks .mk text')).toHaveText(['1', '2']);
+  });
+
+  test('a dart the camera got wrong is put right with one tap on the board, and the camera learns from it', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    await p.evaluate(() => { window.learnt = []; const was = learnFrom; learnFrom = (o, d, how) => { learnt.push([o.label, d.label, how]); return was(o, d, how); };
+      const d = mkDart(1, 3, 20, 101, false); d.det = { x: 20, y: 101, label: 'T1' }; addDart(d); addDart(mkDart(5, 1)); });
+    await p.locator('#strip .dslot[data-i="0"]').click();
+    await expect(p.locator('#bdMarks .mk.pick text')).toHaveText('1');
+    await expect(p.locator('#fix')).toContainText('Tap where it really was');
+    await hit(p, 20, 3);
+    expect(await darts(p)).toEqual(['T20', '5']);
+    expect(await p.evaluate(() => learnt)).toEqual([['T1', 'T20', 'fix']]);
+    await p.locator('#undoBtn').click();
+    expect(await darts(p)).toEqual(['T1', '5']);
+  });
+
+  test('the bull-off is settled by where the board was tapped', async ({ page: p }) => {
+    await openApp(p);
+    await start(p, { bullOff: true });
+    await p.evaluate(() => { if (!S.match.bull) { S.match.bull = { rounds: [{ active: [0, 1], throws: [] }] }; renderPlay(); } });
+    await hit(p, 25, 1);
+    expect(await p.evaluate(() => { const d = S.match.bull.rounds[0].throws[0].d; return [d.a, Math.round(bullScore(d))]; })).toEqual([false, 11]);
+  });
+
+  test('cricket and killer play on the board too', async ({ page: p }) => {
+    await openApp(p);
+    await p.evaluate(() => { setScreen('board'); S.setup.players = ['Ann', 'Bob']; newParty('cricket'); });
+    await expect(p.locator('#bd svg')).toBeVisible();
+    await expect(p.locator('#bd .bb[data-n="3"][data-m="1"]').first()).toHaveClass(/off/);
+    await expect(p.locator('#bd .bb[data-n="20"][data-m="3"]')).not.toHaveClass(/off/);
+    await hit(p, 20, 3);
+    expect(await p.evaluate(() => S.party.turns[0].darts[0].label)).toBe('T20');
+  });
+
+  test('everything fits and nothing overlaps, at every size, with and without the camera', async ({ page: p }) => {
+    await openApp(p);
+    const all = [];
+    for (const [width, height] of SIZES) for (const cam of [false, true]) for (const players of [['Ann'], ['Ann', 'Alexandra'], ['Ann', 'Bob', 'Cat', 'Dee'], ['Ann', 'Bob', 'Cat', 'Dee', 'Eve', 'Flo', 'Gus', 'Hal']]) {
+      await p.setViewportSize({ width, height });
+      await start(p, { players });
+      const r = await p.evaluate((on) => {
+        cam.on = on; cam.auto = on; cam.view = 'mini'; cam.awaitRemoval = false; cam.showLast = false;
+        for (const [n, m] of [[20, 3], [20, 1], [5, 1]]) addDart(mkDart(n, m));
+        rowsSize();
+        document.getAnimations().forEach((x) => x.cancel());
+        const R = (e) => e.getBoundingClientRect(), vis = (q) => $$(q).filter((e) => e.offsetWidth || e.ownerSVGElement);
+        const parts = ['.ptop', '#camBar', '#turnBar', '#board .prem', '#strip', '#opps', '#play .inp'].flatMap(vis), bad = [];
+        parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => { const x = R(a), y = R(b); if (x.left < y.right - 1 && x.right > y.left + 1 && x.top < y.bottom - 1 && x.bottom > y.top + 1) bad.push((a.id || a.className) + ' x ' + (b.id || b.className)); }));
+        vis('#play .inp button, #strip .dslot, #opps .pn').forEach((e) => { const x = R(e); if (x.bottom > innerHeight + 1 || x.right > innerWidth + 1 || x.left < -1) bad.push('off ' + e.textContent); });
+        $$('#opps .pn').forEach((n) => { const x = R(n); n.querySelectorAll('.pname,.prem,.plast').forEach((e) => { const y = R(e); if (e.offsetWidth && (y.top < x.top - 2 || y.bottom > x.bottom + 2)) bad.push('spills ' + e.className + ' ' + e.textContent); }); });
+        const s = R(document.querySelector('#bd svg')), size = Math.min(s.width, s.height); if (size < Math.min(innerWidth, innerHeight) * 0.62) bad.push('board only ' + Math.round(size));
+        return [...new Set(bad)];
+      }, cam);
+      if (r.length) all.push(`${width}x${height} ${cam ? 'camera' : ''} ${players.length}: ${r.join(', ')}`);
+    }
+    await p.evaluate(() => { cam.on = false; });
+    expect(all).toEqual([]);
   });
 });
