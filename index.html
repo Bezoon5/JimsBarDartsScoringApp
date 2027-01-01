@@ -1251,7 +1251,7 @@ html[data-scr="rows"] #play>#board .kprog{min-width:0}
 html[data-pad="board"]{--b1:#1c1b1a;--b2:#f2e4c2;--b3:#d2232a;--b4:#0c8a48;--bn:#f4eedd;--ba:#fff6da;--bg1:#ffd21f;--af:none}html[data-pad="board"][data-theme="arena"]{--ba:#7CCBEC;--af:#7CCBEC}
 html[data-pad="board"] #play .inp>.kp,html[data-pad="board"] #play .inp>.bpanel{display:none!important}
 html[data-pad="board"] .bd{display:block;flex:1 1 0;min-height:0;min-width:0;position:relative}
-.bd svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.bd svg{overflow:visible;position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .bdrim{fill:#0b0c0f}.bd .bb{outline:none;stroke:#0b0c0f;stroke-width:1.6}.bd .bb:focus-visible{stroke:var(--ra);stroke-width:5}
 .bk1{fill:var(--b1)}.bk2{fill:var(--b2)}.bt1,.bi{fill:var(--b3)}.bt2,.bo{fill:var(--b4)}
 .bd text{font-family:var(--fd);text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -1262,7 +1262,7 @@ html[data-pad="board"] .bd{display:block;flex:1 1 0;min-height:0;min-width:0;pos
 .bd .ln.hit{fill:var(--bg1);stroke:#0b0c0f;stroke-width:3}.bd .ln.hit.old{fill-opacity:.8}.bd .ln.hit.new{animation:bdhit .9s ease-out}@keyframes bdhit{0%,40%{fill:#fff;stroke:#fff;stroke-width:14}20%,60%{fill:var(--bg1);stroke:#0b0c0f;stroke-width:3}}.bd .hm{font-size:24px;fill:#0b0c0f}
 .bd .ln.then{stroke-dasharray:6 4;stroke-width:3.5}.bd .ln.tgt{stroke:#ff4a3d}
 .mk{pointer-events:none}.mk circle{fill:var(--rl);stroke:#0b0c0f;stroke-width:3}.mk text{font-size:17px;fill:var(--rli)}.mk.dim{opacity:.45}.mk.pick circle{fill:var(--rnb);stroke:#fff}.mk.pick text{fill:var(--rni)}
-#play.fixsel .bdrim{stroke:var(--ra);stroke-width:3;r:249.5px}#play.botup .bd{opacity:.45}
+#play.fixsel .bdrim{stroke:var(--ra);stroke-width:3;r:257.5px}#play.botup .bd{opacity:.45}
 html[data-pad="board"] .bdtip{display:block;position:fixed;z-index:70;pointer-events:none;opacity:0;padding:2px 16px;min-width:74px;text-align:center;border-radius:14px;background:var(--rl);color:var(--rli);border:3px solid #0b0c0f;font:400 40px/1.15 var(--fd);transition:opacity .12s}html[data-pad="board"] .bdtip.show{opacity:1;transition:none}
 html[data-scr="rows"][data-pad="board"] #play>#opps:not(.n0) .rme{display:none}
 /* putting a dart right: the likeliest beds as buttons, and the same ones marked on the board */
@@ -1276,8 +1276,8 @@ html[data-scr="rows"][data-pad="board"] #play #board .rhub{inset:0;border-radius
 @media not all and (orientation:landscape) and (min-width:700px){
   html[data-scr="rows"][data-pad="board"] #play{--bh:clamp(62px,11vh,190px);--sh:50px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   html[data-scr="rows"][data-pad="board"] #play:has(>#opps.n5){--bh:clamp(84px,13vh,170px)}
-  html[data-scr="rows"][data-pad="board"] #play>#board.rows{width:auto;height:var(--bh);margin:6px 0 0 10px}
-  html[data-scr="rows"][data-pad="board"] #play>#opps{height:var(--bh);margin-top:6px}html[data-scr="rows"][data-pad="board"] #play.tb>#opps{margin-top:calc(var(--tbh) + 13px)}
+  html[data-scr="rows"][data-pad="board"] #play>#board.rows{width:auto;height:var(--bh);margin:7px 0 0 10px}
+  html[data-scr="rows"][data-pad="board"] #play>#opps{height:var(--bh);margin-top:7px}html[data-scr="rows"][data-pad="board"] #play.tb>#opps{margin-top:calc(var(--tbh) + 14px)}html[data-scr="rows"][data-pad="board"] #play.tb>#board{margin-top:calc(var(--tbh) + 14px)!important}
   html[data-pad="board"] .rdial{left:0;top:0;width:100%;height:100%;transform:none}
   html[data-scr="rows"][data-pad="board"] #play #board .rhub .prem,html[data-scr="rows"][data-pad="board"] #play #board .rhub .prem.l4{font-size:calc(var(--bh)*.74)}
   html[data-scr="rows"][data-pad="board"] #play #board .rhub .rsub{font-size:clamp(13px,calc(var(--bh)*.16),19px)}
@@ -1301,23 +1301,30 @@ html[data-scr="rows"][data-pad="board"] #play #board .rhub{inset:0;border-radius
 @media not all and (orientation:landscape) and (min-width:700px){
   html[data-scr="rows"][data-pad="board"] #play:not(.tb){--bh:clamp(100px,15.5vh,250px)}
   html[data-scr="rows"][data-pad="board"] #play>#strip{grid-template-rows:var(--sh) 24px;padding:7px 10px 4px}
-  html[data-scr="rows"][data-pad="board"] #play>.inp{padding:3px 0 0}
-  html[data-pad="board"] .bd{flex:0 1 100vw}
-  html[data-scr="rows"][data-pad="board"] #play .bot{flex:1 0 auto;min-height:clamp(46px,7.4vh,78px);max-height:150px;height:auto;padding-left:6px;padding-right:6px;padding-top:4px}
+  html[data-scr="rows"][data-pad="board"] #play:has(>#board.rows)>#strip{grid-template-rows:var(--sh);padding:7px 10px}
+  html[data-scr="rows"][data-pad="board"] #play:has(>#board.rows)>#strip :is(.stripcap,.nextup){display:none}
+  html[data-scr="rows"][data-pad="board"] #play:has(>#board.rows)>#strip:has(.fixlast){grid-template-columns:50px repeat(3,minmax(0,1fr))}
+  html[data-scr="rows"][data-pad="board"] #play:has(>#board.rows)>#strip .fixlast{order:-1;grid-column:1;grid-row:1;height:100%;width:100%;align-self:stretch;white-space:normal;font-size:12px;line-height:1.1;padding:0 2px}
+  html[data-scr="rows"][data-pad="board"] #play:has(>#board.rows)>#strip:has(.fixlast) .dslot.aim{font-size:23px}html[data-scr="rows"][data-pad="board"] #play:has(>#board.rows)>#strip:has(.fixlast) .dslot.aim::before{font-size:11px}
+  html[data-scr="rows"][data-pad="board"] #play>.inp{padding:7px 0 0}
+  html[data-pad="board"] .bd{flex:0 1 calc(100vw*518/502);overflow:hidden}
+  html[data-scr="rows"][data-pad="board"] #play .bot{flex:1 0 auto;min-height:clamp(46px,7.4vh,78px);max-height:150px;height:auto;padding-left:7px;padding-right:7px;padding-top:7px}
   html[data-scr="rows"][data-pad="board"] #play .bot>*{height:auto;align-self:stretch}
   /* the panel for putting a dart right is as tall as what it covers, so the board stays where it is */
-  html[data-scr="rows"][data-pad="board"] #play>.fix{margin:6px 8px;box-sizing:border-box;gap:5px;height:calc(var(--tbh) + var(--bh) + var(--sh) + 40px)}
-  html[data-scr="rows"][data-pad="board"] #play:not(.tb)>.fix{height:calc(var(--bh) + var(--sh) + 33px)}
+  html[data-scr="rows"][data-pad="board"] #play>.fix{margin:7px 8px;box-sizing:border-box;gap:4px;padding:3px 8px;height:calc(var(--tbh) + var(--bh) + var(--sh) + 14px)}
+  html[data-scr="rows"][data-pad="board"] #play:not(.tb)>.fix{height:calc(var(--bh) + var(--sh) + 7px)}
+  html[data-scr="rows"][data-pad="board"] #play:has(>#board:not(.rows))>.fix{height:auto;min-height:190px}
+  html[data-pad="board"] .fx-h b{font-size:16px}html[data-pad="board"] .fx-h small{font-size:12px}html[data-pad="board"] .fx-h button{padding:4px 9px}html[data-pad="board"] .fx-m{font-size:15px;line-height:1.1}
   /* whatever the font, the dart boxes and the suggestions share the height that is left */
-  html[data-pad="board"] .fix>*{flex:none}html[data-pad="board"] .fix>.fx-d{flex:1 1 0;min-height:44px;max-height:96px;box-sizing:border-box}html[data-pad="board"] .fix>.fx-s{flex:1 1 0;min-height:38px;max-height:72px}
+  html[data-pad="board"] .fix>*{flex:none}html[data-pad="board"] .fix>.fx-d{flex:1 1 0;min-height:40px;max-height:96px;box-sizing:border-box}html[data-pad="board"] .fix>.fx-s{flex:1 1 0;min-height:34px;max-height:72px}
   html[data-scr="rows"][data-pad="board"] .fix .fx-d .dslot,html[data-pad="board"] .fx-s button{height:auto;align-self:stretch}
   html[data-scr="rows"][data-pad="board"] #play #board .rhub :is(.pname,.prem,.rsub){flex:none}
   html[data-scr="rows"][data-pad="board"] #play:not(.tb) #board .rhub .prem{font-size:calc(var(--bh)*.56)}
   html[data-scr="rows"][data-pad="board"] #play:not(.tb) #board .rhub .pname{font-size:17px;max-width:100%}
   html[data-scr="rows"][data-pad="board"] #play>#opps.n0 .rme{min-height:0;padding:4px 14px;font-size:clamp(15px,2vh,22px);line-height:1.25;gap:2px}
 }
-@media (max-height:700px) and (max-width:699px){html[data-scr="rows"][data-pad="board"] #play{--bh:clamp(62px,10.4vh,80px);--sh:44px}html[data-scr="rows"][data-pad="board"] #play:not(.tb){--bh:clamp(100px,16.5vh,120px)}}
-@media (orientation:landscape) and (min-width:700px) and (min-height:501px){html[data-scr="rows"][data-pad="board"] #play{grid-template-columns:minmax(0,1fr) minmax(0,1.36fr)}html[data-scr="rows"][data-pad="board"] #play>.inp{padding:8px 8px 0}}
+@media (max-height:700px) and (max-width:699px){html[data-scr="rows"][data-pad="board"] #play{--bh:clamp(62px,10.4vh,80px);--sh:44px}html[data-scr="rows"][data-pad="board"] #play:not(.tb){--bh:clamp(100px,16.5vh,120px)}html[data-scr="rows"][data-pad="board"] #play>.fix{gap:3px;padding:3px 8px}html[data-pad="board"] .fx-h button{padding:3px 8px}}
+@media (orientation:landscape) and (min-width:700px) and (min-height:501px){html[data-scr="rows"][data-pad="board"] #play{grid-template-columns:minmax(0,1fr) minmax(0,1.36fr)}html[data-scr="rows"][data-pad="board"] #play>.inp{padding:4px 8px 0}html[data-scr="rows"][data-pad="board"] #play .bot{padding-top:4px;height:clamp(38px,7vh,62px)}}
 /* a phone held sideways: the three buttons stand beside the board, which then gets the full height */
 @media (orientation:landscape) and (max-height:500px){
   html[data-scr="rows"][data-pad="board"] #play>.inp{flex-direction:row;gap:8px;padding:5px}
@@ -1511,8 +1518,8 @@ html[data-pad="board"][data-theme="ios"] .bd .miss:not(.hot) path{fill:var(--fil
     <div class="gcard">
       <div class="glabel">Scoring</div>
       <div class="flabel">Game screen</div>
-      <div class="seg2 txtseg" id="setScr" role="group" aria-label="Game screen"><button data-v="rows">Rows</button><button data-v="board">Board</button><button data-v="classic">Classic</button></div>
-      <p class="chint setnote">Rows has one line for each number, with single, double and treble side by side, and your score inside a dartboard. Board is one big dartboard: tap the single, double or treble. Classic is the earlier screen. The TV follows.</p>
+      <div class="seg2 txtseg" id="setScr" role="group" aria-label="Game screen"><button data-v="board">Board</button><button data-v="classic">Classic</button><button data-v="rows">Rows</button></div>
+      <p class="chint setnote">Board is one big dartboard: tap where the dart is, or outside the board for a miss. Classic is the first keypad screen. Rows has one line for each number, with single, double and treble side by side. The TV follows.</p>
       <div class="flabel clsonly">Enter darts with</div>
       <div class="seg2 txtseg clsonly" id="setInput"><button data-v="keypad">Keypad</button><button data-v="board">Board picture</button></div>
       <div class="lrow clsonly"><span>Zoom the board<small>magnify where you touch the board picture</small></span><button class="tog" id="setZoom" aria-label="Zoom the board"></button></div>
@@ -1760,6 +1767,8 @@ const TVM=/[?&]tv(=|&|$)/.test(location.search);if(TVM)document.documentElement.
 /* ---------- utilities ---------- */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+// 4.12: the Board is the standard game screen. The switch is made once, and only if no screen was ever picked in Settings
+function firstScr(){const scr=store.get('oche.screen',null);if(!store.get('oche.bdStd',0)){store.set('oche.bdStd',1);if(scr==null&&store.get('oche.input',null)!=null)store.set('oche.input','board')}return store.get('oche.input',scr==='classic'?'keypad':'board')}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastT;function toast(msg,cls='',ms=1500){const t=$('#toast');t.textContent=msg;t.className='toast show '+cls;clearTimeout(toastT);toastT=setTimeout(()=>t.className='toast',ms)}
 const FONT='"Zilla Slab",Rockwell,Georgia,serif',FONTD='"Alfa Slab One",Rockwell,Georgia,serif';
@@ -1850,9 +1859,9 @@ function saveData(){if(DATA.legs.length>1500||DATA.matches.length>1000||DATA.gam
 
 /* ---------- state ---------- */
 const S={setup:store.get('oche.setup',{start:501,custom:701,doubleOut:true,legs:1,players:['Player 1','Player 2'],prac:'',target:'T20'}),
-  mode:null,match:null,practice:null,input:store.get('oche.input','keypad'),zoom:store.get('oche.zoom',true),vb:null,edit:null,
+  mode:null,match:null,practice:null,input:firstScr(),zoom:store.get('oche.zoom',true),vb:null,edit:null,
   home:'play',st:{player:null,view:'heat',recent:10,mode:'all'}};
-if(S.input!=='keypad'&&S.input!=='board')S.input='keypad';
+if(S.input!=='keypad'&&S.input!=='board')S.input='board';
 const saveSetup=()=>store.set('oche.setup',S.setup);
 function show(id){['home','play','ko','pgame','bj'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);wake(id!=='home');if(id!=='play')try{walkStop();rpClose()}catch{}if(id!=='home')try{joinStop()}catch{}try{beerPut()}catch{}try{if(id!=='play'){if(MIC.on)micStop();micClear();if(MIC.ptt)try{MIC.ptt.abort()}catch{}}if(id==='play'&&MIC.want&&!MIC.on)micStart()}catch{}try{updShow()}catch{}}
 // keep the screen on during a game, so the iPad doesn't lock between visits (iPadOS 16.4+, most browsers)
@@ -2901,15 +2910,15 @@ $('#zoomToggle').onclick=()=>{S.zoom=!S.zoom;S.vb=null;store.set('oche.zoom',S.z
 const BDR=[[0,0,0],[R.bull,14,17],[R.outer,31,35],[R.tIn,126,122],[R.tOut,146,150],[R.dIn,212,208],[R.dOut,232,232]];
 function bdScale(r,a,b){for(let i=1;i<BDR.length;i++)if(r<=BDR[i][a]||i===BDR.length-1){const p=BDR[i-1],q=BDR[i];return p[b]+(r-p[a])/(q[a]-p[a])*(q[b]-p[b])}}
 const bdSpot=(x,y,a,b)=>{const r=Math.hypot(x,y);if(r<.001)return[0,0];const k=bdScale(r,a,b)/r;return[x*k,y*k]};
-// what is under a point of the drawing (y down): a dart, or null for the numbers and the top corners
-function bdAt(px,py){const r=Math.hypot(px,py);if(r>256&&py>0)return mkDart(0,0);if(r>238)return null;const k=r>231.5?231.5/r:1,[x,y]=bdSpot(px*k,-py*k,2,0),[n,m]=scoreAt(x,y);
+// what is under a point of the drawing (y down): a bed, or a miss anywhere outside the doubles
+function bdAt(px,py){const r=Math.hypot(px,py);if(r>238)return mkDart(0,0);const k=r>231.5?231.5/r:1,[x,y]=bdSpot(px*k,-py*k,2,0),[n,m]=scoreAt(x,y);
   return mkDart(n,m,x,y,!(S.mode==='game'&&S.match&&S.match.bull))}// the bull-off is settled by how close the tap was
 (function bdBuild(){const B=(d,n,m,c,hide)=>`<path d="${d}" class="bb ${c}" data-n="${n}" data-m="${m}"${hide?' aria-hidden="true"':` role="button" tabindex="0" aria-label="${n===25?(m===2?'Bull':'25'):multName(m)[0]+multName(m).slice(1).toLowerCase()+' '+n}"`}/>`;
   const ring=r=>`M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}Z`,corner=s=>`<g class="bb miss" data-n="0" data-m="0" role="button" ${s>0?'tabindex="0" aria-label="Miss"':'aria-hidden="true"'}><path d="M${s*250} 126V232Q${s*250} 250 ${s*232} 250H${s*126}A280 280 0 0 ${s>0?0:1} ${s*250} 126Z"/><text x="${s*214}" y="224">Miss</text></g>`;
   let b='',t='';SEG.forEach((n,i)=>{const a=i*18-9,z=a+18,e=i%2===0;
     b+=B(sector(31,126,a,z),n,1,e?'bk1':'bk2',true)+B(sector(146,212,a,z),n,1,e?'bk1':'bk2')+B(sector(126,146,a,z),n,3,e?'bt1':'bt2')+B(sector(212,232,a,z),n,2,e?'bt1':'bt2');
-    const[x,y]=P(241.5,i*18);t+=`<text x="${x}" y="${y}" data-n="${n}">${n}</text>`});
-  $('#bd').innerHTML=`<svg viewBox="-251 -251 502 502" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Dartboard: tap where the dart is"><circle class="bdrim" r="250"/>${b}${B(ring(31),25,1,'bo')}${B(ring(14),25,2,'bi')}<g class="bdnum" aria-hidden="true">${t}</g>${corner(-1)}${corner(1)}<g id="bdMarks" aria-hidden="true"></g></svg>`})();
+    const[x,y]=P(245.5-4.5*Math.abs(Math.sin(i*Math.PI/10))**3,i*18);t+=`<text x="${x}" y="${y}" data-n="${n}">${n}</text>`});
+  $('#bd').innerHTML=`<svg viewBox="-251 -259 502 518" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Dartboard: tap where the dart is"><circle class="bdrim" r="259"/>${b}${B(ring(31),25,1,'bo')}${B(ring(14),25,2,'bi')}<g class="bdnum" aria-hidden="true">${t}</g>${corner(-1)}${corner(1)}<g id="bdMarks" aria-hidden="true"></g></svg>`})();
 let BDN={k:'',t:-1e9,n:0};
 const bdBeds=(n,m)=>$$(`#bd .bb[data-n="${n}"][data-m="${m}"]`);
 // where a dart being put right may really have been: the beds nearest to where the camera saw it (or to the middle of the bed it was given), closest first
@@ -2937,7 +2946,7 @@ function bdDraw(){if(!isBd())return;const off=new Set(),own=new Set(),tgt=new Se
   $('#bdMarks').innerHTML=h}
 /* one touch per dart: the bed under the finger lights up and is named above it, and the score goes in on letting go */
 let BDP=null;
-function bdPoint(e){const r=$('#bd svg').getBoundingClientRect(),k=502/Math.min(r.width,r.height);return bdAt((e.clientX-r.left-r.width/2)*k,(e.clientY-r.top-r.height/2)*k)}
+function bdPoint(e){const r=$('#bd svg').getBoundingClientRect(),k=Math.max(502/r.width,518/r.height);if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return null;return bdAt((e.clientX-r.left-r.width/2)*k,(e.clientY-r.top-r.height/2)*k)}
 function bdShow(e){const d=BDP.d=bdPoint(e),t=$('#bdTip');$$('#bd .bb.hot').forEach(b=>b.classList.remove('hot'));if(d)bdBeds(d.n,d.m).forEach(b=>b.classList.add('hot'));
   t.textContent=d?d.label:'';t.className='bdtip'+(d?' show m'+d.m:'');const w=t.offsetWidth,h=t.offsetHeight,up=e.pointerType==='mouse'?16:46;let x=e.clientX-w/2,y=e.clientY-h-up;if(y<6){y=6;x=e.clientX+(e.clientX>innerWidth/2?-w-50:50)}
   t.style.left=Math.min(innerWidth-w-6,Math.max(6,x))+'px';t.style.top=y+'px'}
@@ -3224,7 +3233,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='4.11',APP_DATE='1 Jan 2027';
+const APP_VERSION='4.12',APP_DATE='1 Jan 2027';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;

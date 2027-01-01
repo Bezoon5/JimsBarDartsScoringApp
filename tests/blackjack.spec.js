@@ -4,6 +4,13 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { newNet, relay } = require('./relay');
 
+// these tests tap the keypad, so where no screen has been picked they get Rows; the Board, the standard screen, has its own.
+// (Read, not stored: storing anything this early makes Chromium forget what a page saved just before a reload.)
+test.beforeEach(({ context }) => context.addInitScript(() => {
+  const get = Storage.prototype.getItem, std = { 'oche.screen': '"rows"', 'oche.input': '"keypad"', 'oche.bdStd': '1' };
+  Storage.prototype.getItem = function (k) { return get.call(this, k) ?? std[k] ?? null; };
+}));
+
 const url = (f) => { const [file, query] = f.split('?'); return pathToFileURL(path.resolve(__dirname, '..', file)).href + (query ? '?' + query : ''); };
 
 let errors;
