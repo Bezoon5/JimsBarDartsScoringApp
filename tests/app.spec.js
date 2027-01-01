@@ -5,8 +5,12 @@ const { test, expect } = require('@playwright/test');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
-// these tests tap the keypad, so they start on the Rows screen; the Board has its own
-test.beforeEach(({ context }) => context.addInitScript(() => { try { if (!window.name) { localStorage.setItem('oche.screen', '"rows"'); localStorage.setItem('oche.input', '"keypad"'); window.name = 'rows'; } } catch {} }));
+// these tests tap the keypad, so where no screen has been picked they get Rows; the Board, the standard screen, has its own.
+// (Read, not stored: storing anything this early makes Chromium forget what a page saved just before a reload.)
+test.beforeEach(({ context }) => context.addInitScript(() => {
+  const get = Storage.prototype.getItem, std = { 'oche.screen': '"rows"', 'oche.input': '"keypad"', 'oche.bdStd': '1' };
+  Storage.prototype.getItem = function (k) { return get.call(this, k) ?? std[k] ?? null; };
+}));
 
 const ROOT = path.resolve(__dirname, '..');
 const page = (f) => pathToFileURL(path.join(ROOT, f)).href;
