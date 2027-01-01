@@ -761,7 +761,7 @@ body:has(#play.fixing) #ccall{display:none}
 .plrow:last-child{border-bottom:none}
 .qrbig{background:#fff;border-radius:12px;padding:10px;margin:0 auto;width:min(78vw,340px)}.qrbig svg{display:block;width:100%;height:auto}
 .qrurl{text-align:center;font-size:15px;font-weight:700;word-break:break-all;margin-top:10px;color:var(--ink)}
-.histcard{margin-top:14px}.hlbox{display:flex;justify-content:center;min-height:200px}.hlbox canvas,.hlbox video{display:block;height:min(56vh,640px);height:min(56dvh,640px);aspect-ratio:9/16;max-width:100%;border-radius:12px;background:#000}.hlbody .chint{margin:10px 0 8px}#hlSave:disabled{opacity:.45}#hlCard .plrow i{font-style:normal}#modal .mbody:has(.rep){overflow-x:auto}.histcard .plrow b{font-size:16px}.histcard .plrow em{font-style:normal;color:var(--red)}
+.histcard{margin-top:14px}.hlbox{display:flex;justify-content:center;min-height:200px}.hlbox canvas,.hlbox video,.hlbox img{display:block;height:min(56vh,640px);height:min(56dvh,640px);aspect-ratio:9/16;max-width:100%;border-radius:12px;background:#000}.hlbody .chint{margin:10px 0 8px}#hlSave:disabled{opacity:.45}#hlCard .plrow i{font-style:normal}#modal .mbody:has(.rep){overflow-x:auto}.histcard .plrow b{font-size:16px}.histcard .plrow em{font-style:normal;color:var(--red)}
 #histMore{display:block;margin:8px auto 0}
 .mt.rep td:first-child,.mt.rep th:first-child{text-align:left}.mt.rep td,.mt.rep th{text-align:right;font-size:15px}.mt.rep{font-variant-numeric:tabular-nums}.plrow span{flex:1;min-width:0}.plrow b{display:block;font-size:18px;text-transform:uppercase}
 .plrow small{display:block;font-size:13px;color:var(--mute);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plrow i{font-style:normal;font-size:26px;color:var(--red);padding:0 4px}
@@ -1534,7 +1534,7 @@ html[data-pad="board"][data-theme="ios"] .bd .miss:not(.hot) path{fill:var(--fil
       <div class="flabel">Close calls</div>
       <div class="seg2 txtseg" id="setClose" role="group" aria-label="How often the camera asks about close calls"><button data-v="often">Often</button><button data-v="normal">Normal</button><button data-v="never">Never</button></div>
       <p class="chint setnote">When a dart lands close to a wire, the camera scores its best guess and offers the bed next door. Tap to switch, or just carry on. It asks more in spots where it has been wrong, and less where it keeps getting them right. It tests what it learns on your saved darts, and only uses it if it gets more of them right.</p>
-      <div class="lrow"><span>Highlights<small>with the camera on, keeps a video of every 180, big finish and bull finish, on the Stats tab</small></span><button class="tog" id="setHl" aria-label="Keep highlights"></button></div>
+      <div class="lrow"><span>Highlights<small>keeps a video of every 180, big finish and bull finish to watch and share, on the Stats tab: filmed if the camera is on, drawn on a dartboard if you score by hand</small></span><button class="tog" id="setHl" aria-label="Keep highlights"></button></div>
       <div><div class="flabel">Finishes to keep</div>
       <div class="seg2 txtseg" id="setHlMin" role="group" aria-label="Lowest finish to keep"><button data-v="100">100 and up</button><button data-v="130">130 and up</button><button data-v="170">Only 170</button></div>
       <div class="lrow"><span>Bull finishes<small>also keeps every X01 leg won on the bull, whatever the score</small></span><button class="tog" id="setHlBull" aria-label="Keep bull finishes"></button></div>
@@ -5421,12 +5421,14 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
    - the TV-style video is made later, when somebody watches it, never during a throw;
    - the app times its own scoring with and without the recorder, and turns the recorder off if scoring slows down.
    The first two darts are on film because recording starts on the empty board. While nobody throws, the recording is swapped for a
-   fresh one every 25 s, with a 4 s overlap, so a dart is never lost in the change. */
+   fresh one every 25 s, with a 4 s overlap, so a dart is never lost in the change.
+   4.14: a visit the camera didn't film (scored by hand, or the camera was off) is kept too, as its scores only. Its video is
+   drawn: the darts fly into a dartboard, with the same TV graphics. */
 // the look of the video: the bar's red, gold and black
 const HLX={db:'oche-highlights',brand:'@JimsPerfectBar',hw:400,big:.84,head:'"Alfa Slab One","Rockwell",Georgia,serif',text:'"Zilla Slab","Rockwell",Georgia,serif',fonts:['400 80px "Alfa Slab One"','700 40px "Zilla Slab"'],
   col:{bg1:'#2A1512',bg2:'#0D0B0A',main:'#AA0000',accent:'#B3995D',onAccent:'#121212',soft:'#F3E6C4',box:'#3A2A26',ink:'#121212'}};
 const HL={on:store.get('oche.hl',true),bull:store.get('oche.hlbull',true)!==false,min:[100,130,170].includes(store.get('oche.hlmin',100))?store.get('oche.hlmin',100):100,
-  recs:[],ref:null,skip:null,n:0,times:[],endAt:0,held:[],list:[],db:null,q:Promise.resolve(),job:0,sp:{rec:[],off:[]},lastTick:0};
+  recs:[],ref:null,skip:null,n:0,times:[],endAt:0,held:[],list:[],db:null,q:Promise.resolve(),job:0,sp:{rec:[],off:[]},lastTick:0,hand:[],game:null,back:null};
 const HL_SWAP=25000,HL_OVER=4000,HL_TAIL=1500;
 const hlMime=()=>['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch{return false}})||'';
 
@@ -5461,7 +5463,8 @@ function hlRec(){try{const o={t0:performance.now(),chunks:[]},opt={videoBitsPerS
 function hlEnd(o,keep){if(!keep){o.dead=true;o.chunks=[]}try{if(o.mr.state!=='inactive')o.mr.stop()}catch{}}
 function hlDrop(){HL.recs.splice(0).forEach(o=>hlEnd(o));HL.ref=null;HL.endAt=0;HL.times=[];HL.n=0}
 const hlReady=()=>HL.on&&!HL.slow&&(HL.fail||0)<3&&window.MediaRecorder&&window.indexedDB&&cam.on&&cam.stream&&cam.Hinv&&cam.stage==='live'&&!REC.on&&(S.mode==='game'||S.mode==='practice'||S.mode==='party');
-function hlTick(){try{hlHeld();const now=performance.now();
+function hlTick(){hlFilm();try{hlHand()}catch{}}
+function hlFilm(){try{hlHeld();const now=performance.now();
     if(HL.endAt&&(now>=HL.endAt||!cam.on)){hlFinish();return}
     if(!hlReady()){if(HL.recs.length||HL.ref)hlDrop();return}
     if(HL.ref){const r=HL.ref,n=hlDarts(r).length;
@@ -5471,27 +5474,56 @@ function hlTick(){try{hlHeld();const now=performance.now();
       if(!hlDone(r))HL.endAt=0;else if(!HL.endAt)HL.endAt=now+HL_TAIL;return}
     const o=hlOpen();
     if(o&&hlDarts(o).length){if(o===HL.skip)return;if(!HL.recs.length||hlDarts(o).length>1){hlDrop();HL.skip=o;return}
-      HL.ref=o;HL.n=0;HL.times=[];HL.recs.splice(1).forEach(x=>hlEnd(x));hlTick();return}
+      HL.ref=o;HL.n=0;HL.times=[];HL.recs.splice(1).forEach(x=>hlEnd(x));hlFilm();return}
     // nobody has thrown yet. Darts still in the board, or the game is won: nothing to film
     if(cam.awaitRemoval||(S.mode==='game'&&(!S.match||S.match.bull||S.match.pending||S.match.over))||(S.mode==='party'&&(!S.party||S.party.type!=='countup'||S.party.over))||$('#play').classList.contains('hidden')){hlDrop();return}
     if(!HL.recs.length){hlRec();return}
     if(HL.recs.length===1&&now-HL.recs[0].t0>HL_SWAP)hlRec();else if(HL.recs.length>1&&now-HL.recs[1].t0>HL_OVER)hlEnd(HL.recs.shift())}catch{try{hlDrop()}catch{}}}
 setInterval(hlTick,250);
+// a visit's place in its game: the same after a reload, or when an online match is sent again
+function hlKey(r){if(r.prac)return r.prac.id+'.'+r.base;if(S.mode!=='game')return S.party.id+'.'+S.party.turns.indexOf(r);
+  const X=S.match,l=X.legs.indexOf(X.leg);return X.id+'.'+(l<0?X.legs.length:l)+'.'+X.leg.turns.indexOf(r)}
+function hlEntry(r){const X=S.mode==='game'?S.match:null,who=r.prac?r.prac.player:X?X.players[r.p].name:S.party.players[r.p],others=X?X.players.filter((_,i)=>i!==r.p).map(p=>p.name):[],key=hlKey(r);
+  return{ref:r,key,sig:'',id:null,meta:{at:Date.now(),key,name:who,match:X?X.id:null,
+    where:(r.prac?'Practice':X?`${X.start}${X.players.length>1||X.legsToWin>1?' · Leg '+(+key.split('.')[1]+1):''}`:'Count-Up')+(others.length===1?` · v ${others[0]}`:'')}}}
+/* ---- 4.14: visits nobody filmed ---- */
+// the last finished visit of a person on this device, or null
+function hlLast(){if(S.mode==='practice'){const p=S.practice,n=p?p.darts.length:0;return n&&n%3===0?{prac:p,base:n-3}:null}
+  let t=null;if(S.mode==='game'){if(!S.match||S.match.bull)return null;t=deriveLeg(S.match).last;const rp=rpGame();if(t&&rp&&t.p!==rp.rp.seat)return null}
+  else if(S.mode==='party'&&S.party&&S.party.type==='countup')t=pDerive(S.party).last;
+  return t&&t.done&&!botSeat(t.p)?t:null}
+// kept in memory as scores, like the filmed ones, so a dart put right later still adds the highlight or takes it away
+function hlHand(){if(!HL.on||!window.indexedDB||TVM||$('#play').classList.contains('hidden'))return;
+  const g=S.mode==='game'?S.match:S.mode==='practice'?S.practice:S.mode==='party'?S.party:null,back=g&&HL.game!==g.id;if(!g)return;
+  const r=hlLast();HL.game=g.id;
+  if(r){const key=hlKey(r),same=h=>h.key===key&&(h.ref===r||!!r.prac),old=HL.hand.find(h=>h.key===key);
+    if(old){if(old.ref!==r&&!r.prac){old.ref=r;old.meta.at=Date.now()}}
+    else if(!HL.held.some(same)&&!(HL.ref&&(HL.ref===r||hlKey(HL.ref)===key))){const was=HL.list.find(x=>x.key===key);
+      if(!was||was.drawn){const h=hlEntry(r);
+        // back in a game from before: that visit was dealt with then, so only a change to it counts now
+        if(back){h.sig=hlSig(h);h.id=was?was.id:null}if(was)h.meta.at=was.at;
+        HL.hand.unshift(h);HL.hand.length=Math.min(HL.hand.length,30)}}}
+  HL.hand.forEach(hlCheck)}
+const hlSig=h=>{const w=hlWin(h.ref);return w?w.kind+hlDarts(h.ref).map(d=>d.label).join():''};
+// where to draw the darts: where they were tapped, or somewhere in the bed, but never on top of each other
+function hlSpots(D){const out=[];D.forEach(d=>{let b=null,far=-1;for(let i=0;i<40;i++){const q=i||d.x==null?approxXY(d.n,d.m):d;if(!q)break;
+      const gap=Math.min(99,...out.filter(Boolean).map(o=>Math.hypot(o.x-q.x,o.y-q.y)));if(gap>far){far=gap;b={x:q.x,y:q.y}}if(!d.a||gap>11)break}out.push(b)});return out}
 // the visit is over: keep its video in memory, with the two before it, in case a dart is put right later
 function hlFinish(){const r=HL.ref,o=HL.recs.shift(),times=HL.times.slice();HL.recs.splice(0).forEach(x=>hlEnd(x));HL.ref=null;HL.endAt=0;HL.times=[];HL.n=0;HL.skip=r;if(!o||!r)return;
-  const X=S.mode==='game'?S.match:null,who=r.prac?r.prac.player:X?X.players[r.p].name:S.party.players[r.p],others=X?X.players.filter((_,i)=>i!==r.p).map(p=>p.name):[];
-  HL.held.unshift({ref:r,video:o.done,times,sig:'',id:null,grid:hlGrid(),meta:{at:Date.now(),name:who,match:X?X.id:null,
-    where:(r.prac?'Practice':X?`${X.start}${X.players.length>1||X.legsToWin>1?' · Leg '+(X.legs.length+1):''}`:'Count-Up')+(others.length===1?` · v ${others[0]}`:'')}});HL.held.length=Math.min(HL.held.length,3);
+  HL.held.unshift({...hlEntry(r),video:o.done,times,grid:hlGrid()});HL.held.length=Math.min(HL.held.length,3);
   hlEnd(o,true);hlHeld()}
 // saves the kept video once the visit is a 180 or a big finish, and takes it back if a correction says it wasn't
 const hlHeld=()=>HL.held.forEach(hlCheck);
-function hlCheck(h){const w=hlWin(h.ref),sig=w?w.kind+hlDarts(h.ref).map(d=>d.label).join():'';if(sig===h.sig)return;h.sig=sig;
+function hlCheck(h){const w=hlWin(h.ref),sig=hlSig(h);if(sig===h.sig)return;h.sig=sig;
   if(!w){if(h.id){const id=h.id;h.id=null;hlDelete(id)}return}
-  const first=!h.id;if(first)h.id='h'+h.meta.at;const id=h.id,before=h.ref.before;
-  const meta={...h.meta,...w,id,times:h.times.slice(0,hlDarts(h.ref).length),before:w.kind==='out'?before:null,darts:hlDarts(h.ref).map(d=>({label:d.label,v:d.v,n:d.n,m:d.m,x:d.a||d.x==null?null:d.x,y:d.a||d.y==null?null:d.y}))};
-  HL.q=HL.q.then(async()=>{const b=await h.video;if(!b||h.id!==id)return;meta.size=b.size;const raw=await b.arrayBuffer();
-    await hlPut(meta,{id,raw,type:b.type,grid:h.grid});HL.list=[meta,...HL.list.filter(x=>x.id!==id)].sort((a,b)=>b.at-a.at);hlRender();
-    if(first){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch{}setTimeout(()=>toast(`🎬 ${hlTitle(w)} saved: watch it on the Stats tab`,'',3500),2500)}
+  const first=!h.id;if(first)h.id=h.video?'h'+h.meta.at:'d'+h.key;const id=h.id,before=h.ref.before;
+  const meta={...h.meta,...w,id,times:h.video?h.times.slice(0,hlDarts(h.ref).length):[],before:w.kind==='out'?before:null,darts:hlDarts(h.ref).map(d=>({label:d.label,v:d.v,n:d.n,m:d.m,x:d.a||d.x==null?null:d.x,y:d.a||d.y==null?null:d.y}))};
+  const D=hlDarts(h.ref).slice();
+  HL.q=HL.q.then(async()=>{const b=await h.video;if(h.id!==id)return;
+    if(b){meta.size=b.size;const raw=await b.arrayBuffer();await hlPut(meta,{id,raw,type:b.type,grid:h.grid})}
+    else{meta.drawn=true;meta.times=D.map((_,i)=>2700+i*2000);hlSpots(D).forEach((q,i)=>{meta.darts[i].x=q?q.x:null;meta.darts[i].y=q?q.y:null});await hlPut(meta,{id})}
+    HL.list=[meta,...HL.list.filter(x=>x.id!==id)].sort((a,b)=>b.at-a.at);hlRender();
+    if(first){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch{}setTimeout(()=>toast(`🎬 ${hlTitle(w)} saved: share it from the Stats tab`,'',3500),2500)}
   }).catch(()=>{if(first)toast("Couldn't save the highlight: is the device full?",'bust',4000)})}
 
 /* ---- is the scoring as quick with the recorder on? The gaps between the camera's looks (250 ms apart when all is well) tell. ---- */
@@ -5513,17 +5545,19 @@ async function hlLoad(){if(!window.indexedDB||TVM)return;try{HL.list=(await hlTx
 const hlTitle=m=>m.kind==='180'?'180':m.score===170?'170 · The Big Fish':m.score+(m.bull?' bull finish':' finish');
 const hlWhen=(t,long)=>{const d=new Date(t);return d.toLocaleDateString('en-GB',long?{weekday:'short',day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
 function hlRender(){const c=$('#hlCard');if(!c)return;c.classList.toggle('hidden',!HL.list.length);
-  $('#hlList').innerHTML=HL.list.map(m=>`<button class="plrow" data-hl="${m.id}"><span><b>${esc(hlTitle(m))} · ${esc(m.name)}</b><small>${esc(hlWhen(m.at))} · ${esc(m.darts.map(d=>d.label).join(' '))}</small></span><i>▶</i></button>`).join('');stPanes()}
+  $('#hlList').innerHTML=HL.list.map(m=>`<button class="plrow" data-hl="${m.id}"><span><b>${esc(hlTitle(m))} · ${esc(m.name)}</b><small>${esc(hlWhen(m.at))} · ${esc(m.darts.map(d=>d.label).join(' '))}</small></span><i>▶</i></button>`).join('');stPanes();
+  // the last visit of a match is saved just after the match over card opens
+  if(HL.back&&$('#mHeat')&&!$('#modal').classList.contains('hidden'))hlMatch(HL.back)}
 $('#hlList').onclick=e=>{const b=e.target.closest('[data-hl]');if(b)hlShow(b.dataset.hl)};
 function hlSettings(){const t=$('#setHl');if(!t)return;t.classList.toggle('on',HL.on);t.setAttribute('aria-pressed',HL.on);$('#setHlMin').parentNode.classList.toggle('hidden',!HL.on);
   $('#setHlBull').classList.toggle('on',HL.bull);$('#setHlBull').setAttribute('aria-pressed',HL.bull);
   $$('#setHlMin button').forEach(b=>{b.classList.toggle('on',+b.dataset.v===HL.min);b.setAttribute('aria-pressed',+b.dataset.v===HL.min)});
-  const s=hlSpeed(),f=x=>(1000/x).toFixed(1);$('#setHlNote').textContent=HL.slow?'Paused until the app is next opened: recording was slowing the scoring down on this device.':!window.MediaRecorder?"This browser can't record video.":s?`Speed check since the app was opened: the camera looks at the board ${f(s.rec)} times a second while recording and ${f(s.off)} times when not.`:'Play a few legs with the camera on and a speed check shows here.'}
+  const s=hlSpeed(),f=x=>(1000/x).toFixed(1);$('#setHlNote').textContent=HL.slow?'Paused until the app is next opened: recording was slowing the scoring down on this device.':!window.MediaRecorder?"This browser can't record video, so a highlight is a picture to share instead.":s?`Speed check since the app was opened: the camera looks at the board ${f(s.rec)} times a second while recording and ${f(s.off)} times when not.`:'Play a few legs with the camera on and a speed check shows here.'}
 $('#setHl').onclick=()=>{HL.on=!HL.on;store.set('oche.hl',HL.on);if(!HL.on)hlDrop();else{HL.slow=false;HL.fail=0;HL.sp={rec:[],off:[]}}hlSettings()};
 $('#setHlBull').onclick=()=>{HL.bull=!HL.bull;store.set('oche.hlbull',HL.bull);hlSettings()};
 $('#setHlMin').onclick=e=>{const v=+e.target.dataset.v;if(v){HL.min=v;store.set('oche.hlmin',v);hlSettings()}};
 // on the match over card: this match's highlights
-function hlMatch(back){const L=HL.list.filter(x=>S.match&&x.match===S.match.id),h=$('#mHeat');if(!L.length||!h)return;const b=document.createElement('button');b.className='cta ghost mheat';b.id='mHl';b.textContent='🎬 Watch '+(L.length>1?`the highlights (${L.length})`:'the '+hlTitle(L[0]));
+function hlMatch(back){const L=HL.list.filter(x=>S.match&&x.match===S.match.id),h=$('#mHeat'),old=$('#mHl');HL.back=back;if(old)old.remove();if(!L.length||!h)return;const b=document.createElement('button');b.className='cta ghost mheat';b.id='mHl';b.textContent='🎬 Watch or share '+(L.length>1?`the highlights (${L.length})`:'the '+hlTitle(L[0]));
   h.before(b);b.onclick=()=>L.length>1?hlPick(L,back):hlShow(L[0].id,back)}
 function hlPick(L,back){$('#mbox').innerHTML=`<div class="mhead"><small>This match</small><h3 class="ol">Highlights</h3></div><div class="mbody" id="hlPk">${L.map(m=>`<button class="plrow" data-hl="${m.id}"><span><b>${esc(hlTitle(m))} · ${esc(m.name)}</b><small>${esc(hlWhen(m.at))}</small></span><i>▶</i></button>`).join('')}</div><div class="mbtns"><button id="hlPb">Back</button></div>`;
   $('#modal').classList.remove('hidden');$('#hlPb').onclick=back;$('#hlPk').onclick=e=>{const b=e.target.closest('[data-hl]');if(b)hlShow(b.dataset.hl,()=>hlPick(L,back))}}
@@ -5536,18 +5570,20 @@ async function hlShow(id,back){const m=HL.list.find(x=>x.id===id);if(!m)return;c
    <div class="mbody hlbody"><div id="hlBox" class="hlbox"></div><p class="chint" id="hlMsg" role="status">Loading…</p><button class="linkbtn" id="hlDel">Delete this highlight</button></div>
    <div class="mbtns"><button id="hlClose">${back?'Back':'Close'}</button><button id="hlSave" disabled>Save or share</button></div>`;
   $('#modal').classList.remove('hidden');$('#hlClose').onclick=close;const msg=t=>{const e=$('#hlMsg');if(e&&HL.job===job)e.textContent=t};
-  $('#hlDel').onclick=()=>{if(!arm){arm=true;$('#hlDel').textContent='Tap again to delete it for good';return}HL.held=HL.held.filter(h=>h.id!==id);hlDelete(id);close()};
+  $('#hlDel').onclick=()=>{if(!arm){arm=true;$('#hlDel').textContent='Tap again to delete it for good';return}HL.held=HL.held.filter(h=>h.id!==id);HL.hand.forEach(h=>{if(h.id===id)h.id=null});hlDelete(id);close()};
   $('#hlSave').onclick=()=>{if(file)saveFile(file.name,file.blob,file.blob.type)};
-  const ready=blob=>{const d=new Date(m.at),p=n=>String(n).padStart(2,'0'),ext=/webm/.test(blob.type)?'webm':'mp4';file={blob,name:`${m.kind==='180'?'180':m.score+'-finish'}-${m.name.replace(/[^\w]+/g,'-')}-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.${ext}`};
+  const ready=blob=>{const d=new Date(m.at),p=n=>String(n).padStart(2,'0'),pic=/^image/.test(blob.type),ext=pic?'png':/webm/.test(blob.type)?'webm':'mp4';file={blob,name:`${m.kind==='180'?'180':m.score+'-finish'}-${m.name.replace(/[^\w]+/g,'-')}-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.${ext}`};
+    if(pic){const im=new Image();im.alt=hlTitle(m)+', '+m.name;url=URL.createObjectURL(blob);im.src=url;$('#hlBox').replaceChildren(im);$('#hlSave').disabled=false;msg("This device can't make videos, so here is a picture to save or share.");return im}
     const v=document.createElement('video');v.controls=true;v.playsInline=true;v.muted=true;url=URL.createObjectURL(blob);v.src=url;$('#hlBox').replaceChildren(v);$('#hlSave').disabled=false;
-    msg('Save or share opens the share menu: Save Video puts it in Photos, or pick WhatsApp, Messages, Instagram, Facebook and so on.');return v};
+    msg((m.drawn?'Drawn from your scores, as the camera wasn\'t filming. ':'')+'Save or share opens the share menu: Save Video puts it in Photos, or pick WhatsApp, Messages, Instagram, Facebook and so on.');return v};
   let c;try{c=await hlClip(id);if(!live())return;if(!c)throw 0;
     if(c.made){ready(new Blob([c.made],{type:c.madeType})).play().catch(()=>{});return}
     msg('Making the video as you watch. It can be saved and shared at the end.');
     const blob=await hlMake(m,c,$('#hlBox'),live);if(!live()||!blob)return;
     HL.q=HL.q.then(async()=>{const made=await blob.arrayBuffer();await hlTx('readwrite',(M,C)=>{const g=C.get(id);g.onsuccess=()=>{if(g.result)C.put({...g.result,made,madeType:blob.type})}})}).catch(()=>{});
     ready(blob)}
-  catch{if(!live())return;if(c&&c.raw){ready(new Blob([c.raw],{type:c.type}));msg("The TV graphics couldn't be added on this device, so this is the plain camera video.")}else msg("This video couldn't be opened.")}}
+  catch{if(!live())return;if(m.drawn&&c){try{const pic=await hlStill(m);if(live())ready(pic)}catch{msg("This highlight couldn't be opened.")}return}
+    if(c&&c.raw){ready(new Blob([c.raw],{type:c.type}));msg("The TV graphics couldn't be added on this device, so this is the plain camera video.")}else msg("This video couldn't be opened.")}}
 
 /* ---- making it: 1080 x 1920, the board straightened so 20 is at the top, with TV graphics ---- */
 const HL_N=24,HL_MM=215;
@@ -5565,12 +5601,43 @@ function hlBoard(grid,px){const cv=document.createElement('canvas');cv.width=cv.
   const ap=gl.getAttribLocation(pg,'p'),aq=gl.getAttribLocation(pg,'q'),uw=gl.getUniformLocation(pg,'w');gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(aq);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,16,0);gl.vertexAttribPointer(aq,2,gl.FLOAT,false,16,8);
   return{cv,draw(src,view){if(src.readyState>=2&&src.videoWidth)try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src)}catch{}gl.uniform3f(uw,view[0],view[1],view[2]);gl.viewport(0,0,px,px);gl.clearColor(.07,.08,.1,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,out.length/4)},
     free(){try{gl.getExtension('WEBGL_lose_context').loseContext()}catch{}}}}
+/* 4.14: the same for a visit scored by hand: hlClock stands in for the camera's video (only its time counts), hlDrawn for the board on it */
+function hlClock(len){let t=0,at=0,rate=1,on=false;const now=()=>on?Math.min(len,t+(performance.now()-at)/1000*rate):t,set=x=>{t=x;at=performance.now()};
+  return{duration:len,readyState:4,seeking:false,get currentTime(){return now()},set currentTime(x){set(x)},get playbackRate(){return rate},set playbackRate(x){set(now());rate=x},get ended(){return now()>=len},
+    async play(){at=performance.now();on=true},pause(){set(now());on=false},load(){},removeAttribute(){}}}
+const HL_FLY=.3,HL_END=[0,-.6,.62];// a dart's flight in seconds; the closing view, with the whole board above the card
+function hlDrawn(m,px){const cv=document.createElement('canvas');cv.width=cv.height=px;const g=cv.getContext('2d',{alpha:false}),land=hlPlan(m,1e3).land,
+    lean=m.darts.map(d=>.15*m.darts.reduce((a,o)=>a+Math.sign((o.x||0)-(d.x||0)),0));// flights fan out, so darts side by side don't cross
+  const bed=(g,n,mu)=>{g.beginPath();if(n===25){if(mu===2)g.arc(0,0,R.bull,0,7);else{g.arc(0,0,R.outer,0,7);g.moveTo(R.bull,0);g.arc(0,0,R.bull,0,7,true)}return}
+    const a=(SEG.indexOf(n)*18-99)*Math.PI/180,b=a+Math.PI/10,part=(p,q)=>{g.moveTo(q*Math.cos(a),q*Math.sin(a));g.arc(0,0,q,a,b);g.arc(0,0,p,b,a,true);g.closePath()};
+    if(mu===3)part(R.tIn,R.tOut);else if(mu===2)part(R.dIn,R.dOut);else{part(R.outer,R.tIn);part(R.tOut,R.dIn)}};
+  // the board itself, drawn once, big enough for the close-up
+  const still=document.createElement('canvas'),Z=px*2;still.width=still.height=Z;{const b=still.getContext('2d',{alpha:false}),k=Z/2/HL_MM;b.fillStyle='#16181d';b.fillRect(0,0,Z,Z);b.translate(Z/2,Z/2);b.scale(k,k);
+    const fill=(n,mu,c)=>{bed(b,n,mu);b.fillStyle=c;b.fill();b.strokeStyle='#b9bcc2';b.lineWidth=.9;b.stroke()};b.fillStyle='#0b0c0f';b.beginPath();b.arc(0,0,212,0,7);b.fill();
+    SEG.forEach((n,i)=>{const e=i%2===0;fill(n,1,e?'#1c1c1e':'#efe3c4');[2,3].forEach(q=>fill(n,q,e?'#c8342d':'#1f8f55'));b.fillStyle='#f4f1e8';b.font='700 24px Arial,Helvetica,sans-serif';b.textAlign='center';b.textBaseline='middle';const a=i*Math.PI/10;b.fillText(n,191*Math.sin(a),-191*Math.cos(a)+1)});
+    fill(25,1,'#1f8f55');fill(25,2,'#c8342d')}
+  // a dart seen from the throw: point in the board, flight towards you
+  const dart=(x,y,turn,size)=>{g.save();g.translate(x,y);g.rotate(turn);g.scale(size,size);g.lineCap='round';
+    const line=(a,b,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(0,a);g.lineTo(0,b);g.stroke()};
+    g.save();g.translate(3,2);g.globalAlpha*=.35;line(1,50,5,'#000');g.restore();
+    line(0,13,1.7,'#e9edf2');line(14,34,5.6,'#5a616d');line(15,33,1.6,'#c9d0da');line(36,48,2.4,HLX.col.soft);
+    g.fillStyle=HLX.col.main;g.strokeStyle='#fff';g.lineWidth=.8;g.beginPath();g.moveTo(0,44);g.lineTo(9,51);g.lineTo(9,65);g.lineTo(0,69);g.lineTo(-9,65);g.lineTo(-9,51);g.closePath();g.fill();g.stroke();line(45,68,1.2,'#fff');g.restore()};
+  return{cv,draw(src,view){const t=src.currentTime,k=px/2/HL_MM*view[2],ease=x=>1-Math.pow(1-x,2);g.setTransform(1,0,0,1,0,0);g.fillStyle='#16181d';g.fillRect(0,0,px,px);
+      g.setTransform(k,0,0,k,px/2*(1-view[0]*view[2]),px/2*(1+view[1]*view[2]));g.drawImage(still,-HL_MM,-HL_MM,HL_MM*2,HL_MM*2);
+      // the beds hit flash, then stay lit
+      m.darts.forEach((d,i)=>{const a=t-land[i];if(a<0||!d.m||m.darts.some((o,j)=>j>i&&o.label===d.label&&t>=land[j]))return;g.globalAlpha=a<.6?(a%.24<.14?1:.35):.85;g.fillStyle='#FFD84A';bed(g,d.n,d.m);g.fill();g.globalAlpha=1});
+      m.darts.forEach((d,i)=>{const a=t-land[i]+HL_FLY;if(a<0||d.x==null)return;const e=ease(Math.min(1,a/HL_FLY)),o=1-e;g.globalAlpha=Math.min(1,.25+e);dart(d.x+o*(i-1)*50,-d.y+o*190,lean[i],1.25+o*2.6);g.globalAlpha=1})},
+    free(){still.width=still.height=1}}}
+// for a browser that can't record a video: the closing card as a picture
+async function hlStill(m){try{await Promise.all(HLX.fonts.map(f=>document.fonts.load(f)))}catch{}
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const b=hlDrawn(m,1080);b.draw({currentTime:999},HL_END);hlPaint(cv.getContext('2d',{alpha:false}),b.cv,m,{title:0,lower:-1e9,wipe:0,rep:false,end:-1e9,hit:m.darts.map(()=>-1e9),view:HL_END},performance.now());b.free();
+  return new Promise((ok,no)=>cv.toBlob(x=>x?ok(x):no(new Error('no picture')),'image/png'))}
 // what happens when: the stretches of the recording to play (seconds), and when each dart lands in it
 function hlPlan(m,len){const land=m.times.map(t=>Math.max(0,t/1000-.7)),last=land[land.length-1]||0,seg=[];
   land.forEach((t,i)=>{const a=Math.max(0,t-1.6),b=Math.min(len,t+(i===land.length-1?1.5:1)),p=seg[seg.length-1];if(p&&a-p[1]<.6)p[1]=Math.max(p[1],b);else seg.push([a,b])});
   return{land,seg,rep:[Math.max(0,last-.9),Math.min(len,last+.9)]}}
 async function hlMake(m,c,box,live){const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;box.replaceChildren(cv);const g=cv.getContext('2d',{alpha:false});
-  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const url=URL.createObjectURL(new Blob([c.raw],{type:c.type}));let mr=null,raf=0,gl=null;
+  const v=m.drawn?hlClock(m.times[m.times.length-1]/1000+.9):document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const url=m.drawn?'':URL.createObjectURL(new Blob([c.raw],{type:c.type}));let mr=null,raf=0,gl=null;
   const wait=ms=>new Promise(r=>setTimeout(r,ms)),stop=()=>{cancelAnimationFrame(raf);try{v.pause()}catch{}v.removeAttribute('src');try{v.load()}catch{}URL.revokeObjectURL(url);if(gl)gl.free()};
   const until=async(f,ms)=>{const t=performance.now();while(!f()){if(!live())throw new Error('closed');if(performance.now()-t>ms)throw new Error('stuck');await wait(15)}};
   try{v.src=url;v.load();await until(()=>v.readyState>=1,8000);
@@ -5578,7 +5645,7 @@ async function hlMake(m,c,box,live){const W=1080,H=1920,cv=document.createElemen
     if(!isFinite(v.duration)){v.currentTime=1e7;await until(()=>isFinite(v.duration),8000)}
     const len=v.duration,P=hlPlan(m,len),seek=async t=>{v.pause();v.currentTime=Math.min(Math.max(0,t),Math.max(0,len-.05));await until(()=>!v.seeking&&v.readyState>=2,8000)};
     try{await Promise.all(HLX.fonts.map(f=>document.fonts.load(f)))}catch{}
-    gl=hlBoard(c.grid,W);await seek(P.seg[0][0]);
+    gl=m.drawn?hlDrawn(m,W):hlBoard(c.grid,W);await seek(P.seg[0][0]);
     const s={t0:performance.now(),title:performance.now()-450,lower:0,wipe:0,rep:false,end:0,hit:m.darts.map(()=>0),view:[0,0,1],to:[0,0,1]};
     const paint=()=>{raf=requestAnimationFrame(paint);const now=performance.now();s.view=s.view.map((x,i)=>x+(s.to[i]-x)*.07);gl.draw(v,s.view);hlPaint(g,gl.cv,m,s,now)};paint();
     mr=new MediaRecorder(cv.captureStream(30),{videoBitsPerSecond:7e6,...(hlMime()?{mimeType:hlMime()}:{})});const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const over=new Promise(r=>{mr.onstop=r});mr.start(1000);
@@ -5594,7 +5661,7 @@ async function hlMake(m,c,box,live){const W=1080,H=1920,cv=document.createElemen
     const D=m.darts.filter(d=>d.x!=null),l=D[D.length-1];
     await wipe(async()=>{s.rep=true;if(l){const z=2.1,lim=1-1/z,q=x=>Math.min(lim,Math.max(-lim,x));s.to=[q(l.x/HL_MM),q(l.y/HL_MM),z];s.view=s.to.slice()}await seek(P.rep[0])});
     await play(P.rep[0],P.rep[1],.4);await hold(400);
-    await wipe(async()=>{s.rep=false;s.to=[0,0,1.08];s.view=[0,0,1];s.end=performance.now()});await hold(3300);
+    await wipe(async()=>{s.rep=false;s.to=m.drawn?HL_END:[0,0,1.08];s.view=[0,0,1];s.end=performance.now()});await hold(3300);
     mr.stop();await over;return new Blob(chunks,{type:(mr.mimeType||'video/mp4').split(';')[0]})}
   finally{if(mr&&mr.state!=='inactive')try{mr.stop()}catch{}stop()}}
 // one picture of the finished video

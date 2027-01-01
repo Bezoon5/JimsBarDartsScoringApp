@@ -2049,6 +2049,77 @@ test.describe('highlights', () => {
     expect(r).toEqual({ fine: false, slow: true, running: 0 });
   });
 
+  // 4.14: no camera, every dart tapped in
+  async function byHand(p) {
+    await startGame(p);
+    await p.evaluate(() => {
+      HL.list = []; hlTick(); window.dart = (n, m) => { addDart(mkDart(n, m)); hlTick(); }; window.startAt = v => S.match.players.forEach(x => { x.start = v; });
+    });
+  }
+
+  test('a 180 scored by hand is kept to be drawn, and Undo takes it away', async ({ page: p }) => {
+    await byHand(p);
+    const r = await p.evaluate(async () => {
+      dart(20, 3); dart(20, 3); dart(20, 3); hlTick(); await HL.q; const a = HL.list.slice(), m = a[0], beds = m.darts.map(d => scoreAt(d.x, d.y).join());
+      gameUndo(); hlTick(); await HL.q; const undone = HL.list.length; dart(20, 3); await HL.q; const again = HL.list.length;
+      dart(5, 1); dart(20, 3); dart(20, 3); await HL.q; return { n: a.length, kind: m.kind, drawn: m.drawn, times: m.times.length, beds, stored: !!await hlClip(m.id), undone, again, end: HL.list.length };
+    });
+    expect(r).toEqual({ n: 1, kind: '180', drawn: true, times: 3, beds: ['20,3', '20,3', '20,3'], stored: true, undone: 0, again: 1, end: 1 });
+  });
+
+  test('finishes scored by hand follow the same rules, corrections count, and the match over card offers them', async ({ page: p }) => {
+    await byHand(p);
+    const r = await p.evaluate(async () => {
+      S.match.legsToWin = 1; startAt(120); dart(20, 3); dart(20, 1); dart(1, 2); await HL.q; const none = HL.list.length, t = S.match.leg.turns[0];
+      S.edit = { t, i: 2 }; replaceDart(2, mkDart(20, 2), 'key'); hlTick(); await HL.q; return { none, list: HL.list.map(hlTitle), pending: !!S.match.pending };
+    });
+    expect(r).toEqual({ none: 0, list: ['120 finish'], pending: true });
+    await p.evaluate(() => nextLeg());
+    await expect(p.locator('#mHl')).toContainText('Watch or share the 120 finish');
+  });
+
+  test('the highlight button appears even if the match over card opened first', async ({ page: p }) => {
+    await byHand(p);
+    await p.evaluate(() => { S.match.legsToWin = 1; startAt(50); addDart(mkDart(25, 2)); nextLeg(); });
+    await expect(p.locator('#mHl')).toContainText('50 bull finish');
+    await expect(p.locator('#mHl')).toHaveCount(1);
+  });
+
+  test('a highlight scored by hand is not doubled or brought back by a reload, and the computer and the off switch keep none', async ({ page: p }) => {
+    await byHand(p);
+    await p.evaluate(async () => { dart(20, 3); dart(20, 3); dart(20, 3); await HL.q; });
+    const back = async () => { await p.reload(); return p.evaluate(async () => { await hlLoad(); S.match = store.get(Object.keys(localStorage).find(k => /\.match$/.test(k)), null); S.mode = 'game'; openPlay(); hlTick(); await HL.q; return HL.list.length; }); };
+    expect(await back()).toBe(1);
+    await p.evaluate(async () => { const id = HL.list[0].id; HL.hand.forEach(h => { h.id = null; }); await hlDelete(id); hlTick(); await HL.q; });
+    expect(await back()).toBe(0);
+    const n = await p.evaluate(async () => {
+      const go = async () => { [1, 2, 3].forEach(() => { addDart(mkDart(20, 3)); hlTick(); }); await HL.q; return HL.list.length; };
+      S.match.leg.turns = []; HL.hand = []; S.match.players[0].name = 'Computer 40'; const bot = await go();
+      S.match.leg.turns = []; HL.hand = []; S.match.players[0].name = 'Dad'; HL.on = false; const off = await go(); HL.on = true; hlTick(); await HL.q; return [bot, off, HL.list.length];
+    });
+    expect(n).toEqual([0, 0, 1]);
+  });
+
+  test('a visit filmed by the camera is not drawn as well; one the camera missed is', async ({ page: p }) => {
+    await withCamera(p);
+    const r = await p.evaluate(async () => {
+      dart(20, 3); dart(20, 3); dart(20, 3); await end(); hlTick(); await HL.q; const filmed = HL.list.map(m => !!m.drawn);
+      cam.on = false; cam.awaitRemoval = false; hlTick(); dart(20, 3); dart(20, 3); dart(20, 3); await HL.q; return { filmed, both: HL.list.map(m => !!m.drawn).sort() };
+    });
+    expect(r).toEqual({ filmed: [false], both: [false, true] });
+  });
+
+  test('a drawn highlight still gives a picture to share where no video can be made', async ({ page: p }) => {
+    await byHand(p);
+    await p.evaluate(async () => {
+      window.MediaRecorder = undefined; window.shared = null; navigator.canShare = () => true; navigator.share = async d => { shared = d.files[0].type; };
+      dart(20, 3); dart(20, 3); dart(20, 3); await HL.q; hlShow(HL.list[0].id);
+    });
+    await expect(p.locator('#hlBox img')).toBeVisible({ timeout: 15000 });
+    await p.locator('#hlSave').click();
+    await expect.poll(() => p.evaluate(() => shared)).toBe('image/png');
+  });
+
   test('the switch and the lowest finish are remembered', async ({ page: p }) => {
     await openApp(p);
     await p.evaluate(() => setHome('settings'));
