@@ -2785,7 +2785,7 @@ test.describe('4.10: the Board screen', () => {
   const start = (p, o = {}) => p.evaluate((o) => { setScreen('board'); newMatch(null, Object.assign({ players: ['Ann', 'Alexandra'], start: 501, custom: 501, doubleOut: true, legs: 3, sets: 1, mode: 'x01' }, o)); }, o);
   // where a bed is on the screen: its angle on the board, and how far out it is drawn
   const spot = (p, n, m, far) => p.evaluate(([n, m, far]) => {
-    const r = document.querySelector('#bd svg').getBoundingClientRect(), k = Math.min(r.width, r.height) / 502, R0 = n === 25 ? (m === 2 ? 0 : 27) : m === 3 ? 134 : m === 2 ? 221 : far ? 177 : 80, a = (n === 25 ? 0 : SEG.indexOf(n) * 18) * Math.PI / 180;
+    const r = document.querySelector('#bd svg').getBoundingClientRect(), k = Math.min(r.width, r.height) / 502, R0 = n === 25 ? (m === 2 ? 0 : 25) : m === 3 ? 136 : m === 2 ? 221 : far ? 177 : 80, a = (n === 25 ? 0 : SEG.indexOf(n) * 18) * Math.PI / 180;
     const c = [r.left + r.width / 2, r.top + r.height / 2]; return n ? [c[0] + R0 * Math.sin(a) * k, c[1] - R0 * Math.cos(a) * k] : [c[0] + 218 * k, c[1] + 222 * k];
   }, [n, m, far]);
   const hit = async (p, n, m, far) => p.mouse.click(...await spot(p, n, m, far));
@@ -2816,8 +2816,8 @@ test.describe('4.10: the Board screen', () => {
     await start(p);
     const bad = await p.evaluate(() => {
       const out = [], at = (r, i) => { const a = i * 18 * Math.PI / 180; return bdAt(r * Math.sin(a), -r * Math.cos(a)); };
-      SEG.forEach((n, i) => { for (const [r, m] of [[40, 1], [117, 1], [121, 3], [147, 3], [151, 1], [204, 1], [208, 2], [236, 2]]) { const d = at(r, i), e = at(r, i + 0.45), f = at(r, i - 0.45); for (const q of [d, e, f]) { const s = scoreAt(q.x, q.y); if (q.n !== n || q.m !== m || s[0] !== n || s[1] !== m) out.push([n, r, q.label]); } } });
-      if (at(16, 3).label !== 'Bull' || at(20, 3).label !== '25' || at(35, 9).label !== '25') out.push('bull');
+      SEG.forEach((n, i) => { for (const [r, m] of [[40, 1], [120, 1], [124, 3], [148, 3], [152, 1], [206, 1], [210, 2], [236, 2]]) { const d = at(r, i), e = at(r, i + 0.45), f = at(r, i - 0.45); for (const q of [d, e, f]) { const s = scoreAt(q.x, q.y); if (q.n !== n || q.m !== m || s[0] !== n || s[1] !== m) out.push([n, r, q.label]); } } });
+      if (at(15, 3).label !== 'Bull' || at(19, 3).label !== '25' || at(33, 9).label !== '25') out.push('bull');
       if (at(245, 4) !== null || bdAt(230, 230).label !== 'Miss' || bdAt(-230, 230).label !== 'Miss' || bdAt(230, -230) !== null) out.push('outside');
       return out;
     });
@@ -2913,6 +2913,25 @@ test.describe('4.10: the Board screen', () => {
     // a double near the edge offers Miss; every bed has something to offer
     const r = await p.evaluate(() => [bdNear(mkDart(20, 2, 0, 169, false))[0], THROWS.every((t) => bdNear(mkDart(t.n, t.m)).length === 3)]);
     expect([r[0].n, r[1]]).toEqual([0, true]);
+  });
+
+  test('each section recorded is lit until the next player throws, the newest one flashing', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    const lit = (d) => p.evaluate((d) => $$('#bdMarks .hit').filter((e) => d === undefined || e.getAttribute('d') === d).length, d);
+    const bed = (n, m, i = 0) => p.evaluate(([n, m, i]) => bdBeds(n, m)[i].getAttribute('d'), [n, m, i]);
+    await hit(p, 20, 3);
+    expect(await lit(await bed(20, 3))).toBe(1);
+    await expect(p.locator('#bdMarks .hit.new')).toHaveCount(1);
+    await hit(p, 5, 1, true);
+    expect(await lit(await bed(5, 1, 1))).toBe(1); expect(await lit()).toBe(2);
+    await hit(p, 0, 0);
+    // all three are still there once the visit is in
+    expect(await lit()).toBe(4); // both Miss corners light up
+    await p.locator('#undoBtn').click(); expect(await lit()).toBe(2);
+    await hit(p, 1, 1); expect(await lit()).toBe(3);
+    await hit(p, 19, 2); // the other player's first dart
+    expect(await lit()).toBe(1); expect(await lit(await bed(19, 2))).toBe(1);
   });
 
   test('the bull-off is settled by where the board was tapped', async ({ page: p }) => {
