@@ -1305,8 +1305,11 @@ html[data-scr="rows"][data-pad="board"] #play #board .rhub{inset:0;border-radius
   html[data-scr="rows"][data-pad="board"] #play .bot{flex:1 0 auto;min-height:clamp(46px,7.4vh,78px);max-height:150px;height:auto;padding-left:6px;padding-right:6px;padding-top:4px}
   html[data-scr="rows"][data-pad="board"] #play .bot>*{height:auto;align-self:stretch}
   /* the panel for putting a dart right is as tall as what it covers, so the board stays where it is */
-  html[data-scr="rows"][data-pad="board"] #play>.fix{margin:6px 8px;box-sizing:border-box;min-height:calc(var(--tbh) + var(--bh) + var(--sh) + 40px)}
-  html[data-scr="rows"][data-pad="board"] #play:not(.tb)>.fix{min-height:calc(var(--bh) + var(--sh) + 33px)}
+  html[data-scr="rows"][data-pad="board"] #play>.fix{margin:6px 8px;box-sizing:border-box;gap:5px;height:calc(var(--tbh) + var(--bh) + var(--sh) + 40px)}
+  html[data-scr="rows"][data-pad="board"] #play:not(.tb)>.fix{height:calc(var(--bh) + var(--sh) + 33px)}
+  /* whatever the font, the dart boxes and the suggestions share the height that is left */
+  html[data-pad="board"] .fix>*{flex:none}html[data-pad="board"] .fix>.fx-d{flex:1 1 0;min-height:44px;max-height:96px;box-sizing:border-box}html[data-pad="board"] .fix>.fx-s{flex:1 1 0;min-height:38px;max-height:72px}
+  html[data-scr="rows"][data-pad="board"] .fix .fx-d .dslot,html[data-pad="board"] .fx-s button{height:auto;align-self:stretch}
   html[data-scr="rows"][data-pad="board"] #play #board .rhub :is(.pname,.prem,.rsub){flex:none}
   html[data-scr="rows"][data-pad="board"] #play:not(.tb) #board .rhub .prem{font-size:calc(var(--bh)*.56)}
   html[data-scr="rows"][data-pad="board"] #play:not(.tb) #board .rhub .pname{font-size:17px;max-width:100%}

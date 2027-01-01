@@ -2842,6 +2842,11 @@ test.describe('4.10: the Board screen', () => {
       if (players.length === 1) expect(await p.evaluate(() => { const n = $('#board .pname').getBoundingClientRect(), o = $('#opps').getBoundingClientRect(), l = $$('#opps .rme span').pop().getBoundingClientRect(); return n.height > 15 && l.bottom <= o.bottom; })).toBe(true);
       await p.locator('#strip .dslot[data-i="0"]').click();
       expect(await at()).toEqual(a);
+      // in any font, and with nothing cut off
+      for (const t of ['villa', 'arena', 'chalk']) for (const css of ['', '#fix *{font-family:serif!important}', '#fix *{font-family:monospace!important;line-height:1.3!important}']) {
+        const r = await p.evaluate(([t, css]) => { try { applyTheme(t); } catch {} const s = document.createElement('style'); s.textContent = css; document.head.append(s); const f = $('#fix'), o = [f.scrollHeight - f.clientHeight, Math.round($('#bd svg').getBoundingClientRect().top)]; s.remove(); return o; }, [t, css]);
+        expect(r[0], t + css).toBeLessThan(2); expect(r[1], t + css).toBe(a[2]);
+      }
       await p.locator('#nextBtn').click();
     }
   });
