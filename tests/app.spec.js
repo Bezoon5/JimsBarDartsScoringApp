@@ -2863,12 +2863,29 @@ test.describe('4.10: the Board screen', () => {
       const d = mkDart(1, 3, 20, 101, false); d.det = { x: 20, y: 101, label: 'T1' }; addDart(d); addDart(mkDart(5, 1)); });
     await p.locator('#strip .dslot[data-i="0"]').click();
     await expect(p.locator('#bdMarks .mk.pick text')).toHaveText('1');
-    await expect(p.locator('#fix')).toContainText('Tap where it really was');
+    await expect(p.locator('#fix')).toContainText('Pick one, or tap the board');
     await hit(p, 20, 3);
     expect(await darts(p)).toEqual(['T20', '5']);
     expect(await p.evaluate(() => learnt)).toEqual([['T1', 'T20', 'fix']]);
     await p.locator('#undoBtn').click();
     expect(await darts(p)).toEqual(['T1', '5']);
+  });
+
+  test('putting a dart right offers the beds nearest to where the camera saw it', async ({ page: p }) => {
+    await openApp(p);
+    await start(p);
+    // just on the 1 side of the wire between treble 20 and treble 1, near the inside of the ring
+    await p.evaluate(() => { const a = 9.6 * Math.PI / 180, d = mkDart(1, 3, 101.5 * Math.sin(a), 101.5 * Math.cos(a), false); d.det = { x: d.x, y: d.y, label: 'T1' }; addDart(d); });
+    await p.locator('#strip .dslot[data-i="0"]').click();
+    await expect(p.locator('#fix .fx-s [data-n]')).toHaveText(['T20', '1', '20']);
+    await expect(p.locator('#bdMarks .sug')).toHaveCount(3);
+    await expect(p.locator('#fix .del')).toBeVisible();
+    await p.locator('#fix .fx-s [data-n]').first().click();
+    expect(await darts(p)).toEqual(['T20']);
+    await expect(p.locator('#bdMarks .sug')).toHaveCount(0);
+    // a double near the edge offers Miss; every bed has something to offer
+    const r = await p.evaluate(() => [bdNear(mkDart(20, 2, 0, 169, false))[0], THROWS.every((t) => bdNear(mkDart(t.n, t.m)).length === 3)]);
+    expect([r[0].n, r[1]]).toEqual([0, true]);
   });
 
   test('the bull-off is settled by where the board was tapped', async ({ page: p }) => {

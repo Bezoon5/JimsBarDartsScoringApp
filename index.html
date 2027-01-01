@@ -1263,7 +1263,13 @@ html[data-pad="board"] .bd{display:block;flex:1 1 0;min-height:0;min-width:0;pos
 .mk{pointer-events:none}.mk circle{fill:var(--rl);stroke:#0b0c0f;stroke-width:3}.mk text{font-size:17px;fill:var(--rli)}.mk.dim{opacity:.45}.mk.pick circle{fill:var(--rnb);stroke:#fff}.mk.pick text{fill:var(--rni)}
 #play.fixsel .bdrim{stroke:var(--ra);stroke-width:3;r:249.5px}#play.botup .bd{opacity:.45}
 html[data-pad="board"] .bdtip{display:block;position:fixed;z-index:70;pointer-events:none;opacity:0;padding:2px 16px;min-width:74px;text-align:center;border-radius:14px;background:var(--rl);color:var(--rli);border:3px solid #0b0c0f;font:400 40px/1.15 var(--fd);transition:opacity .12s}html[data-pad="board"] .bdtip.show{opacity:1;transition:none}
-html[data-pad="board"] .fx-g,html[data-pad="board"] .fx-x [data-n="0"],html[data-scr="rows"][data-pad="board"] #play>#opps:not(.n0) .rme{display:none}
+html[data-scr="rows"][data-pad="board"] #play>#opps:not(.n0) .rme{display:none}
+/* putting a dart right: the likeliest beds as buttons, and the same ones marked on the board */
+.fx-s{display:flex;gap:8px;justify-content:center;width:100%;max-width:620px;margin:0 auto}
+.fx-s button{flex:1 1 0;min-width:0;height:clamp(40px,6vh,64px);border-radius:10px;border:2px solid var(--rln);font:400 clamp(21px,3.2vh,32px)/1 var(--fd);background:var(--b2);color:#14161b}
+.fx-s .m3{background:var(--b3);color:#fff}.fx-s .m2{background:var(--b4);color:#14161b}.fx-s .m0{background:var(--char2);color:var(--rt)}
+html[data-theme="champs"] .fx-s .m3{color:var(--rt)}
+.fx-s .del{flex:1.25 1 0;background:none;color:var(--rt);font:600 14px/1.15 var(--ft);text-transform:none;letter-spacing:0}
 /* the score is a plain big number: one dartboard on the screen is enough */
 html[data-pad="board"] .rdial>svg,html[data-pad="board"] .rhub .rsub br,html[data-pad="board"] .rhub .rsub span{display:none}
 html[data-scr="rows"][data-pad="board"] #play #board .rhub{inset:0;border-radius:0}
@@ -2301,8 +2307,9 @@ function renderFix(){const e=S.edit,v=e&&editVisit(e),pl=$('#play');if(e&&!v)S.e
   L.push(`<div class="fx-h"><button data-go="-1" ${v.k>0?'':'disabled'}>‹ Earlier</button><div><b>${esc(v.who||'')}</b><small>${sub}</small></div><button data-go="1" ${v.last?'disabled':''}>Later ›</button></div>`);
   let h='';for(let i=0;i<3;i++){const x=v.darts[i],on=e.i===i?' edit':'';h+=x?`<div class="dslot m${x.m||0}${on}" role="button" data-i="${i}">${x.label}</div>`:i===v.darts.length&&!v.last&&!(t&&(t.bust||t.checkout))?`<div class="dslot add${on}" role="button" aria-label="Add a missed dart" data-i="${i}">+</div>`:`<div class="dslot">${DART_SVG}</div>`}
   L.push(`<div class="fx-d">${h}</div>`);
-  L.push(`<div class="fx-m" role="status">${d?`Dart ${e.i+1} was <b>${d.label}</b>. ${isBd()?'Tap where it really was':'What should it be?'}`:e.i!=null?`What did dart ${e.i+1} score? ${isBd()?'Tap it on the board':'Use the keypad'}`:e.fixed?`Changed${e.to?` to <b>${e.to}</b>`:''} ✓ Tap another dart, or Done`:'Tap the dart that’s wrong'}</div>`);
-  if(d){const c=d.n===25?null:fixCols(d),B=(n,m)=>`<button class="m${m}" data-n="${n}" data-m="${m}" ${d.n===n&&d.m===m?'disabled':''}>${mkDart(n,m).label}</button>`;
+  L.push(`<div class="fx-m" role="status">${d?`Dart ${e.i+1} was <b>${d.label}</b>. ${isBd()?'Pick one, or tap the board':'What should it be?'}`:e.i!=null?`What did dart ${e.i+1} score? ${isBd()?'Tap it on the board':'Use the keypad'}`:e.fixed?`Changed${e.to?` to <b>${e.to}</b>`:''} ✓ Tap another dart, or Done`:'Tap the dart that’s wrong'}</div>`);
+  if(d&&isBd())L.push(`<div class="fx-s">${bdNear(d).map(o=>`<button class="m${o.m}" data-n="${o.n}" data-m="${o.m}">${mkDart(o.n,o.m).label}</button>`).join('')}${v.last?'<button class="del" data-del="1">Not a dart: remove</button>':''}</div>`);
+  else if(d){const c=d.n===25?null:fixCols(d),B=(n,m)=>`<button class="m${m}" data-n="${n}" data-m="${m}" ${d.n===n&&d.m===m?'disabled':''}>${mkDart(n,m).label}</button>`;
     if(c)L.push(`<div class="fx-g">${[1,2,3].map(m=>c.map(n=>B(n,m)).join('')).join('')}</div>`);else if(d.n===25)L.push(`<div class="fx-g">${B(25,1)}${B(25,2)}</div>`);
     L.push(`<div class="fx-x">${d.m?'<button data-n="0" data-m="0">Miss</button>':''}${v.last?'<button data-del="1">Not a dart: remove</button>':''}</div>`)}
   else if(X&&v.last&&!t.checkout){const rem=t.bust?t.before:t.before-sum,F=(w,verb,n,left,p)=>{const r=n<=170?checkout(n,left,PDO(S.match,p)):null;L.push(`<div class="fx-f"><span>${esc(w)} ${verb} <b>${n}</b>${r?':':''}</span>${r?r.route.map(x=>`<em>${tLabel(x)}</em>`).join(' '):''}</div>`)};
@@ -2885,6 +2892,9 @@ function bdAt(px,py){const r=Math.hypot(px,py);if(r>256&&py>0)return mkDart(0,0)
     const[x,y]=P(239.5,i*18);t+=`<text x="${x}" y="${y}" data-n="${n}">${n}</text>`});
   $('#bd').innerHTML=`<svg viewBox="-251 -251 502 502" preserveAspectRatio="xMidYMax meet" role="group" aria-label="Dartboard: tap where the dart is"><circle class="bdrim" r="250"/>${b}${B(ring(57),25,1,'bo')}${B(ring(26),25,2,'bi')}<g class="bdnum" aria-hidden="true">${t}</g>${corner(-1)}${corner(1)}<g id="bdMarks" aria-hidden="true"></g></svg>`})();
 const bdBeds=(n,m)=>$$(`#bd .bb[data-n="${n}"][data-m="${m}"]`);
+// where a dart being put right may really have been: the beds nearest to where the camera saw it (or to the middle of the bed it was given), closest first
+function bdNear(d){if(!d||d.x==null)return[];let x=d.x,y=d.y;if(d.a){const r=d.n===25?(d.m===2?0:11):d.m===3?103:d.m===2?166:Math.hypot(x,y)<100?80:134,a=(d.n===25?0:SEG.indexOf(d.n)*18)*Math.PI/180;x=r*Math.sin(a);y=r*Math.cos(a)}
+  const out=[],seen=new Set([d.n+'.'+d.m]);for(let r=.5;r<=45&&out.length<3;r+=.5)for(let i=0;i<48&&out.length<3;i++){const a=i*Math.PI/24,u=x+r*Math.sin(a),v=y+r*Math.cos(a),[n,m]=scoreAt(u,v),k=n+'.'+m;if(!seen.has(k)){seen.add(k);out.push({n,m,x:u,y:v})}}return out}
 // the keypad behind already knows what would bust, what is closed and whose number is whose: the beds copy it
 function bdDraw(){if(!isBd())return;const off=new Set(),own=new Set(),tgt=new Set(),k=b=>b.dataset.n+'.'+b.dataset.m;
   $$('#kp .krw .k,#kp .krm .k').forEach(b=>{const c=b.classList;if(c.contains('kbust'))off.add(k(b));if(c.contains('kmine'))own.add(k(b));if(c.contains('ktarget'))tgt.add(k(b))});
@@ -2895,6 +2905,7 @@ function bdDraw(){if(!isBd())return;const off=new Set(),own=new Set(),tgt=new Se
   // outlines go on top of every bed, so a neighbour never covers half of one
   const hi=$$('#bd .bb.then,#bd .bb.own,#bd .bb.tgt,#bd .bb.aim'),ln=(b,c)=>`<path d="${b.getAttribute('d')}" class="ln ${c}"/>`;
   let h=hi.filter(b=>b.classList.contains('aim')).map(b=>ln(b,'case')).join('')+hi.map(b=>ln(b,['aim','then','own','tgt'].find(c=>b.classList.contains(c)))).join('');
+  if(S.edit&&S.edit.i!=null){const ev=editVisit(S.edit);h=bdNear(ev&&ev.darts[S.edit.i]).filter(o=>o.n).map((o,i)=>{const b=bdBeds(o.n,o.m),e=b.length>1?b[Math.hypot(o.x,o.y)<R.tIn?0:1]:b[0];return[ln(e,'case')+ln(e,i?'then sug':'aim sug'),i]}).reverse().map(q=>q[0]).join('')}
   let v=null;try{v=S.edit?editVisit(S.edit):S.mode==='game'&&S.match.bull?null:stripVisit()}catch{}
   const L=v?v.darts.map((d,i)=>({d,i})).filter(o=>o.d&&o.d.m&&o.d.x!=null):[],pt=L.map(o=>{const[x,y]=bdSpot(o.d.x,-o.d.y,0,1),r=Math.hypot(x,y),z=r>226?226/r:1;return[x*z,y*z]});
   // darts in the same spot sit side by side, so every number can be read
@@ -3190,7 +3201,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='4.10',APP_DATE='1 Jan 2027';
+const APP_VERSION='4.11',APP_DATE='1 Jan 2027';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
