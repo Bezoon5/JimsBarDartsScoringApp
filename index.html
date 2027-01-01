@@ -459,7 +459,7 @@ body:has(#play.fixing) #ccall{display:none}
 .cf-dots i.on{background:var(--gold)}
 .cf-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .cf-btns button{flex:1;min-width:28%;background:var(--char);color:var(--gold);border:2px solid var(--gold);border-radius:10px;padding:11px 6px;font-size:15px}
-.cf-btns button.go{background:var(--gold);color:var(--ink);border-color:#000;font-family:var(--fd);font-weight:400;font-size:19px}
+.cf-btns button.go{background:var(--gold);color:var(--ink);border-color:#000;font-family:var(--fd);font-weight:400;font-size:min(19px,4.2vw)}
 .cf-btns button.red{background:var(--red);color:var(--cream)}
 .cf-visit{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--gold)}
 .cf-visit .dslot{height:38px;font-size:20px;width:auto;min-width:60px;padding:0 8px;flex:0 0 auto}
@@ -480,6 +480,7 @@ body:has(#play.fixing) #ccall{display:none}
 .cf-chk{margin:6px 0 8px;padding:8px 10px;border-radius:10px;background:#0006;border:1px solid #fff3;font-size:14px;line-height:1.35}.cf-chk.hidden{display:none}
 .cf-chk b{display:block;color:var(--gold);margin-bottom:3px}.cf-chk .ok{color:#5fd39a}.cf-chk li{margin:3px 0 3px 18px}.cf-chk li.bad::marker{color:#ff6b6b}.cf-chk li small{display:block;opacity:.8}
 .cf-chk ul{margin:2px 0;padding-left:4px}.cf-chk li{font-size:15px}.cf-chk button{margin-top:6px;padding:5px 12px;border:1px solid var(--gold);border-radius:8px;background:transparent;color:inherit}.mrkeep{display:flex;gap:8px;align-items:center;font-weight:400}
+.dprow{flex-wrap:wrap;margin-top:10px;font-size:14px;line-height:1.3}.dprow.hidden{display:none}.dprow span{flex:1 1 165px;min-width:0}.dprow button{flex:0 0 auto}.dprow button:disabled{opacity:.4}#cfPics.on{background:var(--gold);color:var(--ink)}
 .ccall.vc .cc-b button{font-size:30px}.ccall.vc .cc-b button.doubt{outline:3px solid #ffb020;outline-offset:2px}.ccall.vc .cc-b button.ok2{flex:0 0 auto;min-width:64px;background:#2b2b2b;color:#eee;font-size:26px}
 .ccall canvas{width:var(--ccz,124px);height:var(--ccz,124px);border-radius:12px;border:2px solid var(--gold);flex:0 0 auto;background:#222}
 .cc-r{flex:1;min-width:0}
@@ -1626,7 +1627,7 @@ html[data-pad="board"][data-theme="ios"] .bd .miss:not(.hot) path{fill:var(--fil
   <div class="cambar hidden" id="camBar">
     <div class="cthumb" id="cthumb"></div>
     <div class="cstat"><b id="cstatT">CAMERA</b><span id="cstat">Watching for darts</span></div>
-    <button id="cbRec" class="recbtn">● Rec</button><button id="cbExpand">Expand</button><button id="cbRecal">Recal</button>
+    <button id="cbRec" class="recbtn">● Video</button><button id="cbExpand">Expand</button><button id="cbRecal">Recal</button>
   </div>
   <div class="strip" id="strip"></div>
   <div class="fix" id="fix" role="group" aria-label="Change a dart"></div>
@@ -1715,8 +1716,9 @@ html[data-pad="board"][data-theme="ios"] .bd .miss:not(.hot) path{fill:var(--fil
       <div class="cf-btns">
         <button id="cfAuto">Auto: on</button><button id="cfOut">Darts out</button><button id="cfUndo">Undo</button>
         <button id="cfTeach" class="go">Teach accuracy</button><button id="cfRecal">Recalibrate</button><button id="cfAdjust">Adjust points</button>
-        <button id="cfRec" class="recbtn">● Record test clip</button><button id="cfStop" class="red">Stop camera</button>
+        <button id="cfPics" aria-pressed="false">Save dart pictures: off</button><button id="cfRec" class="recbtn">● Record video clip</button><button id="cfStop" class="red">Stop camera</button>
       </div>
+      <div class="offrow dprow hidden" id="dpRow"><span id="dpTxt" role="status"></span><button id="dpSend">Send zip</button><button id="dpClear">Clear</button></div>
       <details class="cf-set"><summary>Detection settings</summary>
         <label>Sensitivity <span id="sensVal"></span></label><input type="range" id="camSens" min="1" max="10" step="1">
         <label>Camera position (finds the dart tip)</label>
@@ -1730,8 +1732,7 @@ html[data-pad="board"][data-theme="ios"] .bd .miss:not(.hot) path{fill:var(--fil
         <label for="camPull">Double-check as the darts come out</label>
         <select id="camPull"><option value="on">On: asks if a hidden dart shows up</option><option value="off">Off</option></select>
         <label>Pictures of corrected darts</label>
-        <div class="offrow"><span id="mrTxt"></span><button id="mrSend">Send</button><button id="mrClear">Clear</button></div>
-        <label class="mrkeep"><input type="checkbox" id="mrKeep"> Keep a picture of the board each time I correct a camera dart</label>
+        <label class="mrkeep"><input type="checkbox" id="mrKeep"> Keep them even when Save dart pictures is off (the last 60)</label>
         <label>Learning from your darts</label>
         <div class="offrow"><span id="learnTxt"></span><button id="learnReset">Reset</button></div>
       </details>
@@ -2313,6 +2314,7 @@ function replaceDart(i,d,how){hideCC();hurrahHide();const e=S.edit,v=e?editVisit
   else{if(d)t.darts[i]=d;else{t.darts.splice(i,1);delete t.cut}
     if(!t.darts.length){a.splice(v.k!=null?v.k:a.indexOf(t),1);gone=true}else{settle(a,a.indexOf(t));
       if(S.mode==='killer'&&a[a.length-1]!==t&&JSON.stringify(kDerive(S.killer).out)!==outs){fixLoad(b);S.edit=e;renderPlay();toast('That would change who was knocked out. Use Undo to go back to it','bust',3500);return}}}
+  if(o&&o.pid)dpFix(o,d,how);if(how==='look'&&o)for(const q of cam.snaps||[])if(q.d===o){q.d=d;q.det.look=d.label}
   if(o&&o.det&&how!=='look'&&how!=='ghost'&&(!d||d.label!==o.label||how==='tap'))mrNote(o,d,how);
   if(d&&o&&o.det&&how!=='look'){if(how==='tap'&&!d.a&&Math.hypot(d.x-o.x,d.y-o.y)>2)learnFrom(o,d,'tap');else if(!(o.n===d.n&&o.m===d.m))learnFrom(o,d,'fix')}
   S.fixes.push(b);if(S.fixes.length>20)S.fixes.shift();
@@ -2567,8 +2569,8 @@ function input(d,src){hideCC();if(WALK.on)walkEnd();
   // with the panel open a score goes to the dart picked there, never to the next player by accident
   if(S.edit){if(S.edit.i!=null){replaceDart(S.edit.i,d,src==='tap'?'tap':'');return}if(!S.edit.fixed){toast('Tap the dart to change first');return}S.edit=null}
   rlog('input',{src:src||'key',label:d.label,x:d.a?null:d.x,y:d.a?null:d.y});
-  if(src!=='cam'&&cam.on){cam.awaitRemoval=false;if(cam.prev)cam.ref=cam.prev}
-  addDart(d);try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
+  const hp=cam.on&&dpHandPic();if(src!=='cam'&&cam.on){cam.awaitRemoval=false;if(cam.prev)cam.ref=cam.prev}
+  addDart(d);if(hp)dpHand(d,hp);try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
 function addDart(d){if(WALK.on)walkEnd();hurrahHide();cam.showLast=false;S.clr=null;S.fixes=[];if(S.edit&&S.edit.i==null)S.edit=null;if(S.mode==='game')gameAdd(d);else if(S.mode==='killer')killerAdd(d);else if(S.mode==='party')partyAdd(d);else pracAdd(d)}
 const nextFor=()=>(S.clr=null,S.fixes=[],WALK.on)?walkEnd():botRush()?0:rpAway()?rpHold():(S.mode==='game'?gameNext():S.mode==='killer'?killerNext():S.mode==='party'?partyNext():pracNext());
 const undo=()=>{hideCC();hurrahHide();if(S.clr&&unclear())return;if(!S.edit&&rpNoUndo())return;if(S.edit&&!(S.edit.i==null&&S.fixes.length)){closeFix();return}if(S.fixes.length&&!(S.mode==='game'&&S.match.over)&&fixUndo())return;rlog('undo');try{const v=stripVisit(),ld=v.darts[v.darts.length-1];if(!v.past&&ld&&(ld.det||ld.cc)&&cam.before&&cam.before.length){cam.before.pop();if(cam.foot)cam.foot.pop();if(!cam.before.length)cam.visitEmpty=null}}catch{}S.mode==='game'?gameUndo():S.mode==='killer'?killerUndo():S.mode==='party'?partyUndo():pracUndo()};
@@ -2760,7 +2762,7 @@ $('#strip').onclick=e=>{if(e.target.closest('.fixlast')){const a=turnsArr(),v=st
 $('#board').onclick=$('#opps').onclick=e=>{const b=e.target.closest('.plast')||e.target.closest('#opps .pn'),pn=b&&b.closest('.pn'),a=turnsArr();if(!pn||!a||!a.length)return;
   if(S.mode==='practice'){const n=a.length;if(n>=3)openFix({base:n-n%3-3,i:null});return}
   if(S.mode==='game'){const p=+pn.dataset.i,t=[...a].reverse().find(t=>t.p===p&&t.done);if(t)openFix({t,i:null})}};
-function renderPlay(){turnBar();playDraw();rowsAfter()}
+function renderPlay(){turnBar();playDraw();rowsAfter();dpSoon()}
 function playDraw(){botSoon();S.tvb=null;S.aims=[];$$('#kp .kbust').forEach(k=>k.classList.remove('kbust'));$('#opps').innerHTML='';renderFix();const board=$('#board');{const cr=S.mode==='party'&&S.party&&S.party.type==='cricket';$('#kp').classList.toggle('cr',cr);$('#play').classList.toggle('crmode',cr)}$('#playTitle').style.fontSize='';$$('#kp .k').forEach(k=>k.classList.remove('kmine','ktarget'));
   if(S.mode==='killer'){renderKiller();if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'));return}
   if(S.mode==='party'){renderParty();if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'));return}
@@ -3233,7 +3235,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='4.12',APP_DATE='1 Jan 2027';
+const APP_VERSION='4.14',APP_DATE='2 Jan 2027';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -4806,7 +4808,7 @@ function chkSoon(ms=3000){clearTimeout(cam.chkT);cam.chkT=setTimeout(()=>{if(!ca
 /* --- 3.9: pictures of corrected darts ---
    Each dart the camera scores keeps two full-size pictures of the board, from just before and just after it landed (the last
    six darts only). When you put one of them right, those two pictures and both scores are saved on this device, with no tap
-   and nothing to slow the game. Settings shows how many are kept; Send shares them as one file, for tuning the camera. */
+   and nothing to slow the game. They go in the same zip as the dart pictures below (4.13), which take over while they are on. */
 const MR={max:60,keep:store.get('oche.mrKeep',true),n:null,db:null};
 function mrDB(){return MR.db||(MR.db=new Promise((ok,no)=>{const r=indexedDB.open('oche.misreads',1);r.onupgradeneeded=()=>r.result.createObjectStore('r',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).catch(e=>{MR.db=null;throw e}))}
 async function mrTx(mode,fn){const db=await mrDB();return new Promise((ok,no)=>{const t=db.transaction('r',mode),q=fn(t.objectStore('r'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})}
@@ -4816,21 +4818,83 @@ const mrJpg=c=>new Promise(ok=>{try{c.toBlob(b=>ok(b),'image/jpeg',.85)}catch{ok
 // a camera dart was changed by the player (o the camera's dart, d what it is now, or null if taken out)
 function mrNote(o,d,how){if(!MR.keep||!o||!window.indexedDB)return;const s0=(cam.snaps||[]).find(q=>q.d===o);if(!s0)return;s0.d=d||null;const to=d?d.label:'none';
   if(s0.id){mrTx('readwrite',S0=>{const g=S0.get(s0.id);g.onsuccess=()=>{if(g.result){g.result.to=to;g.result.tx=d&&!d.a?d.x:null;g.result.ty=d&&!d.a?d.y:null;S0.put(g.result)}}}).catch(()=>{});return}
-  s0.id='m'+Date.now()+Math.random().toString(36).slice(2,6);const rec={id:s0.id,at:s0.t,v:APP_VERSION,mode:S.mode,from:s0.det.label,to,how:how||'key',det:s0.det,tx:d&&!d.a?d.x:null,ty:d&&!d.a?d.y:null};
+  s0.id='m'+Date.now()+Math.random().toString(36).slice(2,6);const rec={id:s0.id,at:s0.t,v:APP_VERSION,mode:S.mode,from:s0.det.look||s0.det.label,to,how:how||'key',det:s0.det,cal:dpCal(),tx:d&&!d.a?d.x:null,ty:d&&!d.a?d.y:null};
   Promise.all([mrJpg(s0.b),mrJpg(s0.a)]).then(([b,a])=>{if(!b||!a)return;rec.before=b;rec.after=a;return mrTx('readwrite',S0=>S0.put(rec)).then(mrTrim)}).catch(()=>{})}
 async function mrTrim(){try{const keys=(await mrTx('readonly',S0=>S0.getAllKeys()))||[];if(keys.length>MR.max){const old=keys.sort().slice(0,keys.length-MR.max);await mrTx('readwrite',S0=>{old.forEach(k=>S0.delete(k))})}MR.n=Math.min(keys.length,MR.max)}catch{}mrRender()}
 async function mrCount(){try{MR.n=(await mrTx('readonly',S0=>S0.count()))||0}catch{MR.n=null}mrRender()}
-function mrRender(){const t=$('#mrTxt');if(!t)return;$('#mrKeep').checked=MR.keep;t.textContent=MR.n==null?(window.indexedDB?'…':'Not available in this browser'):MR.n?`${MR.n} kept on this device`:'None yet';$('#mrSend').disabled=$('#mrClear').disabled=!MR.n}
-const mrURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok(null);r.readAsDataURL(b)});
-async function mrSend(){let L=[];try{L=(await mrTx('readonly',S0=>S0.getAll()))||[]}catch{}if(!L.length){toast('No pictures kept yet');return}
-  const out={app:document.title,version:APP_VERSION,made:new Date().toISOString(),camera:{pts:cam.pts||null,H:cam.H||null,k:cam.k||0,ring:cam.ring||null,corr:cam.corr||null,video:vid.videoWidth?[vid.videoWidth,vid.videoHeight]:null,roi:cam.roi||null},
-    reports:await Promise.all(L.map(async r=>({...r,before:await mrURL(r.before),after:await mrURL(r.after)})))};
-  const day=new Date().toISOString().slice(0,10),f=new File([JSON.stringify(out)],`misreads-${day}.json`,{type:'application/json'});
-  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Camera misreads'});return}}catch(e){if(e&&e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-$('#mrSend').onclick=()=>mrSend();
-$('#mrClear').onclick=async()=>{try{await mrTx('readwrite',S0=>S0.clear())}catch{}cam.snaps=[];MR.n=0;mrRender();toast('Pictures cleared')};
+function mrRender(){const t=$('#mrKeep');if(t)t.checked=MR.keep;dpRender()}
 $('#mrKeep').onchange=e=>{MR.keep=e.target.checked;store.set('oche.mrKeep',MR.keep);if(!MR.keep)cam.snaps=[];mrRender()};
+
+/* --- 4.13: save dart pictures ---
+   A switch on the camera screen. While it is on, every dart the camera scores keeps the same two full-size pictures (just
+   before and just after it landed) with what the camera said and what the dart ended up as, for a whole evening: right ones
+   count as much as wrong ones when the camera is being tuned. A dart keyed in by hand keeps one picture, as the camera may have
+   missed it. Pictures only, no video, so highlights carry on as usual. Everything stays on this device until Send zip.
+   A dart carries its picture's id (pid) from one correction to the next, so its final score can always be looked up. */
+const DP={on:store.get('oche.dpOn',false),n:null,bytes:0,fix:0,hand:0,full:false,max:4e8,part:24e6,db:null,q:Promise.resolve(),live:new Map(),t:0,cam:null,busy:false,out:null,lastF:null};
+function dpDB(){return DP.db||(DP.db=new Promise((ok,no)=>{const r=indexedDB.open('oche.dartpics',1);r.onupgradeneeded=()=>{r.result.createObjectStore('m',{keyPath:'id'});r.result.createObjectStore('p',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).catch(e=>{DP.db=null;throw e}))}
+async function dpTx(mode,fn){const db=await dpDB();return new Promise((ok,no)=>{const t=db.transaction(['m','p'],mode),q=fn(t.objectStore('m'),t.objectStore('p'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})}
+// how the camera was lined up when the picture was taken
+function dpCal(){return{pts:cam.pts||null,H:cam.H||null,k:cam.k||0,ring:cam.liveRing||cam.ring||null,corr:cam.corr||null,roi:cam.roi?{...cam.roi}:null,work:[cam.W||0,cam.Hh||0],video:vid.videoWidth?[vid.videoWidth,vid.videoHeight]:null,tip:cam.tip,sens:cam.sens}}
+const dpId=()=>'d'+Date.now()+Math.random().toString(36).slice(2,6);
+// where a dart is now: its visit as it stands, or null if it isn't in the game any more
+function dpFind(a,id){if(a[0]&&!a[0].darts){const i=a.findIndex(d=>d&&d.pid===id);if(i<0)return null;const b=i-i%3;return{d:a[i],i:i-b,v:a.slice(b,b+3)}}
+  for(let k=a.length-1;k>=0;k--){const i=a[k].darts.findIndex(d=>d.pid===id);if(i>=0)return{d:a[k].darts[i],i,v:a[k].darts,t:a[k]}}return null}
+function dpAdd(d,e,b,a){const T=turnsArr();d.pid=e.id;const f=T&&dpFind(T,e.id);
+  if(f){e.i=f.i;e.visit=f.v.map(x=>x.label)}else{e.final=null;e.status='unused'}// a bull-off dart, or one thrown after the game was won
+  const L={e,a:T,t:f&&f.t,saved:false};if(f)DP.live.set(e.id,L);if(DP.live.size>60)DP.live.delete(DP.live.keys().next().value);
+  // making the JPEGs waits a moment, so it never holds up the scoring of this dart
+  DP.q=DP.q.then(()=>new Promise(r=>setTimeout(r,250))).then(async()=>{const B=b?await mrJpg(b):null,A=await mrJpg(a);if(!A||b&&!B)return;e.bytes=A.size+(B?B.size:0);
+    await dpTx('readwrite',(M,P)=>{M.put(e);P.put({id:e.id,b:B,a:A})});L.saved=true;if(DP.n==null)await dpCount();else{DP.n++;DP.bytes+=e.bytes;dpTally(e,1)}if(DP.bytes>DP.max)dpFull();dpRender()}).catch(()=>dpFull())}
+function dpFull(){if(DP.full)return;DP.full=true;toast('📷 No room for more dart pictures. Send the zip, then Clear','bust',5000);dpRender()}
+function dpTally(e,k){if(e.hand)DP.hand+=k;else if(e.status==='fixed'||e.status==='removed')DP.fix+=k}
+function dpKeep(d,o,ref,now){if(!window.indexedDB)return;const b=snapCopy(ref),a=snapCopy(now);if(!b||!a)return;DP.lastF=now;
+  dpAdd(d,{id:dpId(),at:Date.now(),v:APP_VERSION,mode:S.mode,det:{label:d.label,x:+o.x.toFixed(1),y:+o.y.toFixed(1),u:+o.u.toFixed(4),v:+o.v.toFixed(4),px:o.n},cam:d.label,final:d.label,status:'ok',close:nearestAlt(d.x,d.y,3)?1:0,cal:dpCal()},b,a)}
+// a dart keyed in while the camera was watching: the picture is taken before the score changes anything
+function dpHandPic(){if(!DP.on||DP.full||!cam.auto||cam.stage!=='live'||cam.awaitRemoval||!cam.prev||cam.prev===DP.lastF||!window.indexedDB)return null;const a=snapCopy(cam.prev);if(a)DP.lastF=cam.prev;return a}
+function dpHand(d,a){dpAdd(d,{id:dpId(),at:Date.now(),v:APP_VERSION,mode:S.mode,hand:1,det:null,cam:null,final:d.label,status:'hand',cal:dpCal()},null,a)}
+function dpFix(o,d,how){if(d)d.pid=o.pid;const L=DP.live.get(o.pid);if(!L)return;if(how==='look'){L.e.cam=d.label;return}L.e.how=how||'key';if(!d)L.e.out=how==='ghost'?'ghost':'removed'}
+function dpSure(d){const L=d&&d.pid&&DP.live.get(d.pid);if(L){L.e.sure=1;dpSoon()}}
+function dpSoon(){if(DP.live.size&&!DP.t)DP.t=setTimeout(dpSync,600)}
+// bring every recent dart's final score up to date, whatever way it was changed (the panel, voice, Undo, the closer look…)
+function dpSync(){clearTimeout(DP.t);DP.t=0;const ch=[];for(const L of DP.live.values()){const e=L.e,was=JSON.stringify([e.status,e.final,e.visit,e.x,e.y,e.sure,e.cam,e.then]);dpTallyOff(L);let f=null;try{f=dpFind(L.a,e.id)}catch{}
+    if(f){e.final=f.d.label;e.i=f.i;e.visit=f.v.map(x=>x.label);e.x=f.d.a?null:+f.d.x.toFixed(1);e.y=f.d.a?null:+f.d.y.toFixed(1);e.status=e.hand?'hand':e.final===e.cam?'ok':'fixed';delete e.then;if(e.status==='ok'&&e.how!=='tap')delete e.how}
+    else{e.final='none';e.status=e.out||'undone';const q=L.t&&L.a.includes(L.t)&&L.t.darts[e.i];if(q&&!q.det&&e.status==='undone')e.then=q.label}// undone, and something else keyed in its place
+    if(L.saved)dpTally(e,1);if(JSON.stringify([e.status,e.final,e.visit,e.x,e.y,e.sure,e.cam,e.then])!==was)ch.push(e)}
+  if(ch.length){DP.q=DP.q.then(()=>dpTx('readwrite',M=>{for(const e of ch){const g=M.getKey(e.id);g.onsuccess=()=>{if(g.result)M.put(e)}}})).catch(()=>{});dpRender()}return DP.q}
+function dpTallyOff(L){if(L.saved)dpTally(L.e,-1)}
+async function dpCount(){try{const A=(await dpTx('readonly',M=>M.getAll()))||[];DP.n=A.length;DP.bytes=DP.fix=DP.hand=0;for(const e of A){DP.bytes+=e.bytes||0;dpTally(e,1)}DP.full=DP.bytes>DP.max}catch{DP.n=null}dpRender()}
+function dpRender(){const b=$('#cfPics');if(!b)return;b.textContent='Save dart pictures: '+(DP.on?'on':'off');b.classList.toggle('on',DP.on);b.setAttribute('aria-pressed',DP.on);
+  const n=DP.n||0,m=MR.n||0,N=n+m,mb=DP.bytes/1e6;$('#dpRow').classList.toggle('hidden',!N&&!DP.on);$('#dpSend').disabled=!N||DP.busy;$('#dpClear').disabled=!N||DP.busy;
+  $('#dpTxt').textContent=DP.busy?'Packing the pictures…':DP.full?`Full: ${n} darts kept. Send the zip, then Clear`:n?`${n} dart${n===1?'':'s'} kept · ${DP.fix} corrected${DP.hand?` · ${DP.hand} by hand`:''} · ${mb<1?'under 1':Math.round(mb)} MB${m?` · ${m} earlier corrected`:''}`:m?`${m} corrected dart${m===1?'':'s'} kept`:'Play as normal, and put any wrong darts right'}
+/* The zip: dart-pictures.json (one line of facts per dart) and its pictures. A big evening is split into several zips of up to
+   24 MB each, so that every one of them can be uploaded in a chat; each can be used without the others. */
+async function dpPack(){dpSync();await DP.q;const M=(await dpTx('readonly',M=>M.getAll()))||[];let R=[];try{R=(await mrTx('readonly',S0=>S0.getAll()))||[]}catch{}
+  const now=dpCal(),L=M.map(e=>({e})).concat(R.map(r=>({e:{id:r.id,at:r.at,v:r.v,mode:r.mode,det:r.det,cam:r.from,final:r.to,status:r.to==='none'?'removed':r.to===r.from?'ok':'fixed',how:r.how,x:r.tx,y:r.ty,cal:r.cal||now,...(r.cal?{}:{calGuess:1}),only:'corrected'},b:r.before,a:r.after}))).sort((p,q)=>p.e.at-q.e.at);
+  const day=new Date(),ds=`${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,'0')}-${String(day.getDate()).padStart(2,'0')}`,zips=[];let F=[],E=[],cals=[],size=0,k=0;
+  const close=async()=>{if(!E.length)return;const meta={kind:'dart-pictures',app:document.title,version:APP_VERSION,made:day.toISOString(),part:zips.length+1,ua:navigator.userAgent,learn:{on:LEARN.on,stat:LEARN.stat,samples:LEARN.s},
+      note:'det: what the camera measured; cam: what it scored; final: what the dart ended up as; cal: index in cals',cals:cals.map(c=>JSON.parse(c)),darts:E};
+    zips.push(await makeZip([{name:'dart-pictures.json',blob:new Blob([JSON.stringify(meta,null,1)],{type:'application/json'})},...F]));F=[];E=[];cals=[];size=0};
+  for(const q of L){let{b,a}=q;if(!a){const P=await dpTx('readonly',(M,P)=>P.get(q.e.id));if(!P)continue;b=P.b;a=P.a}const s=a.size+(b?b.size:0);if(size&&size+s>DP.part)await close();
+    const nm=String(++k).padStart(4,'0'),c=JSON.stringify(q.e.cal);let ci=cals.indexOf(c);if(ci<0)ci=cals.push(c)-1;const{id,bytes,cal,...e}=q.e;
+    E.push({n:k,...e,cal:ci,before:b?`pictures/${nm}-before.jpg`:null,after:`pictures/${nm}-after.jpg`});if(b)F.push({name:`pictures/${nm}-before.jpg`,blob:b});F.push({name:`pictures/${nm}-after.jpg`,blob:a});size+=s}
+  await close();return zips.map((z,i)=>new File([z],`jimsbar-dart-pictures-${ds}${zips.length>1?`-${i+1}of${zips.length}`:''}.zip`,{type:'application/zip'}))}
+async function dpSend(){if(DP.busy)return;DP.busy=true;dpRender();let Z=[];try{Z=await dpPack()}catch{}DP.busy=false;dpRender();if(!Z.length){toast("Couldn't pack the pictures",'bust');return}
+  // a tap is needed after the packing: the share menu only opens straight from one
+  const mb=Z.reduce((a,z)=>a+z.size,0)/1048576;$('#mbox').innerHTML=`<div class="mhead"><small>Dart pictures</small><h3 class="ol">Zip ready</h3></div>
+   <div class="mbody" style="font-size:17px">${(DP.n||0)+(MR.n||0)} darts · ${mb.toFixed(1)} MB${Z.length>1?` in ${Z.length} zips, small enough to upload`:''}<br><br>
+   Save ${Z.length>1?'them':'it'} to <b>Files</b>, then upload ${Z.length>1?'them':'it'} in your Claude chat. The pictures show what the camera sees around the board.</div>
+   <div class="mbtns"><button id="dzNo">Not now</button><button id="dzGo">Save / Share</button></div>`;
+  $('#modal').classList.remove('hidden');$('#dzNo').onclick=hideModal;$('#dzGo').onclick=()=>dpShare(Z)}
+async function dpShare(Z){try{if(navigator.canShare&&navigator.canShare({files:Z})){await navigator.share({files:Z});dpSent();return}}catch(e){if(e&&e.name==='AbortError')return}
+  for(const f of Z){const a=document.createElement('a'),url=URL.createObjectURL(f);a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);await new Promise(r=>setTimeout(r,400))}dpSent()}
+function dpSent(){dpAsk('Saved?','Once the zip is safely saved, clear the pictures from this device to make room for the next evening.','Keep them')}
+function dpAsk(t,txt,no){$('#mbox').innerHTML=`<div class="mhead"><small>Dart pictures</small><h3 class="ol">${t}</h3></div><div class="mbody" style="font-size:17px">${txt}</div><div class="mbtns"><button id="dzKeep">${no}</button><button id="dzClear">Clear pictures</button></div>`;
+  $('#modal').classList.remove('hidden');$('#dzKeep').onclick=hideModal;$('#dzClear').onclick=()=>{hideModal();dpWipe()}}
+async function dpWipe(){DP.live.clear();cam.snaps=[];await DP.q;let ok=true;try{await dpTx('readwrite',(M,P)=>{M.clear();P.clear()})}catch{ok=false}try{await mrTx('readwrite',S0=>S0.clear());MR.n=0}catch{}await dpCount();toast(ok?'Pictures cleared':"Couldn't clear the pictures",ok?'':'bust')}
+$('#cfPics').onclick=()=>{if(!window.indexedDB){toast("This browser can't keep pictures",'bust');return}DP.on=!DP.on;store.set('oche.dpOn',DP.on);cam.snaps=[];dpRender();toast(DP.on?'📷 Every dart is now saved as pictures. Put any wrong ones right as you play':'Dart pictures off','',DP.on?4000:1500)};
+$('#dpSend').onclick=()=>dpSend();$('#dpClear').onclick=()=>dpAsk('Clear pictures?',`${(DP.n||0)+(MR.n||0)} darts will be deleted from this device. This can't be undone.`,'Cancel');
+
 
 /* --- 3.9: visit check ---
    Once a visit's three darts are in (with the camera on), the card at the bottom of the scoreboard shows the camera's picture of
@@ -4847,7 +4911,7 @@ function visitCheck(){if(CC&&!CC.visit)return false;if(S.edit||!vcOn()||(S.mode=
   $('#ccB').innerHTML=v.darts.map((d,k)=>`<button data-k="${k+1}" class="m${d.m||0}${doubt.has(d)?' doubt':''}">${d.label}<small>Dart ${k+1}${doubt.has(d)?' ⚠':''}</small></button>`).join('')+'<button data-k="0" class="ok2" aria-label="All right">✓</button>';
   $('#ccB').classList.remove('three');try{vcDraw($('#ccZoom'),v.darts,doubt)}catch{const c=$('#ccZoom').getContext('2d');c.fillStyle='#222';c.fillRect(0,0,400,400)}
   $('#ccall').classList.remove('hidden');ccPlace();return true}
-function vcAnswer(k){const q=CC;hideCC();if(!q)return;if(!k){cam.vcDone=q.key;(cam.pieces||[]).forEach(p=>{if(q.doubt.has(p.of))p.said=1});q.darts.forEach(d=>{if(d&&d.det)learnOk(d,.8)});return}let v;try{v=ccVisit()}catch{return}const i=k-1,d=q.darts[i];if(v.darts[i]!==d)return;
+function vcAnswer(k){const q=CC;hideCC();if(!q)return;if(!k){cam.vcDone=q.key;(cam.pieces||[]).forEach(p=>{if(q.doubt.has(p.of))p.said=1});q.darts.forEach(d=>{dpSure(d);if(d&&d.det)learnOk(d,.8)});return}let v;try{v=ccVisit()}catch{return}const i=k-1,d=q.darts[i];if(v.darts[i]!==d)return;
   const e=refOf(v,i);if(e){cam.vcDone=null;openFix(e)}}
 // the camera's picture around the visit's darts, straightened (20 at the top), with each dart numbered
 function vcDraw(cv,darts,doubt){const P=darts.map((d,i)=>({d,i})).filter(o=>o.d&&o.d.x!=null&&!o.d.a);if(!P.length)throw 0;
@@ -5027,7 +5091,7 @@ function ccDraw(cv,x,y,hot,mm=20,plain){const c=cv.getContext('2d'),N=cv.width,k
   for(const r0 of[R.bull,R.outer,R.tIn,R.tOut,R.dIn,R.dOut])if(!hot.some(w=>w.r===r0))ring(r0);for(let i=0;i<20;i++)spoke(i*18+9);
   for(const w of hot)w.r!=null?ring(w.r,1):spoke(w.a,1);if(plain)return;
   for(const[lw,col]of[[12,'#000'],[5,'#ff3b3b']]){c.lineWidth=lw;c.strokeStyle=col;c.beginPath();c.arc(N/2,N/2,16,0,7);c.stroke()}}
-function ccAnswer(k,how){if(CC&&CC.visit){vcAnswer(k?1:0);return}const q=CC;hideCC();if(!q)return;CQ=CQ.filter(z=>z!==q);(cam.pieces||[]).forEach(p=>{if(p.of===q.d)p.said=1});if(!k){learnFrom(q.d,q.d,'confirm');if(ccVisit().past)showCC();return}
+function ccAnswer(k,how){if(CC&&CC.visit){vcAnswer(k?1:0);return}const q=CC;hideCC();if(!q)return;CQ=CQ.filter(z=>z!==q);(cam.pieces||[]).forEach(p=>{if(p.of===q.d)p.said=1});if(!k){dpSure(q.d);learnFrom(q.d,q.d,'confirm');if(ccVisit().past)showCC();return}
   // the camera's pick may have won the leg or the game: take that back first, then change the dart
   const m=S.match,km=S.killer,pm=S.party,t=ccTurn();if(t&&!t.darts.includes(q.d))return;
   if(S.mode==='game'&&m.pending){m.pending=null;hideModal();cam.awaitRemoval=true}
@@ -5048,7 +5112,7 @@ function ccHeard(text){if(!CC)return null;const t=String(text).toLowerCase().tri
   if(mu)return one(o=>o.n===n&&o.m===mu);const s=one(o=>o.n===n&&o.m===1);return s!=null?s:one(o=>o.n===n&&o.m>0)}
 
 
-/* ================= TEST CLIP RECORDER ================= */
+/* ================= VIDEO CLIP RECORDER ================= */
 // Records the camera video plus a log of what the app detected and every correction, so detection can be tuned on real footage.
 const REC={on:false,mr:null,chunks:[],t0:0,log:[],timer:null,snap:null,mime:'',file:null,dur:0,MAX:120};
 function rlog(type,o={}){if(REC.on)REC.log.push({t:+((performance.now()-REC.t0)/1000).toFixed(2),type,...o})}
@@ -5062,11 +5126,11 @@ function recStart(){if(!cam.on||!cam.stream){toast('Start the camera first','bus
   REC.snap=snapJPG();REC.t0=performance.now();REC.on=true;REC.lastM=0;
   try{REC.mr.start(1000)}catch{REC.on=false;toast("Couldn't start recording",'bust');return}
   rlog('start',{mode:S.mode,visit:stripVisit().darts.map(d=>d.label)});
-  REC.timer=setInterval(()=>{const s=(performance.now()-REC.t0)/1000;recUI(s);if(s>=REC.MAX)recStop()},500);recUI(0);say('Recording.');
-  toast('Recording — play normally and correct any mistakes')}
+  REC.timer=setInterval(()=>{const s=(performance.now()-REC.t0)/1000;recUI(s);if(s>=REC.MAX)recStop()},500);recUI(0);say('Recording video.');
+  toast('Recording video — play normally and correct any mistakes')}
 function recStop(){if(!REC.on)return;rlog('stop');REC.dur=(performance.now()-REC.t0)/1000;REC.on=false;clearInterval(REC.timer);recUI();try{REC.mr.stop()}catch{recDone()}}
 const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-function recUI(s){['#cbRec','#cfRec'].forEach(q=>{const b=$(q);if(!b)return;b.classList.toggle('on',REC.on);b.textContent=REC.on?'■ '+fmtT(s||0):(q==='#cbRec'?'● Rec':'● Record test clip')})}
+function recUI(s){['#cbRec','#cfRec'].forEach(q=>{const b=$(q);if(!b)return;b.classList.toggle('on',REC.on);b.textContent=REC.on?'■ '+fmtT(s||0):(q==='#cbRec'?'● Video':'● Record video clip')})}
 // minimal ZIP (stored, no compression — the video is already compressed) so everything travels as one file
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
@@ -5088,9 +5152,9 @@ async function recDone(){const type=(REC.mr&&REC.mr.mimeType)||REC.mime||'video/
     settings:{auto:cam.auto,sens:cam.sens,tip:cam.tip,close:cam.close},events:REC.log};
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');
   const files=[{name:'clip.'+ext,blob:video},{name:'log.json',blob:new Blob([JSON.stringify(meta,null,1)],{type:'application/json'})}];if(snap)files.push({name:'board.jpg',blob:snap});
-  toast('Packing the test clip…');const zip=await makeZip(files);REC.file=new File([zip],`jimsbar-test-${stamp}.zip`,{type:'application/zip'});
+  toast('Packing the video clip…');const zip=await makeZip(files);REC.file=new File([zip],`jimsbar-video-${stamp}.zip`,{type:'application/zip'});
   const dets=REC.log.filter(e=>e.type==='det').length,miss=REC.log.filter(e=>e.type==='input').length,fix=REC.log.filter(e=>e.type==='fix').length;
-  $('#mbox').innerHTML=`<div class="mhead"><small>Test clip ready</small><h3 class="ol">${fmtT(REC.dur)}</h3></div>
+  $('#mbox').innerHTML=`<div class="mhead"><small>Video clip ready</small><h3 class="ol">${fmtT(REC.dur)}</h3></div>
    <div class="mbody" style="font-size:17px">${(REC.file.size/1048576).toFixed(1)} MB · ${dets} camera darts · ${miss} entered by hand · ${fix} corrected<br><br>
    Save it to <b>Files</b>, then upload it in your Claude chat so the detection can be tuned to your setup.</div>
    <div class="mbtns"><button id="rcDrop">Discard</button><button id="rcSave">Save / Share</button></div>`;
@@ -5099,13 +5163,13 @@ async function recDone(){const type=(REC.mr&&REC.mr.mimeType)||REC.mime||'video/
   $('#rcSave').onclick=async()=>{const f=REC.file;if(!f)return;
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});hideModal();return}}catch(e){if(e&&e.name==='AbortError')return}
     try{const a=document.createElement('a'),url=URL.createObjectURL(f);a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Saved to Downloads')}catch{toast("Couldn't save here — open the app from its own web address",'bust')}}}
-function recHelp(){$('#mbox').innerHTML=`<div class="mhead"><small>Test clip</small><h3 class="ol">How it works</h3></div>
+function recHelp(){$('#mbox').innerHTML=`<div class="mhead"><small>Video clip</small><h3 class="ol">How it works</h3></div>
    <div class="mbody rechelp"><ol style="padding-left:20px;margin:0">
    <li>Play normally for up to 2 minutes (about 6–10 visits).</li>
    <li>If the camera <b>misses</b> a dart, enter it on the keypad.</li>
    <li>If it gets one <b>wrong</b>, tap that dart at the top and pick the right score.</li>
    <li>Throw some at the <b>top half</b> of the board too.</li>
-   <li>Tap ■ to stop, then Save / Share.</li></ol></div>
+   <li>Tap ■ to stop, then Save / Share.</li></ol>For a whole evening, use <b>Save dart pictures</b> on the camera screen instead: pictures only, no video.</div>
    <div class="mbtns"><button id="rhNo">Cancel</button><button id="rhGo">Start recording</button></div>`;
   $('#modal').classList.remove('hidden');$('#rhNo').onclick=hideModal;$('#rhGo').onclick=()=>{hideModal();recStart()}}
 const recToggle=()=>REC.on?recStop():recHelp();
@@ -5146,7 +5210,7 @@ function renderCF(){const st=cam.stage;$('#cfCal').classList.toggle('hidden',!(s
     cfMsg(null);
   }else if(st==='teach'){renderTeach()}
   else{cfMsg(cam.auto?'Watching for darts. Tap a dart on the video to score it by hand.':'Auto-detect is off. Tap each dart on the video to score it.');renderCFVisit()}
-  $('#cfAuto').textContent='Auto: '+(cam.auto?'on':'off');$('#camSens').value=cam.sens;$('#camVcheck').value=cam.vcheck==='off'?'off':'on';$('#camPull').value=PULL.on?'on':'off';chkRender();if(MR.n==null)mrCount();else mrRender();$('#sensVal').textContent=cam.sens;$('#camTip').value=cam.tip;$('#camClose').value=cam.close;
+  $('#cfAuto').textContent='Auto: '+(cam.auto?'on':'off');$('#camSens').value=cam.sens;$('#camVcheck').value=cam.vcheck==='off'?'off':'on';$('#camPull').value=PULL.on?'on':'off';chkRender();if(MR.n==null)mrCount();else mrRender();if(DP.n==null)dpCount();else dpRender();$('#sensVal').textContent=cam.sens;$('#camTip').value=cam.tip;$('#camClose').value=cam.close;
   {const st=LEARN.stat||{n:0,ok:0},m=(n,w)=>`${n} ${w}${n===1?'':'s'}`;$('#learnTxt').textContent=!LEARN.s.length?'Nothing yet — it learns from the darts you fix and the ones you leave':
     `${LEARN.on?'On':'Not adjusting yet'} · ${m(st.n,'correction')}, ${m(st.ok,'dart')} it got right near a wire${st.test?` · Self-test on the last ${st.test.n}: ${st.test.on} right with what it learned, ${st.test.off} without`:''}`}
   $('#offTxt').textContent=cam.corr?`Learned correction active (shift ${Math.hypot(cam.corr.tx,cam.corr.ty).toFixed(1)} mm, scale ${cam.corr.a.toFixed(3)})`:'Not taught yet — tap Teach accuracy';}
@@ -5411,7 +5475,7 @@ function tick(){cam.tipCtx=null;if(!cam.on||!cam.H||!cam.mask||vid.readyState<2)
     const det={x,y};if(LEARN.on){const[dx,dy]=learnShift(x,y);x+=dx;y+=dy}
     const[num,mu]=scoreAt(x,y),d=mkDart(num,mu,x,y,false);d.det=det;cam.lastDet={x,y,t:Date.now()};cam.waitMoved=false;cam.nudged=false;if(o===found[0])hideCC();
     rlog('det',{label:d.label,x:+x.toFixed(1),y:+y.toFixed(1),u:+o.u.toFixed(4),v:+o.v.toFixed(4),px:o.n,of:found.length});
-    addDart(d);if(o.lk&&!o.pair)lookStart(d,o,prevRef);snapKeep(d,o,prevRef,f);if(o.hid){det.hid=1;o.hid.of=d;pieceKeep(o.hid)}offerCloseCall(d,x,y,o.hid);if(!CC||CC.d!==d)toast('📷 '+d.label+' — tap it to correct','',4000);
+    addDart(d);if(o.lk&&!o.pair)lookStart(d,o,prevRef);(DP.on&&!DP.full?dpKeep:snapKeep)(d,o,prevRef,f);if(o.hid){det.hid=1;o.hid.of=d;pieceKeep(o.hid)}offerCloseCall(d,x,y,o.hid);if(!CC||CC.d!==d)toast('📷 '+d.label+' — tap it to correct','',4000);
     {const alt=nearestAlt(x,y,1.5);if(alt){const[n2,m2]=scoreAt(alt[0],alt[1]);if(n2!==d.n||m2!==d.m)tvvReplay([d],'Close call: '+d.label)}}}
   if(stripVisit().past&&(CQ.length||vcOn())){hideCC();showCC()}}
 /* ================= HIGHLIGHTS (3.8) =================
