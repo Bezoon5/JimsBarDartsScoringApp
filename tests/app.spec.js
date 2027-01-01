@@ -5,6 +5,9 @@ const { test, expect } = require('@playwright/test');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
+// these tests tap the keypad, so they start on the Rows screen; the Board has its own
+test.beforeEach(({ context }) => context.addInitScript(() => { try { if (!window.name) { localStorage.setItem('oche.screen', '"rows"'); localStorage.setItem('oche.input', '"keypad"'); window.name = 'rows'; } } catch {} }));
+
 const ROOT = path.resolve(__dirname, '..');
 const page = (f) => pathToFileURL(path.join(ROOT, f)).href;
 
@@ -2154,7 +2157,7 @@ test.describe('4.1: the Rows game screen', () => {
   const start = (p, o = {}) => p.evaluate((o) => newMatch(null, Object.assign({ players: ['Ann', 'Alexandra'], start: 501, custom: 501, doubleOut: true, legs: 3, sets: 1, mode: 'x01' }, o)), o);
   const lit = (p, q) => p.evaluate((q) => $$(q).filter((e) => e.offsetWidth).map((e) => e.textContent), q);
 
-  test('is what a new player gets; Settings switches to Classic and back, and it is remembered', async ({ page: p }) => {
+  test('Settings switches to Classic and back, and it is remembered', async ({ page: p }) => {
     await openApp(p);
     await start(p);
     await expect(p.locator('html')).toHaveAttribute('data-scr', 'rows');
@@ -2162,6 +2165,7 @@ test.describe('4.1: the Rows game screen', () => {
     await expect(p.locator('#kp .krw')).toBeVisible();
     await p.evaluate(() => goHome('settings'));
     await p.locator('#setList [data-p="scoring"]').click();
+    await expect(p.locator('#setScr button')).toHaveText(['Board', 'Classic', 'Rows']);
     await expect(p.locator('#setScr .on')).toHaveText('Rows');
     await p.locator('#setScr button[data-v="classic"]').click();
     await p.reload();
@@ -2785,7 +2789,7 @@ test.describe('4.10: the Board screen', () => {
   const start = (p, o = {}) => p.evaluate((o) => { setScreen('board'); newMatch(null, Object.assign({ players: ['Ann', 'Alexandra'], start: 501, custom: 501, doubleOut: true, legs: 3, sets: 1, mode: 'x01' }, o)); }, o);
   // where a bed is on the screen: its angle on the board, and how far out it is drawn
   const spot = (p, n, m, far) => p.evaluate(([n, m, far]) => {
-    const r = document.querySelector('#bd svg').getBoundingClientRect(), k = Math.min(r.width, r.height) / 502, R0 = n === 25 ? (m === 2 ? 0 : 25) : m === 3 ? 136 : m === 2 ? 221 : far ? 177 : 80, a = (n === 25 ? 0 : SEG.indexOf(n) * 18) * Math.PI / 180;
+    const r = document.querySelector('#bd svg').getBoundingClientRect(), k = Math.min(r.width / 502, r.height / 518), R0 = n === 25 ? (m === 2 ? 0 : 25) : m === 3 ? 136 : m === 2 ? 221 : far ? 177 : 80, a = (n === 25 ? 0 : SEG.indexOf(n) * 18) * Math.PI / 180;
     const c = [r.left + r.width / 2, r.top + r.height / 2]; return n ? [c[0] + R0 * Math.sin(a) * k, c[1] - R0 * Math.cos(a) * k] : [c[0] + 218 * k, c[1] + 222 * k];
   }, [n, m, far]);
   const hit = async (p, n, m, far) => p.mouse.click(...await spot(p, n, m, far));
@@ -2811,6 +2815,16 @@ test.describe('4.10: the Board screen', () => {
     await expect(p.locator('#bd')).toBeHidden();
   });
 
+  test('is the standard screen, unless Rows or Classic was picked before', async ({ browser }) => {
+    for (const [keys, want] of [[{}, 'board'], [{ input: 'keypad' }, 'board'], [{ screen: 'rows', input: 'keypad' }, 'rows'], [{ screen: 'classic', input: 'keypad' }, 'classic'], [{ screen: 'classic' }, 'classic'], [{ bdStd: 1, input: 'keypad' }, 'rows']]) {
+      const c = await browser.newContext(), p = await c.newPage();
+      await p.addInitScript((keys) => { try { for (const k in keys) localStorage.setItem('oche.' + k, JSON.stringify(keys[k])); } catch {} }, keys);
+      await p.goto(page('index.html'));
+      expect(await p.evaluate(() => scrNow()), JSON.stringify(keys)).toBe(want);
+      await c.close();
+    }
+  });
+
   test('every bed scores what it says, from where it is drawn', async ({ page: p }) => {
     await openApp(p);
     await start(p);
@@ -2818,7 +2832,7 @@ test.describe('4.10: the Board screen', () => {
       const out = [], at = (r, i) => { const a = i * 18 * Math.PI / 180; return bdAt(r * Math.sin(a), -r * Math.cos(a)); };
       SEG.forEach((n, i) => { for (const [r, m] of [[40, 1], [120, 1], [124, 3], [148, 3], [152, 1], [206, 1], [210, 2], [236, 2]]) { const d = at(r, i), e = at(r, i + 0.45), f = at(r, i - 0.45); for (const q of [d, e, f]) { const s = scoreAt(q.x, q.y); if (q.n !== n || q.m !== m || s[0] !== n || s[1] !== m) out.push([n, r, q.label]); } } });
       if (at(15, 3).label !== 'Bull' || at(19, 3).label !== '25' || at(33, 9).label !== '25') out.push('bull');
-      if (at(245, 4) !== null || bdAt(230, 230).label !== 'Miss' || bdAt(-230, 230).label !== 'Miss' || bdAt(230, -230) !== null) out.push('outside');
+      if (at(245, 4).label !== 'Miss' || [[230, 230], [-230, 230], [230, -230], [-230, -230], [0, -256], [250, 0]].some(([x, y]) => bdAt(x, y).label !== 'Miss')) out.push('outside');
       return out;
     });
     expect(bad).toEqual([]);
@@ -2838,7 +2852,10 @@ test.describe('4.10: the Board screen', () => {
       await p.evaluate(() => addDart(mkDart(20, 1)));
       const at = () => p.evaluate(() => { const b = $('#bd svg').getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height), Math.round(b.top)]; });
       const a = await at(), strip = await p.evaluate(() => $('#strip').getBoundingClientRect().bottom);
-      expect(a[0]).toBe(390); expect(a[1]).toBe(390); expect(a[2] - strip).toBeLessThan(8);
+      expect(a[0]).toBe(390); expect(a[1]).toBe(402);
+      // the same distance above the scores, between them and the dart boxes, and under the boxes
+      const g = await p.evaluate(() => { const R = (q) => $(q).getBoundingClientRect(), panel = R('.ptop').bottom, top = Math.min(R('#opps').top, $('#turnBar').offsetWidth ? R('#turnBar').top : 1e9), b = R('#strip .dslot:not([data-i])'); return [top - panel, b.top - R('#opps').bottom, R('#play .inp').top - b.bottom].map(Math.round); });
+      expect(g).toEqual([7, 7, 7]); expect(a[2] - strip).toBeLessThan(11);
       if (players.length === 1) expect(await p.evaluate(() => { const n = $('#board .pname').getBoundingClientRect(), o = $('#opps').getBoundingClientRect(), l = $$('#opps .rme span').pop().getBoundingClientRect(); return n.height > 15 && l.bottom <= o.bottom; })).toBe(true);
       await p.locator('#strip .dslot[data-i="0"]').click();
       expect(await at()).toEqual(a);

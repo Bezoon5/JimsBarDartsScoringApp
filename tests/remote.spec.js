@@ -4,6 +4,9 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { newNet, relay } = require('./relay');
 
+// these tests tap the keypad, so they start on the Rows screen; the Board has its own
+test.beforeEach(({ context }) => context.addInitScript(() => { try { if (!window.name) { localStorage.setItem('oche.screen', '"rows"'); localStorage.setItem('oche.input', '"keypad"'); window.name = 'rows'; } } catch {} }));
+
 // REMOTE_OTHER=/path/to/the/other/app runs the friend's side in that app, to check that the two apps play each other
 const url = (f, dir) => { const [file, query] = f.split('?'); return pathToFileURL(path.resolve(dir || path.join(__dirname, '..'), file)).href + (query ? '?' + query : ''); };
 const OTHER = process.env.REMOTE_OTHER;

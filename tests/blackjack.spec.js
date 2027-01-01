@@ -4,6 +4,9 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { newNet, relay } = require('./relay');
 
+// these tests tap the keypad, so they start on the Rows screen; the Board has its own
+test.beforeEach(({ context }) => context.addInitScript(() => { try { if (!window.name) { localStorage.setItem('oche.screen', '"rows"'); localStorage.setItem('oche.input', '"keypad"'); window.name = 'rows'; } } catch {} }));
+
 const url = (f) => { const [file, query] = f.split('?'); return pathToFileURL(path.resolve(__dirname, '..', file)).href + (query ? '?' + query : ''); };
 
 let errors;
