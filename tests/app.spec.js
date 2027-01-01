@@ -2785,7 +2785,7 @@ test.describe('4.10: the Board screen', () => {
   const start = (p, o = {}) => p.evaluate((o) => { setScreen('board'); newMatch(null, Object.assign({ players: ['Ann', 'Alexandra'], start: 501, custom: 501, doubleOut: true, legs: 3, sets: 1, mode: 'x01' }, o)); }, o);
   // where a bed is on the screen: its angle on the board, and how far out it is drawn
   const spot = (p, n, m, far) => p.evaluate(([n, m, far]) => {
-    const r = document.querySelector('#bd svg').getBoundingClientRect(), k = Math.min(r.width, r.height) / 502, R0 = n === 25 ? (m === 2 ? 0 : 42) : m === 3 ? 123 : m === 2 ? 212 : far ? 167 : 80, a = (n === 25 ? 0 : SEG.indexOf(n) * 18) * Math.PI / 180;
+    const r = document.querySelector('#bd svg').getBoundingClientRect(), k = Math.min(r.width, r.height) / 502, R0 = n === 25 ? (m === 2 ? 0 : 27) : m === 3 ? 134 : m === 2 ? 221 : far ? 177 : 80, a = (n === 25 ? 0 : SEG.indexOf(n) * 18) * Math.PI / 180;
     const c = [r.left + r.width / 2, r.top + r.height / 2]; return n ? [c[0] + R0 * Math.sin(a) * k, c[1] - R0 * Math.cos(a) * k] : [c[0] + 218 * k, c[1] + 222 * k];
   }, [n, m, far]);
   const hit = async (p, n, m, far) => p.mouse.click(...await spot(p, n, m, far));
@@ -2816,8 +2816,8 @@ test.describe('4.10: the Board screen', () => {
     await start(p);
     const bad = await p.evaluate(() => {
       const out = [], at = (r, i) => { const a = i * 18 * Math.PI / 180; return bdAt(r * Math.sin(a), -r * Math.cos(a)); };
-      SEG.forEach((n, i) => { for (const [r, m] of [[57, 1], [100, 1], [106, 3], [139, 3], [145, 1], [189, 1], [195, 2], [236, 2]]) { const d = at(r, i), e = at(r, i + 0.45), f = at(r, i - 0.45); for (const q of [d, e, f]) { const s = scoreAt(q.x, q.y); if (q.n !== n || q.m !== m || s[0] !== n || s[1] !== m) out.push([n, r, q.label]); } } });
-      if (at(23, 3).label !== 'Bull' || at(30, 3).label !== '25' || at(51, 9).label !== '25') out.push('bull');
+      SEG.forEach((n, i) => { for (const [r, m] of [[40, 1], [117, 1], [121, 3], [147, 3], [151, 1], [204, 1], [208, 2], [236, 2]]) { const d = at(r, i), e = at(r, i + 0.45), f = at(r, i - 0.45); for (const q of [d, e, f]) { const s = scoreAt(q.x, q.y); if (q.n !== n || q.m !== m || s[0] !== n || s[1] !== m) out.push([n, r, q.label]); } } });
+      if (at(16, 3).label !== 'Bull' || at(20, 3).label !== '25' || at(35, 9).label !== '25') out.push('bull');
       if (at(245, 4) !== null || bdAt(230, 230).label !== 'Miss' || bdAt(-230, 230).label !== 'Miss' || bdAt(230, -230) !== null) out.push('outside');
       return out;
     });
@@ -2920,7 +2920,7 @@ test.describe('4.10: the Board screen', () => {
     await start(p, { bullOff: true });
     await p.evaluate(() => { if (!S.match.bull) { S.match.bull = { rounds: [{ active: [0, 1], throws: [] }] }; renderPlay(); } });
     await hit(p, 25, 1);
-    expect(await p.evaluate(() => { const d = S.match.bull.rounds[0].throws[0].d; return [d.a, Math.round(bullScore(d))]; })).toEqual([false, 12]);
+    expect(await p.evaluate(() => { const d = S.match.bull.rounds[0].throws[0].d; return [d.a, Math.round(bullScore(d))]; })).toEqual([false, 11]);
   });
 
   test('cricket and killer play on the board too', async ({ page: p }) => {
