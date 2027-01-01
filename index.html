@@ -1246,6 +1246,62 @@ html[data-scr="rows"] #play>#board .kprog{min-width:0}
   html[data-scr="rows"] #play>#board.kk:not(.kmany) .klives{grid-column:2;grid-row:1/3;font-size:clamp(24px,3vw,38px);max-width:5.4em;text-align:right;white-space:normal}
   html[data-scr="rows"] #play>#board.kk:not(.kmany) .kbadge{font-size:19px}html[data-scr="rows"] #play>#board.kk:not(.kmany) .kpts{gap:8px}html[data-scr="rows"] #play>#board.kk:not(.kmany) .kpts i{width:18px;height:18px}
 }
+/* === 4.10: BOARD, one big dartboard for a keypad. It is the Rows screen (html[data-scr="rows"]) with data-pad="board", so colours, dart boxes and cards are shared. === */
+.bd,.bdtip{display:none}html[data-scr="rows"] .clsonly{display:none}
+html[data-pad="board"]{--b1:#14161b;--b2:var(--rl);--b3:var(--rtb);--b4:var(--rdb);--bn:var(--rt);--ba:var(--ra)}
+html[data-pad="board"] #play .inp>.kp,html[data-pad="board"] #play .inp>.bpanel{display:none!important}
+html[data-pad="board"] .bd{display:block;flex:1 1 0;min-height:0;min-width:0;position:relative}
+.bd svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.bdrim{fill:#0b0c0f}.bd .bb{outline:none;stroke:#0b0c0f;stroke-width:1.6}.bd .bb:focus-visible{stroke:var(--ra);stroke-width:5}
+.bk1{fill:var(--b1)}.bk2{fill:var(--b2)}.bt1,.bi{fill:var(--b3)}.bt2,.bo{fill:var(--b4)}
+.bd text{font-family:var(--fd);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.bdnum text{font-size:19px;fill:var(--bn);opacity:.82}.bdnum .hot{opacity:1;fill:var(--ba)}.bdnum .off{opacity:.3}
+.bd .miss{stroke:none}.bd .miss path{fill:var(--char2)}.bd .miss text{font-size:24px;fill:var(--rt)}.bd .miss.hot path{fill:var(--rnb)}.bd .miss.hot text{fill:var(--rni)}
+.bd .bb.off{opacity:.3}.bd .bb.hot:not(.miss){fill:var(--ba);opacity:1}
+.bd .ln{fill:none;stroke:var(--ba);stroke-width:5;stroke-linejoin:round;pointer-events:none}.bd .ln.case{stroke:#0b0c0f;stroke-width:13}.bd .ln.aim{fill:var(--ba);stroke:var(--rt);animation:bdaim 1.6s ease-in-out infinite}@keyframes bdaim{50%{fill-opacity:.5}}
+.bd .ln.then{stroke-dasharray:7 6;stroke-width:4}.bd .ln.tgt{stroke:#ff4a3d}
+.mk{pointer-events:none}.mk circle{fill:var(--rl);stroke:#0b0c0f;stroke-width:3}.mk text{font-size:17px;fill:var(--rli)}.mk.dim{opacity:.45}.mk.pick circle{fill:var(--rnb);stroke:#fff}.mk.pick text{fill:var(--rni)}
+#play.fixsel .bdrim{stroke:var(--ra);stroke-width:3;r:249.5px}#play.botup .bd{opacity:.45}
+html[data-pad="board"] .bdtip{display:block;position:fixed;z-index:70;pointer-events:none;opacity:0;padding:2px 16px;min-width:74px;text-align:center;border-radius:14px;background:var(--rl);color:var(--rli);border:3px solid #0b0c0f;font:400 40px/1.15 var(--fd);transition:opacity .12s}html[data-pad="board"] .bdtip.show{opacity:1;transition:none}
+html[data-pad="board"] .fx-g,html[data-pad="board"] .fx-x [data-n="0"],html[data-scr="rows"][data-pad="board"] #play>#opps:not(.n0) .rme{display:none}
+/* the score is a plain big number: one dartboard on the screen is enough */
+html[data-pad="board"] .rdial>svg,html[data-pad="board"] .rhub .rsub br,html[data-pad="board"] .rhub .rsub span{display:none}
+html[data-scr="rows"][data-pad="board"] #play #board .rhub{inset:0;border-radius:0}
+@media not all and (orientation:landscape) and (min-width:700px){
+  html[data-scr="rows"][data-pad="board"] #play{--bh:clamp(62px,11.6vh,170px);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  html[data-scr="rows"][data-pad="board"] #play:has(>#opps.n5){--bh:clamp(84px,13vh,170px)}
+  html[data-scr="rows"][data-pad="board"] #play>#board.rows{width:auto;height:var(--bh);margin:6px 0 0 10px}
+  html[data-scr="rows"][data-pad="board"] #play>#opps{height:var(--bh);margin-top:6px}html[data-scr="rows"][data-pad="board"] #play.tb>#opps{margin-top:calc(var(--tbh) + 13px)}
+  html[data-pad="board"] .rdial{left:0;top:0;width:100%;height:100%;transform:none}
+  html[data-scr="rows"][data-pad="board"] #play #board .rhub .prem,html[data-scr="rows"][data-pad="board"] #play #board .rhub .prem.l4{font-size:calc(var(--bh)*.74)}
+  html[data-scr="rows"][data-pad="board"] #play #board .rhub .rsub{font-size:clamp(13px,calc(var(--bh)*.16),19px)}
+}
+@media (orientation:landscape) and (min-width:700px){
+  html[data-scr="rows"][data-pad="board"] #play #board .rhub .prem{font-size:calc(var(--dz)*.5)}html[data-scr="rows"][data-pad="board"] #play #board .rhub .prem.l4{font-size:calc(var(--dz)*.4)}
+  html[data-scr="rows"][data-pad="board"] #play #board .rhub .rsub{font-size:clamp(14px,calc(var(--dz)*.06),24px)}
+}
+@media (max-width:699px){
+  html[data-scr="rows"][data-pad="board"] #play>#opps.n1 .pn{flex-direction:row;justify-content:space-between;gap:6px;padding:0 10px}html[data-scr="rows"][data-pad="board"] #play>#opps.n1 .on2{align-items:flex-start}
+  html[data-scr="rows"][data-pad="board"] #play>#opps.n1 .oln{display:flex;flex-direction:column;align-items:flex-start;gap:1px}html[data-scr="rows"][data-pad="board"] #play>#opps.n1 .prem{font-size:calc(var(--bh)*.36)}
+}
+@media (max-width:699px){
+  html[data-scr="rows"][data-pad="board"] #play>#opps:is(.n3,.n5) .oln{display:none}html[data-scr="rows"][data-pad="board"] #play>#opps:is(.n3,.n5) .pname{font-size:15px;line-height:1.15}
+  html[data-scr="rows"][data-pad="board"] #play>#opps.n3{gap:3px}html[data-scr="rows"][data-pad="board"] #play>#opps.n3 .prem{font-size:20px}
+  html[data-scr="rows"][data-pad="board"] #play:has(>#opps.n5){grid-template-columns:minmax(0,.62fr) minmax(0,1fr)}
+  html[data-scr="rows"][data-pad="board"] #play>#opps.n5{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:3px;margin-left:4px}html[data-scr="rows"][data-pad="board"] #play>#opps.n5 .pn{padding:0 6px;gap:3px}
+  html[data-scr="rows"][data-pad="board"] #play>#opps.n5 .pname{font-size:12px}html[data-scr="rows"][data-pad="board"] #play>#opps.n5 .prem{font-size:15px}
+  html[data-scr="rows"][data-pad="board"] #play:has(>#opps.n5) #board .rhub .prem{font-size:calc(var(--bh)*.55)}
+}
+/* a phone held sideways: the three buttons stand beside the board, which then gets the full height */
+@media (orientation:landscape) and (max-height:500px){
+  html[data-scr="rows"][data-pad="board"] #play>.inp{flex-direction:row;gap:8px;padding:5px}
+  html[data-scr="rows"][data-pad="board"] #play .bot{flex-direction:column;width:88px;height:auto;padding:0;flex:none}
+  html[data-scr="rows"][data-pad="board"] #play .bot :is(.undo,.clr,.next){flex:1 1 0;width:100%}
+}
+html[data-pad="board"][data-theme="ios"]{--bn:#fff;--b2:#F2F2F7;--ba:#4DA3FF}html[data-pad="board"][data-theme="ios"] .bd .miss:not(.hot) path{fill:var(--fill)}html[data-pad="board"][data-theme="ios"] .bd .ln.aim{stroke:#fff}
+html[data-pad="board"][data-theme="champs"]{--b2:#A89A1C}html[data-pad="board"][data-theme="board"]{--ba:#FFC21F}
+@media (prefers-reduced-motion:reduce){.bd .ln.aim{animation:none}}
+/* === end of board === */
 </style>
 </head>
 <body>
@@ -1430,11 +1486,11 @@ html[data-scr="rows"] #play>#board .kprog{min-width:0}
     <div class="gcard">
       <div class="glabel">Scoring</div>
       <div class="flabel">Game screen</div>
-      <div class="seg2 txtseg" id="setScr" role="group" aria-label="Game screen"><button data-v="rows">Rows</button><button data-v="classic">Classic</button></div>
-      <p class="chint setnote">Rows has one line for each number, with single, double and treble side by side, and your score inside a dartboard. Classic is the earlier screen. The TV follows.</p>
-      <div class="flabel">Enter darts with</div>
-      <div class="seg2 txtseg" id="setInput"><button data-v="keypad">Keypad</button><button data-v="board">Board picture</button></div>
-      <div class="lrow"><span>Zoom the board<small>magnify where you touch the board picture</small></span><button class="tog" id="setZoom" aria-label="Zoom the board"></button></div>
+      <div class="seg2 txtseg" id="setScr" role="group" aria-label="Game screen"><button data-v="rows">Rows</button><button data-v="board">Board</button><button data-v="classic">Classic</button></div>
+      <p class="chint setnote">Rows has one line for each number, with single, double and treble side by side, and your score inside a dartboard. Board is one big dartboard: tap the single, double or treble. Classic is the earlier screen. The TV follows.</p>
+      <div class="flabel clsonly">Enter darts with</div>
+      <div class="seg2 txtseg clsonly" id="setInput"><button data-v="keypad">Keypad</button><button data-v="board">Board picture</button></div>
+      <div class="lrow clsonly"><span>Zoom the board<small>magnify where you touch the board picture</small></span><button class="tog" id="setZoom" aria-label="Zoom the board"></button></div>
       <p class="chint setnote">You can also switch keypad, board picture and voice on the game screen at any time.</p>
       <div id="setMicHelp"><div class="flabel">Voice scoring</div>
       <p class="chint setnote">Turn it on from the first Settings page. Tap the mic to keep listening, or hold it while you speak. Say "treble twenty", or fix one: "dart two double top".</p>
@@ -1547,6 +1603,7 @@ html[data-scr="rows"] #play>#board .kprog{min-width:0}
   <div class="opps" id="opps"></div>
   <div class="inp">
     <div class="kp" id="kp"></div>
+    <div class="bd" id="bd"></div><div class="bdtip" id="bdTip" aria-hidden="true"></div>
     <div class="bpanel hidden" id="bp"><button class="chip" id="zoomToggle">Zoom: on</button><div id="boardTap" style="height:100%;display:flex;align-items:center;justify-content:center"></div></div>
     <div class="bot"><i class="beerslot" aria-hidden="true"></i><button class="undo" id="undoBtn" aria-label="Undo"><svg viewBox="0 0 44 30"><path d="M14 4L4 13l10 9M5 13h22a11 8 0 0 1 0 16h-4" fill="none" stroke="#B3995D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button><button class="clr" id="clrBtn" aria-label="Clear this visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><button class="next ol" id="nextBtn">Next Player</button></div>
   </div>
@@ -2244,7 +2301,7 @@ function renderFix(){const e=S.edit,v=e&&editVisit(e),pl=$('#play');if(e&&!v)S.e
   L.push(`<div class="fx-h"><button data-go="-1" ${v.k>0?'':'disabled'}>‹ Earlier</button><div><b>${esc(v.who||'')}</b><small>${sub}</small></div><button data-go="1" ${v.last?'disabled':''}>Later ›</button></div>`);
   let h='';for(let i=0;i<3;i++){const x=v.darts[i],on=e.i===i?' edit':'';h+=x?`<div class="dslot m${x.m||0}${on}" role="button" data-i="${i}">${x.label}</div>`:i===v.darts.length&&!v.last&&!(t&&(t.bust||t.checkout))?`<div class="dslot add${on}" role="button" aria-label="Add a missed dart" data-i="${i}">+</div>`:`<div class="dslot">${DART_SVG}</div>`}
   L.push(`<div class="fx-d">${h}</div>`);
-  L.push(`<div class="fx-m" role="status">${d?`Dart ${e.i+1} was <b>${d.label}</b>. What should it be?`:e.i!=null?`What did dart ${e.i+1} score? Use the keypad`:e.fixed?`Changed${e.to?` to <b>${e.to}</b>`:''} ✓ Tap another dart, or Done`:'Tap the dart that’s wrong'}</div>`);
+  L.push(`<div class="fx-m" role="status">${d?`Dart ${e.i+1} was <b>${d.label}</b>. ${isBd()?'Tap where it really was':'What should it be?'}`:e.i!=null?`What did dart ${e.i+1} score? ${isBd()?'Tap it on the board':'Use the keypad'}`:e.fixed?`Changed${e.to?` to <b>${e.to}</b>`:''} ✓ Tap another dart, or Done`:'Tap the dart that’s wrong'}</div>`);
   if(d){const c=d.n===25?null:fixCols(d),B=(n,m)=>`<button class="m${m}" data-n="${n}" data-m="${m}" ${d.n===n&&d.m===m?'disabled':''}>${mkDart(n,m).label}</button>`;
     if(c)L.push(`<div class="fx-g">${[1,2,3].map(m=>c.map(n=>B(n,m)).join('')).join('')}</div>`);else if(d.n===25)L.push(`<div class="fx-g">${B(25,1)}${B(25,2)}</div>`);
     L.push(`<div class="fx-x">${d.m?'<button data-n="0" data-m="0">Miss</button>':''}${v.last?'<button data-del="1">Not a dart: remove</button>':''}</div>`)}
@@ -2702,8 +2759,13 @@ function playDraw(){botSoon();S.tvb=null;S.aims=[];$$('#kp .kbust').forEach(k=>k
    The games themselves do not know which one is showing: they hand over the same scores and darts either way. */
 const isRows=()=>document.documentElement.dataset.scr==='rows';
 document.documentElement.dataset.scr=store.get('oche.screen','rows')==='classic'?'classic':'rows';
-function setScreen(v){v=v==='classic'?'classic':'rows';store.set('oche.screen',v);document.documentElement.dataset.scr=v;if(S.mode)renderPlay();$$('#setScr button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));try{tvSoon()}catch{}}
-$('#setScr').onclick=e=>{const b=e.target.closest('button');if(b)setScreen(b.dataset.v)};
+// Board (4.10) is the Rows screen with one big dartboard for a keypad, so everything else about the two is the same
+const scrNow=()=>!isRows()?'classic':S.input==='board'?'board':'rows',isBd=()=>scrNow()==='board';
+function padSync(){document.documentElement.dataset.pad=isBd()?'board':''}
+function setScreen(v){const was=scrNow(),c=v==='classic';store.set('oche.screen',c?'classic':'rows');document.documentElement.dataset.scr=c?'classic':'rows';
+  if(!c||was==='board'){S.input=v==='board'?'board':'keypad';store.set('oche.input',S.input)}padSync();if(S.mode){setInput(S.input);renderPlay()}$$('#setScr button').forEach(b=>b.classList.toggle('on',b.dataset.v===scrNow()));try{tvSoon()}catch{}}
+padSync();
+$('#setScr').onclick=e=>{const b=e.target.closest('button');if(b){setScreen(b.dataset.v);renderSettings()}};
 const bedOf=l=>l==='Bull'?{n:25,m:2}:l==='25'?{n:25,m:1}:{n:+String(l).replace(/^[DT]/,''),m:/^T/.test(l)?3:/^D/.test(l)?2:1};
 // the dartboard round the score: beds hit this visit are lit, the bed to aim for is filled, the one after it is outlined
 function dialSVG(hits,aims){const ring=(m,i,c,g=.4)=>{const[a,b]=m===3?[156,174]:m===2?[204,222]:[176,202];return`<path class="${c}" d="${sector(a,b,i*18-9+g,i*18+9-g)}"/>`},cnt={};let s='<circle class="bk" r="249"/>',top='';
@@ -2723,7 +2785,7 @@ function rowsBoard(o,others,aims){const b=$('#board'),big=String(o.big),n=others
   S.aims=aims;rowsSize()}
 // the dartboard is as big as the room left for it
 function rowsSize(){const b=$('#board'),d=b.querySelector('.rdial');if(!d)return;if(innerWidth>innerHeight&&innerWidth>=700){d.style.setProperty('--dz','0px');const z=Math.floor(Math.min(b.clientWidth,b.clientHeight));d.style.setProperty('--dz',Math.max(90,z)+'px')}else d.style.removeProperty('--dz');d.classList.toggle('sm',d.offsetWidth<260);
-  const h=d.querySelector('.prem');if(h){h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize);const max=d.offsetWidth*.5;while(h.offsetWidth>max&&f>16){f-=2;h.style.setProperty('font-size',f+'px','important')}}}
+  const h=d.querySelector('.prem');if(h){h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize);const max=d.offsetWidth*(isBd()?.96:.5);while(h.offsetWidth>max&&f>16){f-=2;h.style.setProperty('font-size',f+'px','important')}}}
 new ResizeObserver(()=>{if(isRows()&&S.mode)rowsSize()}).observe($('#board'));
 const dartsLeft=n=>`${n} dart${n===1?'':'s'} left`;
 const inOrder=(n,cur)=>Array.from({length:n-1},(_,k)=>(cur+1+k)%n);
@@ -2733,7 +2795,7 @@ function rowsGame(m,st){const cur=st.cur,v=stripVisit(),dk=v.past?0:v.darts.leng
   const legs=SETS(m)?`${p.sets||0} · ${p.legs}`:p.legs,stats=[['Average',s.avg.toFixed(1)],['Best visit',s.best||'–']];
   if(m.legsToWin>1||SETS(m))stats.push([SETS(m)?'Sets · legs':'Legs won',legs]);else{const l=last(cur);stats.push(['Last visit',l==null?'–':l])}
   stats.push(dbl?['Checkouts',coTxt(coStats(m,cur))]:['Finish','Any']);
-  rowsBoard({i:cur,name:p.name,st:cur===m.leg.starter,big:rem,sub:dk?`${v.darts.reduce((a,d)=>a+d.v,0)} scored<br>${dartsLeft(3-dk)}`:'To throw',stats},
+  rowsBoard({i:cur,name:p.name,st:cur===m.leg.starter,big:rem,sub:dk?`${v.darts.reduce((a,d)=>a+d.v,0)} scored<br><span>${dartsLeft(3-dk)}</span>`:'To throw',stats},
     inOrder(m.players.length,cur).map(i=>{const q=m.players[i],l=last(i),w=SETS(m)?`${q.sets||0} sets, ${q.legs} legs`:m.legsToWin>1?`${q.legs} leg${q.legs===1?'':'s'}`:'';return{i,name:q.name,st:i===m.leg.starter,big:st.rem[i],last:l,sub:w}}),aims);
   // a score that would bust fades, but can still be tapped
   if(live&&!S.edit)$$('#kp .krw .k,#kp .krm .k').forEach(k=>{const m=+k.dataset.m,left=rem-m*k.dataset.n;k.classList.toggle('kbust',left<0||(dbl&&(left===1||(left===0&&m!==2))))})}
@@ -2757,7 +2819,7 @@ function turnBar(){const e=$('#turnBar'),t=isRows()?turnNow():null;$('#play').cl
   if(e._h!==h||!e.innerHTML){e._h=h;e.innerHTML=h}
   if(e.dataset.k!==k){const was=e.dataset.k;e.dataset.k=k;if(was){e.classList.remove('sw');void e.offsetWidth;e.classList.add('sw')}}}
 // after every redraw: which key to aim for, the box that has just filled, and Next as the one place for Done
-function rowsAfter(){$('#play').classList.toggle('botup',botTurn()>=0);if(!isRows()){$$('#kp .kbust').forEach(k=>k.classList.remove('kbust'));return}
+function rowsAfter(){$('#play').classList.toggle('botup',botTurn()>=0);bdDraw();if(!isRows()){$$('#kp .kbust').forEach(k=>k.classList.remove('kbust'));return}
   const v=stripVisit(),n=v.past?3:v.darts.length,key=S.mode+(v.turn?(turnsArr()||[]).indexOf(v.turn):v.base||0)+'.'+n;
   if(S.rowsKey!==key&&n&&S.rowsN!==key){const l=$$('#strip .dslot[data-i]');const e=l[v.darts.length-1];if(e)e.classList.add('new')}S.rowsKey=S.rowsN=key;
   $$('#kp .kaim').forEach(k=>k.classList.remove('kaim'));const a=S.mode==='game'&&!S.edit&&S.aims&&S.aims[0];if(a&&$('#board').classList.contains('rows'))$$(`#kp .k[data-n="${a.n}"][data-m="${a.m}"]`).forEach(k=>k.classList.add('kaim'))}
@@ -2776,7 +2838,7 @@ function unclear(){const c=S.clr,a=turnsArr();S.clr=null;if(!c||c.a!==a||a.lengt
 $('#clrBtn').onclick=clearVisit;
 
 /* input modes */
-function setInput(t){S.input=t;store.set('oche.input',t);$$('#inMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));
+function setInput(t){S.input=t;padSync();store.set('oche.input',t);$$('#inMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));
   $('#kp').classList.toggle('hidden',t!=='keypad');$('#bp').classList.toggle('hidden',t!=='board');if(t==='board')renderBoardTap()}
 $('#inMode').onclick=e=>{const b=e.target.closest('button');const t=b&&b.dataset.v;if(t)setInput(t)};
 
@@ -2805,6 +2867,56 @@ $('#boardTap').onclick=e=>{const svg=$('#boardTap svg');if(!svg)return;const r=s
   if(S.zoom&&!S.vb){const w=130;S.vb=[sx-w/2,sy-w/2,w,w];renderBoardTap();return}
   S.vb=null;const[n,m]=scoreAt(sx,-sy);const d=mkDart(n,m,sx,-sy,false);input(d,'board');toast(longName(d))};
 $('#zoomToggle').onclick=()=>{S.zoom=!S.zoom;S.vb=null;store.set('oche.zoom',S.zoom);renderBoardTap()};
+
+/* ================= 4.10: BOARD, THE THIRD GAME SCREEN =================
+   One big dartboard instead of a keypad. The double, treble and bull rings are drawn much wider than on a real board, so
+   every bed is big enough for a finger. Press, slide if need be (the label above the finger says which bed), and let go.
+   BDR: the real rings in mm, and where each is drawn. A tap is stored at the matching spot on a real board. */
+const BDR=[[0,0],[R.bull,26],[R.outer,57],[R.tIn,100],[R.tOut,146],[R.dIn,182],[R.dOut,228]];
+function bdScale(r,a,b){for(let i=1;i<BDR.length;i++)if(r<=BDR[i][a]||i===BDR.length-1){const p=BDR[i-1],q=BDR[i];return p[b]+(r-p[a])/(q[a]-p[a])*(q[b]-p[b])}}
+const bdSpot=(x,y,a,b)=>{const r=Math.hypot(x,y);if(r<.001)return[0,0];const k=bdScale(r,a,b)/r;return[x*k,y*k]};
+// what is under a point of the drawing (y down): a dart, or null for the numbers and the top corners
+function bdAt(px,py){const r=Math.hypot(px,py);if(r>256&&py>0)return mkDart(0,0);if(r>235)return null;const k=r>227.5?227.5/r:1,[x,y]=bdSpot(px*k,-py*k,1,0),[n,m]=scoreAt(x,y);
+  return mkDart(n,m,x,y,!(S.mode==='game'&&S.match&&S.match.bull))}// the bull-off is settled by how close the tap was
+(function bdBuild(){const B=(d,n,m,c,hide)=>`<path d="${d}" class="bb ${c}" data-n="${n}" data-m="${m}"${hide?' aria-hidden="true"':` role="button" tabindex="0" aria-label="${n===25?(m===2?'Bull':'25'):multName(m)[0]+multName(m).slice(1).toLowerCase()+' '+n}"`}/>`;
+  const ring=r=>`M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}Z`,corner=s=>`<g class="bb miss" data-n="0" data-m="0" role="button" ${s>0?'tabindex="0" aria-label="Miss"':'aria-hidden="true"'}><path d="M${s*250} 126V232Q${s*250} 250 ${s*232} 250H${s*126}A280 280 0 0 ${s>0?0:1} ${s*250} 126Z"/><text x="${s*214}" y="224">Miss</text></g>`;
+  let b='',t='';SEG.forEach((n,i)=>{const a=i*18-9,z=a+18,e=i%2===0;
+    b+=B(sector(57,100,a,z),n,1,e?'bk1':'bk2',true)+B(sector(146,182,a,z),n,1,e?'bk1':'bk2')+B(sector(100,146,a,z),n,3,e?'bt1':'bt2')+B(sector(182,228,a,z),n,2,e?'bt1':'bt2');
+    const[x,y]=P(239.5,i*18);t+=`<text x="${x}" y="${y}" data-n="${n}">${n}</text>`});
+  $('#bd').innerHTML=`<svg viewBox="-251 -251 502 502" preserveAspectRatio="xMidYMax meet" role="group" aria-label="Dartboard: tap where the dart is"><circle class="bdrim" r="250"/>${b}${B(ring(57),25,1,'bo')}${B(ring(26),25,2,'bi')}<g class="bdnum" aria-hidden="true">${t}</g>${corner(-1)}${corner(1)}<g id="bdMarks" aria-hidden="true"></g></svg>`})();
+const bdBeds=(n,m)=>$$(`#bd .bb[data-n="${n}"][data-m="${m}"]`);
+// the keypad behind already knows what would bust, what is closed and whose number is whose: the beds copy it
+function bdDraw(){if(!isBd())return;const off=new Set(),own=new Set(),tgt=new Set(),k=b=>b.dataset.n+'.'+b.dataset.m;
+  $$('#kp .krw .k,#kp .krm .k').forEach(b=>{const c=b.classList;if(c.contains('kbust'))off.add(k(b));if(c.contains('kmine'))own.add(k(b));if(c.contains('ktarget'))tgt.add(k(b))});
+  const crk=S.mode==='party'&&!!S.party&&S.party.type==='cricket',board=$('#board').classList.contains('rows'),aims=board&&!S.edit&&S.aims||[],one=S.mode==='game';
+  const am=new Map(aims.map((a,i)=>[a.n+'.'+a.m,one&&i?'then':'aim']).reverse());
+  $$('#bd .bb').forEach(b=>{const q=k(b),miss=b.dataset.n==='0',c=b.classList;c.toggle('off',!miss&&(off.has(q)||crk&&!own.has(q)&&!tgt.has(q)));c.toggle('own',!crk&&own.has(q));c.toggle('tgt',!crk&&tgt.has(q));c.toggle('aim',am.get(q)==='aim');c.toggle('then',am.get(q)==='then')});
+  const hot=new Set([...am.keys(),...(crk?[]:[...own,...tgt])].map(q=>q.split('.')[0]));$$('#bd .bdnum text').forEach(t=>{t.classList.toggle('hot',hot.has(t.dataset.n));t.classList.toggle('off',crk&&!own.has(t.dataset.n+'.1')&&!tgt.has(t.dataset.n+'.1'))});
+  // outlines go on top of every bed, so a neighbour never covers half of one
+  const hi=$$('#bd .bb.then,#bd .bb.own,#bd .bb.tgt,#bd .bb.aim'),ln=(b,c)=>`<path d="${b.getAttribute('d')}" class="ln ${c}"/>`;
+  let h=hi.filter(b=>b.classList.contains('aim')).map(b=>ln(b,'case')).join('')+hi.map(b=>ln(b,['aim','then','own','tgt'].find(c=>b.classList.contains(c)))).join('');
+  let v=null;try{v=S.edit?editVisit(S.edit):S.mode==='game'&&S.match.bull?null:stripVisit()}catch{}
+  const L=v?v.darts.map((d,i)=>({d,i})).filter(o=>o.d&&o.d.m&&o.d.x!=null):[],pt=L.map(o=>{const[x,y]=bdSpot(o.d.x,-o.d.y,0,1),r=Math.hypot(x,y),z=r>226?226/r:1;return[x*z,y*z]});
+  // darts in the same spot sit side by side, so every number can be read
+  for(let g=0;g<3;g++)for(let i=1;i<pt.length;i++)for(let j=0;j<i;j++){let dx=pt[i][0]-pt[j][0],dy=pt[i][1]-pt[j][1],q=Math.hypot(dx,dy);if(q>=23)continue;if(q<.5){dx=1;dy=0;q=1}const s=(23-Math.min(q,23))/2;pt[i][0]+=dx/q*s;pt[i][1]+=dy/q*s;pt[j][0]-=dx/q*s;pt[j][1]-=dy/q*s}
+  const pick=S.edit&&S.edit.i;L.forEach((o,j)=>{const on=pick===o.i;h+=`<g class="mk${v.past&&!S.edit||pick!=null&&!on?' dim':''}${on?' pick':''}" transform="translate(${pt[j][0].toFixed(1)} ${pt[j][1].toFixed(1)})"><circle r="${on?15:12}"/><text>${o.i+1}</text></g>`});
+  $('#bdMarks').innerHTML=h}
+/* one touch per dart: the bed under the finger lights up and is named above it, and the score goes in on letting go */
+let BDP=null;
+function bdPoint(e){const r=$('#bd svg').getBoundingClientRect(),k=502/Math.min(r.width,r.height);return bdAt((e.clientX-r.left-r.width/2)*k,(e.clientY-r.bottom)*k+251)}
+function bdShow(e){const d=BDP.d=bdPoint(e),t=$('#bdTip');$$('#bd .bb.hot').forEach(b=>b.classList.remove('hot'));if(d)bdBeds(d.n,d.m).forEach(b=>b.classList.add('hot'));
+  t.textContent=d?d.label:'';t.className='bdtip'+(d?' show m'+d.m:'');const w=t.offsetWidth,h=t.offsetHeight,up=e.pointerType==='mouse'?16:46;let x=e.clientX-w/2,y=e.clientY-h-up;if(y<6){y=6;x=e.clientX+(e.clientX>innerWidth/2?-w-50:50)}
+  t.style.left=Math.min(innerWidth-w-6,Math.max(6,x))+'px';t.style.top=y+'px'}
+function bdEnd(){BDP=null;setTimeout(()=>{if(!BDP){$('#bdTip').classList.remove('show');$$('#bd .bb.hot').forEach(b=>b.classList.remove('hot'))}},170)}
+{const s=$('#bd svg');
+  s.addEventListener('pointerdown',e=>{if(BDP||e.button>0)return;BDP={id:e.pointerId,d:null};try{s.setPointerCapture(e.pointerId)}catch{}bdShow(e);if(!BDP.d)toast('Tap a bed, or Miss')});
+  s.addEventListener('pointermove',e=>{if(BDP&&BDP.id===e.pointerId)bdShow(e)});
+  s.addEventListener('pointerup',e=>{if(!BDP||BDP.id!==e.pointerId)return;bdShow(e);const d=BDP.d;bdEnd();if(d)input(d,'board')});
+  for(const k of['pointercancel','lostpointercapture'])s.addEventListener(k,e=>{if(BDP&&BDP.id===e.pointerId)bdEnd()});
+  // a keyboard or a screen reader picks the bed itself
+  const key=b=>input(mkDart(+b.dataset.n,+b.dataset.m),'board');
+  s.addEventListener('keydown',e=>{const b=(e.key==='Enter'||e.key===' ')&&e.target.closest('.bb');if(b){e.preventDefault();key(b)}});
+  s.addEventListener('click',e=>{const b=!e.detail&&!e.pointerType&&e.target.closest('.bb');if(b)key(b)})}
 
 /* ================= TV SCOREBOARD =================
    The scorer posts a copy of its scoreboard after every change; a second window opened with ?tv=1 shows it big.
@@ -3078,7 +3190,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='4.9',APP_DATE='30 Dec 2026';
+const APP_VERSION='4.10',APP_DATE='1 Jan 2027';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3603,12 +3715,12 @@ function setTvText(){$('#setTv').textContent=TVNET.code?(tvNetUp()?`Linked to TV
 // what each group is set to now, on its row
 function setSums(){const n=pastPlayers().length,on=q=>{const b=$(q+' .on');return b?b.textContent:''};
   $('#ssCall').textContent=VOICE.on?`${VOICE.name||'Automatic voice'}, on ${{here:'this device',tv:'the TV',both:'this device and the TV'}[VOICE.where]}`:'Caller off';
-  $('#ssScore').textContent=[on('#setScr'),on('#setInput').toLowerCase(),'close calls '+on('#setClose').toLowerCase()].join(', ');
+  $('#ssScore').textContent=[on('#setScr'),...(isRows()?[]:[on('#setInput').toLowerCase()]),'close calls '+on('#setClose').toLowerCase()].join(', ');
   $('#ssPl').textContent=`${n?n+' player'+(n===1?'':'s'):'No players yet'}, walk-ons ${WALK.want?'on':'off'}`;
   $('#ssBk').textContent=$('#setBk').textContent.replace(/\.$/,'');$('#ssAb').textContent='Version '+APP_VERSION}
 function renderSettings(){renderVoice();
   setTvText();
-  $$('#setScr button').forEach(b=>b.classList.toggle('on',b.dataset.v===document.documentElement.dataset.scr));$$('#setInput button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.input));$('#setZoom').classList.toggle('on',!!S.zoom);
+  $$('#setScr button').forEach(b=>b.classList.toggle('on',b.dataset.v===scrNow()));$$('#setInput button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.input));$('#setZoom').classList.toggle('on',!!S.zoom);
   $$('#setClose button').forEach(b=>{b.classList.toggle('on',b.dataset.v===cam.close);b.setAttribute('aria-pressed',b.dataset.v===cam.close)});
   hlSettings();
   $('#setMicRow').classList.toggle('hidden',!SRX);$('#setMic').classList.toggle('on',!!MIC.want);$('#setMicHelp').classList.toggle('hidden',!SRX);$('#setMicAsk').classList.toggle('on',!!MIC.ask);
