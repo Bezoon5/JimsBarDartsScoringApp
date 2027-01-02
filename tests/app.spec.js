@@ -156,6 +156,42 @@ test.describe('X01 on the keypad', () => {
     const saved = await p.evaluate(() => Object.keys(localStorage).find((k) => /\.match$/.test(k) && localStorage.getItem(k) !== 'null'));
     expect(saved).toBeTruthy();
   });
+
+  // 4.15
+  test('an unfinished game offers Resume and New game', async ({ page: p }) => {
+    const saved = () => p.evaluate(() => store.get('oche.match', null));
+    await openApp(p);
+    await expect(p.locator('#newBtn')).toBeHidden();
+    await p.locator('#modeSeg button[data-v="x01"]').click();
+    await p.locator('#stepNext').click();
+    await p.locator('#startGame').click();
+    await tap(p, 20, 3);
+    await expect.poll(async () => (await saved()).leg.turns.length).toBe(1);
+    const old = (await saved()).id;
+    await p.waitForTimeout(300); // let Chromium write the saved game down before the reload
+
+    await p.reload();
+    await p.locator('#enterBtn').click();
+    await expect(p.locator('#resumeBtn')).toBeVisible();
+    await p.locator('#newBtn').click();
+    await expect(p.locator('#resumeBtn')).toBeHidden();
+    await expect(p.locator('#newBtn')).toBeHidden();
+
+    // nothing is lost until another game starts
+    expect((await saved()).id).toBe(old);
+    await p.locator('#nav button[data-v="stats"]').click();
+    await p.locator('#nav button[data-v="play"]').click();
+    await expect(p.locator('#resumeBtn')).toBeVisible();
+
+    await p.locator('#newBtn').click();
+    await p.locator('#modeSeg button[data-v="x01"]').click();
+    await p.locator('#stepNext').click();
+    await p.locator('#startGame').click();
+    await expect(p.locator('#play')).toBeVisible();
+    const now = await saved();
+    expect(now.id).not.toBe(old);
+    expect(now.leg.turns).toHaveLength(0);
+  });
 });
 
 test.describe('Cricket', () => {

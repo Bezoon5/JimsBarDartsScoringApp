@@ -233,7 +233,7 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 #vPlay.st1 #stepRules,#vPlay.st1 #stepNext,#vPlay.st1 #stepPlayers,#vPlay.st1 #startGame{display:none}
 #vPlay.st2 #stepGame,#vPlay.st2 #stepPlayers,#vPlay.st2 #startGame,#vPlay.st2 .foot,#vPlay.st2 .swrow,#vPlay.st2 #bkNudge{display:none}
 #vPlay.st3 #stepGame,#vPlay.st3 #stepRules,#vPlay.st3 #stepNext,#vPlay.st3 .foot,#vPlay.st3 .swrow,#vPlay.st3 #bkNudge{display:none}
-#vPlay.st2 #resumeBtn,#vPlay.st3 #resumeBtn,#vPlay.st2 #koResume,#vPlay.st3 #koResume{display:none}
+#vPlay.st2 #savedRow,#vPlay.st3 #savedRow{display:none}
 #vPlay .stepcard{animation:stepin .22s ease-out}@keyframes stepin{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 .stephead{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 .stepback{display:flex;align-items:center;gap:4px;background:var(--black);color:var(--gold);border:2px solid var(--gold);border-radius:22px;padding:7px 14px 7px 8px;font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;flex:0 0 auto}
@@ -243,7 +243,9 @@ html.tvm body>*:not(#tv):not(script){display:none!important}
 .stepdots{display:flex;gap:6px}.stepdots i{width:26px;height:6px;border-radius:3px;background:rgba(0,0,0,.45);border:1px solid var(--goldd)}
 #vPlay.st1 .stepdots i:nth-child(-n+1),#vPlay.st2 .stepdots i:nth-child(-n+2),#vPlay.st3 .stepdots i{background:var(--gold)}
 #stepNext{margin-bottom:10px}
+.savedrow{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}.savedrow .cta{flex:1 1 28%;width:auto;min-width:0;margin:0;padding-left:6px;padding-right:6px;line-height:1.1}
 .cta.dark{background:var(--black);color:var(--gold);font-size:22px;border-color:var(--gold);box-shadow:0 4px 0 #000}
+.savedrow .cta.dark{font-size:clamp(13px,4.3vw,22px)}@media (max-width:600px){.savedrow #koResume{flex-basis:100%;order:-1}}
 .tgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .tgrid button{background:#fff;border:2px solid var(--black);border-radius:10px;padding:12px 0;font-size:13px;white-space:nowrap;text-transform:uppercase;overflow:hidden}
 .tgrid button.on{background:var(--red);color:var(--cream)}
@@ -1368,8 +1370,11 @@ html[data-pad="board"][data-theme="ios"] .bd .miss:not(.hot) path{fill:var(--fil
   <div class="hbody st1" id="vPlay">
     <div class="swrow"><button class="swbtn" id="toPool" aria-label="Switch to pool"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="12" r="4.6" fill="#121212"/><text x="12" y="12.6" text-anchor="middle" dominant-baseline="central" font-size="6.5" font-weight="700" fill="currentColor">8</text></svg>Switch to pool</button></div>
     <div id="bkNudge" class="nudge hidden"><div class="ntxt"><b>Time for a stats backup?</b><span id="bkNudgeWhy">It's been a month or so. A copy in Files keeps your stats safe if this device is lost or reset.</span></div><div class="nbtns"><button id="bkNow" class="cta dark">Back up</button><button id="bkLater" class="cta ghost">Later</button></div></div>
-    <button id="resumeBtn" class="cta dark hidden" style="margin:0 0 14px">Resume game</button>
-    <button id="koResume" class="cta dark hidden" style="margin:0 0 14px">Back to the knockout</button>
+    <div id="savedRow" class="savedrow hidden">
+      <button id="resumeBtn" class="cta dark hidden">Resume game</button>
+      <button id="koResume" class="cta dark hidden">Back to the knockout</button>
+      <button id="newBtn" class="cta dark">New game</button>
+    </div>
     <div class="stephead" id="stepHead"><button id="stepBack" class="stepback" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div class="stepinfo"><small id="stepNo"></small><b id="stepName"></b><span class="stepdots" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
     <div class="gcard stepcard" id="stepGame">
       <div class="glabel">Choose a game</div>
@@ -1875,7 +1880,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const TARGETS={free:{name:'Free throw',short:'Free',hit:()=>false},bull:{name:'Bull',short:'Bull',hit:k=>k==='SB'||k==='DB'},T20:{name:'Treble 20',short:'T20',hit:k=>k==='T20'},T19:{name:'Treble 19',short:'T19',hit:k=>k==='T19'},T18:{name:'Treble 18',short:'T18',hit:k=>k==='T18'},
   n20:{name:'Any 20',short:'Any 20',hit:k=>/^[SDT]20$/.test(k)},n19:{name:'Any 19',short:'Any 19',hit:k=>/^[SDT]19$/.test(k)},
   D20:{name:'Double 20',short:'D20',hit:k=>k==='D20'},D16:{name:'Double 16',short:'D16',hit:k=>k==='D16'},dbl:{name:'Any double',short:'Any D',hit:k=>k[0]==='D'&&k!=='DB'}};
-function setHome(v,pg){const sea=SEA.tv;SEA.tv=false;if(sea)setTimeout(tvPost,0);if(v==='pplay'||v==='pstats')setSport('pool');else if(v!=='settings')setSport('darts');S.home=v;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+function setHome(v,pg){if(v==='play')S.fresh=false;const sea=SEA.tv;SEA.tv=false;if(sea)setTimeout(tvPost,0);if(v==='pplay'||v==='pstats')setSport('pool');else if(v!=='settings')setSport('darts');S.home=v;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   ['Play','Practice','Stats','Chart','Settings','PPlay','PStats'].forEach(k=>$('#v'+k).classList.toggle('hidden',k.toLowerCase()!==v));if(v==='settings'){setPage(pg);renderSettings()}
   if(v==='stats')renderStats();if(v==='chart')renderChart();if(v==='play'||v==='practice')renderHome();if(v==='pplay')renderPHome();if(v==='pstats')renderPStats()}
 $('#nav').onclick=e=>{const b=e.target.closest('button'),v=b&&b.dataset.v;if(v)setHome(v)};
@@ -1909,7 +1914,7 @@ function renderHome(){const st=S.setup;try{bkCheck()}catch{}
    $('#pastP').innerHTML=(few?P.slice(0,PASTN):P).map(o=>`<button data-n="${esc(o.name)}" aria-label="Add ${esc(o.name)}"><b>${esc(o.name)}</b></button>`).join('')+(few?`<button id="pastMore">${P.length-PASTN} more</button>`:'')}
   $('#pracName').value=st.prac||st.players[0]||'';
   $('#pracTargets').innerHTML=Object.entries(TARGETS).map(([k,t])=>`<button data-t="${k}" class="${(st.target||'T20')===k?'on':''}">${t.short}</button>`).join('');
-  const m=store.get('oche.match',null);$('#resumeBtn').classList.toggle('hidden',!(m&&!m.over&&!m.ko));$('#koResume').classList.toggle('hidden',!(KO&&!KO.over))}
+  const m=store.get('oche.match',null);const g=m&&!m.over&&!m.ko,k=KO&&!KO.over;$('#resumeBtn').classList.toggle('hidden',!g);$('#koResume').classList.toggle('hidden',!k);$('#savedRow').classList.toggle('hidden',S.fresh||!(g||k))}
 const maxPlayers=(st=S.setup)=>st.mode==='ko'?16:8;
 $('#startSeg').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.setup.start=v==='x01'?'x01':+v;saveSetup();renderHome()};
 $('#customStart').onchange=e=>{S.setup.custom=Math.max(21,Math.min(9999,parseInt(e.target.value)||701));saveSetup();renderHome()};
@@ -2018,6 +2023,8 @@ $('#voiceToggle').onclick=()=>{setVoice(!VOICE.on);if(VOICE.on)say('Game on!')};
 $('#eachToggle').onclick=()=>{VOICE.each=!VOICE.each;store.set('oche.voiceEach',VOICE.each);renderVoice()};
 $('#spkHead').onclick=()=>{setVoice(!VOICE.on);toast(VOICE.on?'Caller on':'Caller muted');if(VOICE.on)say('Game on!')};
 $('#spkBtn').onclick=()=>{setVoice(!VOICE.on);toast(VOICE.on?'Caller on':'Caller muted');if(VOICE.on)say('Game on!')};
+// 4.15: New game puts the saved game out of the way; it is only replaced once another one starts, so a mis-tap loses nothing
+$('#newBtn').onclick=()=>{S.fresh=true;renderHome();toast('Pick a game')};
 $('#resumeBtn').onclick=()=>{S.match=store.get('oche.match',null);if(S.match){S.mode='game';openPlay()}};
 $('#startPrac').onclick=()=>{const name=canonName($('#pracName').value,'Player 1');
   S.practice={id:'p'+Date.now(),player:name,target:S.setup.target||'T20',date:Date.now(),darts:[]};S.mode='practice';openPlay()};
@@ -3235,7 +3242,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='4.14',APP_DATE='2 Jan 2027';
+const APP_VERSION='4.15',APP_DATE='2 Jan 2027';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
