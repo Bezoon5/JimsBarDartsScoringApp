@@ -1914,7 +1914,7 @@ function renderHome(){const st=S.setup;try{bkCheck()}catch{}
    $('#pastP').innerHTML=(few?P.slice(0,PASTN):P).map(o=>`<button data-n="${esc(o.name)}" aria-label="Add ${esc(o.name)}"><b>${esc(o.name)}</b></button>`).join('')+(few?`<button id="pastMore">${P.length-PASTN} more</button>`:'')}
   $('#pracName').value=st.prac||st.players[0]||'';
   $('#pracTargets').innerHTML=Object.entries(TARGETS).map(([k,t])=>`<button data-t="${k}" class="${(st.target||'T20')===k?'on':''}">${t.short}</button>`).join('');
-  const m=store.get('oche.match',null);const g=m&&!m.over&&!m.ko,k=KO&&!KO.over;$('#resumeBtn').classList.toggle('hidden',!g);$('#koResume').classList.toggle('hidden',!k);$('#savedRow').classList.toggle('hidden',S.fresh||!(g||k))}
+  const g=savedGame(),k=KO&&!KO.over;$('#resumeBtn').classList.toggle('hidden',!g);$('#koResume').classList.toggle('hidden',!k);$('#savedRow').classList.toggle('hidden',S.fresh||!(g||k))}
 const maxPlayers=(st=S.setup)=>st.mode==='ko'?16:8;
 $('#startSeg').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.setup.start=v==='x01'?'x01':+v;saveSetup();renderHome()};
 $('#customStart').onchange=e=>{S.setup.custom=Math.max(21,Math.min(9999,parseInt(e.target.value)||701));saveSetup();renderHome()};
@@ -2025,7 +2025,22 @@ $('#spkHead').onclick=()=>{setVoice(!VOICE.on);toast(VOICE.on?'Caller on':'Calle
 $('#spkBtn').onclick=()=>{setVoice(!VOICE.on);toast(VOICE.on?'Caller on':'Caller muted');if(VOICE.on)say('Game on!')};
 // 4.15: New game puts the saved game out of the way; it is only replaced once another one starts, so a mis-tap loses nothing
 $('#newBtn').onclick=()=>{S.fresh=true;renderHome();toast('Pick a game')};
-$('#resumeBtn').onclick=()=>{S.match=store.get('oche.match',null);if(S.match){S.mode='game';openPlay()}};
+$('#resumeBtn').onclick=()=>{const g=savedGame();if(g)resumeGame(g)};
+/* 4.16: every game can be picked up again after leaving the app. X01 is kept in 'oche.match' (persistGame); Killer and the
+   party games share 'oche.side', written whenever the scoring screen redraws with something changed. */
+let sideWas='';
+function sideSave(){const g=TVM?null:S.mode==='killer'?S.killer:S.mode==='party'?S.party:null;if(!g)return;
+  if(g.over){sideWas='';const o=store.get('oche.side',null);if(o&&o.id===g.id)store.del('oche.side');return}
+  const j=JSON.stringify(g);if(j!==sideWas){sideWas=j;store.set('oche.side',g)}}
+const savedAll=()=>[store.get('oche.match',null),store.get('oche.side',null)].filter(m=>m&&!m.over);
+// the game Resume brings back: the one started last. A knockout's or league's match is resumed from its own page
+function savedGame(){const at=m=>m.date||+String(m.id).replace(/\D/g,'')||0;return savedAll().filter(m=>!m.ko).sort((a,b)=>at(b)-at(a))[0]||null}
+const savedKO=(k,nx)=>savedAll().find(m=>m.ko&&m.ko.id===k.id&&m.ko.r===nx.r&&m.ko.i===nx.i)||null;
+function dropKO(){for(const f of['match','side']){const m=store.get('oche.'+f,null);if(m&&m.ko)store.del('oche.'+f)}sideWas=''}
+function resumeGame(m){if(m.legs){S.match=m;S.mode='game'}else if(m.type){S.party=m;S.mode='party'}else{S.killer=m;S.mode='killer'}
+  // left on the game shot card: the leg is won but not yet counted, so the card has to come back
+  if(m.legs&&!m.bull){const w=deriveLeg(m).winner;if(w!=null)m.pending={p:w}}
+  openPlay();if(m.legs&&m.pending)legModal()}
 $('#startPrac').onclick=()=>{const name=canonName($('#pracName').value,'Player 1');
   S.practice={id:'p'+Date.now(),player:name,target:S.setup.target||'T20',date:Date.now(),darts:[]};S.mode='practice';openPlay()};
 
@@ -2769,7 +2784,7 @@ $('#strip').onclick=e=>{if(e.target.closest('.fixlast')){const a=turnsArr(),v=st
 $('#board').onclick=$('#opps').onclick=e=>{const b=e.target.closest('.plast')||e.target.closest('#opps .pn'),pn=b&&b.closest('.pn'),a=turnsArr();if(!pn||!a||!a.length)return;
   if(S.mode==='practice'){const n=a.length;if(n>=3)openFix({base:n-n%3-3,i:null});return}
   if(S.mode==='game'){const p=+pn.dataset.i,t=[...a].reverse().find(t=>t.p===p&&t.done);if(t)openFix({t,i:null})}};
-function renderPlay(){turnBar();playDraw();rowsAfter();dpSoon()}
+function renderPlay(){turnBar();playDraw();rowsAfter();dpSoon();sideSave()}
 function playDraw(){botSoon();S.tvb=null;S.aims=[];$$('#kp .kbust').forEach(k=>k.classList.remove('kbust'));$('#opps').innerHTML='';renderFix();const board=$('#board');{const cr=S.mode==='party'&&S.party&&S.party.type==='cricket';$('#kp').classList.toggle('cr',cr);$('#play').classList.toggle('crmode',cr)}$('#playTitle').style.fontSize='';$$('#kp .k').forEach(k=>k.classList.remove('kmine','ktarget'));
   if(S.mode==='killer'){renderKiller();if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'));return}
   if(S.mode==='party'){renderParty();if(S.input==='board')renderBoardTap();updateCamUI();fitText($('#nextBtn'));return}
@@ -3242,7 +3257,7 @@ function tvNextCall(){const el=$('#tvCall'),t=TVS.calls.shift();if(t==null){el.c
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. It waits until you're off the game
    screen so it never covers the keypad; a game in progress is saved and can be resumed. */
-const APP_VERSION='4.15',APP_DATE='2 Jan 2027';
+const APP_VERSION='4.16',APP_DATE='2 Jan 2027';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
@@ -3386,7 +3401,7 @@ function renderKO(){const k=KO;if(!k){goHome('play');return}
   const nx=koNext(k),R=k.rounds;$('#koTitle').textContent='Knockout';$('#koSub').textContent=`${k.players.length} players · ${koFormat(k)}`;
   let nh='';
   if(k.over)nh=`<div class="konext champ">${TROPHY_SVG.replace('<svg','<svg class="trophy"')}<small>Knockout champion</small><div class="cname">${esc(k.champ)}</div></div>`;
-  else if(nx){const x=R[nx.r][nx.i],m0=store.get('oche.match',null),res=m0&&!m0.over&&m0.ko&&m0.ko.id===k.id&&m0.ko.r===nx.r&&m0.ko.i===nx.i;
+  else if(nx){const x=R[nx.r][nx.i],res=savedKO(k,nx);
     const left=R.slice(nx.r).reduce((a,ms)=>a+ms.filter(y=>!y.w).length,0);
     const real=R[nx.r].filter(y=>!y.bye),mi={n:real.length,k:real.indexOf(x)+1};const lf=nx.r===R.length-1&&k.game==='x01'&&k.o.longFinal?(k.o.sets>1?` · first to ${k.o.sets+1} sets`:` · first to ${k.o.legs+1} legs`):'';
     nh=`<div class="konext"><small>${koRound(k,nx.r)}${mi.n>1?` · match ${mi.k} of ${mi.n}`:''}${lf}</small><div class="vs"><span>${esc(x.a)}</span><i>v</i><span>${esc(x.b)}</span></div><button class="cta" id="koPlay">${res?'Resume match':'Play match'}</button></div>`}
@@ -3396,14 +3411,14 @@ function renderKO(){const k=KO;if(!k){goHome('play');return}
   if($('#koDone'))$('#koDone').onclick=()=>{KO=null;store.del('oche.ko');goHome('play')};
   if($('#koAgain'))$('#koAgain').onclick=()=>{const o=k;KO={id:'k'+Date.now(),date:Date.now(),game:o.game,o:o.o,players:o.players.slice(),rounds:koBuild(o.players,'random'),over:false,champ:null};koFlow(KO);koSave();renderKO();const n2=koNext(KO),y=n2&&KO.rounds[n2.r][n2.i];if(y)say(`New draw. First up: ${y.a} versus ${y.b}.`)};
   if($('#koEnd'))$('#koEnd').onclick=e=>{if(Date.now()-koEndArm>3000){koEndArm=Date.now();e.target.textContent='Tap again to end it';setTimeout(()=>{if(e.target.isConnected)e.target.textContent='End knockout'},3000);return}
-    const m0=store.get('oche.match',null);if(m0&&m0.ko)store.del('oche.match');KO=null;store.del('oche.ko');goHome('play')};
+    dropKO();KO=null;store.del('oche.ko');goHome('play')};
   $('#koSpk').classList.toggle('off',!VOICE.on);
   // keep the draw in view: scroll the bracket so the next match is visible
   requestAnimationFrame(()=>{const c=$('#koBracket .kbox.cur'),b=$('#koBracket');if(c&&b&&b.scrollWidth>b.clientWidth){const x=c.closest('.kcolw').offsetLeft-12;b.scrollLeft=Math.max(0,x)}fitText($('#koTitle'))});
   tvSoon()}
 function renderLeague(k){const nx=koNext(k),done=k.fix.filter(x=>x.w).length;$('#koTitle').textContent='League';$('#koSub').textContent=`${k.players.length} players · ${koFormat(k)}${k.twice?' · home and away':''}`;
   let nh='';if(k.over)nh=`<div class="konext champ">${TROPHY_SVG.replace('<svg','<svg class="trophy"')}<small>League champion</small><div class="cname">${esc(k.champ)}</div></div>`;
-  else if(nx){const x=k.fix[nx.i],m0=store.get('oche.match',null),res=m0&&!m0.over&&m0.ko&&m0.ko.id===k.id&&m0.ko.i===nx.i;const left=k.fix.length-done;
+  else if(nx){const x=k.fix[nx.i],res=savedKO(k,nx);const left=k.fix.length-done;
     nh=`<div class="konext"><small>Match ${done+1} of ${k.fix.length}${left>1?` · ${left-1} more after this`:' · last match'}</small><div class="vs"><span>${esc(x.a)}</span><i>v</i><span>${esc(x.b)}</span></div><button class="cta" id="koPlay">${res?'Resume match':'Play match'}</button>${left>1&&!res?'<button class="lgskip" id="lgSkip">Someone not ready? Play a different match</button>':''}</div>`}
   $('#koNext').innerHTML=nh;$('#koBracket').innerHTML=lgHTML(k,false);
   requestAnimationFrame(fitVs);$('#koBtns').innerHTML=k.over?'<button class="cta ghost" id="koDone">Done</button><button class="cta" id="koAgain">New league</button>':'<button class="cta ghost" id="koEnd">End league</button>';
@@ -3412,10 +3427,10 @@ function renderLeague(k){const nx=koNext(k),done=k.fix.filter(x=>x.w).length;$('
   if($('#koDone'))$('#koDone').onclick=()=>{KO=null;store.del('oche.ko');goHome('play')};
   if($('#koAgain'))$('#koAgain').onclick=()=>{const fix=lgBuild(k.players,k.twice);KO=Object.assign({},k,{id:'k'+Date.now(),date:Date.now(),fix,order:fix.map((_,i)=>i),played:[],over:false,champ:null});koFlow(KO);koSave();renderLeague(KO);const n2=koNext(KO),y=n2&&KO.fix[n2.i];if(y)say(`New league. First up: ${y.a} versus ${y.b}.`)};
   if($('#koEnd'))$('#koEnd').onclick=e=>{if(Date.now()-koEndArm>3000){koEndArm=Date.now();e.target.textContent='Tap again to end it';setTimeout(()=>{if(e.target.isConnected)e.target.textContent='End league'},3000);return}
-    const m0=store.get('oche.match',null);if(m0&&m0.ko)store.del('oche.match');KO=null;store.del('oche.ko');goHome('play')};
+    dropKO();KO=null;store.del('oche.ko');goHome('play')};
   $('#koSpk').classList.toggle('off',!VOICE.on);requestAnimationFrame(()=>fitText($('#koTitle')));tvSoon()}
 function koPlay(){const k=KO,nx=koNext(k);if(!nx)return;const x=koX(k,nx.r,nx.i),tag={id:k.id,r:nx.r,i:nx.i};
-  const m0=store.get('oche.match',null);if(m0&&!m0.over&&m0.ko&&m0.ko.id===k.id&&m0.ko.r===nx.r&&m0.ko.i===nx.i){S.match=m0;S.mode='game';openPlay();return}
+  const m0=savedKO(k,nx);if(m0){resumeGame(m0);return}
   say(`${koRound1(k,nx.r)}. ${x.a} versus ${x.b}.`,{rate:.95});
   if(k.game==='cricket'){newParty('cricket',{players:[x.a,x.b]},{o:k.o.cr,ko:tag,walk:!LG(k)&&nx.r===k.rounds.length-1});return}
   const o=k.o,fin=!LG(k)&&nx.r===k.rounds.length-1&&o.longFinal;

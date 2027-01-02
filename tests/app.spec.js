@@ -194,6 +194,82 @@ test.describe('X01 on the keypad', () => {
   });
 });
 
+// 4.16: every game is saved dart by dart and comes back after the app is closed
+test.describe('Resume every game', () => {
+  const reopen = async (p) => {
+    await p.waitForTimeout(300); // let Chromium write the saved game down before the reload
+    await p.reload();
+    await p.locator('#enterBtn').click();
+    await expect(p.locator('#home')).toBeVisible();
+  };
+  const state = (p) => p.evaluate(() => { const g = S.mode === 'killer' ? S.killer : S.party; return { mode: S.mode, id: g.id, type: g.type, players: g.players, o: g.o, assign: g.assign, darts: g.turns.map((t) => [t.p, t.darts.map((d) => d.label)]) }; });
+
+  for (const game of ['killer', 'cricket', 'atc', 'shanghai', 'bobs', 'halveit', 'countup']) {
+    test(`${game} comes back as it was left`, async ({ page: p }) => {
+      await startGame(p, game);
+      // four darts into the game, or two numbers picked and then two darts in Killer
+      for (const n of game === 'killer' ? [20, 19, 20, 20] : [20, 1, 15, 20]) await p.evaluate((n) => addDart(mkDart(n, 1)), n);
+      const was = await state(p);
+      expect(was.darts.flatMap((t) => t[1])).toHaveLength(game === 'killer' ? 2 : 4);
+      await reopen(p);
+      await expect(p.locator('#newBtn')).toBeVisible();
+      await p.locator('#resumeBtn').click();
+      await expect(p.locator('#play')).toBeVisible();
+      expect(await state(p)).toEqual(was);
+      await p.evaluate(() => addDart(mkDart(3, 1)));
+      expect((await state(p)).darts.flatMap((t) => t[1])).toHaveLength(game === 'killer' ? 3 : 5);
+    });
+  }
+
+  test('a finished game is not offered, and is again if its last dart is undone', async ({ page: p }) => {
+    await startGame(p, 'atc');
+    await p.evaluate(() => { S.party.turns = []; S.party.o.bull = false; for (let n = 1; n <= 20; n++) { const t = S.party.turns; const L = t[t.length - 1]; if (!L || L.darts.length >= 3) { if (L) t.push({ p: 1, darts: [mkDart(0, 0), mkDart(0, 0), mkDart(0, 0)] }); t.push({ p: 0, darts: [] }); } if (n < 20) t[t.length - 1].darts.push(mkDart(n, 1)); } });
+    await p.evaluate(() => addDart(mkDart(20, 1)));
+    expect(await p.evaluate(() => [S.party.over, !!savedGame()])).toEqual([true, false]);
+    await p.evaluate(() => partyUndo());
+    expect(await p.evaluate(() => [S.party.over, savedGame().id === S.party.id])).toEqual([false, true]);
+  });
+
+  test('Resume brings back the game started last', async ({ page: p }) => {
+    await startGame(p, 'x01');
+    await p.evaluate(() => addDart(mkDart(20, 3)));
+    await p.evaluate(() => goHome('play'));
+    await p.locator('#newBtn').click();
+    await p.locator('#modeSeg button[data-v="cricket"]').click();
+    await p.locator('#stepNext').click();
+    await p.locator('#startGame').click();
+    await p.evaluate(() => addDart(mkDart(20, 3)));
+    await reopen(p);
+    await p.locator('#resumeBtn').click();
+    expect(await p.evaluate(() => [S.mode, S.party && S.party.type])).toEqual(['party', 'cricket']);
+  });
+
+  test('X01 left on the leg won card comes back to it', async ({ page: p }) => {
+    await openApp(p);
+    await p.evaluate(() => { S.setup.mode = 'x01'; S.setup.start = 'x01'; S.setup.custom = 40; S.setup.legs = 2; S.setup.players = ['A', 'B']; saveSetup(); newMatch(); addDart(mkDart(20, 2)); });
+    await expect(p.locator('#modal')).toBeVisible();
+    await reopen(p);
+    await p.locator('#resumeBtn').click();
+    await expect(p.locator('#modal')).toBeVisible();
+  });
+
+  test('a cricket knockout match resumes from the draw, and ends with the knockout', async ({ page: p }) => {
+    await openApp(p);
+    await p.evaluate(() => { S.setup.mode = 'ko'; S.setup.ko.fmt = 'ko'; S.setup.ko.game = 'cricket'; S.setup.players = ['A', 'B', 'C', 'D']; saveSetup(); newKO(); koPlay(); addDart(mkDart(20, 3)); });
+    const was = await state(p);
+    await reopen(p);
+    await expect(p.locator('#resumeBtn')).toBeHidden();
+    await p.locator('#koResume').click();
+    await expect(p.locator('#koPlay')).toHaveText('Resume match');
+    await p.locator('#koPlay').click();
+    expect(await state(p)).toEqual(was);
+    await p.evaluate(() => openKO());
+    await p.locator('#koEnd').click();
+    await p.locator('#koEnd').click();
+    expect(await p.evaluate(() => savedAll().length)).toBe(0);
+  });
+});
+
 test.describe('Cricket', () => {
   const crk = (p, score, visits, n = 2) => p.evaluate(([score, visits, n]) => {
     const pm = { type: 'cricket', players: ['A', 'B', 'C'].slice(0, n), o: { score }, turns: [] };
